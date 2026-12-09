@@ -1,0 +1,85 @@
+{
+  "bitvm_arena_pq_race_commit": "fc908b7d2ab9cd92ceee708beb366db04e4cbb6e",
+  "cryptographic_qualification": "UNVERIFIED",
+  "distinction_note": "Separates newly reproduced local executions (Python 3.12.10, Node v24.19.0, Lean 4.19.0, Windows Core 31.1) from historical jurassic-bitcoin hosted CI artifacts.",
+  "historical_reported_not_reexecuted_locally": {
+    "espressovm_02_hosted_l72_l80": {
+      "artifact_l72_id": 16268006929,
+      "artifact_l80_id": 16268280808,
+      "jurassic_bitcoin_run_id": 48272321229,
+      "status": "historical_hosted_ci_evidence"
+    }
+  },
+  "newly_reproduced": {
+    "espressovm_01": {
+      "budget_tests": "7/7",
+      "isolated_core31_l64_smoke_confirmed": true,
+      "upstream_layouts_matched": 20
+    },
+    "espressovm_02": {
+      "accepted": 1,
+      "holding_policy_tests": "7/7",
+      "policy_flag_valuations": 32,
+      "rejected": 31
+    },
+    "espressovm_03": {
+      "frontier_feasible_grouped_tag": 338,
+      "frontier_feasible_total": 616,
+      "frontier_tests": "6/6",
+      "published_substitutions_fit": 0
+    },
+    "espressovm_04": {
+      "blocked": 19171,
+      "conditional": 1,
+      "disclosure_states": 256,
+      "gate_assignments": 19683,
+      "lean_4_19_0_compiled": true,
+      "transitions": 7168,
+      "unverified": 511,
+      "violations": 0
+    },
+    "espressovm_05": {
+      "accepted": 1039,
+      "lean_4_19_0_compiled": true,
+      "mismatches": 0,
+      "rejected": 5126,
+      "selection_vectors": 6165
+    },
+    "espressovm_06": {
+      "edge_roundtrips": 19,
+      "lean_4_19_0_compiled": true,
+      "minimal": 65535,
+      "nonminimal": 258,
+      "raw_numeric_encodings": 65793,
+      "witness_schema_rows": 12
+    },
+    "espressovm_07": {
+      "certificate_layouts": 7,
+      "core31_boundary_controls_reproduced": 12,
+      "fixed_fetches": 139,
+      "fixed_rolls": 80,
+      "in_pool_rank_shapes": 5928,
+      "lean_audit_targets": 8,
+      "mutations_rejected": 35
+    },
+    "espressovm_08": {
+      "branch_paths": 15,
+      "branch_projections": 12,
+      "lean_4_19_0_compiled": true,
+      "lean_theorems": 4,
+      "negative_prefix_controls": 39,
+      "positive_prefix_controls": 15,
+      "wrappers": 6
+    },
+    "pq_race_01_to_03": {
+      "pq_race_01_tests": "10/10",
+      "pq_race_02_lean_compiled": true,
+      "pq_race_02_tests": "5/5",
+      "pq_race_03_tests": "7/7"
+    }
+  },
+  "schema": "espressovm-baseline-replay-v1",
+  "source_commit": "c6cdc2d0c8ae67547c4bc0e99cd1a7ca900b27ea",
+  "source_repository": "https://github.com/patrickdugan/jurassic-bitcoin",
+  "upstream_pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

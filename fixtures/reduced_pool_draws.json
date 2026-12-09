@@ -1,0 +1,53 @@
+{
+  "schema": "espressovm-reduced-pool-draws-v1",
+  "method": "deterministic_splitmix64_rust_simulation_cross_checked_against_python_reference",
+  "seed": 20261209,
+  "tool": "tools/sim_kept.rs",
+  "scope_warning": "Simulated Monte Carlo draws (10,000-20,000 runs per layout), NOT mathematically proved acceptance rates.",
+  "published_sanity_checks": {
+    "published_422_n113_cap1": {
+      "n": 113, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 20000,
+      "kept_count": 6442, "kept_rate": 0.32210, "wilson_95_ci": [0.31566, 0.32861],
+      "histogram": {"0": 9850, "1": 6442, "2+": 3708},
+      "upstream_reported_kept_rate": 0.32740
+    },
+    "published_224_n113_cap2": {
+      "n": 113, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 20000,
+      "kept_count": 9199, "kept_rate": 0.45995, "wilson_95_ci": [0.45305, 0.46686],
+      "histogram": {"0": 9530, "1": 6416, "2": 2783, "3+": 1271},
+      "upstream_reported_kept_rate": 0.45302
+    },
+    "published_424_n82_cap4": {
+      "n": 82, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000,
+      "kept_count": 1836, "kept_rate": 0.18360, "wilson_95_ci": [0.17613, 0.19131],
+      "histogram": {"0": 6776, "1": 351, "2": 515, "3": 512, "4": 458, "5+": 1388},
+      "upstream_reported_kept_rate": 0.18763
+    }
+  },
+  "draws": {
+    "reduced_422_n74_cap1": {
+      "n": 74, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 20000, "seed": 20261209,
+      "kept_count": 3228, "kept_rate": 0.16140, "wilson_95_ci": [0.15637, 0.16656],
+      "histogram": {"0": 11221, "1": 3228, "2+": 5551},
+      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+    },
+    "reduced_224_n74_cap2": {
+      "n": 74, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 20000, "seed": 20261209,
+      "kept_count": 5847, "kept_rate": 0.29235, "wilson_95_ci": [0.28609, 0.29869],
+      "histogram": {"0": 10925, "1": 3320, "2": 2527, "3+": 3228},
+      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+    },
+    "reduced_424_n56_cap4": {
+      "n": 56, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000, "seed": 20261209,
+      "kept_count": 395, "kept_rate": 0.03950, "wilson_95_ci": [0.03586, 0.04350],
+      "histogram": {"0": 7198, "1": 38, "2": 74, "3": 129, "4": 154, "5+": 2407},
+      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+    },
+    "reduced_424_n48_cap4": {
+      "n": 48, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000, "seed": 20261209,
+      "kept_count": 143, "kept_rate": 0.01430, "wilson_95_ci": [0.01215, 0.01682],
+      "histogram": {"0": 7511, "1": 11, "2": 35, "3": 41, "4": 56, "5+": 2346},
+      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+    }
+  }
+}

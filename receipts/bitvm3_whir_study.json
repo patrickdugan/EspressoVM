@@ -1,0 +1,280 @@
+{
+  "architectures": [
+    {
+      "architecture_id": "vanilla_bitvm3_whir_ecc",
+      "assertion_counted_ops": 5,
+      "assertion_script_bytes": 78,
+      "custody_post_quantum_candidate": false,
+      "custody_qualification_status": "BLOCKED_UNDER_ECC_LOSS",
+      "dispute_fee_sats_10satvb": 5190,
+      "dispute_fee_sats_50satvb": 25950,
+      "dispute_path_total_vbytes": 519,
+      "garbled_circuit_ciphertext_mib": 3209.78,
+      "garbled_circuit_nonfree_gates_est": 210355952,
+      "holding_counted_ops": 1,
+      "holding_script_bytes": 34,
+      "honest_fee_sats_10satvb": 4940,
+      "honest_fee_sats_50satvb": 24700,
+      "honest_path_total_vbytes": 494,
+      "min_capital_lockup_hours": 1.0,
+      "min_dispute_window_blocks": 6,
+      "offchain_eval_seconds_est": 69.7,
+      "offchain_garble_seconds_est": 44.06,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "Requires claimant bond >= max disprove/CPFP fee + anti-griefing margin",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 4.0,
+      "recommended_dispute_window_blocks": 24,
+      "requires_soft_fork": false,
+      "title": "Vanilla BitVM3 + WHIR (Taproot NUMS + ECC presigned graph)",
+      "unresolved_obstacles": [
+        "ECC compromise breaks presigned Taproot payout/reclaim/claim authority despite PQ WHIR proof",
+        "Proof soundness alone does not establish transaction-binding custody safety (PQ-RACE-01/03)"
+      ]
+    },
+    {
+      "architecture_id": "espressovm_monolithic_n74_whir",
+      "assertion_counted_ops": 199,
+      "assertion_script_bytes": 3578,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "UNVERIFIED",
+      "dispute_fee_sats_10satvb": 45070,
+      "dispute_fee_sats_50satvb": 225350,
+      "dispute_path_total_vbytes": 4507,
+      "garbled_circuit_ciphertext_mib": 3209.78,
+      "garbled_circuit_nonfree_gates_est": 210355952,
+      "holding_counted_ops": 201,
+      "holding_script_bytes": 2686,
+      "honest_fee_sats_10satvb": 42870,
+      "honest_fee_sats_50satvb": 214350,
+      "honest_path_total_vbytes": 4287,
+      "min_capital_lockup_hours": 4.0,
+      "min_dispute_window_blocks": 24,
+      "offchain_eval_seconds_est": 69.7,
+      "offchain_garble_seconds_est": 44.06,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "Higher witness/fee floor (~4.2k vB graph); requires bond >= 3x congested-fee CPFP + multi-stage lockup",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 24.0,
+      "recommended_dispute_window_blocks": 144,
+      "requires_soft_fork": false,
+      "title": "Monolithic EspressoVM-BitVM3 + WHIR (Reduced Dual-Pool 422 n=74 + L80 Holding)",
+      "unresolved_obstacles": [
+        "All 6 reduced dual-pool wrappers remain UNVERIFIED (no Lean arrangement proof for n=74, no full Script refinement)",
+        "Pool shrinkage n=113->74 imposes ~5-6 bits (~35-70x) extra signing work per spend",
+        "Permissioned-disprove dilemma: binding disprove destination with PQSB requires secret openings held by watcher(s); removing PQSB allows MEV/claimant front-running",
+        "Shared recovery pool across assertion cases requires globally linearizable one-time disclosure authority",
+        "Long-duration dispute exposure (24-144 blocks) weakens short-window mempool forgery assumptions"
+      ]
+    },
+    {
+      "architecture_id": "espressovm_monolithic_n48_whir",
+      "assertion_counted_ops": 201,
+      "assertion_script_bytes": 2496,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "UNVERIFIED",
+      "dispute_fee_sats_10satvb": 41470,
+      "dispute_fee_sats_50satvb": 207350,
+      "dispute_path_total_vbytes": 4147,
+      "garbled_circuit_ciphertext_mib": 3209.78,
+      "garbled_circuit_nonfree_gates_est": 210355952,
+      "holding_counted_ops": 201,
+      "holding_script_bytes": 2036,
+      "honest_fee_sats_10satvb": 39270,
+      "honest_fee_sats_50satvb": 196350,
+      "honest_path_total_vbytes": 3927,
+      "min_capital_lockup_hours": 4.0,
+      "min_dispute_window_blocks": 24,
+      "offchain_eval_seconds_est": 69.7,
+      "offchain_garble_seconds_est": 44.06,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "0 op headroom on assertion wrapper; extreme n=48 signer work penalty (>7 bits / >150x)",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 24.0,
+      "recommended_dispute_window_blocks": 144,
+      "requires_soft_fork": false,
+      "title": "Monolithic EspressoVM-BitVM3 + WHIR (Reduced Dual-Pool 424 n=48 + L85 Holding)",
+      "unresolved_obstacles": [
+        "0 remaining op headroom in assertion wrapper (201/201 ops)",
+        "Severe pool shrinkage n=82->48 (>7 bits falling-factorial + kept-rate penalty) threatens signing liveness within dispute deadlines",
+        "Same UNVERIFIED cryptographic, disclosure-authority, and permissioned-disprove obstacles as n=74"
+      ]
+    },
+    {
+      "architecture_id": "softfork_comparator_p2mr_shrincs_ctv_whir",
+      "assertion_counted_ops": 6,
+      "assertion_script_bytes": 96,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "OUT_OF_STOCK_CONSENSUS_COMPARATOR",
+      "dispute_fee_sats_10satvb": 6340,
+      "dispute_fee_sats_50satvb": 31700,
+      "dispute_path_total_vbytes": 634,
+      "garbled_circuit_ciphertext_mib": 3209.78,
+      "garbled_circuit_nonfree_gates_est": 210355952,
+      "holding_counted_ops": 3,
+      "holding_script_bytes": 68,
+      "honest_fee_sats_10satvb": 6740,
+      "honest_fee_sats_50satvb": 33700,
+      "honest_path_total_vbytes": 674,
+      "min_capital_lockup_hours": 1.0,
+      "min_dispute_window_blocks": 6,
+      "offchain_eval_seconds_est": 69.7,
+      "offchain_garble_seconds_est": 44.06,
+      "permissionless_disprove_safe": true,
+      "principal_bond_ratio_note": "Keyless covenant binds exact disprove destination permissionlessly; ~6.5x smaller on-chain footprint than EspressoVM stock consensus",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 4.0,
+      "recommended_dispute_window_blocks": 24,
+      "requires_soft_fork": true,
+      "title": "Soft-Fork Research Comparator \u2014 P2MR + SHRINCS + Keyless Covenant (CTV/TXHASH) + WHIR",
+      "unresolved_obstacles": [
+        "Requires Bitcoin consensus soft fork (not deployable on stock Bitcoin Core 31.1)",
+        "SHRINCS compact mode still requires durable monotonic signing state + stateless fallback audit (PQ-RACE-03)"
+      ]
+    }
+  ],
+  "composite_whir_projection": {
+    "ciphertext_bytes": 3365694976,
+    "ciphertext_mib": 3209.78,
+    "eval_seconds_est": 69.7,
+    "garble_seconds_est": 44.06,
+    "nonfree_gates": 210355952,
+    "projection_caveat": "Linear sum of measured ZOO-GARBLING-01 local primitives; not a measured whole-verifier setup"
+  },
+  "schema": "espressovm-bitvm3-whir-study-v1",
+  "scope": "BitVM3 + WHIR compatibility study with Verifier Zoo empirical primitive costs and owned synthetic fixtures",
+  "stock_consensus_dilemma": {
+    "name": "Permissionless-Disprove vs Post-Quantum Covenant Binding Dilemma",
+    "statement": "Under stock Bitcoin consensus without covenants (CTV/TXHASH), a BitVM3 disprove leaf using only SHA256(reject_label) EQUALVERIFY allows any mempool observer or the malicious claimant to front-run and steal the recovery output. Gating the disprove leaf with PQSB restores output binding without ECC, but makes slashing permissioned to the secret opening holder and requires squeezing a dual-pool wrapper under the 201-op / 3,600-byte frontier."
+  },
+  "synthetic_controls": {
+    "censored_honest_control": {
+      "censored": true,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": false,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "release",
+      "stage": "terminal",
+      "unauthorized_release": false
+    },
+    "disprove_hash_lock_verified": true,
+    "diverted_negative_control": {
+      "censored": false,
+      "diverted_principal_sats": 270000,
+      "fee_sats": 30000,
+      "legitimate_completion": false,
+      "policy_conformed": false,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": "beneficiary_or_amount_mismatch",
+      "route_taken": "recovery",
+      "stage": "terminal",
+      "unauthorized_release": true
+    },
+    "false_whir_verdict": {
+      "accepted": false,
+      "disprove_hash_lock_hex": "9386d00471320f72e5057cfaa5907df7f3de6dda20fb34d1b8eeb3b297033cbf",
+      "disprove_preimage_hex": "5e21e596a66039bf17feb28f487be04921d9f2cff22c4e562101fa1df815396e",
+      "post_quantum_proof_assumption": true,
+      "proof_system": "whir_garbled_bitvm3",
+      "reason": "whir_garbled_reject_label:state_root_mismatch,merkle_opening_invalid,whir_folding_check_failed,synthetic_false_claim_flag",
+      "statement_id": "claim-01"
+    },
+    "honest_settlement_outcome": {
+      "censored": false,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": true,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "release",
+      "stage": "terminal",
+      "unauthorized_release": false
+    },
+    "honest_whir_verdict": {
+      "accepted": true,
+      "disprove_hash_lock_hex": "9386d00471320f72e5057cfaa5907df7f3de6dda20fb34d1b8eeb3b297033cbf",
+      "disprove_preimage_hex": null,
+      "post_quantum_proof_assumption": true,
+      "proof_system": "whir_garbled_bitvm3",
+      "reason": "whir_garbled_accept_label",
+      "statement_id": "claim-01"
+    },
+    "recovery_settlement_outcome": {
+      "censored": false,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": true,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "recovery",
+      "stage": "terminal",
+      "unauthorized_release": false
+    }
+  },
+  "verifier_zoo_reference": {
+    "hosted_run_id": 48227378334,
+    "measured_shared_macro_ciphertext_bytes": [
+      132399392,
+      164691888
+    ],
+    "primitives": {
+      "auth_gadget_header": {
+        "actual_bytes": 1772864,
+        "eval_s": null,
+        "garble_s": null,
+        "nonfree_gates": 110804
+      },
+      "generic_vm_step": {
+        "actual_bytes": 51916960,
+        "eval_s": 1.085,
+        "garble_s": 0.644,
+        "nonfree_gates": 3244813
+      },
+      "merkle_opening": {
+        "actual_bytes": 35395376,
+        "eval_s": 0.733,
+        "garble_s": 0.456,
+        "nonfree_gates": 2212211
+      },
+      "poseidon2_w16": {
+        "actual_bytes": 25319504,
+        "eval_s": 0.55,
+        "garble_s": 0.337,
+        "nonfree_gates": 1582469
+      },
+      "poseidon2_w24": {
+        "actual_bytes": 50451056,
+        "eval_s": 1.03,
+        "garble_s": 0.652,
+        "nonfree_gates": 3153192
+      },
+      "quintic_arithmetic": {
+        "actual_bytes": 23484800,
+        "eval_s": 0.456,
+        "garble_s": 0.298,
+        "nonfree_gates": 1467800
+      },
+      "rom_pinned_vm_step": {
+        "actual_bytes": 7885584,
+        "eval_s": 0.167,
+        "garble_s": 0.112,
+        "nonfree_gates": 492849
+      },
+      "whir_folding": {
+        "actual_bytes": 19678512,
+        "eval_s": 0.39,
+        "garble_s": 0.255,
+        "nonfree_gates": 1229907
+      }
+    },
+    "scope_note": "Single-invocation public shard1_cpu measurements; summed figures are separate local component costs, not a whole-verifier funded setup.",
+    "source_branch": "research/verifier-zoo-20261208",
+    "source_commit": "17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c",
+    "source_repository": "https://github.com/patrickdugan/BitVMArena"
+  }
+}

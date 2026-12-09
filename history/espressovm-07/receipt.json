@@ -1,0 +1,2155 @@
+{
+  "concrete_witness_fixture": "omitted_after_automatic_filter_block",
+  "full_ecdsa_verification": false,
+  "full_interpreter_refinement": false,
+  "layouts": [
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 1653",
+        "variable_roll_to_pick": "opcode mismatch at 1566",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 1570"
+      },
+      "cleanup_items": 63,
+      "cleanup_offset": 1653,
+      "counted_ops": 182,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 104,
+          "field": "idx:6",
+          "initial_pool_margin": 30,
+          "kind": "ROLL",
+          "offset": 1554,
+          "opcode_offset": 1556,
+          "remaining": 74
+        },
+        {
+          "above": 1,
+          "depth": 80,
+          "field": "idx:1",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1557,
+          "opcode_offset": 1559,
+          "remaining": 74
+        },
+        {
+          "above": 2,
+          "depth": 76,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 1560,
+          "opcode_offset": 1562,
+          "remaining": 74
+        },
+        {
+          "above": 4,
+          "depth": 116,
+          "field": "tag:0",
+          "initial_pool_margin": 38,
+          "kind": "ROLL",
+          "offset": 1567,
+          "opcode_offset": 1569,
+          "remaining": 73
+        },
+        {
+          "above": 3,
+          "depth": 76,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 1573,
+          "opcode_offset": 1575,
+          "remaining": 72
+        },
+        {
+          "above": 2,
+          "depth": 78,
+          "field": "H:1",
+          "initial_pool_margin": 2,
+          "kind": "PICK",
+          "offset": 1579,
+          "opcode_offset": 1581,
+          "remaining": 71
+        },
+        {
+          "above": 1,
+          "depth": 95,
+          "field": "idx:5",
+          "initial_pool_margin": 20,
+          "kind": "ROLL",
+          "offset": 1584,
+          "opcode_offset": 1586,
+          "remaining": 71
+        },
+        {
+          "above": 2,
+          "depth": 81,
+          "field": "idx:2",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1587,
+          "opcode_offset": 1589,
+          "remaining": 71
+        },
+        {
+          "above": 4,
+          "depth": 110,
+          "field": "tag:1",
+          "initial_pool_margin": 32,
+          "kind": "ROLL",
+          "offset": 1594,
+          "opcode_offset": 1596,
+          "remaining": 70
+        },
+        {
+          "above": 3,
+          "depth": 81,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 1600,
+          "opcode_offset": 1602,
+          "remaining": 69
+        },
+        {
+          "above": 2,
+          "depth": 88,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 1605,
+          "opcode_offset": 1607,
+          "remaining": 69
+        },
+        {
+          "above": 3,
+          "depth": 84,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1608,
+          "opcode_offset": 1610,
+          "remaining": 69
+        },
+        {
+          "above": 5,
+          "depth": 106,
+          "field": "tag:2",
+          "initial_pool_margin": 27,
+          "kind": "ROLL",
+          "offset": 1615,
+          "opcode_offset": 1617,
+          "remaining": 68
+        },
+        {
+          "above": 4,
+          "depth": 84,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 1621,
+          "opcode_offset": 1623,
+          "remaining": 67
+        },
+        {
+          "above": 3,
+          "depth": 86,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 1627,
+          "opcode_offset": 1629,
+          "remaining": 66
+        },
+        {
+          "above": 2,
+          "depth": 88,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 1633,
+          "opcode_offset": 1635,
+          "remaining": 65
+        },
+        {
+          "above": 1,
+          "depth": 90,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 1639,
+          "opcode_offset": 1641,
+          "remaining": 64
+        },
+        {
+          "above": 0,
+          "depth": 92,
+          "field": "idx:7",
+          "initial_pool_margin": 18,
+          "kind": "ROLL",
+          "offset": 1644,
+          "opcode_offset": 1646,
+          "remaining": 64
+        },
+        {
+          "above": 1,
+          "depth": 93,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 1648,
+          "opcode_offset": 1650,
+          "remaining": 63
+        }
+      ],
+      "gate_offset": 1685,
+      "h": 8,
+      "joins": "422",
+      "n": 74,
+      "name": "reduced_422_n74",
+      "net_stack_effect": -43,
+      "schedule": "AllBlCllllf",
+      "script_bytes": 1840,
+      "script_sha256": "cc63729cfc3518b0c9b461ac4df841245f388a6ae81a1883abb4559987de1af7",
+      "variable_selections": [
+        {
+          "above": 3,
+          "argument": "expr:0",
+          "checked_pool_ranks": 74,
+          "offset": 1566,
+          "remaining": 74
+        },
+        {
+          "above": 2,
+          "argument": "idx:0",
+          "checked_pool_ranks": 73,
+          "offset": 1572,
+          "remaining": 73
+        },
+        {
+          "above": 1,
+          "argument": "idx:1",
+          "checked_pool_ranks": 72,
+          "offset": 1578,
+          "remaining": 72
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 71,
+          "offset": 1593,
+          "remaining": 71
+        },
+        {
+          "above": 2,
+          "argument": "idx:2",
+          "checked_pool_ranks": 70,
+          "offset": 1599,
+          "remaining": 70
+        },
+        {
+          "above": 4,
+          "argument": "expr:2",
+          "checked_pool_ranks": 69,
+          "offset": 1614,
+          "remaining": 69
+        },
+        {
+          "above": 3,
+          "argument": "idx:3",
+          "checked_pool_ranks": 68,
+          "offset": 1620,
+          "remaining": 68
+        },
+        {
+          "above": 2,
+          "argument": "idx:4",
+          "checked_pool_ranks": 67,
+          "offset": 1626,
+          "remaining": 67
+        },
+        {
+          "above": 1,
+          "argument": "idx:5",
+          "checked_pool_ranks": 66,
+          "offset": 1632,
+          "remaining": 66
+        },
+        {
+          "above": 0,
+          "argument": "idx:6",
+          "checked_pool_ranks": 65,
+          "offset": 1638,
+          "remaining": 65
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 64,
+          "offset": 1647,
+          "remaining": 64
+        }
+      ],
+      "witness_items": 44
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 1653",
+        "variable_roll_to_pick": "opcode mismatch at 1563",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 1567"
+      },
+      "cleanup_items": 63,
+      "cleanup_offset": 1653,
+      "counted_ops": 182,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 104,
+          "field": "idx:6",
+          "initial_pool_margin": 30,
+          "kind": "ROLL",
+          "offset": 1554,
+          "opcode_offset": 1556,
+          "remaining": 74
+        },
+        {
+          "above": 1,
+          "depth": 75,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 1557,
+          "opcode_offset": 1559,
+          "remaining": 74
+        },
+        {
+          "above": 3,
+          "depth": 116,
+          "field": "tag:0",
+          "initial_pool_margin": 39,
+          "kind": "ROLL",
+          "offset": 1564,
+          "opcode_offset": 1566,
+          "remaining": 73
+        },
+        {
+          "above": 2,
+          "depth": 75,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 1570,
+          "opcode_offset": 1572,
+          "remaining": 72
+        },
+        {
+          "above": 1,
+          "depth": 82,
+          "field": "idx:2",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1575,
+          "opcode_offset": 1577,
+          "remaining": 72
+        },
+        {
+          "above": 2,
+          "depth": 78,
+          "field": "idx:1",
+          "initial_pool_margin": 2,
+          "kind": "ROLL",
+          "offset": 1578,
+          "opcode_offset": 1580,
+          "remaining": 72
+        },
+        {
+          "above": 4,
+          "depth": 112,
+          "field": "tag:1",
+          "initial_pool_margin": 34,
+          "kind": "ROLL",
+          "offset": 1585,
+          "opcode_offset": 1587,
+          "remaining": 71
+        },
+        {
+          "above": 3,
+          "depth": 78,
+          "field": "H:1",
+          "initial_pool_margin": 1,
+          "kind": "PICK",
+          "offset": 1591,
+          "opcode_offset": 1593,
+          "remaining": 70
+        },
+        {
+          "above": 2,
+          "depth": 80,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 1597,
+          "opcode_offset": 1599,
+          "remaining": 69
+        },
+        {
+          "above": 1,
+          "depth": 92,
+          "field": "idx:5",
+          "initial_pool_margin": 17,
+          "kind": "ROLL",
+          "offset": 1602,
+          "opcode_offset": 1604,
+          "remaining": 69
+        },
+        {
+          "above": 2,
+          "depth": 88,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 1605,
+          "opcode_offset": 1607,
+          "remaining": 69
+        },
+        {
+          "above": 3,
+          "depth": 84,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1608,
+          "opcode_offset": 1610,
+          "remaining": 69
+        },
+        {
+          "above": 5,
+          "depth": 106,
+          "field": "tag:2",
+          "initial_pool_margin": 27,
+          "kind": "ROLL",
+          "offset": 1615,
+          "opcode_offset": 1617,
+          "remaining": 68
+        },
+        {
+          "above": 4,
+          "depth": 84,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 1621,
+          "opcode_offset": 1623,
+          "remaining": 67
+        },
+        {
+          "above": 3,
+          "depth": 86,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 1627,
+          "opcode_offset": 1629,
+          "remaining": 66
+        },
+        {
+          "above": 2,
+          "depth": 88,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 1633,
+          "opcode_offset": 1635,
+          "remaining": 65
+        },
+        {
+          "above": 1,
+          "depth": 90,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 1639,
+          "opcode_offset": 1641,
+          "remaining": 64
+        },
+        {
+          "above": 0,
+          "depth": 92,
+          "field": "idx:7",
+          "initial_pool_margin": 18,
+          "kind": "ROLL",
+          "offset": 1644,
+          "opcode_offset": 1646,
+          "remaining": 64
+        },
+        {
+          "above": 1,
+          "depth": 93,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 1648,
+          "opcode_offset": 1650,
+          "remaining": 63
+        }
+      ],
+      "gate_offset": 1685,
+      "h": 8,
+      "joins": "224",
+      "n": 74,
+      "name": "reduced_224_n74",
+      "net_stack_effect": -43,
+      "schedule": "AlBllCllllf",
+      "script_bytes": 1840,
+      "script_sha256": "b5c9025a7c26c5146624df74f625998c962e1be914d25d71c6a7712ffb38f15a",
+      "variable_selections": [
+        {
+          "above": 2,
+          "argument": "expr:0",
+          "checked_pool_ranks": 74,
+          "offset": 1563,
+          "remaining": 74
+        },
+        {
+          "above": 1,
+          "argument": "idx:0",
+          "checked_pool_ranks": 73,
+          "offset": 1569,
+          "remaining": 73
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 72,
+          "offset": 1584,
+          "remaining": 72
+        },
+        {
+          "above": 2,
+          "argument": "idx:1",
+          "checked_pool_ranks": 71,
+          "offset": 1590,
+          "remaining": 71
+        },
+        {
+          "above": 1,
+          "argument": "idx:2",
+          "checked_pool_ranks": 70,
+          "offset": 1596,
+          "remaining": 70
+        },
+        {
+          "above": 4,
+          "argument": "expr:2",
+          "checked_pool_ranks": 69,
+          "offset": 1614,
+          "remaining": 69
+        },
+        {
+          "above": 3,
+          "argument": "idx:3",
+          "checked_pool_ranks": 68,
+          "offset": 1620,
+          "remaining": 68
+        },
+        {
+          "above": 2,
+          "argument": "idx:4",
+          "checked_pool_ranks": 67,
+          "offset": 1626,
+          "remaining": 67
+        },
+        {
+          "above": 1,
+          "argument": "idx:5",
+          "checked_pool_ranks": 66,
+          "offset": 1632,
+          "remaining": 66
+        },
+        {
+          "above": 0,
+          "argument": "idx:6",
+          "checked_pool_ranks": 65,
+          "offset": 1638,
+          "remaining": 65
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 64,
+          "offset": 1647,
+          "remaining": 64
+        }
+      ],
+      "witness_items": 44
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 1116",
+        "variable_roll_to_pick": "opcode mismatch at 1020",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 1024"
+      },
+      "cleanup_items": 36,
+      "cleanup_offset": 1116,
+      "counted_ops": 184,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 83,
+          "field": "idx:7",
+          "initial_pool_margin": 35,
+          "kind": "ROLL",
+          "offset": 1008,
+          "opcode_offset": 1010,
+          "remaining": 48
+        },
+        {
+          "above": 1,
+          "depth": 54,
+          "field": "idx:1",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1011,
+          "opcode_offset": 1013,
+          "remaining": 48
+        },
+        {
+          "above": 2,
+          "depth": 50,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 1014,
+          "opcode_offset": 1016,
+          "remaining": 48
+        },
+        {
+          "above": 4,
+          "depth": 95,
+          "field": "tag:0",
+          "initial_pool_margin": 43,
+          "kind": "ROLL",
+          "offset": 1021,
+          "opcode_offset": 1023,
+          "remaining": 47
+        },
+        {
+          "above": 3,
+          "depth": 50,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 1027,
+          "opcode_offset": 1029,
+          "remaining": 46
+        },
+        {
+          "above": 2,
+          "depth": 52,
+          "field": "H:1",
+          "initial_pool_margin": 2,
+          "kind": "PICK",
+          "offset": 1033,
+          "opcode_offset": 1035,
+          "remaining": 45
+        },
+        {
+          "above": 1,
+          "depth": 74,
+          "field": "idx:6",
+          "initial_pool_margin": 25,
+          "kind": "ROLL",
+          "offset": 1038,
+          "opcode_offset": 1040,
+          "remaining": 45
+        },
+        {
+          "above": 2,
+          "depth": 55,
+          "field": "idx:2",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1041,
+          "opcode_offset": 1043,
+          "remaining": 45
+        },
+        {
+          "above": 4,
+          "depth": 89,
+          "field": "tag:1",
+          "initial_pool_margin": 37,
+          "kind": "ROLL",
+          "offset": 1048,
+          "opcode_offset": 1050,
+          "remaining": 44
+        },
+        {
+          "above": 3,
+          "depth": 55,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 1054,
+          "opcode_offset": 1056,
+          "remaining": 43
+        },
+        {
+          "above": 2,
+          "depth": 67,
+          "field": "idx:5",
+          "initial_pool_margin": 17,
+          "kind": "ROLL",
+          "offset": 1059,
+          "opcode_offset": 1061,
+          "remaining": 43
+        },
+        {
+          "above": 3,
+          "depth": 63,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 1062,
+          "opcode_offset": 1064,
+          "remaining": 43
+        },
+        {
+          "above": 4,
+          "depth": 59,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1065,
+          "opcode_offset": 1067,
+          "remaining": 43
+        },
+        {
+          "above": 6,
+          "depth": 85,
+          "field": "tag:2",
+          "initial_pool_margin": 31,
+          "kind": "ROLL",
+          "offset": 1072,
+          "opcode_offset": 1074,
+          "remaining": 42
+        },
+        {
+          "above": 5,
+          "depth": 59,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 1078,
+          "opcode_offset": 1080,
+          "remaining": 41
+        },
+        {
+          "above": 4,
+          "depth": 61,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 1084,
+          "opcode_offset": 1086,
+          "remaining": 40
+        },
+        {
+          "above": 3,
+          "depth": 63,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 1090,
+          "opcode_offset": 1092,
+          "remaining": 39
+        },
+        {
+          "above": 2,
+          "depth": 65,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 1096,
+          "opcode_offset": 1098,
+          "remaining": 38
+        },
+        {
+          "above": 1,
+          "depth": 67,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 1102,
+          "opcode_offset": 1104,
+          "remaining": 37
+        },
+        {
+          "above": 0,
+          "depth": 69,
+          "field": "idx:8",
+          "initial_pool_margin": 21,
+          "kind": "ROLL",
+          "offset": 1107,
+          "opcode_offset": 1109,
+          "remaining": 37
+        },
+        {
+          "above": 1,
+          "depth": 70,
+          "field": "H:8",
+          "initial_pool_margin": 21,
+          "kind": "PICK",
+          "offset": 1111,
+          "opcode_offset": 1113,
+          "remaining": 36
+        }
+      ],
+      "gate_offset": 1134,
+      "h": 9,
+      "joins": "424",
+      "n": 48,
+      "name": "reduced_424_n48",
+      "net_stack_effect": -48,
+      "schedule": "AllBlClllllf",
+      "script_bytes": 1304,
+      "script_sha256": "c1b55e0c6da0c016da4ccf7b3aa216c4da08a0f0ceb6f07a2bc3b5d78c87109e",
+      "variable_selections": [
+        {
+          "above": 3,
+          "argument": "expr:0",
+          "checked_pool_ranks": 48,
+          "offset": 1020,
+          "remaining": 48
+        },
+        {
+          "above": 2,
+          "argument": "idx:0",
+          "checked_pool_ranks": 47,
+          "offset": 1026,
+          "remaining": 47
+        },
+        {
+          "above": 1,
+          "argument": "idx:1",
+          "checked_pool_ranks": 46,
+          "offset": 1032,
+          "remaining": 46
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 45,
+          "offset": 1047,
+          "remaining": 45
+        },
+        {
+          "above": 2,
+          "argument": "idx:2",
+          "checked_pool_ranks": 44,
+          "offset": 1053,
+          "remaining": 44
+        },
+        {
+          "above": 5,
+          "argument": "expr:2",
+          "checked_pool_ranks": 43,
+          "offset": 1071,
+          "remaining": 43
+        },
+        {
+          "above": 4,
+          "argument": "idx:3",
+          "checked_pool_ranks": 42,
+          "offset": 1077,
+          "remaining": 42
+        },
+        {
+          "above": 3,
+          "argument": "idx:4",
+          "checked_pool_ranks": 41,
+          "offset": 1083,
+          "remaining": 41
+        },
+        {
+          "above": 2,
+          "argument": "idx:5",
+          "checked_pool_ranks": 40,
+          "offset": 1089,
+          "remaining": 40
+        },
+        {
+          "above": 1,
+          "argument": "idx:6",
+          "checked_pool_ranks": 39,
+          "offset": 1095,
+          "remaining": 39
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 38,
+          "offset": 1101,
+          "remaining": 38
+        },
+        {
+          "above": 0,
+          "argument": "idx:8",
+          "checked_pool_ranks": 37,
+          "offset": 1110,
+          "remaining": 37
+        }
+      ],
+      "witness_items": 49
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 1284",
+        "variable_roll_to_pick": "opcode mismatch at 1188",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 1192"
+      },
+      "cleanup_items": 44,
+      "cleanup_offset": 1284,
+      "counted_ops": 188,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 91,
+          "field": "idx:7",
+          "initial_pool_margin": 35,
+          "kind": "ROLL",
+          "offset": 1176,
+          "opcode_offset": 1178,
+          "remaining": 56
+        },
+        {
+          "above": 1,
+          "depth": 62,
+          "field": "idx:1",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1179,
+          "opcode_offset": 1181,
+          "remaining": 56
+        },
+        {
+          "above": 2,
+          "depth": 58,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 1182,
+          "opcode_offset": 1184,
+          "remaining": 56
+        },
+        {
+          "above": 4,
+          "depth": 103,
+          "field": "tag:0",
+          "initial_pool_margin": 43,
+          "kind": "ROLL",
+          "offset": 1189,
+          "opcode_offset": 1191,
+          "remaining": 55
+        },
+        {
+          "above": 3,
+          "depth": 58,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 1195,
+          "opcode_offset": 1197,
+          "remaining": 54
+        },
+        {
+          "above": 2,
+          "depth": 60,
+          "field": "H:1",
+          "initial_pool_margin": 2,
+          "kind": "PICK",
+          "offset": 1201,
+          "opcode_offset": 1203,
+          "remaining": 53
+        },
+        {
+          "above": 1,
+          "depth": 82,
+          "field": "idx:6",
+          "initial_pool_margin": 25,
+          "kind": "ROLL",
+          "offset": 1206,
+          "opcode_offset": 1208,
+          "remaining": 53
+        },
+        {
+          "above": 2,
+          "depth": 63,
+          "field": "idx:2",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1209,
+          "opcode_offset": 1211,
+          "remaining": 53
+        },
+        {
+          "above": 4,
+          "depth": 97,
+          "field": "tag:1",
+          "initial_pool_margin": 37,
+          "kind": "ROLL",
+          "offset": 1216,
+          "opcode_offset": 1218,
+          "remaining": 52
+        },
+        {
+          "above": 3,
+          "depth": 63,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 1222,
+          "opcode_offset": 1224,
+          "remaining": 51
+        },
+        {
+          "above": 2,
+          "depth": 75,
+          "field": "idx:5",
+          "initial_pool_margin": 17,
+          "kind": "ROLL",
+          "offset": 1227,
+          "opcode_offset": 1229,
+          "remaining": 51
+        },
+        {
+          "above": 3,
+          "depth": 71,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 1230,
+          "opcode_offset": 1232,
+          "remaining": 51
+        },
+        {
+          "above": 4,
+          "depth": 67,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1233,
+          "opcode_offset": 1235,
+          "remaining": 51
+        },
+        {
+          "above": 6,
+          "depth": 93,
+          "field": "tag:2",
+          "initial_pool_margin": 31,
+          "kind": "ROLL",
+          "offset": 1240,
+          "opcode_offset": 1242,
+          "remaining": 50
+        },
+        {
+          "above": 5,
+          "depth": 67,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 1246,
+          "opcode_offset": 1248,
+          "remaining": 49
+        },
+        {
+          "above": 4,
+          "depth": 69,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 1252,
+          "opcode_offset": 1254,
+          "remaining": 48
+        },
+        {
+          "above": 3,
+          "depth": 71,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 1258,
+          "opcode_offset": 1260,
+          "remaining": 47
+        },
+        {
+          "above": 2,
+          "depth": 73,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 1264,
+          "opcode_offset": 1266,
+          "remaining": 46
+        },
+        {
+          "above": 1,
+          "depth": 75,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 1270,
+          "opcode_offset": 1272,
+          "remaining": 45
+        },
+        {
+          "above": 0,
+          "depth": 77,
+          "field": "idx:8",
+          "initial_pool_margin": 21,
+          "kind": "ROLL",
+          "offset": 1275,
+          "opcode_offset": 1277,
+          "remaining": 45
+        },
+        {
+          "above": 1,
+          "depth": 78,
+          "field": "H:8",
+          "initial_pool_margin": 21,
+          "kind": "PICK",
+          "offset": 1279,
+          "opcode_offset": 1281,
+          "remaining": 44
+        }
+      ],
+      "gate_offset": 1306,
+      "h": 9,
+      "joins": "424",
+      "n": 56,
+      "name": "reduced_424_n56",
+      "net_stack_effect": -48,
+      "schedule": "AllBlClllllf",
+      "script_bytes": 1476,
+      "script_sha256": "eb00e1c733aaf9086079c6b470166089ff44531932e6a6374705ab5307383f88",
+      "variable_selections": [
+        {
+          "above": 3,
+          "argument": "expr:0",
+          "checked_pool_ranks": 56,
+          "offset": 1188,
+          "remaining": 56
+        },
+        {
+          "above": 2,
+          "argument": "idx:0",
+          "checked_pool_ranks": 55,
+          "offset": 1194,
+          "remaining": 55
+        },
+        {
+          "above": 1,
+          "argument": "idx:1",
+          "checked_pool_ranks": 54,
+          "offset": 1200,
+          "remaining": 54
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 53,
+          "offset": 1215,
+          "remaining": 53
+        },
+        {
+          "above": 2,
+          "argument": "idx:2",
+          "checked_pool_ranks": 52,
+          "offset": 1221,
+          "remaining": 52
+        },
+        {
+          "above": 5,
+          "argument": "expr:2",
+          "checked_pool_ranks": 51,
+          "offset": 1239,
+          "remaining": 51
+        },
+        {
+          "above": 4,
+          "argument": "idx:3",
+          "checked_pool_ranks": 50,
+          "offset": 1245,
+          "remaining": 50
+        },
+        {
+          "above": 3,
+          "argument": "idx:4",
+          "checked_pool_ranks": 49,
+          "offset": 1251,
+          "remaining": 49
+        },
+        {
+          "above": 2,
+          "argument": "idx:5",
+          "checked_pool_ranks": 48,
+          "offset": 1257,
+          "remaining": 48
+        },
+        {
+          "above": 1,
+          "argument": "idx:6",
+          "checked_pool_ranks": 47,
+          "offset": 1263,
+          "remaining": 47
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 46,
+          "offset": 1269,
+          "remaining": 46
+        },
+        {
+          "above": 0,
+          "argument": "idx:8",
+          "checked_pool_ranks": 45,
+          "offset": 1278,
+          "remaining": 45
+        }
+      ],
+      "witness_items": 49
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 2480",
+        "variable_roll_to_pick": "opcode mismatch at 2386",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 2391"
+      },
+      "cleanup_items": 102,
+      "cleanup_offset": 2480,
+      "counted_ops": 201,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 143,
+          "field": "idx:6",
+          "initial_pool_margin": 30,
+          "kind": "ROLL",
+          "offset": 2373,
+          "opcode_offset": 2376,
+          "remaining": 113
+        },
+        {
+          "above": 1,
+          "depth": 119,
+          "field": "idx:1",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 2377,
+          "opcode_offset": 2379,
+          "remaining": 113
+        },
+        {
+          "above": 2,
+          "depth": 115,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 2380,
+          "opcode_offset": 2382,
+          "remaining": 113
+        },
+        {
+          "above": 4,
+          "depth": 155,
+          "field": "tag:0",
+          "initial_pool_margin": 38,
+          "kind": "ROLL",
+          "offset": 2387,
+          "opcode_offset": 2390,
+          "remaining": 112
+        },
+        {
+          "above": 3,
+          "depth": 115,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 2394,
+          "opcode_offset": 2396,
+          "remaining": 111
+        },
+        {
+          "above": 2,
+          "depth": 117,
+          "field": "H:1",
+          "initial_pool_margin": 2,
+          "kind": "PICK",
+          "offset": 2400,
+          "opcode_offset": 2402,
+          "remaining": 110
+        },
+        {
+          "above": 1,
+          "depth": 134,
+          "field": "idx:5",
+          "initial_pool_margin": 20,
+          "kind": "ROLL",
+          "offset": 2405,
+          "opcode_offset": 2408,
+          "remaining": 110
+        },
+        {
+          "above": 2,
+          "depth": 120,
+          "field": "idx:2",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 2409,
+          "opcode_offset": 2411,
+          "remaining": 110
+        },
+        {
+          "above": 4,
+          "depth": 149,
+          "field": "tag:1",
+          "initial_pool_margin": 32,
+          "kind": "ROLL",
+          "offset": 2416,
+          "opcode_offset": 2419,
+          "remaining": 109
+        },
+        {
+          "above": 3,
+          "depth": 120,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 2423,
+          "opcode_offset": 2425,
+          "remaining": 108
+        },
+        {
+          "above": 2,
+          "depth": 127,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 2428,
+          "opcode_offset": 2430,
+          "remaining": 108
+        },
+        {
+          "above": 3,
+          "depth": 123,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 2431,
+          "opcode_offset": 2433,
+          "remaining": 108
+        },
+        {
+          "above": 5,
+          "depth": 145,
+          "field": "tag:2",
+          "initial_pool_margin": 27,
+          "kind": "ROLL",
+          "offset": 2438,
+          "opcode_offset": 2441,
+          "remaining": 107
+        },
+        {
+          "above": 4,
+          "depth": 123,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 2445,
+          "opcode_offset": 2447,
+          "remaining": 106
+        },
+        {
+          "above": 3,
+          "depth": 125,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 2451,
+          "opcode_offset": 2453,
+          "remaining": 105
+        },
+        {
+          "above": 2,
+          "depth": 127,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 2457,
+          "opcode_offset": 2459,
+          "remaining": 104
+        },
+        {
+          "above": 1,
+          "depth": 129,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 2463,
+          "opcode_offset": 2466,
+          "remaining": 103
+        },
+        {
+          "above": 0,
+          "depth": 131,
+          "field": "idx:7",
+          "initial_pool_margin": 18,
+          "kind": "ROLL",
+          "offset": 2469,
+          "opcode_offset": 2472,
+          "remaining": 103
+        },
+        {
+          "above": 1,
+          "depth": 132,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 2474,
+          "opcode_offset": 2477,
+          "remaining": 102
+        }
+      ],
+      "gate_offset": 2531,
+      "h": 8,
+      "joins": "422",
+      "n": 113,
+      "name": "published_422_n113",
+      "net_stack_effect": -43,
+      "schedule": "AllBlCllllf",
+      "script_bytes": 2686,
+      "script_sha256": "2fa32e155084d9252365ca74f88f4d3b31c344265ace4852121a6eaf10516af1",
+      "variable_selections": [
+        {
+          "above": 3,
+          "argument": "expr:0",
+          "checked_pool_ranks": 113,
+          "offset": 2386,
+          "remaining": 113
+        },
+        {
+          "above": 2,
+          "argument": "idx:0",
+          "checked_pool_ranks": 112,
+          "offset": 2393,
+          "remaining": 112
+        },
+        {
+          "above": 1,
+          "argument": "idx:1",
+          "checked_pool_ranks": 111,
+          "offset": 2399,
+          "remaining": 111
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 110,
+          "offset": 2415,
+          "remaining": 110
+        },
+        {
+          "above": 2,
+          "argument": "idx:2",
+          "checked_pool_ranks": 109,
+          "offset": 2422,
+          "remaining": 109
+        },
+        {
+          "above": 4,
+          "argument": "expr:2",
+          "checked_pool_ranks": 108,
+          "offset": 2437,
+          "remaining": 108
+        },
+        {
+          "above": 3,
+          "argument": "idx:3",
+          "checked_pool_ranks": 107,
+          "offset": 2444,
+          "remaining": 107
+        },
+        {
+          "above": 2,
+          "argument": "idx:4",
+          "checked_pool_ranks": 106,
+          "offset": 2450,
+          "remaining": 106
+        },
+        {
+          "above": 1,
+          "argument": "idx:5",
+          "checked_pool_ranks": 105,
+          "offset": 2456,
+          "remaining": 105
+        },
+        {
+          "above": 0,
+          "argument": "idx:6",
+          "checked_pool_ranks": 104,
+          "offset": 2462,
+          "remaining": 104
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 103,
+          "offset": 2473,
+          "remaining": 103
+        }
+      ],
+      "witness_items": 44
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 2480",
+        "variable_roll_to_pick": "opcode mismatch at 2383",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 2388"
+      },
+      "cleanup_items": 102,
+      "cleanup_offset": 2480,
+      "counted_ops": 201,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 143,
+          "field": "idx:6",
+          "initial_pool_margin": 30,
+          "kind": "ROLL",
+          "offset": 2373,
+          "opcode_offset": 2376,
+          "remaining": 113
+        },
+        {
+          "above": 1,
+          "depth": 114,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 2377,
+          "opcode_offset": 2379,
+          "remaining": 113
+        },
+        {
+          "above": 3,
+          "depth": 155,
+          "field": "tag:0",
+          "initial_pool_margin": 39,
+          "kind": "ROLL",
+          "offset": 2384,
+          "opcode_offset": 2387,
+          "remaining": 112
+        },
+        {
+          "above": 2,
+          "depth": 114,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 2391,
+          "opcode_offset": 2393,
+          "remaining": 111
+        },
+        {
+          "above": 1,
+          "depth": 121,
+          "field": "idx:2",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 2396,
+          "opcode_offset": 2398,
+          "remaining": 111
+        },
+        {
+          "above": 2,
+          "depth": 117,
+          "field": "idx:1",
+          "initial_pool_margin": 2,
+          "kind": "ROLL",
+          "offset": 2399,
+          "opcode_offset": 2401,
+          "remaining": 111
+        },
+        {
+          "above": 4,
+          "depth": 151,
+          "field": "tag:1",
+          "initial_pool_margin": 34,
+          "kind": "ROLL",
+          "offset": 2406,
+          "opcode_offset": 2409,
+          "remaining": 110
+        },
+        {
+          "above": 3,
+          "depth": 117,
+          "field": "H:1",
+          "initial_pool_margin": 1,
+          "kind": "PICK",
+          "offset": 2413,
+          "opcode_offset": 2415,
+          "remaining": 109
+        },
+        {
+          "above": 2,
+          "depth": 119,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 2419,
+          "opcode_offset": 2421,
+          "remaining": 108
+        },
+        {
+          "above": 1,
+          "depth": 131,
+          "field": "idx:5",
+          "initial_pool_margin": 17,
+          "kind": "ROLL",
+          "offset": 2424,
+          "opcode_offset": 2427,
+          "remaining": 108
+        },
+        {
+          "above": 2,
+          "depth": 127,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 2428,
+          "opcode_offset": 2430,
+          "remaining": 108
+        },
+        {
+          "above": 3,
+          "depth": 123,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 2431,
+          "opcode_offset": 2433,
+          "remaining": 108
+        },
+        {
+          "above": 5,
+          "depth": 145,
+          "field": "tag:2",
+          "initial_pool_margin": 27,
+          "kind": "ROLL",
+          "offset": 2438,
+          "opcode_offset": 2441,
+          "remaining": 107
+        },
+        {
+          "above": 4,
+          "depth": 123,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 2445,
+          "opcode_offset": 2447,
+          "remaining": 106
+        },
+        {
+          "above": 3,
+          "depth": 125,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 2451,
+          "opcode_offset": 2453,
+          "remaining": 105
+        },
+        {
+          "above": 2,
+          "depth": 127,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 2457,
+          "opcode_offset": 2459,
+          "remaining": 104
+        },
+        {
+          "above": 1,
+          "depth": 129,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 2463,
+          "opcode_offset": 2466,
+          "remaining": 103
+        },
+        {
+          "above": 0,
+          "depth": 131,
+          "field": "idx:7",
+          "initial_pool_margin": 18,
+          "kind": "ROLL",
+          "offset": 2469,
+          "opcode_offset": 2472,
+          "remaining": 103
+        },
+        {
+          "above": 1,
+          "depth": 132,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 2474,
+          "opcode_offset": 2477,
+          "remaining": 102
+        }
+      ],
+      "gate_offset": 2531,
+      "h": 8,
+      "joins": "224",
+      "n": 113,
+      "name": "published_224_n113",
+      "net_stack_effect": -43,
+      "schedule": "AlBllCllllf",
+      "script_bytes": 2686,
+      "script_sha256": "329b300b32c95f362edbc97bd1ea00aad135247692978079f3bd2f77c18acb82",
+      "variable_selections": [
+        {
+          "above": 2,
+          "argument": "expr:0",
+          "checked_pool_ranks": 113,
+          "offset": 2383,
+          "remaining": 113
+        },
+        {
+          "above": 1,
+          "argument": "idx:0",
+          "checked_pool_ranks": 112,
+          "offset": 2390,
+          "remaining": 112
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 111,
+          "offset": 2405,
+          "remaining": 111
+        },
+        {
+          "above": 2,
+          "argument": "idx:1",
+          "checked_pool_ranks": 110,
+          "offset": 2412,
+          "remaining": 110
+        },
+        {
+          "above": 1,
+          "argument": "idx:2",
+          "checked_pool_ranks": 109,
+          "offset": 2418,
+          "remaining": 109
+        },
+        {
+          "above": 4,
+          "argument": "expr:2",
+          "checked_pool_ranks": 108,
+          "offset": 2437,
+          "remaining": 108
+        },
+        {
+          "above": 3,
+          "argument": "idx:3",
+          "checked_pool_ranks": 107,
+          "offset": 2444,
+          "remaining": 107
+        },
+        {
+          "above": 2,
+          "argument": "idx:4",
+          "checked_pool_ranks": 106,
+          "offset": 2450,
+          "remaining": 106
+        },
+        {
+          "above": 1,
+          "argument": "idx:5",
+          "checked_pool_ranks": 105,
+          "offset": 2456,
+          "remaining": 105
+        },
+        {
+          "above": 0,
+          "argument": "idx:6",
+          "checked_pool_ranks": 104,
+          "offset": 2462,
+          "remaining": 104
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 103,
+          "offset": 2473,
+          "remaining": 103
+        }
+      ],
+      "witness_items": 44
+    },
+    {
+      "certificate_mutations_rejected": {
+        "fixed_depth": "fixed fetch target",
+        "short_cleanup": "opcode mismatch at 1831",
+        "variable_roll_to_pick": "opcode mismatch at 1734",
+        "weakened_signature_opcode": "gate suffix bytes",
+        "wrong_tag_hash": "opcode mismatch at 1739"
+      },
+      "cleanup_items": 70,
+      "cleanup_offset": 1831,
+      "counted_ops": 201,
+      "fixed_fetches": [
+        {
+          "above": 0,
+          "depth": 117,
+          "field": "idx:7",
+          "initial_pool_margin": 35,
+          "kind": "ROLL",
+          "offset": 1722,
+          "opcode_offset": 1724,
+          "remaining": 82
+        },
+        {
+          "above": 1,
+          "depth": 88,
+          "field": "idx:1",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1725,
+          "opcode_offset": 1727,
+          "remaining": 82
+        },
+        {
+          "above": 2,
+          "depth": 84,
+          "field": "idx:0",
+          "initial_pool_margin": 0,
+          "kind": "ROLL",
+          "offset": 1728,
+          "opcode_offset": 1730,
+          "remaining": 82
+        },
+        {
+          "above": 4,
+          "depth": 129,
+          "field": "tag:0",
+          "initial_pool_margin": 43,
+          "kind": "ROLL",
+          "offset": 1735,
+          "opcode_offset": 1738,
+          "remaining": 81
+        },
+        {
+          "above": 3,
+          "depth": 84,
+          "field": "H:0",
+          "initial_pool_margin": -1,
+          "kind": "PICK",
+          "offset": 1742,
+          "opcode_offset": 1744,
+          "remaining": 80
+        },
+        {
+          "above": 2,
+          "depth": 86,
+          "field": "H:1",
+          "initial_pool_margin": 2,
+          "kind": "PICK",
+          "offset": 1748,
+          "opcode_offset": 1750,
+          "remaining": 79
+        },
+        {
+          "above": 1,
+          "depth": 108,
+          "field": "idx:6",
+          "initial_pool_margin": 25,
+          "kind": "ROLL",
+          "offset": 1753,
+          "opcode_offset": 1755,
+          "remaining": 79
+        },
+        {
+          "above": 2,
+          "depth": 89,
+          "field": "idx:2",
+          "initial_pool_margin": 5,
+          "kind": "ROLL",
+          "offset": 1756,
+          "opcode_offset": 1758,
+          "remaining": 79
+        },
+        {
+          "above": 4,
+          "depth": 123,
+          "field": "tag:1",
+          "initial_pool_margin": 37,
+          "kind": "ROLL",
+          "offset": 1763,
+          "opcode_offset": 1765,
+          "remaining": 78
+        },
+        {
+          "above": 3,
+          "depth": 89,
+          "field": "H:2",
+          "initial_pool_margin": 4,
+          "kind": "PICK",
+          "offset": 1769,
+          "opcode_offset": 1771,
+          "remaining": 77
+        },
+        {
+          "above": 2,
+          "depth": 101,
+          "field": "idx:5",
+          "initial_pool_margin": 17,
+          "kind": "ROLL",
+          "offset": 1774,
+          "opcode_offset": 1776,
+          "remaining": 77
+        },
+        {
+          "above": 3,
+          "depth": 97,
+          "field": "idx:4",
+          "initial_pool_margin": 12,
+          "kind": "ROLL",
+          "offset": 1777,
+          "opcode_offset": 1779,
+          "remaining": 77
+        },
+        {
+          "above": 4,
+          "depth": 93,
+          "field": "idx:3",
+          "initial_pool_margin": 7,
+          "kind": "ROLL",
+          "offset": 1780,
+          "opcode_offset": 1782,
+          "remaining": 77
+        },
+        {
+          "above": 6,
+          "depth": 119,
+          "field": "tag:2",
+          "initial_pool_margin": 31,
+          "kind": "ROLL",
+          "offset": 1787,
+          "opcode_offset": 1789,
+          "remaining": 76
+        },
+        {
+          "above": 5,
+          "depth": 93,
+          "field": "H:3",
+          "initial_pool_margin": 6,
+          "kind": "PICK",
+          "offset": 1793,
+          "opcode_offset": 1795,
+          "remaining": 75
+        },
+        {
+          "above": 4,
+          "depth": 95,
+          "field": "H:4",
+          "initial_pool_margin": 9,
+          "kind": "PICK",
+          "offset": 1799,
+          "opcode_offset": 1801,
+          "remaining": 74
+        },
+        {
+          "above": 3,
+          "depth": 97,
+          "field": "H:5",
+          "initial_pool_margin": 12,
+          "kind": "PICK",
+          "offset": 1805,
+          "opcode_offset": 1807,
+          "remaining": 73
+        },
+        {
+          "above": 2,
+          "depth": 99,
+          "field": "H:6",
+          "initial_pool_margin": 15,
+          "kind": "PICK",
+          "offset": 1811,
+          "opcode_offset": 1813,
+          "remaining": 72
+        },
+        {
+          "above": 1,
+          "depth": 101,
+          "field": "H:7",
+          "initial_pool_margin": 18,
+          "kind": "PICK",
+          "offset": 1817,
+          "opcode_offset": 1819,
+          "remaining": 71
+        },
+        {
+          "above": 0,
+          "depth": 103,
+          "field": "idx:8",
+          "initial_pool_margin": 21,
+          "kind": "ROLL",
+          "offset": 1822,
+          "opcode_offset": 1824,
+          "remaining": 71
+        },
+        {
+          "above": 1,
+          "depth": 104,
+          "field": "H:8",
+          "initial_pool_margin": 21,
+          "kind": "PICK",
+          "offset": 1826,
+          "opcode_offset": 1828,
+          "remaining": 70
+        }
+      ],
+      "gate_offset": 1866,
+      "h": 9,
+      "joins": "424",
+      "n": 82,
+      "name": "published_424_n82",
+      "net_stack_effect": -48,
+      "schedule": "AllBlClllllf",
+      "script_bytes": 2036,
+      "script_sha256": "8c84a4254d18a48ec83959c1c8b4c82f37eee6590c4ea1979f5ef81045feddd5",
+      "variable_selections": [
+        {
+          "above": 3,
+          "argument": "expr:0",
+          "checked_pool_ranks": 82,
+          "offset": 1734,
+          "remaining": 82
+        },
+        {
+          "above": 2,
+          "argument": "idx:0",
+          "checked_pool_ranks": 81,
+          "offset": 1741,
+          "remaining": 81
+        },
+        {
+          "above": 1,
+          "argument": "idx:1",
+          "checked_pool_ranks": 80,
+          "offset": 1747,
+          "remaining": 80
+        },
+        {
+          "above": 3,
+          "argument": "expr:1",
+          "checked_pool_ranks": 79,
+          "offset": 1762,
+          "remaining": 79
+        },
+        {
+          "above": 2,
+          "argument": "idx:2",
+          "checked_pool_ranks": 78,
+          "offset": 1768,
+          "remaining": 78
+        },
+        {
+          "above": 5,
+          "argument": "expr:2",
+          "checked_pool_ranks": 77,
+          "offset": 1786,
+          "remaining": 77
+        },
+        {
+          "above": 4,
+          "argument": "idx:3",
+          "checked_pool_ranks": 76,
+          "offset": 1792,
+          "remaining": 76
+        },
+        {
+          "above": 3,
+          "argument": "idx:4",
+          "checked_pool_ranks": 75,
+          "offset": 1798,
+          "remaining": 75
+        },
+        {
+          "above": 2,
+          "argument": "idx:5",
+          "checked_pool_ranks": 74,
+          "offset": 1804,
+          "remaining": 74
+        },
+        {
+          "above": 1,
+          "argument": "idx:6",
+          "checked_pool_ranks": 73,
+          "offset": 1810,
+          "remaining": 73
+        },
+        {
+          "above": 0,
+          "argument": "idx:7",
+          "checked_pool_ranks": 72,
+          "offset": 1816,
+          "remaining": 72
+        },
+        {
+          "above": 0,
+          "argument": "idx:8",
+          "checked_pool_ranks": 71,
+          "offset": 1825,
+          "remaining": 71
+        }
+      ],
+      "witness_items": 49
+    }
+  ],
+  "newly_qualified_layouts": 0,
+  "scope": "static emitted-byte structure, fixed depths and stack effects",
+  "shared_wrapper_compiled": false,
+  "source_blobs": {
+    "qsb2/p2wsh_tags.py": "61dcf99efeb6b198fe70caf7e94ae91668f31106",
+    "qsb2/script.py": "14c16855e3444abf1e4c48e3598259b785ef5089"
+  },
+  "totals": {
+    "certificate_mutations_rejected": 35,
+    "fixed_fetches": 139,
+    "fixed_rolls": 80,
+    "in_pool_rank_shapes": 5928,
+    "layouts": 7
+  },
+  "tranche": "EspressoVM-07",
+  "upstream_revision": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

@@ -1,0 +1,220 @@
+{
+  "block_error_format": "Exact Core error prefix; per-run transaction and outpoint context omitted",
+  "cases": [
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "pick_five_byte_zero",
+      "script_hex": "796d51"
+    },
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "roll_five_byte_zero",
+      "script_hex": "7a7551"
+    },
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "add_five_byte_zero",
+      "script_hex": "93"
+    },
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "add_minimal_minus_2pow31",
+      "script_hex": "93"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "pick_canonical_zero",
+      "script_hex": "796d51"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "roll_canonical_zero",
+      "script_hex": "7a7551"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "add_canonical_zero_one",
+      "script_hex": "93"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Script number overflowed or is non-minimally encoded)"
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "pick_negative_zero",
+      "script_hex": "796d51"
+    },
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script failed an OP_CHECKSIGVERIFY operation)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Public key is neither compressed or uncompressed)"
+      },
+      "model": {
+        "accepted": false,
+        "reason": "OP_CHECKSIGVERIFY at byte 0"
+      },
+      "name": "twenty_byte_public_key",
+      "script_hex": "ad51"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "valid_compressed_public_key",
+      "script_hex": "ad51"
+    },
+    {
+      "core_block": {
+        "accepted": false,
+        "reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Stack size must be exactly one after execution)"
+      },
+      "core_mempool": {
+        "accepted": false,
+        "reject_reason": "mempool-script-verify-flag-failed (Stack size must be exactly one after execution)"
+      },
+      "model": {
+        "accepted": false,
+        "reason": "more than one item left (witness scripts end clean)"
+      },
+      "name": "cleanstack_extra_item",
+      "script_hex": "51"
+    },
+    {
+      "core_block": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "core_mempool": {
+        "accepted": true,
+        "reject_reason": null
+      },
+      "model": {
+        "accepted": true,
+        "reason": "accepted"
+      },
+      "name": "cleanstack_exact_item",
+      "script_hex": "51"
+    }
+  ],
+  "core": {
+    "archive_sha256": "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e",
+    "binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "chain": "regtest",
+    "connections": 0,
+    "network_active": false,
+    "source_commit": "9be056a8a72b624dae9623b2f7bded92c2a21c91",
+    "standard_policy_enforced": true,
+    "standardness_probe_reason": "scriptpubkey",
+    "version": 310100
+  },
+  "schema": "espressovm07-core-boundaries-v1",
+  "scope": "Finite opcode, key-length and cleanstack controls; no candidate graph execution or full Script refinement",
+  "summary": {
+    "cases": 12,
+    "core_block_accepted": 6,
+    "core_mempool_accepted": 5,
+    "model_accepted": 10,
+    "model_core_consensus_disagreements": 4,
+    "policy_consensus_disagreements": 1,
+    "unexpected_outcomes": 0
+  },
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

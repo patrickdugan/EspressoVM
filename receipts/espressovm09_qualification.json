@@ -1,0 +1,2628 @@
+{
+  "cases": [
+    {
+      "candidate_id": "reserve_reduced_422_n74",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 1,
+          "classical_per_query_bound": {
+            "alpha_per_query": 8.2718071568485e-25,
+            "arrangement_cap": 1,
+            "classical_2pow40_queries_prob": 9.094948151675661e-13,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.9353,
+            "exceptional_term": 1.031318224520326e-31,
+            "ordinary_bits": 80.0,
+            "ordinary_term": 8.271806125530277e-25,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 80.0
+          },
+          "h": 8,
+          "joins": "422",
+          "n": 74,
+          "profile": "reserve_reduced_422_n74_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 39.6515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7025630954140545,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.043910193472526365,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0012197275981531317,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 863554359255.9835,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 39.6515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AllBlCllllf",
+          "signer_work": {
+            "expected_trials": 12717979792.331856,
+            "extrapolated_rtx5090_seconds": 2.3552,
+            "extrapolated_x86_4core_seconds": 302.0898,
+            "falling_factorial_nh": 607681858331520,
+            "kept_rate": 0.1614,
+            "log2_expected_trials": 33.5662,
+            "log2_falling_factorial": 49.1103,
+            "log2_prod_p_exact": -80.0452
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 5.0855,
+            "published_kept_rate": 0.3274,
+            "published_n": 113,
+            "signer_work_penalty_bits": 6.1059,
+            "signer_work_penalty_factor": 68.875
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 1.3877789224807032e-17,
+            "arrangement_cap": 1,
+            "classical_2pow40_queries_prob": 1.5258790620499813e-05,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.2234,
+            "exceptional_term": 1.4169925746046659e-24,
+            "ordinary_bits": 56.0,
+            "ordinary_term": 1.3877787807814457e-17,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 56.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 27.6515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 210828703.36981642,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 27.6515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_422_n74",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlCllllf, 422, n=74). Moreover, classical per-query bits (80.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~68.875x (+6.1059 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "A",
+              "B"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": false,
+            "symbolic_prefix_controls_passed": 8
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 1,
+              "histogram": {
+                "0": 11221,
+                "1": 3228,
+                "2+": 5551
+              },
+              "joins": "422",
+              "kept_count": 3228,
+              "kept_rate": 0.1614,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 74,
+              "runs": 20000,
+              "schedule": "AllBlCllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.15637,
+                0.16656
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 5.0855,
+              "published_kept_rate": 0.3274,
+              "published_n": 113,
+              "signer_work_penalty_bits": 6.1059,
+              "signer_work_penalty_factor": 68.875
+            },
+            "target_classical_per_query_bits": 80.0,
+            "target_idealized_grover_query_bits": 39.6515,
+            "test_T59_classical_per_query_bits": 56.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlCllllf, 422, n=74). Moreover, classical per-query bits (80.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7025630954140545,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.043910193472526365,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0012197275981531317,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": false
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 2.3552,
+            "extrapolated_x86_4core_seconds": 302.0898,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 68.875,
+            "target_log2_expected_trials": 33.5662
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~68.875x (+6.1059 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 27,
+            "estimated_vsize_by_branch": {
+              "A": 1457,
+              "B": 1457
+            },
+            "op_headroom": 6,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "A": 47,
+              "B": 47
+            },
+            "wrapped_bytes": 3573,
+            "wrapped_ops": 195
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 1,
+        "g": 3,
+        "h": 8,
+        "joins": "422",
+        "n": 74,
+        "schedule": "AllBlCllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "A",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "B",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "669d301de9e12ff30f9e05f62dec9b7c7260a7416d4c8a629afb2d2d4d5ff4fc",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "reserve"
+    },
+    {
+      "candidate_id": "reserve_reduced_224_n74",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 2,
+          "classical_per_query_bound": {
+            "alpha_per_query": 1.6543613282378777e-24,
+            "arrangement_cap": 2,
+            "classical_2pow40_queries_prob": 1.8189895169404944e-12,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.9353,
+            "exceptional_term": 1.031318224520326e-31,
+            "ordinary_bits": 79.0,
+            "ordinary_term": 1.6543612251060553e-24,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 79.0
+          },
+          "h": 8,
+          "joins": "224",
+          "n": 74,
+          "profile": "reserve_reduced_224_n74_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 39.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.08782038147038657,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0024394550442322035,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 610625162386.0992,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 39.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AlBllCllllf",
+          "signer_work": {
+            "expected_trials": 7021316704.232466,
+            "extrapolated_rtx5090_seconds": 1.3002,
+            "extrapolated_x86_4core_seconds": 166.7771,
+            "falling_factorial_nh": 607681858331520,
+            "kept_rate": 0.29235,
+            "log2_expected_trials": 32.7091,
+            "log2_falling_factorial": 49.1103,
+            "log2_prod_p_exact": -80.0452
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 5.0855,
+            "published_kept_rate": 0.453017,
+            "published_n": 113,
+            "signer_work_penalty_bits": 5.7173,
+            "signer_work_penalty_factor": 52.611
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 2.7755577032621485e-17,
+            "arrangement_cap": 2,
+            "classical_2pow40_queries_prob": 3.051757968299981e-05,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.2234,
+            "exceptional_term": 1.4169925746046659e-24,
+            "ordinary_bits": 55.0,
+            "ordinary_term": 2.7755575615628914e-17,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 55.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 27.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 149078409.6269796,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 27.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_224_n74",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AlBllCllllf, 224, n=74). Moreover, classical per-query bits (79.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~52.611x (+5.7173 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "A",
+              "B"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": false,
+            "symbolic_prefix_controls_passed": 8
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 2,
+              "histogram": {
+                "0": 10925,
+                "1": 3320,
+                "2": 2527,
+                "3+": 3228
+              },
+              "joins": "224",
+              "kept_count": 5847,
+              "kept_rate": 0.29235,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 74,
+              "runs": 20000,
+              "schedule": "AlBllCllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.28609,
+                0.29869
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 5.0855,
+              "published_kept_rate": 0.453017,
+              "published_n": 113,
+              "signer_work_penalty_bits": 5.7173,
+              "signer_work_penalty_factor": 52.611
+            },
+            "target_classical_per_query_bits": 79.0,
+            "target_idealized_grover_query_bits": 39.1515,
+            "test_T59_classical_per_query_bits": 55.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AlBllCllllf, 224, n=74). Moreover, classical per-query bits (79.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.08782038147038657,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0024394550442322035,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": false
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 1.3002,
+            "extrapolated_x86_4core_seconds": 166.7771,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 52.611,
+            "target_log2_expected_trials": 32.7091
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~52.611x (+5.7173 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 27,
+            "estimated_vsize_by_branch": {
+              "A": 1457,
+              "B": 1457
+            },
+            "op_headroom": 6,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "A": 47,
+              "B": 47
+            },
+            "wrapped_bytes": 3573,
+            "wrapped_ops": 195
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 2,
+        "g": 3,
+        "h": 8,
+        "joins": "224",
+        "n": 74,
+        "schedule": "AlBllCllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "A",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "B",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "00f811a005d25b4ca7b43037b3d7d25e4c858c0e97783f110c214de0dc23898e",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "reserve"
+    },
+    {
+      "candidate_id": "reserve_reduced_424_n56",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 4,
+          "classical_per_query_bound": {
+            "alpha_per_query": 2.584951095011363e-26,
+            "arrangement_cap": 4,
+            "classical_2pow40_queries_prob": 2.8421837861972973e-14,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.7556,
+            "exceptional_term": 1.168078315158437e-31,
+            "ordinary_bits": 85.0,
+            "ordinary_term": 2.5849394142282115e-26,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 85.0
+          },
+          "h": 9,
+          "joins": "424",
+          "n": 56,
+          "profile": "reserve_reduced_424_n56_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 42.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7903869553229563,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.02195519320468601,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0013721995755787504,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 3.8116654930127314e-05,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 4884990414256.659,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 42.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AllBlClllllf",
+          "signer_work": {
+            "expected_trials": 1476078327106.4314,
+            "extrapolated_rtx5090_seconds": 273.3478,
+            "extrapolated_x86_4core_seconds": 35061.2429,
+            "falling_factorial_nh": 2749167412992000,
+            "kept_rate": 0.0395,
+            "log2_expected_trials": 40.4249,
+            "log2_falling_factorial": 51.2879,
+            "log2_prod_p_exact": -87.0508
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 5.2736,
+            "published_kept_rate": 0.187625,
+            "published_n": 82,
+            "signer_work_penalty_bits": 7.5215,
+            "signer_work_penalty_factor": 183.737
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 4.336824762730985e-19,
+            "arrangement_cap": 4,
+            "classical_2pow40_queries_prob": 4.768389254249611e-07,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.0417,
+            "exceptional_term": 1.6072788967928404e-24,
+            "ordinary_bits": 61.0,
+            "ordinary_term": 4.336808689942018e-19,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 61.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 30.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 1192625097.447708,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 30.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_424_n56",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlClllllf, 424, n=56). Moreover, classical per-query bits (85.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=82->56 multiplies expected signing trials by ~183.737x (+7.5215 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "A",
+              "B"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": false,
+            "symbolic_prefix_controls_passed": 8
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 4,
+              "histogram": {
+                "0": 7198,
+                "1": 38,
+                "2": 74,
+                "3": 129,
+                "4": 154,
+                "5+": 2407
+              },
+              "joins": "424",
+              "kept_count": 395,
+              "kept_rate": 0.0395,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 56,
+              "runs": 10000,
+              "schedule": "AllBlClllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.03586,
+                0.0435
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 5.2736,
+              "published_kept_rate": 0.187625,
+              "published_n": 82,
+              "signer_work_penalty_bits": 7.5215,
+              "signer_work_penalty_factor": 183.737
+            },
+            "target_classical_per_query_bits": 85.0,
+            "target_idealized_grover_query_bits": 42.1515,
+            "test_T59_classical_per_query_bits": 61.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlClllllf, 424, n=56). Moreover, classical per-query bits (85.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7903869553229563,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.02195519320468601,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0013721995755787504,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 3.8116654930127314e-05,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": false
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 273.3478,
+            "extrapolated_x86_4core_seconds": 35061.2429,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 183.737,
+            "target_log2_expected_trials": 40.4249
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=82->56 multiplies expected signing trials by ~183.737x (+7.5215 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 769,
+            "estimated_vsize_by_branch": {
+              "A": 1322,
+              "B": 1322
+            },
+            "op_headroom": 0,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "A": 52,
+              "B": 52
+            },
+            "wrapped_bytes": 2831,
+            "wrapped_ops": 201
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 4,
+        "g": 3,
+        "h": 9,
+        "joins": "424",
+        "n": 56,
+        "schedule": "AllBlClllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "A",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "B",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "dbc905f9c69871e3711350aaa829fcbc0e038be743fde5ae4464b137f0247cca",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "reserve"
+    },
+    {
+      "candidate_id": "assertion_reduced_422_n74",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 1,
+          "classical_per_query_bound": {
+            "alpha_per_query": 8.2718071568485e-25,
+            "arrangement_cap": 1,
+            "classical_2pow40_queries_prob": 9.094948151675661e-13,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.9353,
+            "exceptional_term": 1.031318224520326e-31,
+            "ordinary_bits": 80.0,
+            "ordinary_term": 8.271806125530277e-25,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 80.0
+          },
+          "h": 8,
+          "joins": "422",
+          "n": 74,
+          "profile": "assertion_reduced_422_n74_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 39.6515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7025630954140545,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.043910193472526365,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0012197275981531317,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 863554359255.9835,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 39.6515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AllBlCllllf",
+          "signer_work": {
+            "expected_trials": 12717979792.331856,
+            "extrapolated_rtx5090_seconds": 2.3552,
+            "extrapolated_x86_4core_seconds": 302.0898,
+            "falling_factorial_nh": 607681858331520,
+            "kept_rate": 0.1614,
+            "log2_expected_trials": 33.5662,
+            "log2_falling_factorial": 49.1103,
+            "log2_prod_p_exact": -80.0452
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 5.0855,
+            "published_kept_rate": 0.3274,
+            "published_n": 113,
+            "signer_work_penalty_bits": 6.1059,
+            "signer_work_penalty_factor": 68.875
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 1.3877789224807032e-17,
+            "arrangement_cap": 1,
+            "classical_2pow40_queries_prob": 1.5258790620499813e-05,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.2234,
+            "exceptional_term": 1.4169925746046659e-24,
+            "ordinary_bits": 56.0,
+            "ordinary_term": 1.3877787807814457e-17,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 56.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 27.6515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 210828703.36981642,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 27.6515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_422_n74",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlCllllf, 422, n=74). Moreover, classical per-query bits (80.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~68.875x (+6.1059 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "recovery",
+              "release"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": true,
+            "symbolic_prefix_controls_passed": 10
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 1,
+              "histogram": {
+                "0": 11221,
+                "1": 3228,
+                "2+": 5551
+              },
+              "joins": "422",
+              "kept_count": 3228,
+              "kept_rate": 0.1614,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 74,
+              "runs": 20000,
+              "schedule": "AllBlCllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.15637,
+                0.16656
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 5.0855,
+              "published_kept_rate": 0.3274,
+              "published_n": 113,
+              "signer_work_penalty_bits": 6.1059,
+              "signer_work_penalty_factor": 68.875
+            },
+            "target_classical_per_query_bits": 80.0,
+            "target_idealized_grover_query_bits": 39.6515,
+            "test_T59_classical_per_query_bits": 56.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlCllllf, 422, n=74). Moreover, classical per-query bits (80.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7025630954140545,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.043910193472526365,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0012197275981531317,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": true
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 2.3552,
+            "extrapolated_x86_4core_seconds": 302.0898,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 68.875,
+            "target_log2_expected_trials": 33.5662
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~68.875x (+6.1059 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 22,
+            "estimated_vsize_by_branch": {
+              "recovery": 1458,
+              "release": 1441
+            },
+            "op_headroom": 2,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "recovery": 48,
+              "release": 45
+            },
+            "wrapped_bytes": 3578,
+            "wrapped_ops": 199
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 1,
+        "g": 3,
+        "h": 8,
+        "joins": "422",
+        "n": 74,
+        "schedule": "AllBlCllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "recovery",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "release",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "3ecb653b62fcd793f5da6ea34502d786062609ffae776c3eac07b162190667ff",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "assertion"
+    },
+    {
+      "candidate_id": "assertion_reduced_224_n74",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 2,
+          "classical_per_query_bound": {
+            "alpha_per_query": 1.6543613282378777e-24,
+            "arrangement_cap": 2,
+            "classical_2pow40_queries_prob": 1.8189895169404944e-12,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.9353,
+            "exceptional_term": 1.031318224520326e-31,
+            "ordinary_bits": 79.0,
+            "ordinary_term": 1.6543612251060553e-24,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 79.0
+          },
+          "h": 8,
+          "joins": "224",
+          "n": 74,
+          "profile": "assertion_reduced_224_n74_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 39.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.08782038147038657,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0024394550442322035,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 610625162386.0992,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 39.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AlBllCllllf",
+          "signer_work": {
+            "expected_trials": 7021316704.232466,
+            "extrapolated_rtx5090_seconds": 1.3002,
+            "extrapolated_x86_4core_seconds": 166.7771,
+            "falling_factorial_nh": 607681858331520,
+            "kept_rate": 0.29235,
+            "log2_expected_trials": 32.7091,
+            "log2_falling_factorial": 49.1103,
+            "log2_prod_p_exact": -80.0452
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 5.0855,
+            "published_kept_rate": 0.453017,
+            "published_n": 113,
+            "signer_work_penalty_bits": 5.7173,
+            "signer_work_penalty_factor": 52.611
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 2.7755577032621485e-17,
+            "arrangement_cap": 2,
+            "classical_2pow40_queries_prob": 3.051757968299981e-05,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.2234,
+            "exceptional_term": 1.4169925746046659e-24,
+            "ordinary_bits": 55.0,
+            "ordinary_term": 2.7755575615628914e-17,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 55.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 27.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 149078409.6269796,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 27.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_224_n74",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AlBllCllllf, 224, n=74). Moreover, classical per-query bits (79.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~52.611x (+5.7173 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "recovery",
+              "release"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": true,
+            "symbolic_prefix_controls_passed": 10
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 2,
+              "histogram": {
+                "0": 10925,
+                "1": 3320,
+                "2": 2527,
+                "3+": 3228
+              },
+              "joins": "224",
+              "kept_count": 5847,
+              "kept_rate": 0.29235,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 74,
+              "runs": 20000,
+              "schedule": "AlBllCllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.28609,
+                0.29869
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 5.0855,
+              "published_kept_rate": 0.453017,
+              "published_n": 113,
+              "signer_work_penalty_bits": 5.7173,
+              "signer_work_penalty_factor": 52.611
+            },
+            "target_classical_per_query_bits": 79.0,
+            "target_idealized_grover_query_bits": 39.1515,
+            "test_T59_classical_per_query_bits": 55.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AlBllCllllf, 224, n=74). Moreover, classical per-query bits (79.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.08782038147038657,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0024394550442322035,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": true
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 1.3002,
+            "extrapolated_x86_4core_seconds": 166.7771,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 52.611,
+            "target_log2_expected_trials": 32.7091
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=113->74 multiplies expected signing trials by ~52.611x (+5.7173 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 22,
+            "estimated_vsize_by_branch": {
+              "recovery": 1458,
+              "release": 1441
+            },
+            "op_headroom": 2,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "recovery": 48,
+              "release": 45
+            },
+            "wrapped_bytes": 3578,
+            "wrapped_ops": 199
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 2,
+        "g": 3,
+        "h": 8,
+        "joins": "224",
+        "n": 74,
+        "schedule": "AlBllCllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "recovery",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "release",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "195a9a2da6733ab2c658dc49558b236e327b093eaac7431c2ef4b3b2c0fb0d5f",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "assertion"
+    },
+    {
+      "candidate_id": "assertion_reduced_424_n48",
+      "classical_vs_quantum_bounds": {
+        "target_profile_T56": {
+          "cap": 4,
+          "classical_per_query_bound": {
+            "alpha_per_query": 2.584951095011363e-26,
+            "arrangement_cap": 4,
+            "classical_2pow40_queries_prob": 2.8421837861972973e-14,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 102.7556,
+            "exceptional_term": 1.168078315158437e-31,
+            "ordinary_bits": 85.0,
+            "ordinary_term": 2.5849394142282115e-26,
+            "t_lengths": [
+              56,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 85.0
+          },
+          "h": 9,
+          "joins": "424",
+          "n": 48,
+          "profile": "assertion_reduced_424_n48_target_T56",
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 42.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7903869553229563,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.02195519320468601,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0013721995755787504,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 3.8116654930127314e-05,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 4884990414256.659,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 42.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          },
+          "schedule": "AllBlClllllf",
+          "signer_work": {
+            "expected_trials": 18418231948602.836,
+            "extrapolated_rtx5090_seconds": 3410.7837,
+            "extrapolated_x86_4core_seconds": 437487.6947,
+            "falling_factorial_nh": 608588457523200,
+            "kept_rate": 0.0143,
+            "log2_expected_trials": 44.0662,
+            "log2_falling_factorial": 49.1125,
+            "log2_prod_p_exact": -87.0508
+          },
+          "vs_published_standalone": {
+            "falling_factorial_loss_bits": 7.449,
+            "published_kept_rate": 0.187625,
+            "published_n": 82,
+            "signer_work_penalty_bits": 11.1628,
+            "signer_work_penalty_factor": 2292.649
+          }
+        },
+        "test_profile_T59": {
+          "classical_per_query_bound": {
+            "alpha_per_query": 4.336824762730985e-19,
+            "arrangement_cap": 4,
+            "classical_2pow40_queries_prob": 4.768389254249611e-07,
+            "conditional_premises": [
+              "random-oracle independence across distinct BIP-143 sighash digests",
+              "HASH160 preimage and second-preimage resistance on 20-byte commitments",
+              "strictly one disclosed spend on a fresh commitment pool",
+              "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+              "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
+            ],
+            "exceptional_bits": 79.0417,
+            "exceptional_term": 1.6072788967928404e-24,
+            "ordinary_bits": 61.0,
+            "ordinary_term": 4.336808689942018e-19,
+            "t_lengths": [
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59
+            ],
+            "total_classical_bits_per_query": 61.0
+          },
+          "quantum_security_envelope": {
+            "effective_single_spend_quantum_ceiling_bits": 30.1515,
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "grover_expected_iterations": 1192625097.447708,
+            "hash160_collision_bht_ceiling_bits": 53.33,
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "idealized_grover_query_bits": 30.1515,
+            "meets_nist_level1_128bit_pq": false,
+            "scope_warning": "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+          }
+        }
+      },
+      "layout": "reduced_424_n48",
+      "legitimate_completion_verdict": "UNMEASURED",
+      "mathematical_obstacles": [
+        {
+          "obligation": "complete_route_coverage",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "exact_transaction_binding",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "script_semantics",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "cryptographic_assumptions",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlClllllf, 424, n=48). Moreover, classical per-query bits (85.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "disclosure_lifetime",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        {
+          "obligation": "legitimate_completion",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=82->48 multiplies expected signing trials by ~2292.649x (+11.1628 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        }
+      ],
+      "native_pq_certificate": false,
+      "obligations": {
+        "complete_route_coverage": {
+          "details": {
+            "audited_branches": [
+              "recovery",
+              "release"
+            ],
+            "branch_projections_verified": 2,
+            "shares_pool_across_recovery_subcases": true,
+            "symbolic_prefix_controls_passed": 10
+          },
+          "evidence_layer": "symbolic_prefix_only",
+          "obstacle": "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, fallback paths, and arbitrary witness bytes) is not formally established.",
+          "status": "unknown"
+        },
+        "cryptographic_assumptions": {
+          "details": {
+            "hash160_preimage_quantum_ceiling_bits": 80.0,
+            "kept_rate_simulation": {
+              "cap": 4,
+              "histogram": {
+                "0": 7511,
+                "1": 11,
+                "2": 35,
+                "3": 41,
+                "4": 56,
+                "5+": 2346
+              },
+              "joins": "424",
+              "kept_count": 143,
+              "kept_rate": 0.0143,
+              "method": "simulated_10k_20k_rust_cross_checked_not_proved",
+              "n": 48,
+              "runs": 10000,
+              "schedule": "AllBlClllllf",
+              "seed": 20261209,
+              "wilson_95_ci": [
+                0.01215,
+                0.01682
+              ]
+            },
+            "meets_nist_level1_128bit_pq": false,
+            "signer_work_penalty_vs_published": {
+              "falling_factorial_loss_bits": 7.449,
+              "published_kept_rate": 0.187625,
+              "published_n": 82,
+              "signer_work_penalty_bits": 11.1628,
+              "signer_work_penalty_factor": 2292.649
+            },
+            "target_classical_per_query_bits": 85.0,
+            "target_idealized_grover_query_bits": 42.1515,
+            "test_T59_classical_per_query_bits": 61.0,
+            "upstream_lean_arrangement_proof_exists": false
+          },
+          "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+          "obstacle": "Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); no machine-checked arrangement bound exists for (AllBlClllllf, 424, n=48). Moreover, classical per-query bits (85.0) do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 caps preimage resistance at <= 80 quantum bits.",
+          "status": "unknown"
+        },
+        "disclosure_lifetime": {
+          "details": {
+            "exposure_window_stress": {
+              "dispute_144_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.7903869553229563,
+                "sequential_oracle_depth": 86400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 86400.0
+              },
+              "dispute_24_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.02195519320468601,
+                "sequential_oracle_depth": 14400000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 14400.0
+              },
+              "dispute_6_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 0.0013721995755787504,
+                "sequential_oracle_depth": 3600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 3600.0
+              },
+              "lockup_1008_blocks": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 1.0,
+                "sequential_oracle_depth": 604800000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 604800.0
+              },
+              "mempool_1_block": {
+                "parallel_processors": 1024.0,
+                "qrom_success_upper_bound": 3.8116654930127314e-05,
+                "sequential_oracle_depth": 600000000.0,
+                "status": "SEVERE_EXPOSURE",
+                "window_seconds": 600.0
+              }
+            },
+            "global_linearizable_egress_authority": false,
+            "one_time_reservation_lean_proved": true,
+            "shares_pool_across_recovery_subcases": true
+          },
+          "evidence_layer": "finite_model_and_local_sqlite",
+          "obstacle": "Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound.",
+          "status": "unknown"
+        },
+        "exact_transaction_binding": {
+          "details": {
+            "altstack_park_restore_checked_in_lean": true,
+            "codeseparator_context_changes_sighash": true,
+            "presigned_graph_reusable": false
+          },
+          "evidence_layer": "conditional_symbolic_and_lean_interface",
+          "obstacle": "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy.",
+          "status": "unknown"
+        },
+        "legitimate_completion": {
+          "details": {
+            "censored_timeout_controls_executed": 0,
+            "extrapolated_rtx5090_seconds": 3410.7837,
+            "extrapolated_x86_4core_seconds": 437487.6947,
+            "native_candidate_executions": 0,
+            "signer_work_penalty_factor_vs_published": 2292.649,
+            "target_log2_expected_trials": 44.0662
+          },
+          "evidence_layer": "extrapolated_signer_work_only",
+          "obstacle": "Zero native candidate executions have been run for this reduced dual-pool wrapper. Shrinking pool n=82->48 multiplies expected signing trials by ~2292.649x (+11.1628 bits), creating an unmeasured liveness and fee/deadline censorship risk.",
+          "status": "unmeasured"
+        },
+        "resource_constraints": {
+          "details": {
+            "byte_headroom": 1104,
+            "estimated_vsize_by_branch": {
+              "recovery": 1239,
+              "release": 1222
+            },
+            "op_headroom": 0,
+            "standard_p2wsh_feasible": true,
+            "witness_items_by_branch": {
+              "recovery": 53,
+              "release": 50
+            },
+            "wrapped_bytes": 2496,
+            "wrapped_ops": 201
+          },
+          "evidence_layer": "static_structure",
+          "obstacle": null,
+          "status": "checked"
+        },
+        "script_semantics": {
+          "details": {
+            "core31_boundary_probes_passed": 12,
+            "full_interpreter_refinement": false,
+            "python_model_core_consensus_disagreements_found": 4,
+            "standalone_provenance_certified": true
+          },
+          "evidence_layer": "partial_static_and_lean_lemmas",
+          "obstacle": "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement.",
+          "status": "unknown"
+        }
+      },
+      "parameters": {
+        "arrangement_cap": 4,
+        "g": 3,
+        "h": 9,
+        "joins": "424",
+        "n": 48,
+        "schedule": "AllBlClllllf"
+      },
+      "pq_race_manifest": {
+        "coverage": "unknown",
+        "policy": "checked",
+        "routes": [
+          {
+            "branch": "recovery",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          },
+          {
+            "branch": "release",
+            "guards": [
+              {
+                "evidence": {
+                  "consensus_support": "checked",
+                  "disclosure_lifetime": "unknown",
+                  "one_time_history": "unknown",
+                  "security_bound": "unknown",
+                  "transaction_binding": "unknown"
+                },
+                "family": "pqsb"
+              },
+              {
+                "evidence": {},
+                "family": "ecc"
+              }
+            ]
+          }
+        ]
+      },
+      "qualification_verdict": "UNVERIFIED",
+      "scope_bound_certificate": {
+        "certificate_digest": "719983ce80b87c0586942297ed61eccf60caccf1acc1ed3b4b20ac044d254b66",
+        "crypto_qualification_gate_passed": false,
+        "crypto_qualification_rejections": [
+          "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
+          "undischarged_cryptographic_obligations"
+        ],
+        "current_scope": "static_structure"
+      },
+      "wrapper": "assertion"
+    }
+  ],
+  "schema": "espressovm09-qualification-v1",
+  "scope_note": "Explicit EspressoVM-09 assurance cases for all six reduced dual-pool wrappers. Classical per-query bounds and analytical quantum envelopes are reported strictly separately. All six candidates retain UNVERIFIED status until every documented mathematical obstacle is discharged.",
+  "source_lineage": "jurassic-bitcoin@c6cdc2d0c8ae67547c4bc0e99cd1a7ca900b27ea (EspressoVM-03 through EspressoVM-08)",
+  "summary": {
+    "blocked_count": 0,
+    "candidates_evaluated": 6,
+    "conditional_pass_count": 0,
+    "cryptographic_qualifications": 0,
+    "native_candidate_executions": 0,
+    "unverified_count": 6,
+    "verified_count": 0
+  },
+  "tranche": "EspressoVM-09",
+  "upstream_pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

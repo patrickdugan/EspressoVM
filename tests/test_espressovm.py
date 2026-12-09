@@ -1,0 +1,320 @@
+"""Unit tests for EspressoVM settlement policy, disclosure, accounting, authorization, semantics, qualification, BitVM3+WHIR, and bundle."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from espressovm import MANIFESTS_DIR
+from espressovm.accounting import (
+    MAX_P2WSH_SCRIPT_BYTES,
+    MAX_SCRIPT_OPS_CONSENSUS,
+    fits_standard_p2wsh,
+    full_accounting_report,
+    script_number_size,
+    wrapped_budget,
+)
+from espressovm.authorization import (
+    compute_classical_bound,
+    compute_quantum_estimate,
+    estimate_signer_trials,
+    falling_factorial,
+)
+from espressovm.bundle import build_evidence_bundle, verify_evidence_bundle
+from espressovm.cli import main as cli_main
+from espressovm.disclosure import DomainState, DurableSQLiteLedger, run_finite_disclosure_model
+from espressovm.policy import (
+    CustodyDomain,
+    SettlementPolicy,
+    TransactionCommitment,
+    evaluate_terminal_settlement,
+    synthetic_holding_policy_matrix,
+    validate_distinct_domains,
+)
+from espressovm.proof_system import (
+    Groth16BitVM2Comparator,
+    WHIRGarbledBitVM3Verifier,
+    build_bitvm3_whir_resource_study,
+    build_synthetic_whir_fixture,
+)
+from espressovm.qualification import generate_espressovm09_report
+from espressovm.semantics import (
+    CertificateTarget,
+    EvidenceScope,
+    RefinementCertificate,
+    audit_numeric_encodings,
+    decode_script_num,
+    encode_script_num,
+    verify_certificate_binding,
+)
+
+
+class PolicyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.policy = SettlementPolicy(
+            policy_id="test-pol-1",
+            funded_outpoint=("aa" * 32, 0),
+            funded_amount_sats=300_000,
+            funded_script_pubkey_hex="0020" + "11" * 32,
+            honest_beneficiary_spk_hex="0014" + "22" * 20,
+            recovery_beneficiary_spk_hex="0014" + "33" * 20,
+            expected_honest_payout_sats=270_000,
+            expected_recovery_payout_sats=270_000,
+            max_fee_sats=40_000,
+            dispute_window_blocks=6,
+        )
+
+    def test_holding_matrix_32_valuations(self) -> None:
+        r = synthetic_holding_policy_matrix()
+        self.assertEqual(r["valuations"], 32)
+        self.assertEqual(r["accepted"], 1)
+        self.assertEqual(r["rejected"], 31)
+
+    def test_distinct_domains_reject_overlap(self) -> None:
+        d1 = CustodyDomain("A", ("11" * 32, 0), 100_000, b"scriptA", (b"\x01" * 20,))
+        d2 = CustodyDomain("B", ("22" * 32, 0), 100_000, b"scriptB", (b"\x02" * 20,))
+        validate_distinct_domains((d1, d2), (b"\x03" * 20,), expected_count=2)
+        with self.assertRaises(ValueError):
+            validate_distinct_domains((d1, CustodyDomain("B", ("22" * 32, 0), 100_000, b"scriptB", (b"\x01" * 20,))))
+
+    def test_custody_safety_and_completion_separated(self) -> None:
+        tx = TransactionCommitment(
+            stage="terminal",
+            branch="release",
+            inputs=(self.policy.funded_outpoint,),
+            outputs=((270_000, self.policy.honest_beneficiary_spk_hex),),
+            csv_delay_blocks=6,
+            committed_script_sha256="11" * 32,
+            policy_digest=self.policy.digest(),
+            tx_bytes_sha256="44" * 32,
+        )
+        ok = evaluate_terminal_settlement(self.policy, tx, is_honest_claim=True, confirmed=True)
+        self.assertTrue(ok.policy_conformed)
+        self.assertTrue(ok.legitimate_completion)
+        self.assertEqual(ok.diverted_principal_sats, 0)
+
+        censored = evaluate_terminal_settlement(self.policy, tx, is_honest_claim=True, confirmed=False, censored=True)
+        self.assertTrue(censored.policy_conformed)
+        self.assertFalse(censored.unauthorized_release)
+        self.assertFalse(censored.legitimate_completion)
+
+        short_csv = TransactionCommitment(
+            stage="terminal",
+            branch="release",
+            inputs=(self.policy.funded_outpoint,),
+            outputs=((270_000, self.policy.honest_beneficiary_spk_hex),),
+            csv_delay_blocks=2,
+            committed_script_sha256="11" * 32,
+            policy_digest=self.policy.digest(),
+            tx_bytes_sha256="55" * 32,
+        )
+        bad_csv = evaluate_terminal_settlement(self.policy, short_csv, is_honest_claim=True, confirmed=True)
+        self.assertFalse(bad_csv.policy_conformed)
+        self.assertTrue(bad_csv.unauthorized_release)
+        self.assertEqual(bad_csv.rejection_reason, "csv_window_shortened")
+
+        diverted = TransactionCommitment(
+            stage="terminal",
+            branch="recovery",
+            inputs=(self.policy.funded_outpoint,),
+            outputs=((270_000, "0014" + "99" * 20),),
+            csv_delay_blocks=0,
+            committed_script_sha256="11" * 32,
+            policy_digest=self.policy.digest(),
+            tx_bytes_sha256="66" * 32,
+        )
+        div = evaluate_terminal_settlement(self.policy, diverted, is_honest_claim=False, confirmed=True)
+        self.assertFalse(div.policy_conformed)
+        self.assertTrue(div.unauthorized_release)
+        self.assertEqual(div.diverted_principal_sats, 270_000)
+
+
+class DisclosureTests(unittest.TestCase):
+    def test_durable_sqlite_stickiness_reorg_and_quarantine(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "ledger.sqlite3"
+            led = DurableSQLiteLedger(db)
+            led.register_domain("dom-A", "aa" * 32, "pp" * 32)
+            led.register_domain("dom-B", "bb" * 32, "pp" * 32)
+            rec = led.reserve("dom-A", "fp-1")
+            self.assertEqual(rec.state, DomainState.RESERVED)
+            self.assertEqual(rec.reserved_fingerprint, "fp-1")
+            # Idempotent replay permitted
+            self.assertEqual(led.reserve("dom-A", "fp-1").reserved_fingerprint, "fp-1")
+            # Conflicting reservation denied
+            with self.assertRaises(PermissionError):
+                led.reserve("dom-A", "fp-2")
+            # Confirm, reorg, restart persistence
+            led.confirm_exact_bytes("dom-A", b"raw-tx-1", "fp-1")
+            led.handle_reorg("dom-A")
+            led.close()
+
+            led2 = DurableSQLiteLedger(db)
+            try:
+                rec2 = led2.get_record("dom-A")
+                self.assertEqual(rec2.state, DomainState.RESERVED)
+                self.assertEqual(rec2.reserved_fingerprint, "fp-1")
+                # Unmediated conflicting observation quarantines dom-A without affecting dom-B
+                q = led2.observe_unmediated("dom-A", "fp-evil")
+                self.assertEqual(q.state, DomainState.QUARANTINED)
+                self.assertEqual(led2.get_record("dom-B").state, DomainState.UNRESERVED)
+                with self.assertRaises(PermissionError):
+                    led2.reserve("dom-A", "fp-1")
+            finally:
+                led2.close()
+
+    def test_finite_disclosure_model(self) -> None:
+        r = run_finite_disclosure_model()
+        self.assertEqual(r["invariant_violations"], 0)
+        self.assertTrue(r["negative_control_split_brain_permits_conflict"])
+        self.assertGreater(r["reachable_states"], 50)
+
+
+class AccountingTests(unittest.TestCase):
+    def test_number_boundaries(self) -> None:
+        self.assertEqual(
+            [script_number_size(x) for x in (0, 1, 16, 17, 127, 128, 255, 256, 32767, 32768)],
+            [1, 1, 1, 2, 2, 3, 3, 3, 3, 4],
+        )
+
+    def test_full_accounting_reproduces_espressovm01_and_03(self) -> None:
+        r = full_accounting_report()
+        self.assertEqual(r["published_profiles_checked"], 20)
+        self.assertEqual(r["published_wrapper_substitutions_checked"], 40)
+        self.assertEqual(r["published_wrapper_substitutions_fit"], 0)
+        self.assertEqual(r["frontier_examined"], 1388)
+        self.assertEqual(r["frontier_feasible_total"], 616)
+        self.assertEqual(r["frontier_feasible_grouped_tag"], 338)
+        self.assertEqual(len(r["reduced_six_wrappers"]), 6)
+        self.assertTrue(all(x["fits_standard_p2wsh"] for x in r["reduced_six_wrappers"]))
+        self.assertTrue(all(x["cryptographic_qualification"] == "UNVERIFIED" for x in r["reduced_six_wrappers"]))
+
+    def test_limits(self) -> None:
+        self.assertTrue(fits_standard_p2wsh(MAX_P2WSH_SCRIPT_BYTES, MAX_SCRIPT_OPS_CONSENSUS))
+        self.assertFalse(fits_standard_p2wsh(MAX_P2WSH_SCRIPT_BYTES + 1, MAX_SCRIPT_OPS_CONSENSUS))
+        self.assertFalse(fits_standard_p2wsh(MAX_P2WSH_SCRIPT_BYTES, MAX_SCRIPT_OPS_CONSENSUS + 1))
+        b_res, o_res = wrapped_budget(74, (2000, 180), "reserve")
+        b_ass, o_ass = wrapped_budget(74, (2000, 180), "assertion")
+        self.assertEqual((b_ass - b_res, o_ass - o_res), (5, 4))
+
+
+class AuthorizationTests(unittest.TestCase):
+    def test_classical_and_quantum_bounds_distinct(self) -> None:
+        cb80 = compute_classical_bound((56,) + (59,) * 7, 1)
+        self.assertAlmostEqual(cb80.total_classical_bits_per_query, 80.0, places=1)
+        q80 = compute_quantum_estimate(cb80)
+        self.assertLess(q80.idealized_grover_query_bits, cb80.total_classical_bits_per_query / 2.0 + 0.1)
+        self.assertFalse(q80.meets_nist_level1_128bit_pq)
+        self.assertEqual(q80.hash160_preimage_quantum_ceiling_bits, 80.0)
+
+    def test_signer_work_increases_as_pool_shrinks(self) -> None:
+        s113 = estimate_signer_trials(113, (56,) + (59,) * 7, 0.3274)
+        s74 = estimate_signer_trials(74, (56,) + (59,) * 7, 0.1614)
+        self.assertGreater(s74["log2_expected_trials"], s113["log2_expected_trials"] + 5.5)
+        self.assertGreater(falling_factorial(113, 8), falling_factorial(74, 8))
+
+
+class SemanticsAndCertificateTests(unittest.TestCase):
+    def test_65793_numeric_encodings(self) -> None:
+        r = audit_numeric_encodings()
+        self.assertEqual(r["raw_encodings"], 65793)
+        self.assertEqual(r["minimal"], 65535)
+        self.assertEqual(r["nonminimal"], 258)
+        self.assertEqual(r["edge_roundtrips"], 19)
+        self.assertTrue(r["five_byte_operands_rejected"])
+        with self.assertRaises(ValueError):
+            decode_script_num(b"\x80", max_bytes=4, require_minimal=True)
+        self.assertEqual(decode_script_num(encode_script_num(-128), require_minimal=True), -128)
+
+    def test_certificate_rejects_all_mismatch_axes(self) -> None:
+        target = CertificateTarget("s1", "p1", "rev1", EvidenceScope.LEAN_THEOREM)
+        base = RefinementCertificate(
+            certificate_id="c1",
+            script_sha256="s1",
+            policy_digest="p1",
+            upstream_revision="rev1",
+            evidence_scope=EvidenceScope.LEAN_THEOREM,
+            discharged_obligations=("provenance",),
+            undischarged_obligations=("full_evalscript",),
+            external_assumptions=("core31",),
+            lean_theorems=("t1",),
+            lean_axioms_used=("propext",),
+            contains_sorry=False,
+        )
+        ok, errs = verify_certificate_binding(base, target)
+        self.assertTrue(ok)
+        self.assertEqual(errs, [])
+
+        # Wrong script, policy, dependency, scope, sorry, and crypto with open obligations
+        cases = [
+            RefinementCertificate(**{**base.__dict__, "script_sha256": "s2"}),
+            RefinementCertificate(**{**base.__dict__, "policy_digest": "p2"}),
+            RefinementCertificate(**{**base.__dict__, "upstream_revision": "rev2"}),
+            RefinementCertificate(**{**base.__dict__, "evidence_scope": EvidenceScope.FINITE_MODEL}),
+            RefinementCertificate(**{**base.__dict__, "contains_sorry": True}),
+            RefinementCertificate(**{**base.__dict__, "lean_axioms_used": ("sorryAx",)}),
+        ]
+        for bad in cases:
+            b_ok, b_errs = verify_certificate_binding(bad, target)
+            self.assertFalse(b_ok)
+            self.assertTrue(len(b_errs) >= 1)
+
+        crypto_target = CertificateTarget("s1", "p1", "rev1", EvidenceScope.CRYPTOGRAPHIC_QUALIFICATION)
+        crypto_cert = RefinementCertificate(**{**base.__dict__, "evidence_scope": EvidenceScope.CRYPTOGRAPHIC_QUALIFICATION})
+        c_ok, c_errs = verify_certificate_binding(crypto_cert, crypto_target)
+        self.assertFalse(c_ok)
+        self.assertIn("undischarged_cryptographic_obligations", c_errs)
+
+
+class QualificationAndBitVM3Tests(unittest.TestCase):
+    def test_espressovm09_all_six_retain_unverified(self) -> None:
+        r = generate_espressovm09_report()
+        self.assertEqual(r["summary"]["candidates_evaluated"], 6)
+        self.assertEqual(r["summary"]["unverified_count"], 6)
+        self.assertEqual(r["summary"]["cryptographic_qualifications"], 0)
+        for c in r["cases"]:
+            self.assertEqual(c["qualification_verdict"], "UNVERIFIED")
+            self.assertFalse(c["native_pq_certificate"])
+            self.assertFalse(c["scope_bound_certificate"]["crypto_qualification_gate_passed"])
+            self.assertGreaterEqual(len(c["mathematical_obstacles"]), 5)
+
+    def test_bitvm3_whir_verifier_and_study(self) -> None:
+        study = build_bitvm3_whir_resource_study()
+        self.assertEqual(len(study["architectures"]), 4)
+        self.assertTrue(study["synthetic_controls"]["disprove_hash_lock_verified"])
+        self.assertTrue(study["synthetic_controls"]["honest_settlement_outcome"]["legitimate_completion"])
+        self.assertTrue(study["synthetic_controls"]["recovery_settlement_outcome"]["policy_conformed"])
+        self.assertTrue(study["synthetic_controls"]["diverted_negative_control"]["unauthorized_release"])
+        self.assertFalse(study["synthetic_controls"]["censored_honest_control"]["legitimate_completion"])
+        self.assertFalse(study["synthetic_controls"]["censored_honest_control"]["unauthorized_release"])
+
+        g16 = Groth16BitVM2Comparator()
+        whir = WHIRGarbledBitVM3Verifier()
+        self.assertFalse(g16.post_quantum_sound)
+        self.assertTrue(whir.post_quantum_sound)
+
+    def test_bundle_integrity_and_manifests(self) -> None:
+        inv = json.loads((MANIFESTS_DIR / "imported_inventory.json").read_text(encoding="utf-8"))
+        self.assertEqual(inv["file_count"], 44)
+        bundle = build_evidence_bundle(producer_commit="test-sha")
+        ok, errs = verify_evidence_bundle(bundle)
+        self.assertTrue(ok, errs)
+        tampered = json.loads(json.dumps(bundle))
+        tampered["producer_commit"] = "tampered"
+        t_ok, t_errs = verify_evidence_bundle(tampered)
+        self.assertFalse(t_ok)
+        self.assertIn("bundle_content_sha256_mismatch", t_errs)
+
+    def test_cli_offline_commands(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out.json"
+            self.assertEqual(cli_main(["account", "--out", str(out)]), 0)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["frontier_feasible_total"], 616)
+            self.assertEqual(cli_main(["qualify", "--out", str(out)]), 0)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["summary"]["unverified_count"], 6)
+
+
+if __name__ == "__main__":
+    unittest.main()

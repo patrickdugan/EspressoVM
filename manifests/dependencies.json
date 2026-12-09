@@ -1,0 +1,53 @@
+{
+  "bitcoin_core": {
+    "linux_x86_64_archive_sha256": "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e",
+    "linux_x86_64_bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "source_commit": "9be056a8a72b624dae9623b2f7bded92c2a21c91",
+    "source_tag": "v31.1",
+    "version": "31.1",
+    "version_int": 310100,
+    "windows_x86_64_bitcoind_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a"
+  },
+  "bitvm_arena": {
+    "main_commit": "2953eed03fccf30e0545f147ff4f2be35baa7dc3",
+    "pq_race_branch": "research/pq-race-01-20261209",
+    "pq_race_commit": "fc908b7d2ab9cd92ceee708beb366db04e4cbb6e",
+    "pq_race_draft_pr": "https://github.com/patrickdugan/BitVMArena/pull/9",
+    "repository": "https://github.com/patrickdugan/BitVMArena"
+  },
+  "jurassic_bitcoin": {
+    "branch": "research/espressovm-01-20261209",
+    "commit": "c6cdc2d0c8ae67547c4bc0e99cd1a7ca900b27ea",
+    "draft_pr": "https://github.com/patrickdugan/jurassic-bitcoin/pull/12",
+    "latest_hosted_run": "https://github.com/patrickdugan/jurassic-bitcoin/actions/runs/48317018005",
+    "pinned_reference_blobs": {
+      "research/jb-pqvm-02/core_node.py": "a2ff83c25764b1e987997803be5bf9ba5d3dbc85",
+      "research/jb-pqvm-02/dispute_graph.py": "725e529720d477be27eae68892181dc0a85712af",
+      "research/jb-pqvm-04/hybrid_option_b_dispute.py": "871b27ea94263ba7e5b2a7320d7df5e704d6da2a",
+      "research/pqsb-06/disclosure_ledger.py": "a71981a583be621491af26be9fe90b291162cb7f"
+    },
+    "repository": "https://github.com/patrickdugan/jurassic-bitcoin"
+  },
+  "lean": {
+    "linux_x86_64_archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  },
+  "schema": "espressovm-dependencies-v1",
+  "upstream_pqsb": {
+    "commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+    "license_scope": "MIT License for pqai-btc-everything/ (excluding explorer files), pqsb-lean/, and Paper/introspection-lean/. Paper/introspection-pqsb.{tex,pdf}, Paper/references.bib, and the 7 explorer files listed in upstream LICENSE remain unlicensed and are NOT vendored or copied.",
+    "pinned_blobs": {
+      "pqai-btc-everything/implementation-app/docs/security.md": "ac3970d741aa86609c7bc0700e9119bd0d07b364",
+      "pqai-btc-everything/implementation-app/docs/tags.md": "ae39aa98c70aaba91a118717557a288f89447a1b",
+      "pqai-btc-everything/implementation-app/qsb2/ecc.py": "e4ab4f20903159b07a19c4334077f012a572d43b",
+      "pqai-btc-everything/implementation-app/qsb2/model.py": "ff9c7fb923da782111ce2da0431bfa6c011bee1c",
+      "pqai-btc-everything/implementation-app/qsb2/p2wsh.py": "a2b4efa75127111ffd0eaba2505090fa6225ff6d",
+      "pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py": "49720c50fe0261c9f2df075088a674d1f8ed089e",
+      "pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py": "61dcf99efeb6b198fe70caf7e94ae91668f31106",
+      "pqai-btc-everything/implementation-app/qsb2/predicate.py": "b7d2de31d7608fa1957852d535e8eeb8d8e0ef4d",
+      "pqai-btc-everything/implementation-app/qsb2/script.py": "14c16855e3444abf1e4c48e3598259b785ef5089",
+      "pqai-btc-everything/implementation-app/qsb2/tx.py": "fe55e118324e20eb985a1c600d5604ee6538604f"
+    },
+    "repository": "https://github.com/EspressoSystems/PQSB"
+  }
+}
