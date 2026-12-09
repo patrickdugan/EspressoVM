@@ -109,6 +109,11 @@ class ClassicalForgeryBound:
     conditional_premises: tuple[str, ...]
 
 
+def _sig(x: float, digits: int = 10) -> float:
+    """Canonical platform-independent float rounding (eliminates 1-ULP libm drift)."""
+    return float(f"{x:.{digits}g}")
+
+
 def compute_classical_bound(t_lengths: tuple[int, ...], arrangement_cap: int) -> ClassicalForgeryBound:
     if arrangement_cap < 1:
         raise ValueError("arrangement_cap must be >= 1")
@@ -123,13 +128,13 @@ def compute_classical_bound(t_lengths: tuple[int, ...], arrangement_cap: int) ->
     return ClassicalForgeryBound(
         t_lengths=t_lengths,
         arrangement_cap=arrangement_cap,
-        ordinary_term=ordinary,
-        exceptional_term=exceptional,
-        alpha_per_query=alpha,
+        ordinary_term=_sig(ordinary),
+        exceptional_term=_sig(exceptional),
+        alpha_per_query=_sig(alpha),
         ordinary_bits=round(-math.log2(ordinary), 4),
         exceptional_bits=round(-math.log2(exceptional), 4),
         total_classical_bits_per_query=round(-math.log2(alpha), 4),
-        classical_2pow40_queries_prob=min(1.0, (2 ** 40) * alpha),
+        classical_2pow40_queries_prob=_sig(min(1.0, (2 ** 40) * alpha)),
         conditional_premises=(
             "random-oracle independence across distinct BIP-143 sighash digests",
             "HASH160 preimage and second-preimage resistance on 20-byte commitments",
@@ -184,7 +189,7 @@ def compute_quantum_estimate(
     for label, secs in EXPOSURE_WINDOWS_SECONDS.items():
         depth = illustrative_oracle_hz * secs
         # Upper-bound heuristic for P parallel depth-D Grover instances: min(1, P * (2D+1)^2 * alpha)
-        success_ub = min(1.0, parallel_processors * ((2.0 * depth + 1.0) ** 2) * alpha)
+        success_ub = _sig(min(1.0, parallel_processors * ((2.0 * depth + 1.0) ** 2) * alpha))
         window_stress[label] = {
             "window_seconds": float(secs),
             "sequential_oracle_depth": depth,
@@ -195,7 +200,7 @@ def compute_quantum_estimate(
 
     return QuantumSecurityEstimate(
         idealized_grover_query_bits=round(grover_bits, 4),
-        grover_expected_iterations=grover_iters,
+        grover_expected_iterations=_sig(grover_iters),
         hash160_preimage_quantum_ceiling_bits=hash160_preimage_bits,
         hash160_collision_bht_ceiling_bits=hash160_collision_bht_bits,
         effective_single_spend_quantum_ceiling_bits=round(effective_ceiling, 4),
@@ -392,7 +397,7 @@ def estimate_signer_trials(n: int, t_lengths: tuple[int, ...], kept_rate: float)
         "log2_falling_factorial": round(math.log2(ff_nh), 4),
         "log2_prod_p_exact": round(math.log2(prob_exact), 4),
         "kept_rate": kept_rate,
-        "expected_trials": expected,
+        "expected_trials": _sig(expected),
         "log2_expected_trials": round(math.log2(expected), 4),
         # Reference throughput extrapolations (upstream-reported RTX 5090 = 5.4e9 tries/s, 4-core x86 = 4.21e7 tries/s)
         "extrapolated_rtx5090_seconds": round(expected / 5.4e9, 4),
