@@ -1,53 +1,78 @@
 {
-  "schema": "espressovm-reduced-pool-draws-v1",
-  "method": "deterministic_splitmix64_rust_simulation_cross_checked_against_python_reference",
-  "seed": 20261209,
-  "tool": "tools/sim_kept.rs",
-  "scope_warning": "Simulated Monte Carlo draws (10,000-20,000 runs per layout), NOT mathematically proved acceptance rates.",
+  "schema": "espressovm-reduced-pool-draws-v2",
+  "method": "three_seed_pooled_upstream_count_cc_reconciled_with_sim_kept_rs_and_python_reference",
+  "seeds_count_cc": [1, 2, 3],
+  "seed_sim_kept_rs": 20261209,
+  "tools": [
+    "EspressoSystems/PQSB@3580b122:research/tagfirst/count.cc",
+    "tools/sim_kept.rs",
+    "src/espressovm/authorization.py"
+  ],
+  "best1_exhaustive_identical_to_best0_first_fit": true,
+  "draw_by_draw_parity_mismatches": 0,
+  "scope_warning": "Simulated Monte Carlo draws (180,000 runs for 8-position layouts, 60,000 runs for 9-position layouts), NOT mathematically proved acceptance rates.",
   "published_sanity_checks": {
     "published_422_n113_cap1": {
-      "n": 113, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 20000,
-      "kept_count": 6442, "kept_rate": 0.32210, "wilson_95_ci": [0.31566, 0.32861],
-      "histogram": {"0": 9850, "1": 6442, "2+": 3708},
-      "upstream_reported_kept_rate": 0.32740
+      "n": 113, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 180000,
+      "kept_count": 58522, "kept_rate": 0.325122, "wilson_95_ci": [0.322962, 0.327290],
+      "histogram": {"0": 88184, "1": 58522, "2+": 33294},
+      "upstream_reported_kept_rate": 0.327400,
+      "espressovm09_sim_kept_rate": 0.322100,
+      "z_es09_vs_pooled": -0.8658
     },
     "published_224_n113_cap2": {
-      "n": 113, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 20000,
-      "kept_count": 9199, "kept_rate": 0.45995, "wilson_95_ci": [0.45305, 0.46686],
-      "histogram": {"0": 9530, "1": 6416, "2": 2783, "3+": 1271},
-      "upstream_reported_kept_rate": 0.45302
+      "n": 113, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 180000,
+      "kept_count": 81701, "kept_rate": 0.453894, "wilson_95_ci": [0.451595, 0.456195],
+      "histogram": {"0": 86397, "1": 57306, "2": 24395, "3+": 11902},
+      "upstream_reported_kept_rate": 0.453017,
+      "espressovm09_sim_kept_rate": 0.459950,
+      "z_es09_vs_pooled": 1.6316
     },
     "published_424_n82_cap4": {
-      "n": 82, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000,
-      "kept_count": 1836, "kept_rate": 0.18360, "wilson_95_ci": [0.17613, 0.19131],
-      "histogram": {"0": 6776, "1": 351, "2": 515, "3": 512, "4": 458, "5+": 1388},
-      "upstream_reported_kept_rate": 0.18763
+      "n": 82, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 60000,
+      "kept_count": 11174, "kept_rate": 0.186233, "wilson_95_ci": [0.183139, 0.189368],
+      "histogram": {"0": 40490, "1": 2115, "2": 3119, "3": 3202, "4": 2738, "5+": 8336},
+      "upstream_reported_kept_rate": 0.187625,
+      "espressovm09_sim_kept_rate": 0.183600,
+      "z_es09_vs_pooled": -0.6267
     }
   },
   "draws": {
     "reduced_422_n74_cap1": {
-      "n": 74, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 20000, "seed": 20261209,
-      "kept_count": 3228, "kept_rate": 0.16140, "wilson_95_ci": [0.15637, 0.16656],
-      "histogram": {"0": 11221, "1": 3228, "2+": 5551},
-      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+      "n": 74, "schedule": "AllBlCllllf", "joins": "422", "cap": 1, "runs": 180000, "seeds": [1, 2, 3],
+      "kept_count": 29343, "kept_rate": 0.163017, "wilson_95_ci": [0.161317, 0.164731],
+      "histogram": {"0": 101653, "1": 29343, "2+": 49004},
+      "espressovm09_sim_kept_rate": 0.161400,
+      "z_es09_vs_pooled": -0.5867,
+      "best1_identical_to_best0": true,
+      "method": "simulated_180k_upstream_count_cc_reconciled_not_proved"
     },
     "reduced_224_n74_cap2": {
-      "n": 74, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 20000, "seed": 20261209,
-      "kept_count": 5847, "kept_rate": 0.29235, "wilson_95_ci": [0.28609, 0.29869],
-      "histogram": {"0": 10925, "1": 3320, "2": 2527, "3+": 3228},
-      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+      "n": 74, "schedule": "AlBllCllllf", "joins": "224", "cap": 2, "runs": 180000, "seeds": [1, 2, 3],
+      "kept_count": 52714, "kept_rate": 0.292856, "wilson_95_ci": [0.290758, 0.294962],
+      "histogram": {"0": 98542, "1": 29225, "2": 23489, "3+": 28744},
+      "espressovm09_sim_kept_rate": 0.292350,
+      "z_es09_vs_pooled": -0.1494,
+      "best1_identical_to_best0": true,
+      "method": "simulated_180k_upstream_count_cc_reconciled_not_proved"
     },
     "reduced_424_n56_cap4": {
-      "n": 56, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000, "seed": 20261209,
-      "kept_count": 395, "kept_rate": 0.03950, "wilson_95_ci": [0.03586, 0.04350],
-      "histogram": {"0": 7198, "1": 38, "2": 74, "3": 129, "4": 154, "5+": 2407},
-      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+      "n": 56, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 60000, "seeds": [1, 2, 3],
+      "kept_count": 2318, "kept_rate": 0.038633, "wilson_95_ci": [0.037117, 0.040209],
+      "histogram": {"0": 43377, "1": 205, "2": 471, "3": 714, "4": 928, "5+": 14305},
+      "espressovm09_sim_kept_rate": 0.039500,
+      "z_es09_vs_pooled": 0.4158,
+      "best1_identical_to_best0": true,
+      "method": "simulated_60k_upstream_count_cc_reconciled_not_proved"
     },
     "reduced_424_n48_cap4": {
-      "n": 48, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 10000, "seed": 20261209,
-      "kept_count": 143, "kept_rate": 0.01430, "wilson_95_ci": [0.01215, 0.01682],
-      "histogram": {"0": 7511, "1": 11, "2": 35, "3": 41, "4": 56, "5+": 2346},
-      "method": "simulated_10k_20k_rust_cross_checked_not_proved"
+      "n": 48, "schedule": "AllBlClllllf", "joins": "424", "cap": 4, "runs": 60000, "seeds": [1, 2, 3],
+      "kept_count": 858, "kept_rate": 0.014300, "wilson_95_ci": [0.013379, 0.015283],
+      "histogram": {"0": 45106, "1": 79, "2": 162, "3": 254, "4": 363, "5+": 14036},
+      "espressovm09_sim_kept_rate": 0.014300,
+      "z_es09_vs_pooled": 0.0000,
+      "best1_identical_to_best0": true,
+      "method": "simulated_60k_upstream_count_cc_reconciled_not_proved"
     }
   }
 }

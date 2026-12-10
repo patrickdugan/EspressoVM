@@ -46,12 +46,15 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     policy_matrix = synthetic_holding_policy_matrix()
     disclosure_model = run_finite_disclosure_model()
     numeric_audit = audit_numeric_encodings()
-    qual09 = generate_espressovm09_report()
+    qual = generate_espressovm09_report()
     bitvm3_whir = build_bitvm3_whir_resource_study()
 
     lean_receipt = _load_optional_json(RECEIPTS_DIR / "lean_audit_receipt.json")
+    sim_audit_receipt = _load_optional_json(RECEIPTS_DIR / "simulation_audit_receipt.json")
     core_boundary_receipt = _load_optional_json(RECEIPTS_DIR / "core31_boundary_receipt.json")
     core_bitvm3_receipt = _load_optional_json(RECEIPTS_DIR / "core31_bitvm3_integration.json")
+    core_wrapper_ref_receipt = _load_optional_json(RECEIPTS_DIR / "core31_wrapper_refinement.json")
+    core_liveness_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_campaign.json")
     replay_baseline_receipt = _load_optional_json(RECEIPTS_DIR / "replay_baseline_receipt.json")
 
     lean_files = sorted(LEAN_DIR.rglob("*.lean"))
@@ -59,9 +62,11 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
 
     bundle_body = {
         "schema": "espressovm-evidence-bundle-v1",
+        "tranche": "EspressoVM-10",
         "producer_repository": "https://github.com/patrickdugan/EspressoVM",
         "producer_commit": producer_commit or _git_head(REPO_ROOT),
         "upstream_pqsb_commit": deps["upstream_pqsb"]["commit"],
+        "pinned_whir_commit": deps["pinned_whir_verifier"]["commit"],
         "historical_lineage_commit": inv["source_commit"],
         "self_report_warning": (
             "Produced by the EspressoVM implementation repository. Passing implementation tests "
@@ -84,6 +89,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "numeric_encoding_audit": numeric_audit,
                 "imported_history_file_count": inv["file_count"],
                 "baseline_replay_receipt": replay_baseline_receipt,
+                "simulation_and_solver_audit": sim_audit_receipt,
             },
             "lean_formal_verification": {
                 "toolchain": deps["lean"]["toolchain"],
@@ -93,12 +99,15 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
             "native_core_observations": {
                 "core31_boundary_controls": core_boundary_receipt,
                 "bitvm3_whir_regtest_controls": core_bitvm3_receipt,
+                "core31_wrapper_refinement": core_wrapper_ref_receipt,
+                "core31_liveness_campaign": core_liveness_receipt,
                 "historical_hosted_l72_l80_note": (
                     "Historical jurassic-bitcoin EspressoVM-02 run 48272321229 (artifact IDs 16268006929, 16268280808); "
-                    "not conflated with local reproduction."
+                    "distinguished from EspressoVM-10 newly reproduced local Core 31.1 standalone L64/L72/L80 and "
+                    "reduced dual-pool wrapper runs."
                 ),
             },
-            "cryptographic_qualification_cases": qual09,
+            "cryptographic_qualification_cases": qual,
             "bitvm3_whir_study": bitvm3_whir,
         },
         "manifest_digests": {

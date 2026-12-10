@@ -5,6 +5,8 @@ import EspressoVM.Provenance
 import EspressoVM.WrapperInterface
 import EspressoVM.StateMachine
 import EspressoVM.Certificate
+import EspressoVM.ArrangementBounds
+import EspressoVM.ScriptRefinement
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -63,5 +65,28 @@ namespace EspressoVM
 #print axioms reject_unfinished_proof
 #print axioms reject_crypto_with_open_obligations
 #print axioms verifyCert_sound
+
+-- ArrangementBounds (EspressoVM-10: 8-position reduced candidates 422 n=74 & 224 n=74)
+#print axioms tagPoolRun422_of_depth
+#print axioms tagPoolRunDepth422_of_run
+#print axioms tagPoolRun422_properties
+#print axioms tagPoolRun224_of_depth
+#print axioms tagPoolRunDepth224_of_run
+#print axioms tagPoolRun224_properties
+#print axioms forward_tag_hash_no_extra_422
+#print axioms forward_tag_hash_no_extra_224
+#print axioms distinct_orders_le_arrangements
+#print axioms conditional_arrangement_union_bound
+#print axioms witness_422_n74_accepted
+#print axioms witness_224_n74_accepted
+#print axioms witness_n74_one_byte_bound
+
+-- ScriptRefinement (EspressoVM-10: CScriptNum 4-byte consensus & small-step altstack)
+#print axioms cscriptnum_rejects_five_bytes
+#print axioms neg_zero_consensus_vs_policy
+#print axioms canonical_zero_and_one_accepted
+#print axioms stepOp_altfree_preserves_alt
+#print axioms altfree_program_preserves_altstack
+#print axioms smallstep_dual_pool_refinement
 
 end EspressoVM

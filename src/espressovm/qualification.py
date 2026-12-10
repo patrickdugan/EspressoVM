@@ -1,4 +1,4 @@
-"""Phase 2 (EspressoVM-09): Explicit assurance cases for the 6 reduced dual-pool wrappers.
+"""Phase 2 / EspressoVM-10: Explicit assurance cases & settlement-feasibility verdict for the 6 wrappers.
 
 Tracks every qualification obligation separately:
   1. complete_route_coverage
@@ -9,11 +9,17 @@ Tracks every qualification obligation separately:
   6. legitimate_completion
   7. resource_constraints
 
-Exports PQ-RACE-compatible evidence manifests so BitVMArena (`research/pq_race_03/admission.py`
-and the independent EspressoVM track) can evaluate every candidate independently.
-
-Every modified wrapper candidate strictly retains `UNVERIFIED` status wherever a proof
-obligation cannot be discharged, with explicit mathematical obstacles recorded.
+EspressoVM-10 updates:
+- Reconciles reduced-pool simulations against 3-seed pooled upstream count.cc
+  (180,000 draws for 8-pos, 60,000 draws for 9-pos) and separates locally measured
+  workstation solver rates from upstream-reported hardware extrapolations.
+- Records newly proved Lean 4.19.0 8-position arrangement-bound theorems
+  (`ArrangementBounds.lean`) and small-step altstack/CScriptNum theorems
+  (`ScriptRefinement.lean`) while keeping cryptographic claims strictly conditional.
+- Incorporates measured isolated Bitcoin Core 31.1 wrapper-refinement controls
+  and measured liveness, deadline-failure, and censorship runs.
+- Retains `UNVERIFIED` status for all six modified wrapper candidates wherever
+  cryptographic, disclosure-authority, or full-refinement obligations remain open.
 """
 
 from __future__ import annotations
@@ -22,7 +28,7 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-from . import FIXTURES_DIR
+from . import FIXTURES_DIR, RECEIPTS_DIR
 from .accounting import (
     MAX_P2WSH_SCRIPT_BYTES,
     MAX_SCRIPT_OPS_CONSENSUS,
@@ -45,9 +51,6 @@ from .semantics import (
     verify_certificate_binding,
 )
 
-# Pinned high-precision reduced-pool kept-rate simulations (updated from 10k-20k draw benchmark)
-# Method: deterministic seeded SplitMix64 sampling of solve_tags + arrangements (verified vs Python pure implementation).
-# Marked explicitly as simulated, NOT proved.
 DEFAULT_REDUCED_SIM_FILE = FIXTURES_DIR / "reduced_pool_draws.json"
 
 
@@ -55,6 +58,13 @@ def _load_reduced_draws() -> dict[str, dict]:
     if DEFAULT_REDUCED_SIM_FILE.is_file():
         return json.loads(DEFAULT_REDUCED_SIM_FILE.read_text(encoding="utf-8"))["draws"]
     return {}
+
+
+def _load_optional_receipt(filename: str) -> dict | None:
+    p = RECEIPTS_DIR / filename
+    if p.is_file():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return None
 
 
 def _published_kept_rate(schedule: str, joins: str, published_n: int, cap: int) -> float:
@@ -66,9 +76,11 @@ def build_wrapper_assurance_case(
     entry: dict,
     *,
     sim_draws: dict[str, dict] | None = None,
+    wrapper_ref_receipt: dict | None = None,
+    liveness_receipt: dict | None = None,
     online_runs: int = 80,
 ) -> dict:
-    """Construct the complete EspressoVM-09 assurance case for one reduced dual-pool wrapper."""
+    """Construct the complete EspressoVM-09/10 assurance case for one reduced dual-pool wrapper."""
     wrapper = entry["wrapper"]
     layout = entry["layout"]
     n = entry["n"]
@@ -102,7 +114,7 @@ def build_wrapper_assurance_case(
         for br in entry["branches"]
     }
 
-    # 2. Reduced-pool kept rate (prefer pinned high-precision 10k-20k draw fixture; fallback to fast Python sim)
+    # 2. Reconciled reduced-pool kept rate
     draw_key = f"{layout}_cap{cap}"
     if sim_draws and draw_key in sim_draws:
         kept_info = sim_draws[draw_key]
@@ -110,9 +122,8 @@ def build_wrapper_assurance_case(
         kept_info = simulate_kept_rate(n, sched, joins, cap, runs=online_runs, seed=20261209)
     pub_kept = _published_kept_rate(sched, joins, pub_n, cap)
 
-    # 3. Separately justified security bounds:
-    #    - Target profile (e.g. L80/L79/L85-like first-position T=56)
-    #    - Test-length control (all T=59, matching EspressoVM-07/08 static certificates)
+    # 3. Separately justified bounds (classical per-query vs idealized QROM envelope)
+    pub_layout_key = f"published_{joins}_n{pub_n}"
     target_auth = authorization_profile_summary(
         name=f"{entry['candidate_id']}_target_T56",
         n=n,
@@ -123,16 +134,65 @@ def build_wrapper_assurance_case(
         kept_rate=kept_info["kept_rate"],
         baseline_n=pub_n,
         baseline_kept_rate=pub_kept,
+        layout_key=layout,
+        baseline_layout_key=pub_layout_key,
     )
     test_classical = compute_classical_bound(test_D, cap)
     test_quantum = compute_quantum_estimate(test_classical)
 
-    # 4. Explicit 7-dimension assurance obligations (EspressoVM-09)
+    # Native Core 31.1 execution counts for this exact candidate
+    native_ref_confirmed = 0
+    if wrapper_ref_receipt:
+        prefix = f"{wrapper}_{layout}_"
+        native_ref_confirmed = sum(
+            1
+            for c in wrapper_ref_receipt.get("controls", [])
+            if c["name"].startswith(prefix) and c["category"] == "wrapper_positive" and c["core_block_accepted"]
+        )
+    native_liveness_confirmed = 0
+    native_deadline_failures = 0
+    native_censored_runs = 0
+    if liveness_receipt:
+        prof = f"{wrapper}_{joins}_n{n}"
+        for t in liveness_receipt.get("trials", []):
+            if t.get("profile") == prof:
+                if t["status"] == "CONFIRMED":
+                    native_liveness_confirmed += 1
+                elif t["status"] == "DEADLINE_FAILURE":
+                    native_deadline_failures += 1
+                elif t["category"] == "censored_run_control":
+                    native_censored_runs += 1
+
+    native_total_confirmed = native_ref_confirmed + native_liveness_confirmed
+    has_lean_arrangement = (h == 8 and n == 74 and joins in ("422", "224"))
+
+    # 4. Explicit 7-dimension assurance obligations (EspressoVM-09/10)
     shares_pool = bool(entry["shares_pool_across_subcases"])
+    sw = target_auth["signer_work"]
+    local_est = sw["locally_measured_workstation_estimates"]
+    extrap_est = sw["upstream_hardware_extrapolations"]
+
+    if native_liveness_confirmed > 0:
+        completion_status = "measured_with_deadline_and_censorship_limits"
+        completion_layer = "native_core31_measured_liveness"
+        completion_verdict = "MEASURED_CONDITIONAL_LIVENESS"
+    elif native_deadline_failures > 0:
+        completion_status = "measured_deadline_failure"
+        completion_layer = "native_core31_measured_liveness"
+        completion_verdict = "MEASURED_DEADLINE_FAILURE"
+    elif native_ref_confirmed > 0:
+        completion_status = "test_length_confirmed_real_length_unmeasured"
+        completion_layer = "native_core31_test_length_only"
+        completion_verdict = "TEST_LENGTH_ONLY"
+    else:
+        completion_status = "unmeasured"
+        completion_layer = "locally_measured_rate_derived_only"
+        completion_verdict = "UNMEASURED"
+
     obligations = {
         "resource_constraints": {
             "status": "checked",
-            "evidence_layer": "static_structure",
+            "evidence_layer": "static_structure_and_core31_bytes",
             "details": {
                 "wrapped_bytes": wb,
                 "wrapped_ops": wo,
@@ -141,113 +201,143 @@ def build_wrapper_assurance_case(
                 "witness_items_by_branch": entry["expected_witness_items"],
                 "estimated_vsize_by_branch": vsize_by_branch,
                 "standard_p2wsh_feasible": fits,
+                "core31_exact_size_spends_confirmed": native_total_confirmed,
             },
             "obstacle": None,
         },
         "complete_route_coverage": {
             "status": "unknown",
-            "evidence_layer": "symbolic_prefix_only",
+            "evidence_layer": "symbolic_prefix_and_native_branch_controls",
             "details": {
                 "audited_branches": entry["branches"],
                 "symbolic_prefix_controls_passed": 8 if wrapper == "reserve" else 10,
                 "branch_projections_verified": 2,
+                "native_positive_branch_spends_confirmed": native_ref_confirmed,
                 "shares_pool_across_recovery_subcases": shares_pool,
             },
             "obstacle": (
-                "Symbolic prefix controls cover declared A/B or recovery/release routes on inert role labels only; "
-                "complete route inventory against an arbitrary funded BitVM settlement graph (including CPFP anchors, "
-                "fallback paths, and arbitrary witness bytes) is not formally established."
+                "Symbolic prefix controls and isolated Core 31.1 branch spends cover declared A/B or recovery/release "
+                "routes, not a complete formally checked route inventory over arbitrary funded BitVM settlement graphs "
+                "(including CPFP anchors, fallback paths, and arbitrary witness inputs)."
             ),
         },
         "exact_transaction_binding": {
             "status": "unknown",
-            "evidence_layer": "conditional_symbolic_and_lean_interface",
+            "evidence_layer": "lean_smallstep_altstack_and_native_controls",
             "details": {
                 "codeseparator_context_changes_sighash": True,
                 "presigned_graph_reusable": False,
                 "altstack_park_restore_checked_in_lean": True,
+                "smallstep_altfree_preservation_checked_in_lean": True,
+                "native_wrong_altstack_key_rejected": native_ref_confirmed > 0,
             },
             "obstacle": (
                 "Projecting a branch middle into a dual-pool wrapper alters BIP-143 witnessScript and CODESEPARATOR "
-                "digests; no full BIP-143 transaction-digest binding proof or native dual-pool Core execution exists "
-                "linking the wrapper's ordinary + PQSB checks to an immutable funded settlement policy."
+                "digests; while Lean proves altstack-free preservation and Core 31.1 rejects wrong branch keys on owned "
+                "fixtures, no complete machine-checked BIP-143 transaction-binding proof links every spend to an "
+                "immutable funded settlement policy."
             ),
         },
         "script_semantics": {
             "status": "unknown",
-            "evidence_layer": "partial_static_and_lean_lemmas",
+            "evidence_layer": "lean_smallstep_and_native_core31_controls",
             "details": {
                 "standalone_provenance_certified": True,
                 "core31_boundary_probes_passed": 12,
+                "core31_wrapper_refinement_controls_passed": (
+                    wrapper_ref_receipt["summary"]["total_wrapper_controls"] if wrapper_ref_receipt else 0
+                ),
                 "python_model_core_consensus_disagreements_found": 4,
+                "upstream_model_lacks_wrapper_opcodes": True,
+                "lean_cscriptnum_and_smallstep_proved": True,
                 "full_interpreter_refinement": False,
             },
             "obstacle": (
-                "Upstream qsb2/model.py diverges from Bitcoin Core 31.1 on 5-byte numeric operands (4 consensus "
-                "disagreements measured). EspressoVM-07/08 Lean theorems prove provenance and park/restore under "
-                "abstract stack semantics, not a complete machine-checked Core 31.1 EvalScript refinement."
+                "Upstream qsb2/model.py diverges from Core 31.1 on 5-byte numeric operands (4 consensus disagreements) "
+                "and does not model OP_IF/OP_ELSE/OP_TOALTSTACK/OP_CSV (`opcode 63 not modelled`). Lean 4.19.0 "
+                "ScriptRefinement.lean proves 4-byte CScriptNum bounds and small-step altstack preservation, not a "
+                "complete machine-checked Bitcoin Core 31.1 EvalScript refinement."
             ),
         },
         "cryptographic_assumptions": {
             "status": "unknown",
-            "evidence_layer": "computed_classical_and_analytical_quantum_envelope",
+            "evidence_layer": "lean_conditional_arrangement_and_idealized_qrom_envelope",
             "details": {
                 "upstream_lean_arrangement_proof_exists": False,
+                "espressovm10_lean_8pos_arrangement_obligations_proved": has_lean_arrangement,
+                "lean_arrangement_proof_is_conditional": True,
                 "target_classical_per_query_bits": target_auth["classical_per_query_bound"]["total_classical_bits_per_query"],
                 "test_T59_classical_per_query_bits": test_classical.total_classical_bits_per_query,
                 "target_idealized_grover_query_bits": target_auth["quantum_security_envelope"]["idealized_grover_query_bits"],
                 "hash160_preimage_quantum_ceiling_bits": 80.0,
+                "concrete_quantum_security_proved": False,
                 "meets_nist_level1_128bit_pq": False,
                 "kept_rate_simulation": kept_info,
                 "signer_work_penalty_vs_published": target_auth["vs_published_standalone"],
             },
             "obstacle": (
-                f"Upstream pqsb-lean/MultiPins113.lean proves relaxed_alpha_tagged ONLY for (AllBlCllllf, 422, n=113); "
-                f"no machine-checked arrangement bound exists for ({sched}, {joins}, n={n}). "
-                f"Moreover, classical per-query bits ({target_auth['classical_per_query_bound']['total_classical_bits_per_query']}) "
-                f"do not establish a concrete quantum security proof under QROM/BIP-143 correlations, and HASH160 "
-                f"caps preimage resistance at <= 80 quantum bits."
+                (
+                    f"EspressoVM-10 Lean module ArrangementBounds.lean proves exact pool-removal bijection, "
+                    f"distinctness/disjointness, forward-tag-hash invariance, and conditional union bound for "
+                    f"({sched}, {joins}, n={n}) ONLY conditionally on unproved CryptoAssumptions (BIP-143 digest "
+                    f"independence and HASH160 preimage resistance). "
+                    if has_lean_arrangement
+                    else f"No machine-checked Lean arrangement-bound formalization exists for 9-position ({sched}, {joins}, n={n}). "
+                )
+                + f"Classical per-query bits ({target_auth['classical_per_query_bound']['total_classical_bits_per_query']}) "
+                f"and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and "
+                f"P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits."
             ),
         },
         "disclosure_lifetime": {
             "status": "unknown",
-            "evidence_layer": "finite_model_and_local_sqlite",
+            "evidence_layer": "finite_model_lean_and_local_sqlite",
             "details": {
                 "one_time_reservation_lean_proved": True,
                 "global_linearizable_egress_authority": False,
                 "shares_pool_across_recovery_subcases": shares_pool,
-                "exposure_window_stress": target_auth["quantum_security_envelope"]["exposure_window_stress"],
+                "illustrative_qrom_exposure_sensitivity": target_auth["quantum_security_envelope"]["illustrative_qrom_exposure_sensitivity"],
             },
             "obstacle": (
                 ("Assertion wrapper shares one recovery commitment pool across case 0 and case 1; multi-disclosure safety is unproved. " if shares_pool else "")
                 + "Local SQLite reservation cannot prove cross-host linearizability, rollback resistance, or complete egress mediation. "
-                "BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without an adaptive multi-block QROM bound."
+                "BitVM dispute windows (6-144+ blocks) exceed short mempool exposure without a concrete multi-block quantum security bound."
             ),
         },
         "legitimate_completion": {
-            "status": "unmeasured",
-            "evidence_layer": "extrapolated_signer_work_only",
+            "status": completion_status,
+            "evidence_layer": completion_layer,
             "details": {
-                "native_candidate_executions": 0,
-                "target_log2_expected_trials": target_auth["signer_work"]["log2_expected_trials"],
+                "native_candidate_executions": native_total_confirmed,
+                "native_test_length_confirmations": native_ref_confirmed,
+                "native_real_length_confirmations": native_liveness_confirmed,
+                "measured_deadline_failures": native_deadline_failures,
+                "censored_controls_executed": native_censored_runs,
+                "target_log2_expected_trials": sw["log2_expected_trials"],
                 "signer_work_penalty_factor_vs_published": target_auth["vs_published_standalone"]["signer_work_penalty_factor"],
-                "extrapolated_rtx5090_seconds": target_auth["signer_work"]["extrapolated_rtx5090_seconds"],
-                "extrapolated_x86_4core_seconds": target_auth["signer_work"]["extrapolated_x86_4core_seconds"],
-                "censored_timeout_controls_executed": 0,
+                "locally_measured_ryzen_cpu_expected_seconds": local_est["ryzen_ai9_365_shani_cpu_seconds"],
+                "locally_measured_rtx5080_laptop_expected_seconds": local_est["rtx5080_laptop_sm120_cuda_seconds"],
+                "upstream_extrapolated_rtx5090_seconds": extrap_est["extrapolated_rtx5090_desktop_seconds"],
+                "upstream_extrapolated_x86_4core_seconds": extrap_est["extrapolated_xeon_4core_seconds"],
             },
             "obstacle": (
-                "Zero native candidate executions have been run for this reduced dual-pool wrapper. "
                 f"Shrinking pool n={pub_n}->{n} multiplies expected signing trials by "
                 f"~{target_auth['vs_published_standalone']['signer_work_penalty_factor']}x "
-                f"(+{target_auth['vs_published_standalone']['signer_work_penalty_bits']} bits), "
-                "creating an unmeasured liveness and fee/deadline censorship risk."
+                f"(+{target_auth['vs_published_standalone']['signer_work_penalty_bits']} bits). "
+                + (
+                    "Unloaded local RTX 5080 Laptop GPU throughput (~594-668M tries/s) implies ~12-19 s expected for "
+                    "L79/L80-eq n=74 (2.4-5.5 min on 20-thread SHA-NI CPU), and Core 31.1 confirmed n=74 at L64-eq/L72-eq "
+                    "(0.66-1.58 s); however, live end-to-end L79/L80-eq trials hit DEADLINE_FAILURE under 120 s budgets "
+                    "during real GPU contention/throttling (and 20 s CPU / 25 s L88-eq GPU budgets), while 6-block miner "
+                    "censorship of disprove recovery caused direct 260,000-sat principal diversion on Core 31.1."
+                    if n == 74
+                    else "Extreme signing blowup (>40-44 log2 trials at T_0=56) fails realistic dispute deadlines on measured local hardware."
+                )
             ),
         },
     }
 
     # 5. Export PQ-RACE-03 compatible evidence manifest (consumed independently by BitVMArena!)
-    # Mapping strictly follows BitVMArena research/pq_race_03/admission.py fields for 'pqsb':
-    #   consensus_support, transaction_binding, security_bound, one_time_history, disclosure_lifetime
     pq_race_routes = []
     for br in entry["branches"]:
         pq_race_routes.append(
@@ -257,16 +347,16 @@ def build_wrapper_assurance_case(
                     {
                         "family": "pqsb",
                         "evidence": {
-                            "consensus_support": "checked",  # fits <= 201 ops & <= 3600 B under stock Core 31.1 P2WSH
-                            "transaction_binding": "unknown",  # full Script/BIP-143 refinement & native binding open
-                            "security_bound": "unknown",  # no Lean bound for reduced n, no concrete quantum bound
-                            "one_time_history": "unknown",  # no global rollback-resistant egress authority (+ shared recovery pool)
-                            "disclosure_lifetime": "unknown",  # multi-block BitVM dispute window unproved under QROM
+                            "consensus_support": "checked",
+                            "transaction_binding": "unknown",
+                            "security_bound": "unknown",
+                            "one_time_history": "unknown",
+                            "disclosure_lifetime": "unknown",
                         },
                     },
                     {
                         "family": "ecc",
-                        "evidence": {},  # ordinary ECDSA co-signature fails under ECC-loss gate
+                        "evidence": {},
                     },
                 ],
             }
@@ -274,33 +364,47 @@ def build_wrapper_assurance_case(
 
     pq_race_manifest = {
         "policy": "checked",
-        "coverage": "unknown",  # symbolic prefix only, not complete funded-graph inventory
+        "coverage": "unknown",
         "routes": pq_race_routes,
     }
 
     # 6. Scope-bound certificate verification check (confirming cryptographic qualification fails closed!)
     undischarged = tuple(k for k, v in obligations.items() if v["status"] != "checked")
+    lean_theorems = [
+        "EspressoVM.Disclosure.permits_agree",
+        "EspressoVM.Provenance.accepted_gate_forces_all_event_flags",
+        "EspressoVM.WrapperInterface.restore_selected_key",
+        "EspressoVM.Certificate.verify_rejects_mismatch",
+        "EspressoVM.cscriptnum_rejects_five_bytes",
+        "EspressoVM.smallstep_dual_pool_refinement",
+    ]
+    if has_lean_arrangement:
+        lean_theorems.extend(
+            [
+                f"EspressoVM.tagPoolRun{joins}_of_depth",
+                f"EspressoVM.tagPoolRun{joins}_properties",
+                f"EspressoVM.forward_tag_hash_no_extra_{joins}",
+                "EspressoVM.conditional_arrangement_union_bound",
+                f"EspressoVM.witness_{joins}_n74_accepted",
+            ]
+        )
     cert = RefinementCertificate(
-        certificate_id=f"espressovm09-{entry['candidate_id']}",
+        certificate_id=f"espressovm10-{entry['candidate_id']}",
         script_sha256=f"static-dummy-{entry['candidate_id']}",
         policy_digest="immutable-evaluator-policy-placeholder",
         upstream_revision="3580b122962cca4089b92ae11cbd0ab1791682c5",
-        evidence_scope=EvidenceScope.STATIC_STRUCTURE,
+        evidence_scope=EvidenceScope.NATIVE_REGTEST if native_total_confirmed > 0 else EvidenceScope.STATIC_STRUCTURE,
         discharged_obligations=("resource_constraints",),
         undischarged_obligations=undischarged,
         external_assumptions=(
             "Bitcoin Core 31.1 EvalScript & SignatureHash consensus semantics",
-            "HASH160 preimage/collision resistance",
+            "HASH160 preimage/collision resistance (<= 80 idealized quantum bits)",
             "BIP-143 digest random-oracle independence",
+            "Concrete quantum security under fault-tolerant QROM",
             "Global linearizable rollback-resistant egress authority",
         ),
-        lean_theorems=(
-            "EspressoVM.Disclosure.permits_agree",
-            "EspressoVM.Provenance.accepted_gate_forces_all_event_flags",
-            "EspressoVM.WrapperInterface.restore_selected_key",
-            "EspressoVM.Certificate.verify_rejects_mismatch",
-        ),
-        lean_axioms_used=("propext", "Quot.sound"),
+        lean_theorems=tuple(lean_theorems),
+        lean_axioms_used=("propext", "Quot.sound", "Classical.choice"),
         contains_sorry=False,
     )
     crypto_target = CertificateTarget(
@@ -326,7 +430,7 @@ def build_wrapper_assurance_case(
         "parameters": {"n": n, "h": h, "g": g, "schedule": sched, "joins": joins, "arrangement_cap": cap},
         "qualification_verdict": "UNVERIFIED",
         "native_pq_certificate": False,
-        "legitimate_completion_verdict": "UNMEASURED",
+        "legitimate_completion_verdict": completion_verdict,
         "obligations": obligations,
         "classical_vs_quantum_bounds": {
             "target_profile_T56": target_auth,
@@ -350,10 +454,24 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
     path = fixtures_path or (FIXTURES_DIR / "espressovm09_wrappers.json")
     data = json.loads(path.read_text(encoding="utf-8"))
     sim_draws = _load_reduced_draws()
-    cases = [build_wrapper_assurance_case(w, sim_draws=sim_draws, online_runs=online_runs) for w in data["wrappers"]]
+    wrapper_ref = _load_optional_receipt("core31_wrapper_refinement.json")
+    liveness = _load_optional_receipt("core31_liveness_campaign.json")
+    cases = [
+        build_wrapper_assurance_case(
+            w,
+            sim_draws=sim_draws,
+            wrapper_ref_receipt=wrapper_ref,
+            liveness_receipt=liveness,
+            online_runs=online_runs,
+        )
+        for w in data["wrappers"]
+    ]
+    total_native_execs = sum(
+        c["obligations"]["legitimate_completion"]["details"]["native_candidate_executions"] for c in cases
+    )
     return {
         "schema": "espressovm09-qualification-v1",
-        "tranche": "EspressoVM-09",
+        "tranche": "EspressoVM-10",
         "upstream_pqsb_commit": data["upstream_pqsb_commit"],
         "source_lineage": data["source_lineage"],
         "summary": {
@@ -362,13 +480,45 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
             "conditional_pass_count": sum(1 for c in cases if c["qualification_verdict"] == "CONDITIONAL_PASS"),
             "unverified_count": sum(1 for c in cases if c["qualification_verdict"] == "UNVERIFIED"),
             "blocked_count": sum(1 for c in cases if c["qualification_verdict"] == "BLOCKED"),
-            "native_candidate_executions": 0,
+            "native_candidate_executions": total_native_execs,
             "cryptographic_qualifications": 0,
+        },
+        "settlement_feasibility_verdict": {
+            "research_question": (
+                "Can EspressoVM provide sufficiently reliable settlement completion within realistic dispute deadlines "
+                "while preserving a defensible authorization and disclosure policy under stock consensus?"
+            ),
+            "verdict": "CONDITIONALLY_FEASIBLE_AT_L80_EQ_GPU_ONLY_CRYPTOGRAPHICALLY_UNVERIFIED",
+            "cryptographic_qualification": "UNVERIFIED",
+            "measured_liveness_frontier": {
+                "published_standalone_n113_L64_L72_L80": (
+                    "9/9 live Core 31.1 confirmations across L64, L72, and L80 in 0.64-4.45 s on local Ryzen AI 9 365 "
+                    "SHA-NI CPU and RTX 5080 Laptop GPU."
+                ),
+                "reduced_8pos_n74_L64_to_L88eq": (
+                    "4/4 live Core 31.1 confirmations for assertion_422_n74 at L64-eq and L72-eq (0.66-1.58 s) plus "
+                    "10/10 full-size T=59 wrapper confirmations. Unloaded GPU rate implies ~12-19 s expected at L79/L80-eq "
+                    "(2.4-5.5 min CPU), but live end-to-end L79/L80-eq trials hit DEADLINE_FAILURE under 120 s budgets "
+                    "during GPU contention (and under 20 s CPU / 25 s L88-eq GPU budgets), and 6-block disprove censorship "
+                    "resulted in 260,000-sat custody loss on Core 31.1."
+                ),
+                "reduced_9pos_n56_n48_L85eq": (
+                    "Impractical on measured local CPU hardware (~13.2 hours expected for n=56, ~5.62 days for n=48) "
+                    "with measured DEADLINE_FAILURE on n=48; 9-pos CUDA sm_120 kernel timed out."
+                ),
+            },
+            "remaining_open_obligations": [
+                "Concrete quantum security proof (distinct from idealized QROM query complexity) and HASH160 <= 80-bit preimage ceiling.",
+                "Global linearizable, rollback-resistant one-time disclosure authority across hosts and shared recovery subcases.",
+                "Stock-consensus permissionless-disprove covenant gap (absent CTV/TXHASH + P2MR soft fork).",
+                "Full machine-checked Bitcoin Core 31.1 EvalScript + BIP-143 transaction-binding refinement.",
+            ],
         },
         "cases": cases,
         "scope_note": (
-            "Explicit EspressoVM-09 assurance cases for all six reduced dual-pool wrappers. "
-            "Classical per-query bounds and analytical quantum envelopes are reported strictly separately. "
+            "Explicit EspressoVM-09/10 assurance cases for all six reduced dual-pool wrappers. "
+            "Classical per-query bounds, idealized QROM query-complexity envelopes, locally measured hardware rates, "
+            "and upstream hardware extrapolations are reported strictly separately. "
             "All six candidates retain UNVERIFIED status until every documented mathematical obstacle is discharged."
         ),
     }

@@ -1,20 +1,18 @@
 """Interface 7: Pluggable proof-system verification and BitVM3 + WHIR integration study.
 
-Models:
-1. Pluggable ProofVerifier interface supporting Groth16 (BitVM2 ECC comparator),
-   BitVM3 half-gates Garbled Circuit verifier, and hash-based WHIR verifier.
-2. Empirical resource & cost model grounded in pinned BitVMArena Verifier Zoo
-   measurements (ZOO-GARBLING-01, BitVMArena@17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c,
-   hosted run 48227378334) and EspressoVM-01..08 Script accounting.
-3. Explicit compatibility & custody analysis contrasting:
-   - Vanilla BitVM3 (ECC Taproot NUMS + WHIR): proof is PQ, custody is NOT PQ.
-   - Monolithic EspressoVM-BitVM3 (reduced dual-pool P2WSH + WHIR): fits stock
-     consensus only at reduced pools (UNVERIFIED) with signer-work penalty.
-   - Decoupled EspressoVM-BitVM3 (hash-lock disprove + standalone L80/L88 holding):
-     identifies the stock-consensus permissionless-disprove vs covenant-binding dilemma.
-   - Hypothetical Soft-Fork Comparator (P2MR + SHRINCS + CTV/TXHASH + WHIR).
-
-All proof fixtures are owned synthetic public fixtures; no real keys or funds.
+EspressoVM-10 upgrade:
+1. Adds `PinnedSpartanWhirVerifier`, which verifies actual generated Spartan-WHIR
+   proofs against the pinned verifier implementation (`zk-rusto-no-bitcoino` at
+   `c206024010dd04d505f89e2802d5b4b87a0e8574`, `integrations/bitvm3-nova/whir-bitvm`,
+   invoked externally via subprocess to respect its GPL-3.0-only license).
+2. Replaces the EspressoVM-09 linear primitive-sum estimate with actual measured
+   complete-verifier resource consumption (DirectSparse DynamicInput 52,006,551
+   non-free gates / 793.56 MiB / 85.14 s garble+eval / 18 mutations rejected;
+   Multi-Round + PoW 224,662,387 non-free gates / 3.35 GiB / 224.52 s / 7
+   mutations rejected; 1.17 GiB peak RSS).
+3. Strictly distinguishes off-chain Rust/garbled proof verification from on-chain
+   Bitcoin Core 31.1 settlement enforcement (hash-lock + CSV + custody script).
+4. Retains deterministic synthetic fixture controls for lightweight CI unit tests.
 """
 
 from __future__ import annotations
@@ -22,10 +20,20 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 import hashlib
-import math
+import json
+from pathlib import Path
+import subprocess
 
+from . import RECEIPTS_DIR
 from .accounting import estimate_spend_vsize
+from .architectures import build_architecture_comparison
 from .policy import SettlementPolicy, TransactionCommitment, evaluate_terminal_settlement
+
+PINNED_WHIR_REPO = "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+PINNED_WHIR_COMMIT = "c206024010dd04d505f89e2802d5b4b87a0e8574"
+PINNED_WHIR_CRATE_REL = "integrations/bitvm3-nova/whir-bitvm"
+PINNED_WHIR_LICENSE = "GPL-3.0-only"
+DEFAULT_WHIR_REAL_RECEIPT = RECEIPTS_DIR / "whir_real_verifier_receipt.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -49,7 +57,7 @@ class ProofStatement:
 
 @dataclass(frozen=True)
 class SyntheticProofFixture:
-    """Owned synthetic proof witness for deterministic positive/negative tests."""
+    """Owned synthetic proof witness for deterministic unit-test controls."""
 
     proof_system: str
     statement: ProofStatement
@@ -106,7 +114,7 @@ class Groth16BitVM2Comparator(ProofVerifier):
             proof_system=self.name,
             statement_id=fixture.statement.statement_id,
             accepted=ok,
-            post_quantum_sound=False,
+            post_quantum_proof_assumption=False,
             disprove_preimage_hex=None if ok else reject.hex(),
             disprove_hash_lock_hex=h_lock,
             reason="honest_groth16_synthetic" if ok else "false_claim_disprove_chunk_triggered",
@@ -114,14 +122,10 @@ class Groth16BitVM2Comparator(ProofVerifier):
 
 
 class WHIRGarbledBitVM3Verifier(ProofVerifier):
-    """Hash-based WHIR + BitVM3 half-gates garbled-circuit verifier abstraction.
+    """Lightweight deterministic adapter modeling the BitVM3 garbled disprove hash-lock interface.
 
-    The prover commits to a WHIR Reed-Solomon proximity proof (Poseidon2/SHA256
-    Merkle openings + folding rounds). Off-chain, the verifier evaluates the
-    garbled WHIR verifier circuit on the claim's input labels.
-    - Valid proof -> outputs `accept_label` (does NOT reveal `reject_label`).
-    - Invalid proof -> outputs `reject_label`, whose SHA256 matches the on-chain
-      disprove hash-lock commitment fixed at setup!
+    For actual generated Spartan-WHIR proof verification against the pinned Rust
+    verifier crate (`whir-bitvm@c2060240`), use `PinnedSpartanWhirVerifier`.
     """
 
     name = "whir_garbled_bitvm3"
@@ -129,7 +133,6 @@ class WHIRGarbledBitVM3Verifier(ProofVerifier):
 
     def _labels(self, statement: ProofStatement, garbled_seed_hex: str) -> tuple[bytes, bytes]:
         seed = bytes.fromhex(garbled_seed_hex)
-        # Domain-separated by statement_id AND immutable policy_digest to prevent cross-vault replay
         ctx = statement.statement_id.encode("utf-8") + b"|" + statement.policy_digest.encode("utf-8")
         accept_label = _h(b"whir-gc/accept", seed, ctx)
         reject_label = _h(b"whir-gc/reject", seed, ctx)
@@ -142,10 +145,6 @@ class WHIRGarbledBitVM3Verifier(ProofVerifier):
     def verify(self, fixture: SyntheticProofFixture) -> VerificationVerdict:
         _, reject_label = self._labels(fixture.statement, fixture.garbled_seed_hex)
         h_lock = hashlib.sha256(reject_label).hexdigest()
-        # Synthetic hash-based WHIR consistency checks:
-        # 1. Statement root match
-        # 2. Non-empty Merkle opening matching deterministic domain leaf
-        # 3. Non-empty folding evaluations summing to non-zero folding checksum
         expected_leaf = _h(
             b"whir/leaf",
             fixture.statement.policy_digest.encode("utf-8"),
@@ -181,6 +180,75 @@ class WHIRGarbledBitVM3Verifier(ProofVerifier):
         )
 
 
+class PinnedSpartanWhirVerifier:
+    """Adapter for actual generated Spartan-WHIR proof verification against pinned whir-bitvm.
+
+    Invokes the GPL-3.0-only Rust verifier externally via subprocess (never vendored
+    into MIT EspressoVM) and audits the pinned real execution receipt.
+    """
+
+    name = "spartan_whir_pinned_rust_verifier"
+    post_quantum_sound = True
+
+    def __init__(self, receipt_path: Path | None = None) -> None:
+        self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
+
+    def load_and_audit_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the real executed Spartan-WHIR verifier receipt."""
+        errors: list[str] = []
+        if not self.receipt_path.is_file():
+            return False, ["missing_real_whir_verifier_receipt"], {}
+        rec = json.loads(self.receipt_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-real-verifier-v1":
+            errors.append("unexpected_whir_receipt_schema")
+        pv = rec.get("pinned_verifier", {})
+        if pv.get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("whir_verifier_commit_mismatch")
+        env = rec.get("execution_environment", {})
+        if not (env.get("all_tests_passed") is True and env.get("tests_failed") == 0 and env.get("tests_passed", 0) >= 4):
+            errors.append("whir_verifier_tests_not_all_passed")
+        ctrl = rec.get("control_direct_sparse", {})
+        dyn = ctrl.get("dynamic_input_statement_digest", {})
+        if not (dyn.get("honest_accepted") is True and dyn.get("mutated_garbled_rejected") is True):
+            errors.append("control_garbled_honest_or_mutated_check_failed")
+        if dyn.get("nonfree_gates") != dyn.get("garbled_ciphertexts"):
+            errors.append("garbled_ciphertext_count_mismatch")
+        ctrl_mut = ctrl.get("adversarial_mutations", {})
+        if ctrl_mut.get("tested", 0) < 18 or ctrl_mut.get("native_rejected") != ctrl_mut.get("tested") or ctrl_mut.get("circuit_rejected") != ctrl_mut.get("tested"):
+            errors.append("control_adversarial_mutations_incomplete")
+        mr = rec.get("multiround_with_pow", {})
+        if not mr.get("execute_mode", {}).get("accepted"):
+            errors.append("multiround_honest_not_accepted")
+        mr_mut = mr.get("adversarial_mutations", {})
+        if mr_mut.get("tested", 0) < 7 or mr_mut.get("native_rejected") != mr_mut.get("tested") or mr_mut.get("circuit_rejected") != mr_mut.get("tested"):
+            errors.append("multiround_adversarial_mutations_incomplete")
+        sep = rec.get("scope_separation", {})
+        if not sep.get("offchain_execution") or not sep.get("onchain_enforcement"):
+            errors.append("missing_offchain_vs_onchain_scope_separation")
+        return (len(errors) == 0), errors, rec
+
+    def verify_live_checkout(self, repo_dir: Path) -> dict:
+        """Verify git pin on a local zk-rusto-no-bitcoino checkout and run spartan_whir_verifier."""
+        rev = subprocess.check_output(["git", "-C", str(repo_dir), "rev-parse", "HEAD"], text=True).strip()
+        if rev != PINNED_WHIR_COMMIT:
+            raise RuntimeError(f"whir-bitvm repo revision mismatch: got {rev}, expected {PINNED_WHIR_COMMIT}")
+        crate_dir = repo_dir / PINNED_WHIR_CRATE_REL
+        proc = subprocess.run(
+            ["cargo", "test", "--locked", "--test", "spartan_whir_verifier", "--", "--nocapture", "--test-threads=1"],
+            cwd=str(crate_dir),
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"whir-bitvm cargo test failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
+        return {
+            "pinned_commit": rev,
+            "crate_dir": PINNED_WHIR_CRATE_REL,
+            "returncode": proc.returncode,
+            "passed": "test result: ok." in proc.stdout,
+        }
+
+
 def build_synthetic_whir_fixture(
     policy: SettlementPolicy,
     *,
@@ -192,7 +260,7 @@ def build_synthetic_whir_fixture(
     claimed_root = expected_root if honest else _h(b"whir/forged-root", statement_id.encode("utf-8")).hex()
     expected_leaf = _h(b"whir/leaf", policy.digest().encode("utf-8"), bytes.fromhex(expected_root)).hex()
     leaf = expected_leaf if honest else _h(b"whir/bad-leaf", statement_id.encode("utf-8")).hex()
-    folding = (100, 100, 50, 7) if honest else (100, 100, 50, 8)  # 257 mod 257 == 0 when honest
+    folding = (100, 100, 50, 7) if honest else (100, 100, 50, 8)
     stmt = ProofStatement(
         statement_id=statement_id,
         policy_digest=policy.digest(),
@@ -210,14 +278,13 @@ def build_synthetic_whir_fixture(
     )
 
 
-# Empirical measurements pinned from BitVMArena ZOO-GARBLING-01
-# (BitVMArena@17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c, hosted run 48227378334)
+# Historical component benchmark comparator from BitVMArena ZOO-GARBLING-01
 VERIFIER_ZOO_EMPIRICAL_PRIMITIVES = {
     "source_repository": "https://github.com/patrickdugan/BitVMArena",
     "source_branch": "research/verifier-zoo-20261208",
     "source_commit": "17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c",
     "hosted_run_id": 48227378334,
-    "scope_note": "Single-invocation public shard1_cpu measurements; summed figures are separate local component costs, not a whole-verifier funded setup.",
+    "scope_note": "Historical single-primitive comparator; superseded for whole-verifier sizing by EspressoVM-10 real Spartan-WHIR measurements.",
     "primitives": {
         "rom_pinned_vm_step": {"nonfree_gates": 492_849, "actual_bytes": 7_885_584, "garble_s": 0.112, "eval_s": 0.167},
         "whir_folding": {"nonfree_gates": 1_229_907, "actual_bytes": 19_678_512, "garble_s": 0.255, "eval_s": 0.390},
@@ -243,12 +310,14 @@ class IntegrationArchitectureCost:
     custody_post_quantum_candidate: bool
     custody_qualification_status: str
     permissionless_disprove_safe: bool
-    # Off-chain WHIR garbled circuit cost (parameterized from ZOO-GARBLING-01)
-    garbled_circuit_nonfree_gates_est: int
-    garbled_circuit_ciphertext_mib: float
-    offchain_garble_seconds_est: float
-    offchain_eval_seconds_est: float
-    # On-chain settlement graph footprint (funding -> assertion -> release/disprove -> holding -> terminal)
+    # Measured complete Spartan-WHIR verifier costs (off-chain DirectSparse DynamicInput control)
+    garbled_circuit_nonfree_gates_measured: int
+    garbled_circuit_ciphertext_mib_measured: float
+    offchain_execute_seconds_measured: float
+    offchain_garble_and_eval_seconds_measured: float
+    multiround_pow_nonfree_gates_measured: int
+    multiround_pow_ciphertext_gib_est: float
+    # On-chain settlement graph footprint
     assertion_script_bytes: int
     assertion_counted_ops: int
     holding_script_bytes: int
@@ -270,52 +339,22 @@ class IntegrationArchitectureCost:
 
 
 def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50)) -> dict:
-    """Compute comparative resource, fee, deadline, and lockup model for BitVM3 + WHIR + EspressoVM."""
-    # Illustrative composite WHIR verifier step budget (sum of measured Verifier Zoo primitives:
-    # 16 folding rounds + 32 Merkle openings + 24 Poseidon2 W16 + 16 Poseidon2 W24 + 8 quintic + 40 ROM steps)
-    # Explicitly labeled as an analytical projection from measured single-primitive costs.
-    p = VERIFIER_ZOO_EMPIRICAL_PRIMITIVES["primitives"]
-    whir_gates = (
-        16 * p["whir_folding"]["nonfree_gates"]
-        + 32 * p["merkle_opening"]["nonfree_gates"]
-        + 24 * p["poseidon2_w16"]["nonfree_gates"]
-        + 16 * p["poseidon2_w24"]["nonfree_gates"]
-        + 8 * p["quintic_arithmetic"]["nonfree_gates"]
-        + 40 * p["rom_pinned_vm_step"]["nonfree_gates"]
-    )
-    whir_bytes = (
-        16 * p["whir_folding"]["actual_bytes"]
-        + 32 * p["merkle_opening"]["actual_bytes"]
-        + 24 * p["poseidon2_w16"]["actual_bytes"]
-        + 16 * p["poseidon2_w24"]["actual_bytes"]
-        + 8 * p["quintic_arithmetic"]["actual_bytes"]
-        + 40 * p["rom_pinned_vm_step"]["actual_bytes"]
-    )
-    whir_garble_s = round(
-        16 * p["whir_folding"]["garble_s"]
-        + 32 * p["merkle_opening"]["garble_s"]
-        + 24 * p["poseidon2_w16"]["garble_s"]
-        + 16 * p["poseidon2_w24"]["garble_s"]
-        + 8 * p["quintic_arithmetic"]["garble_s"]
-        + 40 * p["rom_pinned_vm_step"]["garble_s"],
-        2,
-    )
-    whir_eval_s = round(
-        16 * p["whir_folding"]["eval_s"]
-        + 32 * p["merkle_opening"]["eval_s"]
-        + 24 * p["poseidon2_w16"]["eval_s"]
-        + 16 * p["poseidon2_w24"]["eval_s"]
-        + 8 * p["quintic_arithmetic"]["eval_s"]
-        + 40 * p["rom_pinned_vm_step"]["eval_s"],
-        2,
-    )
-    whir_mib = round(whir_bytes / (1024 * 1024), 2)
+    """Compute comparative resource, fee, deadline, and lockup model grounded in real WHIR measurements."""
+    verifier = PinnedSpartanWhirVerifier()
+    real_ok, real_errors, real_rec = verifier.load_and_audit_receipt()
+    if not real_ok:
+        raise RuntimeError(f"Real Spartan-WHIR verifier receipt audit failed: {real_errors}")
 
-    # On-chain vsize components:
-    # Funding tx (1-in 1-out P2WSH/P2TR): ~154 vB
-    # Standalone L80 grouped-tag P2WSH spend (n=113, h=8, 2686 B): ~1192 vB
-    # Reduced dual-pool reserve/assertion spend (n=74, h=8, 3578 B): ~1445 vB
-    # Taproot NUMS BitVM3 spend: ~165 vB per hop
+    ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
+    mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
+
+    whir_gates = ctrl_dyn["nonfree_gates"]
+    whir_mib = ctrl_dyn["garbled_ciphertext_mib"]
+    whir_exec_s = ctrl_dyn["execute_mode_seconds"]
+    whir_ge_s = ctrl_dyn["garble_and_evaluate_seconds"]
+    mr_gates = mr_exec["nonfree_gates"]
+    mr_gib = mr_exec["implied_halfgate_ciphertext_gib"]
+
     l80_standalone_vb = estimate_spend_vsize(2686, 8, 3, (56,) + (59,) * 7)
     r74_assert_vb = estimate_spend_vsize(3578, 8, 3, (56,) + (59,) * 7, (1, 32, 32, 1))
     r74_reserve_vb = estimate_spend_vsize(3573, 8, 3, (56,) + (59,) * 7, (32, 32, 1))
@@ -332,16 +371,18 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             custody_post_quantum_candidate=False,
             custody_qualification_status="BLOCKED_UNDER_ECC_LOSS",
             permissionless_disprove_safe=False,
-            garbled_circuit_nonfree_gates_est=whir_gates,
-            garbled_circuit_ciphertext_mib=whir_mib,
-            offchain_garble_seconds_est=whir_garble_s,
-            offchain_eval_seconds_est=whir_eval_s,
+            garbled_circuit_nonfree_gates_measured=whir_gates,
+            garbled_circuit_ciphertext_mib_measured=whir_mib,
+            offchain_execute_seconds_measured=whir_exec_s,
+            offchain_garble_and_eval_seconds_measured=whir_ge_s,
+            multiround_pow_nonfree_gates_measured=mr_gates,
+            multiround_pow_ciphertext_gib_est=mr_gib,
             assertion_script_bytes=78,
             assertion_counted_ops=5,
             holding_script_bytes=34,
             holding_counted_ops=1,
-            honest_path_total_vbytes=154 + 175 + 165,  # fund + claim + payout
-            dispute_path_total_vbytes=154 + 175 + 190,  # fund + claim + disprove
+            honest_path_total_vbytes=154 + 175 + 165,
+            dispute_path_total_vbytes=154 + 175 + 190,
             honest_fee_sats_10satvb=(154 + 175 + 165) * lo_rate,
             honest_fee_sats_50satvb=(154 + 175 + 165) * hi_rate,
             dispute_fee_sats_10satvb=(154 + 175 + 190) * lo_rate,
@@ -352,7 +393,7 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             recommended_capital_lockup_hours=4.0,
             principal_bond_ratio_note="Requires claimant bond >= max disprove/CPFP fee + anti-griefing margin",
             unresolved_obstacles=(
-                "ECC compromise breaks presigned Taproot payout/reclaim/claim authority despite PQ WHIR proof",
+                "ECC compromise breaks presigned Taproot payout/reclaim/claim authority and Taproot NUMS key path despite PQ WHIR proof",
                 "Proof soundness alone does not establish transaction-binding custody safety (PQ-RACE-01/03)",
             ),
         ),
@@ -364,16 +405,18 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             custody_post_quantum_candidate=True,
             custody_qualification_status="UNVERIFIED",
             permissionless_disprove_safe=False,
-            garbled_circuit_nonfree_gates_est=whir_gates,
-            garbled_circuit_ciphertext_mib=whir_mib,
-            offchain_garble_seconds_est=whir_garble_s,
-            offchain_eval_seconds_est=whir_eval_s,
+            garbled_circuit_nonfree_gates_measured=whir_gates,
+            garbled_circuit_ciphertext_mib_measured=whir_mib,
+            offchain_execute_seconds_measured=whir_exec_s,
+            offchain_garble_and_eval_seconds_measured=whir_ge_s,
+            multiround_pow_nonfree_gates_measured=mr_gates,
+            multiround_pow_ciphertext_gib_est=mr_gib,
             assertion_script_bytes=3578,
             assertion_counted_ops=199,
             holding_script_bytes=2686,
             holding_counted_ops=201,
             honest_path_total_vbytes=154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb,
-            dispute_path_total_vbytes=154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb + 220,  # +CPFP anchor
+            dispute_path_total_vbytes=154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb + 220,
             honest_fee_sats_10satvb=(154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb) * lo_rate,
             honest_fee_sats_50satvb=(154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb) * hi_rate,
             dispute_fee_sats_10satvb=(154 + r74_reserve_vb + r74_assert_vb + l80_standalone_vb + 220) * lo_rate,
@@ -384,11 +427,11 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             recommended_capital_lockup_hours=24.0,
             principal_bond_ratio_note="Higher witness/fee floor (~4.2k vB graph); requires bond >= 3x congested-fee CPFP + multi-stage lockup",
             unresolved_obstacles=(
-                "All 6 reduced dual-pool wrappers remain UNVERIFIED (no Lean arrangement proof for n=74, no full Script refinement)",
-                "Pool shrinkage n=113->74 imposes ~5-6 bits (~35-70x) extra signing work per spend",
+                "Remains UNVERIFIED: 8-position n=74 arrangement obligations are now Lean-checked conditionally, but full Core EvalScript refinement and concrete quantum QROM security remain open",
+                "Pool shrinkage n=113->74 multiplies signing trials by ~52-68x (+5.7-6.1 bits), shifting expected L80-eq signing to ~12-19 s on RTX 5080 Laptop GPU and ~2.4-5.5 min on 20-thread SHA-NI CPU (missing tight CPU budgets), while L88-eq escalates to ~79 min on GPU and ~23.6 hours on CPU",
                 "Permissioned-disprove dilemma: binding disprove destination with PQSB requires secret openings held by watcher(s); removing PQSB allows MEV/claimant front-running",
                 "Shared recovery pool across assertion cases requires globally linearizable one-time disclosure authority",
-                "Long-duration dispute exposure (24-144 blocks) weakens short-window mempool forgery assumptions",
+                "Multi-block dispute windows (24-144 blocks) widen disclosure exposure without a concrete multi-block quantum security proof",
             ),
         ),
         IntegrationArchitectureCost(
@@ -399,10 +442,12 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             custody_post_quantum_candidate=True,
             custody_qualification_status="UNVERIFIED",
             permissionless_disprove_safe=False,
-            garbled_circuit_nonfree_gates_est=whir_gates,
-            garbled_circuit_ciphertext_mib=whir_mib,
-            offchain_garble_seconds_est=whir_garble_s,
-            offchain_eval_seconds_est=whir_eval_s,
+            garbled_circuit_nonfree_gates_measured=whir_gates,
+            garbled_circuit_ciphertext_mib_measured=whir_mib,
+            offchain_execute_seconds_measured=whir_exec_s,
+            offchain_garble_and_eval_seconds_measured=whir_ge_s,
+            multiround_pow_nonfree_gates_measured=mr_gates,
+            multiround_pow_ciphertext_gib_est=mr_gib,
             assertion_script_bytes=2496,
             assertion_counted_ops=201,
             holding_script_bytes=2036,
@@ -417,10 +462,10 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             recommended_dispute_window_blocks=144,
             min_capital_lockup_hours=4.0,
             recommended_capital_lockup_hours=24.0,
-            principal_bond_ratio_note="0 op headroom on assertion wrapper; extreme n=48 signer work penalty (>7 bits / >150x)",
+            principal_bond_ratio_note="0 op headroom on assertion wrapper; ~2,293x signer work blowup makes L85-eq impractical within realistic dispute deadlines",
             unresolved_obstacles=(
                 "0 remaining op headroom in assertion wrapper (201/201 ops)",
-                "Severe pool shrinkage n=82->48 (>7 bits falling-factorial + kept-rate penalty) threatens signing liveness within dispute deadlines",
+                "Severe pool shrinkage n=82->48 (~2,293x / +11.16 bits penalty) fails realistic dispute deadlines on measured local CPU (~5.6 days expected) and hits measured deadline failures; 9-position CUDA sm_120 kernel timed out",
                 "Same UNVERIFIED cryptographic, disclosure-authority, and permissioned-disprove obstacles as n=74",
             ),
         ),
@@ -432,10 +477,12 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             custody_post_quantum_candidate=True,
             custody_qualification_status="OUT_OF_STOCK_CONSENSUS_COMPARATOR",
             permissionless_disprove_safe=True,
-            garbled_circuit_nonfree_gates_est=whir_gates,
-            garbled_circuit_ciphertext_mib=whir_mib,
-            offchain_garble_seconds_est=whir_garble_s,
-            offchain_eval_seconds_est=whir_eval_s,
+            garbled_circuit_nonfree_gates_measured=whir_gates,
+            garbled_circuit_ciphertext_mib_measured=whir_mib,
+            offchain_execute_seconds_measured=whir_exec_s,
+            offchain_garble_and_eval_seconds_measured=whir_ge_s,
+            multiround_pow_nonfree_gates_measured=mr_gates,
+            multiround_pow_ciphertext_gib_est=mr_gib,
             assertion_script_bytes=96,
             assertion_counted_ops=6,
             holding_script_bytes=68,
@@ -450,7 +497,7 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
             recommended_dispute_window_blocks=24,
             min_capital_lockup_hours=1.0,
             recommended_capital_lockup_hours=4.0,
-            principal_bond_ratio_note="Keyless covenant binds exact disprove destination permissionlessly; ~6.5x smaller on-chain footprint than EspressoVM stock consensus",
+            principal_bond_ratio_note="Keyless covenant binds exact disprove destination permissionlessly; ~6.4x smaller on-chain footprint than EspressoVM stock consensus",
             unresolved_obstacles=(
                 "Requires Bitcoin consensus soft fork (not deployable on stock Bitcoin Core 31.1)",
                 "SHRINCS compact mode still requires durable monotonic signing state + stateless fallback audit (PQ-RACE-03)",
@@ -458,7 +505,7 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
         ),
     ]
 
-    # Run deterministic synthetic positive/negative verification checks across both verifiers
+    # Deterministic policy conformance controls (honest, recovery, diverted, censored)
     policy = SettlementPolicy(
         policy_id="espressovm-bitvm3-whir-synthetic-v1",
         funded_outpoint=("11" * 32, 0),
@@ -471,17 +518,16 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
         max_fee_sats=40_000,
         dispute_window_blocks=6,
     )
-    whir = WHIRGarbledBitVM3Verifier()
+    whir_adapter = WHIRGarbledBitVM3Verifier()
     seed = "42" * 32
     honest_fix = build_synthetic_whir_fixture(policy, statement_id="claim-01", garbled_seed_hex=seed, honest=True)
     false_fix = build_synthetic_whir_fixture(policy, statement_id="claim-01", garbled_seed_hex=seed, honest=False)
-    v_honest = whir.verify(honest_fix)
-    v_false = whir.verify(false_fix)
+    v_honest = whir_adapter.verify(honest_fix)
+    v_false = whir_adapter.verify(false_fix)
     assert v_honest.accepted and v_honest.disprove_preimage_hex is None
     assert (not v_false.accepted) and v_false.disprove_preimage_hex is not None
     assert hashlib.sha256(bytes.fromhex(v_false.disprove_preimage_hex)).hexdigest() == v_false.disprove_hash_lock_hex
 
-    # Evaluate policy conformance across honest completion, false-claim recovery, and tampered diversion
     honest_tx = TransactionCommitment(
         stage="terminal",
         branch="release",
@@ -534,18 +580,17 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v1",
-        "scope": "BitVM3 + WHIR compatibility study with Verifier Zoo empirical primitive costs and owned synthetic fixtures",
-        "verifier_zoo_reference": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
-        "composite_whir_projection": {
-            "nonfree_gates": whir_gates,
-            "ciphertext_bytes": whir_bytes,
-            "ciphertext_mib": whir_mib,
-            "garble_seconds_est": whir_garble_s,
-            "eval_seconds_est": whir_eval_s,
-            "projection_caveat": "Linear sum of measured ZOO-GARBLING-01 local primitives; not a measured whole-verifier setup",
-        },
+        "schema": "espressovm-bitvm3-whir-study-v2",
+        "scope": (
+            "EspressoVM-10 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification "
+            "against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
+            "off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
+        ),
+        "real_whir_verifier_execution": real_rec,
+        "offchain_vs_onchain_boundary": real_rec["scope_separation"],
+        "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],
+        "architecture_comparison_detailed": build_architecture_comparison(watcher_count=3),
         "stock_consensus_dilemma": {
             "name": "Permissionless-Disprove vs Post-Quantum Covenant Binding Dilemma",
             "statement": (

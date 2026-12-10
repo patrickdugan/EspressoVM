@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from espressovm import MANIFESTS_DIR
+from espressovm import MANIFESTS_DIR, RECEIPTS_DIR
 from espressovm.accounting import (
     MAX_P2WSH_SCRIPT_BYTES,
     MAX_SCRIPT_OPS_CONSENSUS,
@@ -16,6 +16,7 @@ from espressovm.accounting import (
     script_number_size,
     wrapped_budget,
 )
+from espressovm.architectures import build_architecture_comparison
 from espressovm.authorization import (
     compute_classical_bound,
     compute_quantum_estimate,
@@ -35,6 +36,7 @@ from espressovm.policy import (
 )
 from espressovm.proof_system import (
     Groth16BitVM2Comparator,
+    PinnedSpartanWhirVerifier,
     WHIRGarbledBitVM3Verifier,
     build_bitvm3_whir_resource_study,
     build_synthetic_whir_fixture,
@@ -206,14 +208,23 @@ class AuthorizationTests(unittest.TestCase):
         self.assertAlmostEqual(cb80.total_classical_bits_per_query, 80.0, places=1)
         q80 = compute_quantum_estimate(cb80)
         self.assertLess(q80.idealized_grover_query_bits, cb80.total_classical_bits_per_query / 2.0 + 0.1)
+        self.assertFalse(q80.concrete_quantum_security_proved)
         self.assertFalse(q80.meets_nist_level1_128bit_pq)
         self.assertEqual(q80.hash160_preimage_quantum_ceiling_bits, 80.0)
 
     def test_signer_work_increases_as_pool_shrinks(self) -> None:
-        s113 = estimate_signer_trials(113, (56,) + (59,) * 7, 0.3274)
-        s74 = estimate_signer_trials(74, (56,) + (59,) * 7, 0.1614)
+        s113 = estimate_signer_trials(113, (56,) + (59,) * 7, 0.325122, layout_key="published_422_n113")
+        s74 = estimate_signer_trials(74, (56,) + (59,) * 7, 0.163017, layout_key="reduced_422_n74")
         self.assertGreater(s74["log2_expected_trials"], s113["log2_expected_trials"] + 5.5)
         self.assertGreater(falling_factorial(113, 8), falling_factorial(74, 8))
+        self.assertEqual(
+            s74["locally_measured_workstation_estimates"]["evidence_class"],
+            "DERIVED_FROM_LOCALLY_MEASURED_SOLVER_RATES",
+        )
+        self.assertEqual(
+            s74["upstream_hardware_extrapolations"]["evidence_class"],
+            "UPSTREAM_REPORTED_EXTRAPOLATION_NOT_LOCALLY_MEASURED",
+        )
 
 
 class SemanticsAndCertificateTests(unittest.TestCase):
@@ -295,6 +306,49 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertFalse(g16.post_quantum_sound)
         self.assertTrue(whir.post_quantum_sound)
 
+        # Real pinned Spartan-WHIR verifier receipt audit
+        pinned_whir = PinnedSpartanWhirVerifier()
+        w_ok, w_errs, w_rec = pinned_whir.load_and_audit_receipt()
+        self.assertTrue(w_ok, w_errs)
+        self.assertEqual(w_rec["control_direct_sparse"]["dynamic_input_statement_digest"]["nonfree_gates"], 52006551)
+        self.assertEqual(w_rec["control_direct_sparse"]["adversarial_mutations"]["circuit_rejected"], 18)
+        self.assertEqual(w_rec["multiround_with_pow"]["execute_mode"]["nonfree_gates"], 224662387)
+        self.assertEqual(w_rec["multiround_with_pow"]["adversarial_mutations"]["circuit_rejected"], 7)
+
+    def test_architecture_comparison_and_espressovm10_receipts(self) -> None:
+        comp = build_architecture_comparison(watcher_count=3)
+        self.assertEqual(len(comp["architectures"]), 5)
+        self.assertFalse(comp["stock_consensus_limits"]["taproot_keypath_quantum_safe"])
+        self.assertTrue(comp["summary_findings"]["in_script_multi_watcher_p2wsh_infeasible"])
+        self.assertFalse(comp["summary_findings"]["stock_consensus_permissionless_pq_slashing_achieved"])
+
+        sim_audit = json.loads((RECEIPTS_DIR / "simulation_audit_receipt.json").read_text(encoding="utf-8"))
+        self.assertTrue(sim_audit["conclusions"]["zero_algorithmic_discrepancy_between_sim_kept_and_upstream"])
+        self.assertTrue(sim_audit["conclusions"]["exhaustive_best1_yields_zero_recovery_over_first_fit_best0"])
+        self.assertTrue(sim_audit["conclusions"]["all_sampling_differences_within_binomial_variance"])
+
+        lean_rec = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 57)
+        self.assertEqual(lean_rec["sorry_tokens_found"], 0)
+        self.assertEqual(lean_rec["custom_axioms_found"], 0)
+        self.assertFalse(lean_rec["sorryAx_detected"])
+
+        wrap_ref = json.loads((RECEIPTS_DIR / "core31_wrapper_refinement.json").read_text(encoding="utf-8"))
+        self.assertEqual(wrap_ref["summary"]["total_wrapper_controls"], 19)
+        self.assertEqual(wrap_ref["summary"]["positive_full_size_wrapper_spends_confirmed"], 10)
+        self.assertEqual(wrap_ref["summary"]["negative_controls_rejected_by_core"], 8)
+        self.assertTrue(wrap_ref["summary"]["policy_vs_consensus_minimalif_divergence_observed"])
+        self.assertEqual(wrap_ref["summary"]["unexpected_outcomes"], 0)
+
+        live_rec = json.loads((RECEIPTS_DIR / "core31_liveness_campaign.json").read_text(encoding="utf-8"))
+        self.assertEqual(live_rec["summary"]["total_trials"], 20)
+        self.assertEqual(live_rec["summary"]["published_standalone_confirmed"], 9)
+        self.assertEqual(live_rec["summary"]["reduced_wrapper_confirmed"], 4)
+        self.assertEqual(live_rec["summary"]["measured_deadline_failures"], 5)
+        self.assertEqual(live_rec["summary"]["censored_runs_recorded"], 2)
+        self.assertTrue(live_rec["summary"]["censored_custody_loss_demonstrated"])
+        self.assertEqual(live_rec["cryptographic_qualification"], "UNVERIFIED")
+
     def test_bundle_integrity_and_manifests(self) -> None:
         inv = json.loads((MANIFESTS_DIR / "imported_inventory.json").read_text(encoding="utf-8"))
         self.assertEqual(inv["file_count"], 44)
@@ -314,6 +368,8 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["frontier_feasible_total"], 616)
             self.assertEqual(cli_main(["qualify", "--out", str(out)]), 0)
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["summary"]["unverified_count"], 6)
+            self.assertEqual(cli_main(["architectures", "--out", str(out)]), 0)
+            self.assertEqual(len(json.loads(out.read_text(encoding="utf-8"))["architectures"]), 5)
 
 
 if __name__ == "__main__":

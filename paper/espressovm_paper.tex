@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{hyperref}
@@ -14,7 +14,7 @@
 }
 
 \title{\textbf{EspressoVM: The Cost of Post-Quantum BitVM Settlement Under Unmodified Bitcoin Consensus}}
-\author{Patrick Dugan \\ EspressoVM Research Architecture}
+\author{Patrick Dugan \\ EspressoVM Research Architecture (EspressoVM-10)}
 \date{December 2026}
 
 \begin{document}
@@ -23,78 +23,83 @@
 \begin{abstract}
 Optimistic verifiable computation protocols on Bitcoin (BitVM2 and BitVM3) separate off-chain proof verification from on-chain transaction-graph custody. Replacing pairing-based Groth16 verifiers with hash-based proximity proofs such as WHIR evaluated inside symmetric-key garbled circuits protects the proof layer against quantum elliptic-curve discrete logarithm (ECDLP) attacks, yet leaves the settlement custody layer vulnerable whenever presigned Taproot or ECDSA transactions govern claims, disproves, payouts, and recovery.
 
-We present \textbf{EspressoVM}, a research architecture evaluating whether Espresso Systems' grouped-tag P2WSH Practical Quantum Safe Bitcoin (PQSB) authorization primitive can preserve BitVM settlement custody under \emph{unmodified Bitcoin consensus} (Bitcoin Core v31.1, standard P2WSH relay policy). Combining static Script accounting across all 20 published PQSB profiles and 1,388 reduced wrapper triples, 10,000--20,000-draw arrangement-cap simulations, a 38-theorem Lean~4.19.0 compositional assurance framework (zero \texttt{sorry}, zero custom axioms), isolated Core~31.1 regtest executions, and independent qualification in BitVMArena's PQ-RACE framework, we report four core findings: (1)~all 20 published profiles consume 201/201 consensus opcodes, causing 40/40 direct two-branch wrapper substitutions to fail; (2)~shrinking pools into the 616 resource-feasible reduced wrappers (338 grouped-tag) triggers a double-compounding signing-work blowup of $52.6\times$ to $2{,}292.6\times$ ($+5.72$ to $+11.16$ bits); (3)~classical per-query exponents ($79\text{--}85$ bits at $T_0=56$) correspond to only $39.15\text{--}42.15$ idealized Grover query bits under an 80-bit \texttt{OP\_HASH160} preimage ceiling, leaving all six reduced wrappers \texttt{UNVERIFIED}; and (4)~integrating BitVM3 + WHIR without keyless covenants encounters a permissionless-disprove vs.\ covenant-binding dilemma while incurring a $6.4\times\text{--}7.1\times$ on-chain virtual-byte penalty relative to a soft-fork comparator.
+We present \textbf{EspressoVM}, evaluating whether Espresso Systems' grouped-tag P2WSH Practical Quantum Safe Bitcoin (PQSB) authorization primitive can provide sufficiently reliable settlement completion within realistic dispute deadlines while preserving a defensible authorization and disclosure policy under \emph{unmodified Bitcoin consensus} (Bitcoin Core v31.1, standard P2WSH relay policy). Combining static Script accounting across 20 published PQSB profiles and 1,388 reduced wrapper triples, a 3-seed pooled upstream \texttt{count.cc} audit (180,000 draws for 8-position layouts; 60,000 for 9-position), locally measured SHA-NI CPU and CUDA GPU solver benchmarks strictly separated from upstream extrapolations, a \textbf{57-theorem Lean~4.19.0} compositional framework (zero \texttt{sorry}, zero custom axioms), 31 isolated Core~31.1 semantic and full-size wrapper refinement controls, a 20-trial measured Core~31.1 liveness/deadline/censorship campaign, and verification of \textbf{actual generated Spartan-WHIR proofs} against pinned \texttt{whir-bitvm@c2060240}, we establish the practical stock-consensus settlement frontier: (1)~all 20 published profiles use 201/201 ops (0/40 direct wrappers fit), and shrinking pools to $n \in \{74,56,48\}$ multiplies expected trials by $52.6\times\text{--}2{,}292.6\times$ with zero recovery from exhaustive \texttt{BEST=1} tag search; (2)~published standalone \texttt{L64--L80} controls confirm in $0.64\text{--}4.45\text{ s}$ and reduced $n=74$ confirms at \texttt{L64-eq/L72-eq} in $0.66\text{--}1.58\text{ s}$, whereas live shared-GPU contention pushes $n=74$ \texttt{L79/L80-eq} past 120\,s budgets, 9-position $n=48$ CPU signing takes 5.62 days, and 6-block disprove censorship causes direct 260,000-sat principal diversion; (3)~real Spartan-WHIR proof verification requires 52.01M--224.66M non-free gates (793.6\,MiB--3.35\,GiB, 25/25 mutations rejected) purely off-chain; and (4)~all six reduced wrappers remain \texttt{UNVERIFIED} because idealized QROM query complexity ($39.15\text{--}42.15$ bits; 80-bit \texttt{OP\_HASH160} ceiling) is strictly distinct from concrete quantum security, disclosure authority is not globally linearizable, and stock consensus admits no permissionless post-quantum slashing without a soft fork.
 \end{abstract}
 
-\section{Introduction and Threat Model}
-Following BitVMArena's \texttt{PQ-RACE-01..03} evaluation methodology, we analyze settlement safety under the \emph{all-ECC-loss gate}: ordinary secp256k1 ECDSA and BIP-340 Schnorr signatures lose unforgeability. Crucially, proof-system post-quantum soundness (e.g., hash-based WHIR inside half-gates garbled circuits) does not establish custody safety when presigned transaction graphs rely on ECC.
+\section{Threat Model and Research Question}
+We address the EspressoVM-10 research question: \emph{Can EspressoVM provide sufficiently reliable settlement completion within realistic dispute deadlines while preserving a defensible authorization and disclosure policy under stock Bitcoin consensus?} Following BitVMArena's \texttt{PQ-RACE-01..03} methodology, we evaluate custody safety under the \emph{all-ECC-loss gate}, where secp256k1 ECDSA and BIP-340 Schnorr lose unforgeability. EspressoVM pins \texttt{EspressoSystems/PQSB@3580b122}, Bitcoin Core~v31.1 (\texttt{9be056a8}), and \texttt{zk-rusto-no-bitcoino@c2060240} (\texttt{whir-bitvm}, GPL-3.0-only, invoked externally), strictly separating static accounting, finite models, Lean~4.19.0 theorems, isolated native Core~31.1 observations, off-chain proof verification, and cryptographic qualification.
 
-EspressoVM pins upstream \texttt{EspressoSystems/PQSB@3580b122} and Bitcoin Core~v31.1 (\texttt{9be056a8}) and strictly separates five evidence layers: (i)~static resource accounting, (ii)~finite models, (iii)~Lean~4.19.0 formal proofs with explicit external assumption structures, (iv)~isolated Core~31.1 regtest observations, and (v)~complete cryptographic qualification. Custody safety (policy conformance, unauthorized release, diverted principal) is tracked independently from legitimate completion (liveness and censorship).
+\section{Stock Consensus Limits, Simulation Audit, and Measured Solver Rates}
+Standard SegWit v0 P2WSH caps scripts at $\le 201$ consensus-counted opcodes (across all branches) and $\le 3{,}600$ witnessScript bytes. All 20 published PQSB profiles consume 201/201 opcodes, causing 40/40 direct two-branch substitutions to overflow ($B_{\mathrm{res}} = B + 21n + 179$, $O_{\mathrm{res}} = O + 13$; $B_{\mathrm{ass}} = B + 21n + 184$, $O_{\mathrm{ass}} = O + 17$). Scanning 1,388 reduced triples yields 616 feasible configurations (338 grouped-tag) and six maximum-pool candidates ($n \in \{74, 56, 48\}$).
 
-\section{Stock Consensus Constraints and the Measured Resource Frontier}
-Standard SegWit v0 P2WSH imposes three simultaneous ceilings: $\le 201$ consensus-counted opcodes (counted across all branches), $\le 3{,}600$ \texttt{witnessScript} bytes, and $\le 100$ witness stack items ($\le 80$ bytes each). All 20 published Espresso PQSB SegWit v0 profiles (10 pins, 10 grouped tags) consume exactly 201/201 opcodes. Wrapping a standalone profile $(B,O)$ of pool size $n$ into the two-branch \texttt{reserve} or \texttt{assertion} wrappers adds a second pool ($21n$ B), compressed key push ($34$ B), altstack park/restore ($+2$ B, $+2$ ops), and prefix overhead (\texttt{reserve}: $+143$ B / $+11$ ops; \texttt{assertion}: $+148$ B / $+15$ ops):
-\begin{equation}
-B_{\mathrm{res}} = B + 21n + 179,\quad O_{\mathrm{res}} = O + 13;\qquad
-B_{\mathrm{ass}} = B + 21n + 184,\quad O_{\mathrm{ass}} = O + 17.
-\end{equation}
-All 40 published-profile substitutions fail both caps (smallest: 3,823 B / 214 ops). Scanning 1,388 reduced triples ($n \in [h+g, 127]$) yields 616 resource-feasible triples (338 grouped-tag) and six maximum-pool boundary candidates (Table~\ref{tab:six}).
+Auditing against upstream \texttt{PQSB@3580b122} confirms \textbf{0/104 draw-by-draw mismatches} vs.\ \texttt{p2wsh\_tags.py}, exact bit-for-bit reproduction of upstream's published \texttt{422}/\texttt{224} $n=113$ draw histograms, binomial consistency across all 7 layouts ($|z| \le 1.63$, $p \ge 0.103$), and \textbf{identical histograms for exhaustive \texttt{BEST=1} vs.\ first-fit \texttt{BEST=0}} (zero \texttt{kept} recovery). Table~\ref{tab:sim} separates locally measured workstation solver rates (AMD Ryzen AI 9 365 20-thread SHA-NI CPU; NVIDIA GeForce RTX 5080 Laptop GPU \texttt{sm\_120}) from upstream-reported extrapolations (RTX 5090 / 4-core Xeon, unmeasured locally).
 
 \begin{table}[t]
 \centering
-\small
-\caption{EspressoVM-09 reduced dual-pool wrapper candidates: resource accounting, classical vs.\ idealized quantum bounds ($T_0=56$ target; $T=59$ test), simulated \texttt{kept} survival (10k--20k draws), signer work penalty, and qualification verdict.}
-\label{tab:six}
+\scriptsize
+\caption{Reconciled 3-seed \texttt{count.cc} \texttt{kept} rates (180k 8-pos / 60k 9-pos), target $T_0=56$ expected trials, locally measured workstation times, and separate upstream hardware extrapolations (all 6 reduced wrappers remain \texttt{UNVERIFIED}).}
+\label{tab:sim}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Candidate & $n$ ($h,A$) & B / Ops & Sim.\ \texttt{kept} & Class.\ $T_{56}$ / $T_{59}$ & Grover & Trials ($T_{56}$) & Penalty \\
+Layout ($n, A$) & \texttt{kept} (95\% CI) & Trials ($T_{56}$) & Penalty & Local RTX 5080M & Local Ryzen CPU & \emph{Extrap.\ 5090 / Xeon} \\
 \midrule
-\texttt{reserve\_422\_n74} & 74 (8,1) & 3573 / 195 & 16.14\% & 80.00 / 56.00 b & 39.65 b & $2^{33.57}$ & $68.9\times$ \\
-\texttt{reserve\_224\_n74} & 74 (8,2) & 3573 / 195 & 29.24\% & 79.00 / 55.00 b & 39.15 b & $2^{32.71}$ & $52.6\times$ \\
-\texttt{reserve\_424\_n56} & 56 (9,4) & 2831 / 201 & 3.95\%  & 85.00 / 61.00 b & 42.15 b & $2^{40.42}$ & $183.7\times$ \\
-\texttt{assertion\_422\_n74} & 74 (8,1) & 3578 / 199 & 16.14\% & 80.00 / 56.00 b & 39.65 b & $2^{33.57}$ & $68.9\times$ \\
-\texttt{assertion\_224\_n74} & 74 (8,2) & 3578 / 199 & 29.24\% & 79.00 / 55.00 b & 39.15 b & $2^{32.71}$ & $52.6\times$ \\
-\texttt{assertion\_424\_n48} & 48 (9,4) & 2496 / 201 & 1.43\%  & 85.00 / 61.00 b & 42.15 b & $2^{44.07}$ & $2{,}292.6\times$ \\
+\texttt{422} (113, 1) pub. & 32.51\% [32.3, 32.7] & $2^{27.47}$ & $1.0\times$ & 0.29\,s (652M/s) & 2.39\,s (77.7M/s) & \emph{0.03\,s / 4.42\,s} \\
+\textbf{\texttt{422} (74, 1) red.} & \textbf{16.30\%} [16.1, 16.5] & $\mathbf{2^{33.55}}$ & $\mathbf{68.2\times}$ & \textbf{18.85\,s} (668M/s) & \textbf{5.53\,m} (38.0M/s) & \emph{2.33\,s / 4.98\,m} \\
+\texttt{224} (113, 2) pub. & 45.39\% [45.2, 45.6] & $2^{26.99}$ & $1.0\times$ & 0.20\,s (652M/s) & 1.72\,s (77.7M/s) & \emph{0.02\,s / 3.16\,s} \\
+\textbf{\texttt{224} (74, 2) red.} & \textbf{29.29\%} [29.1, 29.5] & $\mathbf{2^{32.71}}$ & $\mathbf{52.6\times}$ & \textbf{11.81\,s} (594M/s) & \textbf{2.37\,m} (49.2M/s) & \emph{1.30\,s / 2.77\,m} \\
+\texttt{424} (82, 4) pub. & 18.62\% [18.3, 18.9] & $2^{32.91}$ & $1.0\times$ & \emph{CUDA $h{=}9$ t/o} & 4.24\,m (31.8M/s) & \emph{1.50\,s / 3.20\,m} \\
+\textbf{\texttt{424} (56, 4) red.} & \textbf{3.86\%} [3.7, 4.0] & $\mathbf{2^{40.46}}$ & $\mathbf{187.9\times}$ & \emph{CUDA $h{=}9$ t/o} & \textbf{13.18\,hr} (31.8M/s) & \emph{4.66\,m / 9.96\,hr} \\
+\textbf{\texttt{424} (48, 4) red.} & \textbf{1.43\%} [1.3, 1.5] & $\mathbf{2^{44.07}}$ & $\mathbf{2{,}292.6\times}$ & \emph{CUDA $h{=}9$ t/o} & \textbf{5.62\,days} (37.9M/s) & \emph{56.8\,m / 5.06\,days} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Security Bounds and Why All Six Wrappers Remain \texttt{UNVERIFIED}}
-For one spend disclosing $h$ openings and $g$ tags leaving at most $A$ arrangements, the conditional classical per-query forgery bound is
-\begin{equation}
-\alpha(A, D) = A \prod_{i=0}^{h-1} p_{\le}(D_i) + \sum_{\ell=1}^{h} (h)_\ell \left(\prod_{j=0}^{\ell-2} p_{\le}(D_j)\right)\Delta(D_{\ell-1}).
-\end{equation}
-Idealized single-thread QROM Grover search requires $\frac{\pi}{4}\alpha^{-1/2}$ sequential oracle calls ($39.15\text{--}42.15$ bits for $T_0=56$), while \texttt{OP\_HASH160} imposes an architectural 80-bit Grover preimage ceiling (53.3-bit BHT collision ceiling). Shrinking $n$ compounds falling-factorial shrinkage $(n)_h$ with arrangement-cap collapse (Table~\ref{tab:six}): for \texttt{assertion\_424\_n48}, \texttt{kept} collapses from 18.36\% ($n=82$) to 1.43\% ($n=48$, Wilson 95\% CI $[1.22\%, 1.68\%]$), multiplying expected signer trials by $2{,}292.6\times$ ($+11.16$ bits).
+\section{Idealized Quantum Query Complexity vs.\ Concrete Quantum Security}
+For a single spend disclosing $h$ openings and $g$ tags with cap $A$, classical per-query forgery probability is $\alpha(A,D) = A\prod_{i=0}^{h-1} p_\le(D_i) + \sum_{\ell=1}^h (h)_\ell (\prod_{j=0}^{\ell-2} p_\le(D_j))\Delta(D_{\ell-1})$, yielding 80.00 (\texttt{422}), 79.00 (\texttt{224}), and 85.00 (\texttt{424}) classical bits at $T_0=56$. Single-thread idealized QROM Grover search requires $\frac{\pi}{4}\alpha^{-1/2}$ queries ($39.65$, $39.15$, and $42.15$ idealized query bits), while P2WSH \texttt{OP\_HASH160} imposes an 80-bit idealized Grover preimage ceiling (53.33-bit BHT collision ceiling). We strictly distinguish idealized QROM query complexity from \emph{concrete quantum security} (which remains unproved and requires fault-tolerant surface-code gate-depth accounting for reversible BIP-143/ECDSA oracles and adaptive multi-spend QROM reductions). Illustrative exposure-window ratios reported in our receipts are sensitivity envelopes, \emph{not} demonstrated attacks.
 
-All six modified wrappers retain \texttt{UNVERIFIED} status due to five mathematical obstacles: (1)~no Lean arrangement bound outside upstream $(422, n=113)$; (2)~four measured consensus disagreements between \texttt{qsb2/model.py} and Core~31.1 on 5-byte numeric operands; (3)~shared recovery pool in \texttt{assertion} and absence of a globally linearizable, rollback-resistant egress authority; (4)~unproved QROM exposure bounds over multi-block BitVM dispute windows (6--144+ blocks); and (5)~zero native executions of reduced dual-pool candidates.
+\section{Formal Verification (57 Lean Theorems) and Core 31.1 Refinement}
+Our Lean~4.19.0 Lake project (\texttt{lean/EspressoVM/}) comprises 10 modules and \textbf{57 audited theorems} with \textbf{0 \texttt{sorry}} and \textbf{0 custom axioms} (standard \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} only). Beyond EspressoVM-09's 38 compositional theorems (\texttt{Policy}, \texttt{Disclosure}, \texttt{Provenance}, \texttt{WrapperInterface}, \texttt{StateMachine}, \texttt{Certificate}), EspressoVM-10 adds:
+\begin{itemize}
+  \item \texttt{ArrangementBounds.lean}: exact 8-position pool-removal bijections (\texttt{tagPoolRun422\_of\_depth}, \texttt{tagPoolRun224\_of\_depth}), distinctness/disjointness/length properties, \texttt{forward\_tag\_hash\_no\_extra\_\{422,224\}}, \texttt{distinct\_orders\_le\_arrangements}, \texttt{conditional\_arrangement\_union\_bound} (explicitly parameterized by \texttt{CryptoAssumptions}), and kernel-checked $n=74$ concrete witnesses.
+  \item \texttt{ScriptRefinement.lean}: 4-byte \texttt{CScriptNum} rejection of 5-byte operands, negative-zero policy vs.\ consensus separation, and small-step \texttt{stepOp}/\texttt{execProg} proving \texttt{altfree\_program\_preserves\_altstack} and \texttt{smallstep\_dual\_pool\_refinement}.
+\end{itemize}
+On isolated Bitcoin Core~31.1 (\texttt{-acceptnonstdtxn=0}), we verified 12/12 numeric/key/cleanstack boundary controls (4 model-vs-Core consensus disagreements) and \textbf{19/19 full-size dual-pool wrapper controls} (\texttt{3,573\,B / 195\,ops} reserve and \texttt{3,578\,B / 199\,ops} assertion at $T=59$): 10/10 positive spends confirmed, 8/8 negative controls rejected (including wrong altstack branch keys, cross-branch/cross-case replays, premature CSV, cleanstack), 1/1 SegWit v0 \texttt{MINIMALIF} policy-vs-consensus divergence observed (\texttt{0x02} rejected in mempool, mined in block), and \texttt{qsb2/model.py} recorded as unmodelled on \texttt{OP\_IF} (\texttt{opcode 63 not modelled}).
 
-\section{Compositional Lean 4.19.0 Verification and Core 31.1 Controls}
-Our Lean~4.19.0 Lake project (\texttt{lean/EspressoVM/}) comprises eight modules and \textbf{38 audited theorems} with \textbf{0 \texttt{sorry}} and \textbf{0 custom axioms} (standard \texttt{propext} and \texttt{Quot.sound} only). Native Core~31.1 consensus and cryptographic premises live explicitly in \texttt{Assumptions.lean}. Key checked results include: immutable policy conservation and zero diversion (\texttt{Policy.lean}), reservation and quarantine stickiness plus multi-domain isolation (\texttt{Disclosure.lean}), commitment provenance and cleanstack witness counts (\texttt{Provenance.lean}), branch-key isolation and BIP-143 sighash non-invariance (\texttt{WrapperInterface.lean}), multi-step settlement policy preservation and constructive separation of custody safety from legitimate completion (\texttt{StateMachine.lean}), and six fail-closed certificate rejection theorems (\texttt{Certificate.lean}).
+\section{Measured Core 31.1 Liveness, Deadline Failures, and Censorship}
+A 20-trial campaign on isolated Core~31.1 (\texttt{receipts/core31\_liveness\_campaign.json}) measured honest settlement completion, tight-budget deadline failures, and 6-block miner censorship:
+\begin{itemize}
+  \item \textbf{Published standalone controls (9/9 confirmed):} \texttt{L64}, \texttt{L72}, and \texttt{L80} ($n=113$, 2,686\,B / 201\,ops) confirmed in 0.64--4.45\,s on local SHA-NI CPU (RSS 4.1\,MiB) and RTX 5080 Laptop GPU (RSS 120\,MiB).
+  \item \textbf{Reduced dual-pool \texttt{assertion\_422\_n74} (3,578\,B / 199\,ops):} 4/4 confirmed at \texttt{L64-eq} and \texttt{L72-eq} in 0.66--1.58\,s. However, under real shared laptop GPU power contention ($\approx 18$\,W), live end-to-end \texttt{L80-eq} (\texttt{422}) and \texttt{L79-eq} (\texttt{224}) trials hit \texttt{DEADLINE\_FAILURE} at 120\,s budgets (142.9\,s / 3.76B tries and 161.5\,s / 2.15B tries), alongside tight 20\,s CPU \texttt{L80-eq}, 25\,s GPU \texttt{L88-eq}, and 20\,s CPU \texttt{424 n=48 L85-eq} deadline failures (5 total).
+  \item \textbf{Live 6-block miner censorship (2/2 controls):} Censoring honest release preserved custody (\texttt{diverted=0}, \texttt{completion=false}); censoring a mempool-valid disprove recovery across the 6-block CSV window allowed a competing CSV sweep and \textbf{direct 260,000-sat principal diversion} (\texttt{CENSORED\_SLASH\_BYPASSED}).
+\end{itemize}
 
-On isolated Bitcoin Core~31.1 regtest (\texttt{-connect=0 -networkactive=0 -acceptnonstdtxn=0}), all 12 semantic boundary controls passed with 0 unexpected outcomes (4 model/Core consensus disagreements, 1 policy/consensus disagreement).
-
-\section{BitVM3 + WHIR Integration and Soft-Fork Comparator}
-Grounded in BitVMArena's \texttt{ZOO-GARBLING-01} single-primitive measurements (run \texttt{48227378334}), an illustrative composite garbled WHIR verifier projection totals $\approx 210.4\text{M}$ non-free gates ($\approx 3.21\text{ GiB}$ ciphertext, $\approx 44.1\text{ s}$ garble / $\approx 69.7\text{ s}$ eval), collapsing on-chain disprove to a 32-byte \texttt{SHA256(reject\_label)} lock. Isolated Core~31.1 regtest lifecycle controls (\texttt{espressovm regtest bitvm3-whir}) validated both honest CSV + standalone L64 grouped-tag holding + competing-fork reorg and false-claim pre-CSV disprove + L64 recovery under standard mempool policy.
-
-However, without keyless covenants (\texttt{CTV}/\texttt{TXHASH}), BitVM3 + WHIR under stock consensus faces the \emph{permissionless-disprove vs.\ covenant-binding dilemma}: an unauthenticated hash-lock disprove leaf permits mempool front-running theft, whereas PQSB-gating makes slashing permissioned and re-enters the unverified reduced-pool frontier. Table~\ref{tab:arch} compares stock-consensus EspressoVM against vanilla BitVM3 and a hypothetical soft-fork research comparator.
+\section{Real Spartan-WHIR Proof Verification and Architectural Comparison}
+Executing actual generated Spartan-WHIR proofs against pinned \texttt{whir-bitvm@c2060240} (GPL-3.0-only, external \texttt{cargo test --locked --test spartan\_whir\_verifier}) passed 4/4 tests (1,399.96\,s total, peak RSS 1.17\,GiB):
+\begin{itemize}
+  \item \textbf{DirectSparse Control} (DynamicInput, 1,896\,B raw / 2,536\,B framed): \textbf{52,006,551 non-free} / 136,166,042 free gates, \textbf{793.56\,MiB} exact half-gate ciphertext, 44.70\,s ExecuteMode, \textbf{85.14\,s streaming Garble+Evaluate}, \textbf{18/18 adversarial mutations rejected} by both native and circuit verifiers (Pinned Statement: 49,679,709 non-free gates).
+  \item \textbf{Multi-Round + PoW Grinding} (\texttt{num\_vars=9, rounds=1, pow=5, dom=32768, q=13}, 9,352\,B raw): \textbf{224,662,387 non-free} / 585,464,607 free gates, implied \textbf{3.35\,GiB} ciphertext, \textbf{224.52\,s ExecuteMode}, \textbf{7/7 adversarial mutations rejected}.
+\end{itemize}
+This verification executes strictly off-chain; Bitcoin Core~31.1 enforces only the 32-byte \texttt{SHA256(reject\_label)} hash-lock, CSV timelock, and custody script. Table~\ref{tab:arch} compares five custody architectures: decoupled two-stage recovery eliminates reduced-pool shrinkage but fails closed under mempool front-running; in-script 1-of-3 watchers overflow stock P2WSH (8,066\,B / 609\,ops), while Tapscript/Taproot NUMS key paths are broken under quantum ECDLP; segregated watcher vaults require $3.0\times$ capital lockup and cannot slash a single shared principal UTXO; only the out-of-scope soft-fork comparator (\texttt{P2MR+SHRINCS+CTV}) achieves permissionless post-quantum slashing.
 
 \begin{table}[t]
 \centering
-\small
-\caption{Full settlement-graph comparison across BitVM3 + WHIR custody architectures (honest / dispute path virtual bytes and fees at 10 and 50 sat/vB).}
+\scriptsize
+\caption{Stock-consensus post-quantum BitVM custody architectures vs.\ soft-fork research comparator ($M=3$ watchers).}
 \label{tab:arch}
-\begin{tabular}{@{}lrrrrl@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Architecture & Soft Fork & Honest / Dispute vB & Fee @ 10 sat/vB & Fee @ 50 sat/vB & Verdict \\
+Architecture & Stock? & Q-Keypath-Free & Perm.\ Slash & Honest/Disp.\ vB & Capital & Verdict \\
 \midrule
-Vanilla BitVM3 + WHIR (ECC) & No & 494 / 519 & 4,940 / 5,190 & 24,700 / 25,950 & \texttt{BLOCKED} (ECC loss) \\
-EspressoVM Monolithic ($n=74$) & No & 4,287 / 4,507 & 42,870 / 45,070 & 214,350 / 225,350 & \texttt{UNVERIFIED} \\
-EspressoVM Monolithic ($n=48$) & No & 3,927 / 4,147 & 39,270 / 41,470 & 196,350 / 207,350 & \texttt{UNVERIFIED} \\
-Comparator (\texttt{P2MR+SHRINCS+CTV}) & Yes & 674 / 634 & 6,740 / 6,340 & 33,700 / 31,700 & Comparator only \\
+Monolithic Dual-Pool ($n{=}74$) & Yes & Yes (P2WSH) & No & 4,287 / 4,507 & $1.0\times$ & \texttt{UNVERIFIED} \\
+Decoupled Two-Stage ($n{=}113$) & Yes & Yes (P2WSH) & No & 1,567 / 1,787 & $1.0\times$ & \texttt{BLOCKED} (front-run) \\
+In-Script 1-of-3 Watchers & No & Yes (P2WSH) & No & Infeasible (8066\,B) & $1.0\times$ & \texttt{INFEASIBLE} (P2WSH) \\
+3 Segregated Watcher Vaults & Yes & Yes (P2WSH) & No & 4,116 / 4,776 & $3.0\times$ & \texttt{UNVERIFIED} (bond only) \\
+Soft-Fork (\texttt{P2MR+SHRINCS+CTV}) & No & Yes (P2MR) & \textbf{Yes} & 674 / 634 & $1.0\times$ & Comparator only \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Conclusion}
-Unmodified Bitcoin consensus allows syntactic construction of post-quantum BitVM custody wrappers via grouped-tag PQSB, but imposes severe structural costs: an $8.0\times\text{--}8.7\times$ on-chain footprint blowup over vanilla BitVM3 ($6.4\times\text{--}7.1\times$ over a soft-fork covenant comparator), a $52.6\times\text{--}2{,}292.6\times$ reduced-pool signing penalty, an 80-bit \texttt{OP\_HASH160} quantum ceiling, and an unresolved permissionless-disprove trade-off. All six reduced dual-pool wrappers remain \texttt{UNVERIFIED} pending modified-layout arrangement proofs, complete Core Script refinement, rollback-resistant global disclosure authority, and concrete multi-block QROM bounds.
+\section{Settlement-Feasibility Verdict}
+Our EspressoVM-10 verdict is \texttt{CONDITIONALLY\_FEASIBLE\_AT\_L80\_EQ\_GPU\_ONLY\_CRYPTOGRAPHICALLY\_UNVERIFIED}. Under unmodified Bitcoin consensus, standalone $n=113$ vaults confirm in seconds and reduced $n=74$ wrappers are expected to solve within tens of seconds at \texttt{L79/L80-eq} on dedicated unloaded GPUs, yet suffer live contention deadline misses, CPU/9-position intractability, censorship-induced custody loss on disprove recovery, an unproved concrete quantum security gap under an 80-bit \texttt{OP\_HASH160} ceiling, unproved global rollback-resistant disclosure authority, incomplete full Core \texttt{EvalScript} refinement, and the absence of keyless covenants. All six reduced dual-pool wrapper candidates remain \texttt{UNVERIFIED}.
 
 \end{document}

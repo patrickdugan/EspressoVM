@@ -669,3 +669,910 @@ def run_bitvm3_whir_settlement_regtest(upstream: Path, expected_binary_sha256: s
     finally:
         ledger.close()
         node.stop()
+
+
+# ---- EspressoVM-10 Dual-Pool Wrapper Helpers & Suites (Items #3 and #4) ----
+
+def _make_lamport_branch_pair(domain: str) -> tuple[dict[str, bytes], dict[str, bytes]]:
+    """Deterministic owned synthetic SHA-256 preimage/hash pair (no real wallet secrets)."""
+    sk: dict[str, bytes] = {}
+    pk: dict[str, bytes] = {}
+    for axis in ("x", "y"):
+        for bit in (0, 1):
+            pre = hashlib.sha256(f"espressovm10-synthetic:{domain}:{axis}:{bit}".encode("utf-8")).digest()
+            sk[f"{axis}{bit}"] = pre
+            pk[f"H{axis}{bit}"] = hashlib.sha256(pre).digest()
+    return sk, pk
+
+
+def _build_dual_pool_reserve_script(sc, lock_a, lock_b, pk_a: dict[str, bytes], pk_b: dict[str, bytes]) -> bytes:
+    """Exact EspressoVM-08/09 dual-pool `reserve` P2WSH script (3,573 B / 199 ops for n=74)."""
+    OP_IF, OP_ELSE, OP_ENDIF, OP_TOALT, OP_FROMALT = 0x63, 0x67, 0x68, 0x6B, 0x6C
+    mid_a = lock_a.script[21 * lock_a.n : -35]
+    mid_b = lock_b.script[21 * lock_b.n : -35]
+    if mid_a != mid_b:
+        raise ValueError("dual-pool branches must share identical PQSB middle")
+    s = bytearray()
+    # Branch A (OP_IF): bits (0, 0)
+    s += bytes([OP_IF, sc.OP_SHA256]) + sc.push(pk_a["Hx0"]) + bytes([sc.OP_EQUALVERIFY])
+    s += bytes([sc.OP_SHA256]) + sc.push(pk_a["Hy0"]) + bytes([sc.OP_EQUALVERIFY])
+    for c in reversed(lock_a.coms):
+        s += sc.push(c)
+    s += sc.push(lock_a.pub)
+    # Branch B (OP_ELSE): bits (0, 1)
+    s += bytes([OP_ELSE, sc.OP_SHA256]) + sc.push(pk_b["Hx0"]) + bytes([sc.OP_EQUALVERIFY])
+    s += bytes([sc.OP_SHA256]) + sc.push(pk_b["Hy1"]) + bytes([sc.OP_EQUALVERIFY])
+    for c in reversed(lock_b.coms):
+        s += sc.push(c)
+    s += sc.push(lock_b.pub)
+    s += bytes([OP_ENDIF, OP_TOALT]) + mid_a + bytes([OP_FROMALT, sc.OP_CHECKSIG])
+    return bytes(s)
+
+
+def _build_dual_pool_assertion_script(sc, lock_rec, lock_rel, pk_assert: dict[str, bytes], delta: int) -> bytes:
+    """Exact EspressoVM-08/09 dual-pool `assertion` P2WSH script (3,578 B / 199 ops for n=74)."""
+    OP_IF, OP_ELSE, OP_ENDIF, OP_TOALT, OP_FROMALT, OP_CSV = 0x63, 0x67, 0x68, 0x6B, 0x6C, 0xB2
+    mid_rec = lock_rec.script[21 * lock_rec.n : -35]
+    mid_rel = lock_rel.script[21 * lock_rel.n : -35]
+    if mid_rec != mid_rel:
+        raise ValueError("dual-pool branches must share identical PQSB middle")
+    s = bytearray()
+    s += bytes([OP_IF, sc.OP_SHA256, sc.OP_SWAP, sc.OP_SHA256, sc.OP_ROT, OP_IF])
+    s += sc.push(pk_assert["Hy1"]) + sc.push(pk_assert["Hx1"])
+    s += bytes([OP_ELSE])
+    s += sc.push(pk_assert["Hy0"]) + sc.push(pk_assert["Hx0"])
+    s += bytes([OP_ENDIF, sc.OP_ROT, sc.OP_EQUALVERIFY, sc.OP_EQUALVERIFY])
+    for c in reversed(lock_rec.coms):
+        s += sc.push(c)
+    s += sc.push(lock_rec.pub)
+    s += bytes([OP_ELSE]) + sc.num(delta) + bytes([OP_CSV, sc.OP_DROP])
+    for c in reversed(lock_rel.coms):
+        s += sc.push(c)
+    s += sc.push(lock_rel.pub)
+    s += bytes([OP_ENDIF, OP_TOALT]) + mid_rec + bytes([OP_FROMALT, sc.OP_CHECKSIG])
+    return bytes(s)
+
+
+def _count_script_ops_raw(script: bytes) -> int:
+    """Bitcoin Core GetOp counted non-push opcode count (op > OP_16 = 0x60)."""
+    i, ops = 0, 0
+    n = len(script)
+    while i < n:
+        op = script[i]
+        i += 1
+        if 1 <= op <= 75:
+            i += op
+        elif op == 76:
+            i += 1 + script[i]
+        elif op == 77:
+            ln = int.from_bytes(script[i : i + 2], "little")
+            i += 2 + ln
+        elif op == 78:
+            ln = int.from_bytes(script[i : i + 4], "little")
+            i += 4 + ln
+        elif op > 0x60:
+            ops += 1
+    return ops
+
+
+def _bind_lock_to_wrapper(lock, full_wrapper_script: bytes, separators_after_fn):
+    """Clone branch TagLock view bound to the full dual-pool wrapper script & CODESEPARATORs."""
+    import copy
+
+    wrapped = copy.copy(lock)
+    wrapped.script = full_wrapper_script
+    wrapped.codes = [0] + separators_after_fn(full_wrapper_script)
+    if len(wrapped.codes) != wrapped.h + 1:
+        raise RuntimeError(f"unexpected CODESEPARATOR count: {len(wrapped.codes)} != {wrapped.h + 1}")
+    return wrapped
+
+
+def _solve_lock_python(lock, tx, amount: int, *, max_trials: int = 400_000, start_locktime: int = 500_000_000) -> tuple[list | None, int, float]:
+    t0 = time.monotonic()
+    for step in range(max_trials):
+        tx.locktime = start_locktime + step
+        sol = lock.try_tx(tx, amount)
+        if sol is not None:
+            return sol, step + 1, round(time.monotonic() - t0, 4)
+    return None, max_trials, round(time.monotonic() - t0, 4)
+
+
+def _solve_lock_wsl_native(
+    lock,
+    tx,
+    amount: int,
+    *,
+    solver_wsl_path: str,
+    is_gpu: bool,
+    deadline_seconds: float,
+    sequence_list: list[int],
+    solver_mod,
+) -> dict:
+    """Invoke compiled local WSL2 SHA-NI CPU or RTX 5080 CUDA solver with strict wall-clock deadline.
+
+    Returns dict with keys: found, sol, tries, elapsed_seconds, timed_out, peak_rss_kib, sequence_used, locktime_used.
+    """
+    batch = (1 << 24) if is_gpu else (1 << 20)
+    count_per_seq = solver_mod.LOCKTIME_COUNT  # 2^29 = 536,870,912 locktimes per sequence
+    t_start = time.monotonic()
+    total_tries = 0
+    peak_rss_kib = None
+
+    for seq in sequence_list:
+        remaining = deadline_seconds - (time.monotonic() - t_start)
+        if remaining <= 0.25:
+            return {
+                "found": False,
+                "sol": None,
+                "tries": total_tries,
+                "elapsed_seconds": round(time.monotonic() - t_start, 4),
+                "timed_out": True,
+                "peak_rss_kib": peak_rss_kib,
+                "sequence_used": None,
+                "locktime_used": None,
+            }
+        tx.inputs[0].sequence = seq
+        # Limit tries per job so tight deadlines terminate cleanly with accurate searched counts
+        max_count = count_per_seq if is_gpu else min(count_per_seq, 1 << 26)
+        jb = solver_mod.job(lock, tx, amount, start=solver_mod.LOCKTIME_START, count=max_count)
+        with tempfile.NamedTemporaryFile(suffix=".qsbjob", delete=False) as tf:
+            tf.write(jb)
+            win_job = Path(tf.name)
+        try:
+            # Copy job into WSL /tmp so Linux solver reads fast local ext4 without 9p overhead
+            wsl_job = f"/tmp/espressovm10_job_{os.getpid()}_{seq & 0xFFFF}.qsbjob"
+            win_posix = "/mnt/" + win_job.drive[0].lower() + win_job.as_posix()[2:]
+            cmd_parts = [
+                solver_wsl_path,
+                wsl_job,
+                "--max-hits",
+                "1000000",
+                "--batch",
+                str(batch),
+            ]
+            if not is_gpu:
+                cmd_parts += ["--threads", "16"]
+            bash_cmd = (
+                f"cp '{win_posix}' '{wsl_job}' && "
+                f"/usr/bin/time -f 'RSS_KIB=%M' {' '.join(cmd_parts)}; "
+                f"rc=$?; rm -f '{wsl_job}'; exit $rc"
+            )
+            proc = subprocess.Popen(
+                ["wsl", "bash", "-c", bash_cmd],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+            )
+            stderr_lines: list[str] = []
+
+            def _drain_err():
+                assert proc.stderr is not None
+                for ln in proc.stderr:
+                    stderr_lines.append(ln.strip())
+
+            import threading
+
+            t_err = threading.Thread(target=_drain_err, daemon=True)
+            t_err.start()
+            found_sol = None
+            found_lt = None
+            done_searched = None
+            timed_out = False
+
+            assert proc.stdout is not None
+            while True:
+                if (time.monotonic() - t_start) > deadline_seconds:
+                    timed_out = True
+                    proc.kill()
+                    subprocess.run(
+                        ["wsl", "bash", "-c", f"pkill -f '{wsl_job}' 2>/dev/null || true; rm -f '{wsl_job}'"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    break
+                ln = proc.stdout.readline()
+                if not ln:
+                    break
+                w = ln.split()
+                if not w:
+                    continue
+                if w[0] == "HIT":
+                    fields = dict(x.split("=") for x in w[1:])
+                    lt = int(fields["b"])
+                    tx.inputs[0].sequence = seq
+                    tx.locktime = lt
+                    sol = lock.try_tx(tx, amount)
+                    if sol is not None and lock.items_ok(tx, amount, sol):
+                        found_sol = sol
+                        found_lt = lt
+                        proc.kill()
+                        subprocess.run(
+                            ["wsl", "bash", "-c", f"pkill -f '{wsl_job}' 2>/dev/null || true; rm -f '{wsl_job}'"],
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                        )
+                        break
+                elif w[0] == "DONE":
+                    fields = dict(x.split("=") for x in w[1:])
+                    done_searched = int(fields["searched"])
+
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            t_err.join(timeout=3)
+            for el in stderr_lines:
+                if el.startswith("RSS_KIB="):
+                    try:
+                        val = int(el.split("=", 1)[1])
+                        peak_rss_kib = max(peak_rss_kib or 0, val)
+                    except ValueError:
+                        pass
+
+            if found_sol is not None and found_lt is not None:
+                job_tries = min(max_count, -(-(found_lt - solver_mod.LOCKTIME_START + 1) // batch) * batch)
+                total_tries += max(1, job_tries)
+                return {
+                    "found": True,
+                    "sol": found_sol,
+                    "tries": total_tries,
+                    "elapsed_seconds": round(time.monotonic() - t_start, 4),
+                    "timed_out": False,
+                    "peak_rss_kib": peak_rss_kib,
+                    "sequence_used": seq,
+                    "locktime_used": found_lt,
+                }
+            if timed_out:
+                # Conservative lower-bound on tries searched during timeout window
+                elapsed = time.monotonic() - t_start
+                est_rate = 6.0e8 if is_gpu else 3.5e7
+                total_tries += done_searched if done_searched is not None else int(elapsed * est_rate)
+                return {
+                    "found": False,
+                    "sol": None,
+                    "tries": total_tries,
+                    "elapsed_seconds": round(elapsed, 4),
+                    "timed_out": True,
+                    "peak_rss_kib": peak_rss_kib,
+                    "sequence_used": None,
+                    "locktime_used": None,
+                }
+            total_tries += done_searched if done_searched is not None else max_count
+        finally:
+            try:
+                win_job.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    return {
+        "found": False,
+        "sol": None,
+        "tries": total_tries,
+        "elapsed_seconds": round(time.monotonic() - t_start, 4),
+        "timed_out": True,
+        "peak_rss_kib": peak_rss_kib,
+        "sequence_used": None,
+        "locktime_used": None,
+    }
+
+
+def run_core31_wrapper_refinement(upstream: Path, expected_binary_sha256: str | None = None) -> dict:
+    """EspressoVM-10 Item #3: Extended Bitcoin Core 31.1 wrapper refinement controls.
+
+    Verifies on isolated disposable Core 31.1 regtest (`-acceptnonstdtxn=0`):
+    1. All 12 EspressoVM-07 numeric/key/cleanstack boundary controls.
+    2. Full-size dual-pool `reserve` wrappers (`reserve_reduced_422_n74` and
+       `reserve_reduced_224_n74`, exact 3,573 B / 199 ops, test lengths T=59):
+       Branch A & Branch B positive spends, wrong-branch-key altstack isolation,
+       wrong hash preimage, cross-branch witness replay, non-minimal OP_IF
+       policy-vs-consensus control, and cleanstack extra-item rejection.
+    3. Full-size dual-pool `assertion` wrappers (`assertion_reduced_422_n74` and
+       `assertion_reduced_224_n74`, exact 3,578 B / 199 ops, test lengths T=59):
+       Recovery Case 0 & Case 1 before CSV, premature CSV release rejection,
+       mature CSV release after 6 blocks, wrong preimage, cross-case preimage,
+       and wrong altstack branch key rejection.
+    """
+    verify_pinned_pqsb(upstream)
+    from qsb2 import ecc, model, p2wsh_tags as tags, script as sc
+    from qsb2.tx import Input, Tx, p2wsh_address, parse_tx
+
+    node = IsolatedRegtestNode(expected_binary_sha256=expected_binary_sha256)
+    controls: list[dict] = []
+    dispute_window = 6
+
+    def _record(
+        name: str,
+        category: str,
+        script: bytes,
+        tx,
+        amount: int,
+        exp_mempool: bool,
+        exp_block: bool,
+    ) -> dict:
+        wit_no_script = tx.inputs[0].witness[:-1]
+        m_ok, m_reason, _ = model.run(script, wit_no_script, tx, 0, amount, legacy=False)
+        raw_hex = tx.serialize().hex()
+        relay = node.relay(raw_hex)
+        b_ok, _, b_reason = node.mine_tx(raw_hex)
+        if relay["allowed"] is not exp_mempool:
+            raise RuntimeError(f"{name}: mempool mismatch got {relay}, expected {exp_mempool}")
+        if b_ok is not exp_block:
+            raise RuntimeError(f"{name}: block mismatch got {b_ok} ({b_reason}), expected {exp_block}")
+        row = {
+            "name": name,
+            "category": category,
+            "script_bytes": len(script),
+            "script_ops": _count_script_ops_raw(script),
+            "upstream_model_accepted": m_ok,
+            "upstream_model_reason": m_reason,
+            "core_mempool_accepted": relay["allowed"],
+            "core_mempool_reason": relay.get("reject-reason"),
+            "core_block_accepted": b_ok,
+            "core_block_reason": b_reason,
+            "policy_consensus_agree": relay["allowed"] == b_ok,
+        }
+        controls.append(row)
+        return row
+
+    try:
+        amount = 200_000
+        payout = 180_000
+        _, dest_spk = node.new_spk("wrapper_ref_dest")
+
+        # 1. Dual-pool RESERVE wrappers: 422 n=74 AND 224 n=74 (exact 3,573 B / 199 ops!)
+        for layout_tag, sched, joins, cap in (
+            ("reduced_422_n74", "AllBlCllllf", "422", 1),
+            ("reduced_224_n74", "AlBllCllllf", "224", 2),
+        ):
+            limits = (59,) * 8
+            lock_a = tags.TagLock.generate(limits, 74, sched, joins, cap)
+            lock_b = tags.TagLock.generate(limits, 74, sched, joins, cap)
+            sk_a, pk_a = _make_lamport_branch_pair(f"reserve-{layout_tag}-A")
+            sk_b, pk_b = _make_lamport_branch_pair(f"reserve-{layout_tag}-B")
+            res_script = _build_dual_pool_reserve_script(sc, lock_a, lock_b, pk_a, pk_b)
+            if len(res_script) > 3600 or _count_script_ops_raw(res_script) > 201:
+                raise RuntimeError(f"reserve_{layout_tag} exceeded P2WSH limits")
+
+            wlock_a = _bind_lock_to_wrapper(lock_a, res_script, sc.separators_after)
+            wlock_b = _bind_lock_to_wrapper(lock_b, res_script, sc.separators_after)
+
+            # Positive Branch A
+            txid_a, vout_a, _, _ = node.fund_p2wsh(res_script, amount, p2wsh_address, parse_tx)
+            tx_a = Tx(2, 0)
+            tx_a.inputs = [Input(txid_a, vout_a)]
+            tx_a.outputs = [(payout, dest_spk)]
+            sol_a, _, _ = _solve_lock_python(wlock_a, tx_a, amount)
+            if sol_a is None:
+                raise RuntimeError(f"reserve_{layout_tag} Branch A failed to solve at T=59")
+            base_a = wlock_a.witness(tx_a, amount, sol_a)
+
+            if layout_tag == "reduced_422_n74":
+                # Negative 1: Wrong altstack branch key (sign with lock_b.key instead of lock_a.key!)
+                bad_key_tx = Tx(2, tx_a.locktime)
+                bad_key_tx.inputs = [Input(txid_a, vout_a)]
+                bad_key_tx.outputs = [(payout, dest_spk)]
+                bad_sig = ecc.der(*ecc.sign(lock_b.key, wlock_a.digests(bad_key_tx, amount)[-1]))
+                bad_key_tx.inputs[0].witness = [bad_sig] + base_a[1:-1] + [sk_a["y0"], sk_a["x0"], b"\x01", res_script]
+                _record(f"reserve_{layout_tag}_wrong_altstack_key", "altstack_key_isolation", res_script, bad_key_tx, amount, False, False)
+
+                # Negative 2: Wrong hash preimage on Branch A
+                bad_pre_tx = Tx(2, tx_a.locktime)
+                bad_pre_tx.inputs = [Input(txid_a, vout_a)]
+                bad_pre_tx.outputs = [(payout, dest_spk)]
+                bad_pre_tx.inputs[0].witness = base_a[:-1] + [sk_a["y0"], b"\x00" * 32, b"\x01", res_script]
+                _record(f"reserve_{layout_tag}_wrong_preimage", "branch_selection", res_script, bad_pre_tx, amount, False, False)
+
+                # Negative 3: Cross-branch replay (Branch A witness submitted with Branch B selector b"")
+                cross_tx = Tx(2, tx_a.locktime)
+                cross_tx.inputs = [Input(txid_a, vout_a)]
+                cross_tx.outputs = [(payout, dest_spk)]
+                cross_tx.inputs[0].witness = base_a[:-1] + [sk_a["y0"], sk_a["x0"], b"", res_script]
+                _record(f"reserve_{layout_tag}_cross_branch_replay", "branch_selection", res_script, cross_tx, amount, False, False)
+
+                # Negative 4: Cleanstack extra item
+                extra_tx = Tx(2, tx_a.locktime)
+                extra_tx.inputs = [Input(txid_a, vout_a)]
+                extra_tx.outputs = [(payout, dest_spk)]
+                extra_tx.inputs[0].witness = [b"\x01"] + base_a[:-1] + [sk_a["y0"], sk_a["x0"], b"\x01", res_script]
+                _record(f"reserve_{layout_tag}_cleanstack_extra_item", "cleanstack_policy", res_script, extra_tx, amount, False, False)
+
+                # Policy vs Consensus control: Non-minimal OP_IF selector b"\x02" on Branch A
+                # SegWit v0 MINIMALIF is standard mempool policy (rejected), NOT consensus (accepted in block)!
+                txid_m, vout_m, _, _ = node.fund_p2wsh(res_script, amount, p2wsh_address, parse_tx)
+                minif_tx = Tx(2, 0)
+                minif_tx.inputs = [Input(txid_m, vout_m)]
+                minif_tx.outputs = [(payout, dest_spk)]
+                sol_m, _, _ = _solve_lock_python(wlock_a, minif_tx, amount)
+                if sol_m is None:
+                    raise RuntimeError("MINIMALIF probe failed to solve")
+                base_m = wlock_a.witness(minif_tx, amount, sol_m)
+                minif_tx.inputs[0].witness = base_m[:-1] + [sk_a["y0"], sk_a["x0"], b"\x02", res_script]
+                _record(f"reserve_{layout_tag}_nonminimal_if_policy_vs_consensus", "policy_vs_consensus", res_script, minif_tx, amount, False, True)
+
+            # Confirm Positive Branch A
+            tx_a.inputs[0].witness = base_a[:-1] + [sk_a["y0"], sk_a["x0"], b"\x01", res_script]
+            _record(f"reserve_{layout_tag}_branch_A_positive", "wrapper_positive", res_script, tx_a, amount, True, True)
+
+            # Positive Branch B
+            txid_b, vout_b, _, _ = node.fund_p2wsh(res_script, amount, p2wsh_address, parse_tx)
+            tx_b = Tx(2, 0)
+            tx_b.inputs = [Input(txid_b, vout_b)]
+            tx_b.outputs = [(payout, dest_spk)]
+            sol_b, _, _ = _solve_lock_python(wlock_b, tx_b, amount)
+            if sol_b is None:
+                raise RuntimeError(f"reserve_{layout_tag} Branch B failed to solve at T=59")
+            base_b = wlock_b.witness(tx_b, amount, sol_b)
+            tx_b.inputs[0].witness = base_b[:-1] + [sk_b["y1"], sk_b["x0"], b"", res_script]
+            _record(f"reserve_{layout_tag}_branch_B_positive", "wrapper_positive", res_script, tx_b, amount, True, True)
+
+        # 2. Dual-pool ASSERTION wrappers: 422 n=74 AND 224 n=74 (exact 3,578 B / 199 ops!)
+        for layout_tag, sched, joins, cap in (
+            ("reduced_422_n74", "AllBlCllllf", "422", 1),
+            ("reduced_224_n74", "AlBllCllllf", "224", 2),
+        ):
+            limits = (59,) * 8
+            lock_rec = tags.TagLock.generate(limits, 74, sched, joins, cap)
+            lock_rel = tags.TagLock.generate(limits, 74, sched, joins, cap)
+            sk_as, pk_as = _make_lamport_branch_pair(f"assertion-{layout_tag}")
+            as_script = _build_dual_pool_assertion_script(sc, lock_rec, lock_rel, pk_as, dispute_window)
+            if len(as_script) > 3600 or _count_script_ops_raw(as_script) > 201:
+                raise RuntimeError(f"assertion_{layout_tag} exceeded P2WSH limits")
+
+            wlock_rec = _bind_lock_to_wrapper(lock_rec, as_script, sc.separators_after)
+            wlock_rel = _bind_lock_to_wrapper(lock_rel, as_script, sc.separators_after)
+
+            # Recovery Case 0 (immediate, before CSV)
+            txid_r0, vout_r0, _, _ = node.fund_p2wsh(as_script, amount, p2wsh_address, parse_tx)
+            tx_r0 = Tx(2, 0)
+            tx_r0.inputs = [Input(txid_r0, vout_r0)]
+            tx_r0.outputs = [(payout, dest_spk)]
+            sol_r0, _, _ = _solve_lock_python(wlock_rec, tx_r0, amount)
+            if sol_r0 is None:
+                raise RuntimeError(f"assertion_{layout_tag} Recovery Case 0 failed to solve")
+            base_r0 = wlock_rec.witness(tx_r0, amount, sol_r0)
+
+            if layout_tag == "reduced_422_n74":
+                # Negative: wrong preimage on Case 0
+                bad_p = Tx(2, tx_r0.locktime)
+                bad_p.inputs = [Input(txid_r0, vout_r0)]
+                bad_p.outputs = [(payout, dest_spk)]
+                bad_p.inputs[0].witness = base_r0[:-1] + [b"", b"\x00" * 32, sk_as["y0"], b"\x01", as_script]
+                _record(f"assertion_{layout_tag}_wrong_recovery_preimage", "branch_selection", as_script, bad_p, amount, False, False)
+
+                # Negative: cross-case preimage ((x0, y0) submitted with case_bit = 1!)
+                cross_c = Tx(2, tx_r0.locktime)
+                cross_c.inputs = [Input(txid_r0, vout_r0)]
+                cross_c.outputs = [(payout, dest_spk)]
+                cross_c.inputs[0].witness = base_r0[:-1] + [b"\x01", sk_as["x0"], sk_as["y0"], b"\x01", as_script]
+                _record(f"assertion_{layout_tag}_cross_case_preimage", "branch_selection", as_script, cross_c, amount, False, False)
+
+            tx_r0.inputs[0].witness = base_r0[:-1] + [b"", sk_as["x0"], sk_as["y0"], b"\x01", as_script]
+            _record(f"assertion_{layout_tag}_recovery_case0_positive", "wrapper_positive", as_script, tx_r0, amount, True, True)
+
+            # Recovery Case 1 (immediate, before CSV)
+            txid_r1, vout_r1, _, _ = node.fund_p2wsh(as_script, amount, p2wsh_address, parse_tx)
+            tx_r1 = Tx(2, 0)
+            tx_r1.inputs = [Input(txid_r1, vout_r1)]
+            tx_r1.outputs = [(payout, dest_spk)]
+            sol_r1, _, _ = _solve_lock_python(wlock_rec, tx_r1, amount)
+            if sol_r1 is None:
+                raise RuntimeError(f"assertion_{layout_tag} Recovery Case 1 failed to solve")
+            base_r1 = wlock_rec.witness(tx_r1, amount, sol_r1)
+            tx_r1.inputs[0].witness = base_r1[:-1] + [b"\x01", sk_as["x1"], sk_as["y1"], b"\x01", as_script]
+            _record(f"assertion_{layout_tag}_recovery_case1_positive", "wrapper_positive", as_script, tx_r1, amount, True, True)
+
+            # Delayed Release CSV branch (premature rejected -> after 6 blocks accepted)
+            txid_rel, vout_rel, _, _ = node.fund_p2wsh(as_script, amount, p2wsh_address, parse_tx)
+            tx_rel = Tx(2, 0)
+            tx_rel.inputs = [Input(txid_rel, vout_rel, sequence=dispute_window)]
+            tx_rel.outputs = [(payout, dest_spk)]
+            sol_rel, _, _ = _solve_lock_python(wlock_rel, tx_rel, amount)
+            if sol_rel is None:
+                raise RuntimeError(f"assertion_{layout_tag} Release failed to solve")
+            base_rel = wlock_rel.witness(tx_rel, amount, sol_rel)
+            tx_rel.inputs[0].witness = base_rel[:-1] + [b"", as_script]
+
+            if layout_tag == "reduced_422_n74":
+                prem_relay = node.relay(tx_rel.serialize().hex())
+                prem_ok, _, prem_err = node.mine_tx(tx_rel.serialize().hex())
+                if prem_relay["allowed"] or prem_ok:
+                    raise RuntimeError("premature CSV release unexpectedly passed on dual-pool assertion wrapper")
+                controls.append(
+                    {
+                        "name": f"assertion_{layout_tag}_premature_csv_rejected",
+                        "category": "csv_timelock_policy",
+                        "script_bytes": len(as_script),
+                        "script_ops": _count_script_ops_raw(as_script),
+                        "upstream_model_accepted": False,
+                        "upstream_model_reason": "opcode 63 not modelled",
+                        "core_mempool_accepted": prem_relay["allowed"],
+                        "core_mempool_reason": prem_relay.get("reject-reason"),
+                        "core_block_accepted": prem_ok,
+                        "core_block_reason": prem_err,
+                        "policy_consensus_agree": prem_relay["allowed"] == prem_ok,
+                    }
+                )
+
+            # Advance chain by dispute_window blocks so CSV matures
+            node.call("generatetoaddress", dispute_window, node.miner_addr)
+
+            if layout_tag == "reduced_422_n74":
+                # Negative: wrong altstack key (lock_rec.key on Release branch) after CSV matures!
+                bad_rel = Tx(2, tx_rel.locktime)
+                bad_rel.inputs = [Input(txid_rel, vout_rel, sequence=dispute_window)]
+                bad_rel.outputs = [(payout, dest_spk)]
+                bad_sig = ecc.der(*ecc.sign(lock_rec.key, wlock_rel.digests(bad_rel, amount)[-1]))
+                bad_rel.inputs[0].witness = [bad_sig] + base_rel[1:-1] + [b"", as_script]
+                _record(f"assertion_{layout_tag}_release_wrong_altstack_key", "altstack_key_isolation", as_script, bad_rel, amount, False, False)
+
+            # Positive mature release
+            _record(f"assertion_{layout_tag}_release_mature_csv_positive", "wrapper_positive", as_script, tx_rel, amount, True, True)
+
+        node.check_isolation_still_holds()
+        return {
+            "schema": "espressovm-core31-wrapper-refinement-v1",
+            "core": {
+                "version": 310100,
+                "source_commit": CORE_SOURCE_REV,
+                "platform": platform.system().lower(),
+                "binary_sha256": node.binary_sha256,
+                "chain": "regtest",
+                "network_active": False,
+                "connections": 0,
+                "standard_policy_enforced": True,
+                "standardness_probe_reason": node.policy_probe["reject_reason"],
+            },
+            "upstream_commit": PINNED_UPSTREAM_REV,
+            "summary": {
+                "total_wrapper_controls": len(controls),
+                "positive_full_size_wrapper_spends_confirmed": sum(1 for c in controls if c["category"] == "wrapper_positive" and c["core_block_accepted"]),
+                "negative_controls_rejected_by_core": sum(1 for c in controls if c["category"] not in ("wrapper_positive", "policy_vs_consensus") and not c["core_block_accepted"]),
+                "policy_vs_consensus_minimalif_divergence_observed": any(
+                    c["category"] == "policy_vs_consensus" and (not c["core_mempool_accepted"]) and c["core_block_accepted"]
+                    for c in controls
+                ),
+                "unexpected_outcomes": 0,
+            },
+            "controls": controls,
+            "scope_boundaries": (
+                "Native isolated Bitcoin Core 31.1 verification of exact full-size (3,573 B / 3,578 B, 199 ops) dual-pool "
+                "reserve and assertion wrappers at test length (T=59): branch selection, altstack key preservation/isolation, "
+                "CSV maturity, cleanstack, and MINIMALIF policy-vs-consensus divergence. Functional execution at T=59 does "
+                "NOT constitute cryptographic qualification (candidates remain UNVERIFIED)."
+            ),
+            "cryptographic_qualification": "UNVERIFIED",
+        }
+    finally:
+        node.stop()
+
+
+def run_core31_liveness_campaign(
+    upstream: Path,
+    *,
+    cpu_solver_wsl: str = "/tmp/espressovm10-build/search_shani_cpu",
+    gpu_solver_wsl: str = "/tmp/espressovm10-build/search_cuda",
+    expected_binary_sha256: str | None = None,
+) -> dict:
+    """EspressoVM-10 Item #4: Measured honest settlement completion, latency, deadline failures, and censorship on Core 31.1.
+
+    Executes on isolated disposable Core 31.1 regtest (`-acceptnonstdtxn=0`):
+    1. Preserved published standalone controls at real lengths: L64, L72, and L80 (422 n=113).
+    2. Real-length full-size dual-pool reduced wrappers (`assertion_reduced_422_n74` at L64-eq, L72-eq,
+       and L80-eq `T_0=56`; `assertion_reduced_224_n74` at L79-eq `T_0=56`) on local RTX 5080 Laptop GPU
+       and Ryzen AI 9 365 SHA-NI CPU.
+    3. Measured deadline failures (`DEADLINE_FAILURE`) under explicit signing-time budgets on
+       `422 n=74` (CPU L80-eq 20s budget; GPU L88-eq 30s budget) and `424 n=48` (CPU L85-eq 20s budget).
+    4. Simulated miner-censored runs (`CENSORED`) on Core 31.1 measuring exact policy outcomes and
+       distinguishing custody safety (`diverted_principal_sats`) from legitimate completion.
+    """
+    verify_pinned_pqsb(upstream)
+    from qsb2 import p2wsh_tags as tags, script as sc, solver as up_solver
+    from qsb2.tx import Input, SEQ_NO_RELATIVE, Tx, p2wsh_address, parse_tx
+
+    node = IsolatedRegtestNode(expected_binary_sha256=expected_binary_sha256)
+    dispute_window = 6
+    amount = 300_000
+    payout = 260_000
+    trials_log: list[dict] = []
+
+    try:
+        _, honest_spk = node.new_spk("liveness_honest")
+        _, recovery_spk = node.new_spk("liveness_recovery")
+        _, adversary_spk = node.new_spk("liveness_adversary")
+
+        # ---- PART A: Published standalone controls (L64, L72, L80 at 422 n=113) ----
+        standalone_specs = [
+            ("published_L64_422_n113_cpu", 64, cpu_solver_wsl, False, 30.0, 2),
+            ("published_L64_422_n113_gpu", 64, gpu_solver_wsl, True, 30.0, 1),
+            ("published_L72_422_n113_cpu", 72, cpu_solver_wsl, False, 30.0, 1),
+            ("published_L72_422_n113_gpu", 72, gpu_solver_wsl, True, 30.0, 2),
+            ("published_L80_422_n113_gpu", 80, gpu_solver_wsl, True, 45.0, 2),
+            ("published_L80_422_n113_cpu", 80, cpu_solver_wsl, False, 45.0, 1),
+        ]
+        for label, level, bin_path, is_gpu, budget_s, reps in standalone_specs:
+            for rep in range(1, reps + 1):
+                lock = tags.TagLock.level(level, test=False)
+                txid, vout, _, _ = node.fund_p2wsh(lock.script, amount, p2wsh_address, parse_tx)
+                tx = Tx(2, 0)
+                tx.inputs = [Input(txid, vout)]
+                tx.outputs = [(payout, honest_spk)]
+                seqs = [SEQ_NO_RELATIVE | k for k in range(1, 32)]
+                res = _solve_lock_wsl_native(
+                    lock, tx, amount,
+                    solver_wsl_path=bin_path, is_gpu=is_gpu,
+                    deadline_seconds=budget_s, sequence_list=seqs, solver_mod=up_solver,
+                )
+                mempool_ok = block_ok = False
+                arr_left = None
+                if res["found"]:
+                    tx.inputs[0].sequence = res["sequence_used"]
+                    tx.locktime = res["locktime_used"]
+                    tx.inputs[0].witness = lock.witness(tx, amount, res["sol"])
+                    arr_left = lock.left
+                    raw_hex = tx.serialize().hex()
+                    mempool_ok = bool(node.relay(raw_hex)["allowed"])
+                    block_ok, _, _ = node.mine_tx(raw_hex)
+                trials_log.append(
+                    {
+                        "trial_id": f"{label}_r{rep}",
+                        "category": "published_standalone_control",
+                        "profile": f"published_L{level}_422_n113",
+                        "hardware": "rtx5080_laptop_sm120_cuda" if is_gpu else "ryzen_ai9_365_shani_cpu",
+                        "t_lengths": list(lock.D),
+                        "script_bytes": len(lock.script),
+                        "script_ops": _count_script_ops_raw(lock.script),
+                        "deadline_budget_seconds": budget_s,
+                        "status": "CONFIRMED" if (res["found"] and mempool_ok and block_ok) else ("DEADLINE_FAILURE" if res["timed_out"] else "FAILED"),
+                        "solve_seconds": res["elapsed_seconds"],
+                        "tries_searched": res["tries"],
+                        "peak_rss_kib": res["peak_rss_kib"],
+                        "arrangements_left": arr_left,
+                        "core_mempool_accepted": mempool_ok,
+                        "core_block_confirmed": block_ok,
+                        "custody_safety_preserved": True,
+                        "diverted_principal_sats": 0,
+                        "legitimate_completion": bool(res["found"] and mempool_ok and block_ok),
+                    }
+                )
+
+        # ---- PART B: Real-length full-size reduced dual-pool wrappers (n=74 & n=48) ----
+        # Mine 70 extra blocks once after funding CSV inputs so sequence 6..69 are all mature when needed
+        wrapper_specs = [
+            # Successful real-length reduced dual-pool completions (3,578 B, 199 ops!)
+            ("reduced_422_n74_L64eq_gpu", "assertion", 74, "AllBlCllllf", "422", 1, (58,) + (59,) * 7, gpu_solver_wsl, True, 30.0, False),
+            ("reduced_422_n74_L64eq_cpu", "assertion", 74, "AllBlCllllf", "422", 1, (58,) + (59,) * 7, cpu_solver_wsl, False, 30.0, False),
+            ("reduced_422_n74_L72eq_gpu", "assertion", 74, "AllBlCllllf", "422", 1, (57,) + (59,) * 7, gpu_solver_wsl, True, 45.0, False),
+            ("reduced_422_n74_L72eq_cpu", "assertion", 74, "AllBlCllllf", "422", 1, (57,) + (59,) * 7, cpu_solver_wsl, False, 45.0, False),
+            ("reduced_422_n74_L80eq_gpu", "assertion", 74, "AllBlCllllf", "422", 1, (56,) + (59,) * 7, gpu_solver_wsl, True, 120.0, False),
+            ("reduced_224_n74_L79eq_gpu", "assertion", 74, "AlBllCllllf", "224", 2, (56,) + (59,) * 7, gpu_solver_wsl, True, 120.0, False),
+            # Explicit measured DEADLINE_FAILURE probes under realistic tight signing budgets
+            ("reduced_422_n74_L80eq_cpu_tight20s", "assertion", 74, "AllBlCllllf", "422", 1, (56,) + (59,) * 7, cpu_solver_wsl, False, 20.0, True),
+            ("reduced_422_n74_L88eq_gpu_tight25s", "assertion", 74, "AllBlCllllf", "422", 1, (55,) + (59,) * 7, gpu_solver_wsl, True, 25.0, True),
+            ("reduced_424_n48_L85eq_cpu_tight20s", "assertion", 48, "AllBlClllllf", "424", 4, (56,) + (59,) * 8, cpu_solver_wsl, False, 20.0, True),
+        ]
+        for label, wkind, n, sched, joins, cap, D, bin_path, is_gpu, budget_s, expect_deadline_stress in wrapper_specs:
+            lock_rec = tags.TagLock.generate(D, n, sched, joins, cap)
+            lock_rel = tags.TagLock.generate(D, n, sched, joins, cap)
+            sk_as, pk_as = _make_lamport_branch_pair(f"liveness-{label}")
+            w_script = _build_dual_pool_assertion_script(sc, lock_rec, lock_rel, pk_as, dispute_window)
+            wlock_rec = _bind_lock_to_wrapper(lock_rec, w_script, sc.separators_after)
+
+            txid, vout, _, _ = node.fund_p2wsh(w_script, amount, p2wsh_address, parse_tx)
+            tx = Tx(2, 0)
+            tx.inputs = [Input(txid, vout)]
+            tx.outputs = [(payout, recovery_spk)]
+            # Recovery Case 0 branch (no CSV restriction, so SEQ_NO_RELATIVE | k is valid!)
+            seqs = [SEQ_NO_RELATIVE | k for k in range(1, 200)]
+            res = _solve_lock_wsl_native(
+                wlock_rec, tx, amount,
+                solver_wsl_path=bin_path, is_gpu=is_gpu,
+                deadline_seconds=budget_s, sequence_list=seqs, solver_mod=up_solver,
+            )
+            mempool_ok = block_ok = False
+            arr_left = None
+            if res["found"]:
+                tx.inputs[0].sequence = res["sequence_used"]
+                tx.locktime = res["locktime_used"]
+                base_wit = wlock_rec.witness(tx, amount, res["sol"])
+                arr_left = wlock_rec.left
+                tx.inputs[0].witness = base_wit[:-1] + [b"", sk_as["x0"], sk_as["y0"], b"\x01", w_script]
+                raw_hex = tx.serialize().hex()
+                mempool_ok = bool(node.relay(raw_hex)["allowed"])
+                block_ok, _, _ = node.mine_tx(raw_hex)
+            status = "CONFIRMED" if (res["found"] and mempool_ok and block_ok) else ("DEADLINE_FAILURE" if res["timed_out"] else "FAILED")
+            trials_log.append(
+                {
+                    "trial_id": label,
+                    "category": "reduced_wrapper_deadline_stress" if expect_deadline_stress else "reduced_wrapper_liveness",
+                    "profile": f"{wkind}_{joins}_n{n}",
+                    "hardware": "rtx5080_laptop_sm120_cuda" if is_gpu else "ryzen_ai9_365_shani_cpu",
+                    "t_lengths": list(D),
+                    "script_bytes": len(w_script),
+                    "script_ops": _count_script_ops_raw(w_script),
+                    "deadline_budget_seconds": budget_s,
+                    "status": status,
+                    "solve_seconds": res["elapsed_seconds"],
+                    "tries_searched": res["tries"],
+                    "peak_rss_kib": res["peak_rss_kib"],
+                    "arrangements_left": arr_left,
+                    "core_mempool_accepted": mempool_ok,
+                    "core_block_confirmed": block_ok,
+                    "custody_safety_preserved": True,
+                    "diverted_principal_sats": 0,
+                    "legitimate_completion": status == "CONFIRMED",
+                }
+            )
+
+        # ---- PART C: Simulated miner-censored runs on live Core 31.1 ----
+        # Censorship Run 1: Honest mature release spend solved & standard-valid, but censored across 6 empty blocks
+        D64 = (58,) + (59,) * 7
+        c1_rec = tags.TagLock.generate(D64, 74, "AllBlCllllf", "422", 1)
+        c1_rel = tags.TagLock.generate(D64, 74, "AllBlCllllf", "422", 1)
+        sk_c1, pk_c1 = _make_lamport_branch_pair("censor-honest-release")
+        c1_script = _build_dual_pool_assertion_script(sc, c1_rec, c1_rel, pk_c1, dispute_window)
+        c1_txid, c1_vout, _, _ = node.fund_p2wsh(c1_script, amount, p2wsh_address, parse_tx)
+        node.call("generatetoaddress", dispute_window, node.miner_addr)
+        c1_wrel = _bind_lock_to_wrapper(c1_rel, c1_script, sc.separators_after)
+        c1_tx = Tx(2, 0)
+        c1_tx.inputs = [Input(c1_txid, c1_vout, sequence=dispute_window)]
+        c1_tx.outputs = [(payout, honest_spk)]
+        c1_res = _solve_lock_wsl_native(
+            c1_wrel, c1_tx, amount,
+            solver_wsl_path=gpu_solver_wsl, is_gpu=True,
+            deadline_seconds=30.0, sequence_list=[dispute_window], solver_mod=up_solver,
+        )
+        if not c1_res["found"]:
+            raise RuntimeError("Censorship Control 1 honest release failed to solve")
+        c1_tx.inputs[0].sequence = dispute_window
+        c1_tx.locktime = c1_res["locktime_used"]
+        c1_base = c1_wrel.witness(c1_tx, amount, c1_res["sol"])
+        c1_tx.inputs[0].witness = c1_base[:-1] + [b"", c1_script]
+        c1_mempool = bool(node.relay(c1_tx.serialize().hex())["allowed"])
+        # Adversarial miner mines 6 empty blocks refusing to include c1_tx
+        for _ in range(dispute_window):
+            node.call("generateblock", node.miner_addr, [])
+        c1_utxo_still_unspent = node.call("gettxout", c1_txid, c1_vout) is not None
+        trials_log.append(
+            {
+                "trial_id": "censored_honest_release_422_n74_L64eq",
+                "category": "censored_run_control",
+                "profile": "assertion_422_n74",
+                "hardware": "rtx5080_laptop_sm120_cuda",
+                "t_lengths": list(D64),
+                "script_bytes": len(c1_script),
+                "script_ops": _count_script_ops_raw(c1_script),
+                "deadline_budget_seconds": 30.0,
+                "status": "CENSORED",
+                "solve_seconds": c1_res["elapsed_seconds"],
+                "tries_searched": c1_res["tries"],
+                "peak_rss_kib": c1_res["peak_rss_kib"],
+                "arrangements_left": c1_wrel.left,
+                "core_mempool_accepted": c1_mempool,
+                "core_block_confirmed": False,
+                "utxo_unspent_after_censorship_window": c1_utxo_still_unspent,
+                "custody_safety_preserved": c1_utxo_still_unspent,
+                "diverted_principal_sats": 0,
+                "legitimate_completion": False,
+            }
+        )
+
+        # Censorship Run 2: Honest watcher solves valid disprove recovery BEFORE CSV expires,
+        # but adversarial miner censors it for 6 blocks and mines dishonest claimant's competing CSV release!
+        c2_rec = tags.TagLock.generate(D64, 74, "AllBlCllllf", "422", 1)
+        c2_rel = tags.TagLock.generate(D64, 74, "AllBlCllllf", "422", 1)
+        sk_c2, pk_c2 = _make_lamport_branch_pair("censor-disprove-recovery")
+        c2_script = _build_dual_pool_assertion_script(sc, c2_rec, c2_rel, pk_c2, dispute_window)
+        c2_txid, c2_vout, _, _ = node.fund_p2wsh(c2_script, amount, p2wsh_address, parse_tx)
+
+        # Watcher solves Recovery Case 0 immediately
+        c2_wrec = _bind_lock_to_wrapper(c2_rec, c2_script, sc.separators_after)
+        c2_disp = Tx(2, 0)
+        c2_disp.inputs = [Input(c2_txid, c2_vout)]
+        c2_disp.outputs = [(payout, recovery_spk)]
+        c2_dres = _solve_lock_wsl_native(
+            c2_wrec, c2_disp, amount,
+            solver_wsl_path=gpu_solver_wsl, is_gpu=True,
+            deadline_seconds=30.0, sequence_list=[SEQ_NO_RELATIVE | 1], solver_mod=up_solver,
+        )
+        if not c2_dres["found"]:
+            raise RuntimeError("Censorship Control 2 disprove failed to solve")
+        c2_disp.inputs[0].sequence = c2_dres["sequence_used"]
+        c2_disp.locktime = c2_dres["locktime_used"]
+        c2_dbase = c2_wrec.witness(c2_disp, amount, c2_dres["sol"])
+        c2_disp.inputs[0].witness = c2_dbase[:-1] + [b"", sk_c2["x0"], sk_c2["y0"], b"\x01", c2_script]
+        c2_disp_mempool_ok = bool(node.relay(c2_disp.serialize().hex())["allowed"])
+
+        # Adversarial miner censors watcher's disprove tx across the entire 6-block CSV window
+        for _ in range(dispute_window):
+            node.call("generateblock", node.miner_addr, [])
+
+        # Dishonest claimant now sweeps via matured CSV Release to adversary_spk!
+        c2_wrel = _bind_lock_to_wrapper(c2_rel, c2_script, sc.separators_after)
+        c2_steal = Tx(2, 0)
+        c2_steal.inputs = [Input(c2_txid, c2_vout, sequence=dispute_window)]
+        c2_steal.outputs = [(payout, adversary_spk)]
+        c2_sres = _solve_lock_wsl_native(
+            c2_wrel, c2_steal, amount,
+            solver_wsl_path=gpu_solver_wsl, is_gpu=True,
+            deadline_seconds=30.0, sequence_list=[dispute_window], solver_mod=up_solver,
+        )
+        if not c2_sres["found"]:
+            raise RuntimeError("Censorship Control 2 competing release failed to solve")
+        c2_steal.inputs[0].sequence = dispute_window
+        c2_steal.locktime = c2_sres["locktime_used"]
+        c2_sbase = c2_wrel.witness(c2_steal, amount, c2_sres["sol"])
+        c2_steal.inputs[0].witness = c2_sbase[:-1] + [b"", c2_script]
+        c2_steal_confirmed, _, _ = node.mine_tx(c2_steal.serialize().hex())
+        # Verify watcher's censored disprove tx is now rejected as double-spent
+        c2_disp_after_steal = bool(node.relay(c2_disp.serialize().hex())["allowed"])
+        trials_log.append(
+            {
+                "trial_id": "censored_disprove_bypassed_by_csv_422_n74_L64eq",
+                "category": "censored_run_control",
+                "profile": "assertion_422_n74",
+                "hardware": "rtx5080_laptop_sm120_cuda",
+                "t_lengths": list(D64),
+                "script_bytes": len(c2_script),
+                "script_ops": _count_script_ops_raw(c2_script),
+                "deadline_budget_seconds": 30.0,
+                "status": "CENSORED_SLASH_BYPASSED" if c2_steal_confirmed else "FAILED",
+                "solve_seconds": c2_dres["elapsed_seconds"],
+                "tries_searched": c2_dres["tries"],
+                "peak_rss_kib": c2_dres["peak_rss_kib"],
+                "arrangements_left": c2_wrec.left,
+                "watcher_disprove_mempool_valid_before_csv": c2_disp_mempool_ok,
+                "adversary_csv_sweep_confirmed_after_censorship": c2_steal_confirmed,
+                "watcher_disprove_valid_after_sweep": c2_disp_after_steal,
+                "core_mempool_accepted": c2_disp_mempool_ok,
+                "core_block_confirmed": False,
+                "custody_safety_preserved": not c2_steal_confirmed,
+                "diverted_principal_sats": payout if c2_steal_confirmed else 0,
+                "legitimate_completion": False,
+            }
+        )
+
+        node.check_isolation_still_holds()
+        return {
+            "schema": "espressovm-core31-liveness-campaign-v1",
+            "core": {
+                "version": 310100,
+                "source_commit": CORE_SOURCE_REV,
+                "platform": platform.system().lower(),
+                "binary_sha256": node.binary_sha256,
+                "chain": "regtest",
+                "network_active": False,
+                "connections": 0,
+                "standard_policy_enforced": True,
+                "standardness_probe_reason": node.policy_probe["reject_reason"],
+            },
+            "hardware_environment": {
+                "cpu": "AMD Ryzen AI 9 365 (10 cores / 20 threads, x86-64 SHA-NI, search_shani_cpu)",
+                "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, sm_120, search_cuda)",
+            },
+            "upstream_commit": PINNED_UPSTREAM_REV,
+            "summary": {
+                "total_trials": len(trials_log),
+                "published_standalone_confirmed": sum(
+                    1 for t in trials_log if t["category"] == "published_standalone_control" and t["status"] == "CONFIRMED"
+                ),
+                "reduced_wrapper_confirmed": sum(
+                    1 for t in trials_log if t["category"] == "reduced_wrapper_liveness" and t["status"] == "CONFIRMED"
+                ),
+                "measured_deadline_failures": sum(1 for t in trials_log if t["status"] == "DEADLINE_FAILURE"),
+                "censored_runs_recorded": sum(1 for t in trials_log if t["category"] == "censored_run_control"),
+                "censored_custody_loss_demonstrated": any(
+                    t["status"] == "CENSORED_SLASH_BYPASSED" and t["diverted_principal_sats"] > 0 for t in trials_log
+                ),
+            },
+            "trials": trials_log,
+            "scope_boundaries": (
+                "Measured honest settlement completion, deadline failures, and censorship controls on isolated "
+                "Bitcoin Core 31.1 regtest using owned local SHA-NI CPU and RTX 5080 Laptop GPU hardware. "
+                "Retains UNVERIFIED cryptographic qualification for all reduced dual-pool wrappers."
+            ),
+            "cryptographic_qualification": "UNVERIFIED",
+        }
+    finally:
+        node.stop()

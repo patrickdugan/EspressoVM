@@ -11,12 +11,18 @@ import sys
 
 from . import LEAN_DIR, RECEIPTS_DIR
 from .accounting import full_accounting_report
+from .architectures import build_architecture_comparison
 from .bundle import build_evidence_bundle, verify_evidence_bundle
 from .disclosure import run_finite_disclosure_model
 from .policy import synthetic_holding_policy_matrix
 from .proof_system import build_bitvm3_whir_resource_study
 from .qualification import generate_espressovm09_report
-from .regtest import run_bitvm3_whir_settlement_regtest, run_core31_boundary_controls
+from .regtest import (
+    run_bitvm3_whir_settlement_regtest,
+    run_core31_boundary_controls,
+    run_core31_liveness_campaign,
+    run_core31_wrapper_refinement,
+)
 from .semantics import audit_numeric_encodings
 
 
@@ -107,8 +113,12 @@ def main(argv: list[str] | None = None) -> int:
     p_lean = sub.add_parser("verify-lean", help="Build Lean 4.19.0 framework and audit zero-sorry axiom inventory")
     p_lean.add_argument("--out", type=Path)
 
+    p_arch = sub.add_parser("architectures", help="Compare monolithic, decoupled recovery, and independent watcher architectures")
+    p_arch.add_argument("--watchers", type=int, default=3)
+    p_arch.add_argument("--out", type=Path)
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
-    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir"))
+    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness"))
     p_reg.add_argument("--pqsb", type=Path, required=True, help="Path to clean EspressoSystems/PQSB checkout at 3580b122...")
     p_reg.add_argument("--binary-sha256", type=str, default=None)
     p_reg.add_argument("--out", type=Path)
@@ -135,13 +145,19 @@ def main(argv: list[str] | None = None) -> int:
         _emit(report, args.out)
     elif args.cmd == "bitvm3-whir":
         _emit(build_bitvm3_whir_resource_study(), args.out)
+    elif args.cmd == "architectures":
+        _emit(build_architecture_comparison(watcher_count=args.watchers), args.out)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":
         if args.suite == "boundaries":
             res = run_core31_boundary_controls(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
-        else:
+        elif args.suite == "bitvm3-whir":
             res = run_bitvm3_whir_settlement_regtest(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
+        elif args.suite == "wrapper-refinement":
+            res = run_core31_wrapper_refinement(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
+        else:
+            res = run_core31_liveness_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         _emit(res, args.out)
     elif args.cmd == "bundle":
         bundle = build_evidence_bundle(producer_commit=args.producer_commit)

@@ -32,6 +32,16 @@
     "linux_x86_64_archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
     "toolchain": "leanprover/lean4:v4.19.0"
   },
+  "pinned_whir_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "garbled_snark_verifier_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
+    "invocation_policy": "Invoked externally via subprocess; GPL-3.0-only Rust source is NOT vendored into MIT EspressoVM.",
+    "license": "GPL-3.0-only",
+    "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino",
+    "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3"
+  },
   "schema": "espressovm-dependencies-v1",
   "upstream_pqsb": {
     "commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",

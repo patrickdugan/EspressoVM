@@ -139,7 +139,7 @@ def compute_classical_bound(t_lengths: tuple[int, ...], arrangement_cap: int) ->
             "random-oracle independence across distinct BIP-143 sighash digests",
             "HASH160 preimage and second-preimage resistance on 20-byte commitments",
             "strictly one disclosed spend on a fresh commitment pool",
-            "arrangements left to forger bounded by arrangement_cap (unproved in Lean for reduced n)",
+            "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
             "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)",
         ),
     )
@@ -147,55 +147,56 @@ def compute_classical_bound(t_lengths: tuple[int, ...], arrangement_cap: int) ->
 
 @dataclass(frozen=True)
 class QuantumSecurityEstimate:
-    """Concrete quantum security envelope — strictly separated from classical exponents.
+    """Idealized QROM query-complexity envelope — strictly distinct from concrete quantum security.
 
-    Models:
-    1. Idealized QROM unstructured Grover search on per-query rate alpha:
-       ~ (pi/4) * alpha^(-1/2) sequential quantum oracle calls (depth-limited:
-       P parallel quantum processors with depth D_q achieve success <= O(P * D_q^2 * alpha)).
-    2. HASH160 commitment ceiling: RIPEMD160(SHA256) produces 160 bits ->
-       <= 80 bits Grover preimage ceiling; <= 53.3..80 bits quantum collision ceiling.
-    3. Multi-disclosure / exposure-window stress: prospective query budget across
-       mempool vs BitVM dispute durations under explicit illustrative logical-oracle rates.
+    IMPORTANT SCIENTIFIC BOUNDARY:
+    - Reports idealized QROM query counts (Grover unstructured search ~ (pi/4)*alpha^(-1/2)
+      and HASH160 160-bit preimage/BHT ceilings).
+    - Idealized query complexity is NOT a concrete quantum security proof (which requires
+      accounting for fault-tolerant surface-code gate depth, reversible BIP-143 SHA-256d +
+      secp256k1 oracle circuit cost, and adaptive multi-spend QROM reductions).
+    - Illustrative exposure-window parameters are sensitivity stress ratios, NOT
+      demonstrated attacks or realized quantum hardware rates.
     """
 
     idealized_grover_query_bits: float
     grover_expected_iterations: float
     hash160_preimage_quantum_ceiling_bits: float
     hash160_collision_bht_ceiling_bits: float
-    effective_single_spend_quantum_ceiling_bits: float
+    effective_single_spend_idealized_ceiling_bits: float
+    concrete_quantum_security_proved: bool
     meets_nist_level1_128bit_pq: bool
-    exposure_window_stress: dict[str, dict[str, float | str]]
+    illustrative_qrom_exposure_sensitivity: dict[str, dict[str, float | str]]
     scope_warning: str
 
 
 def compute_quantum_estimate(
     classical: ClassicalForgeryBound,
     *,
-    illustrative_oracle_hz: float = 1e6,  # 10^6 sequential BIP-143 SHA256d+ECDSA oracle evals/sec (prospective stress rate)
+    illustrative_oracle_hz: float = 1e6,
     parallel_processors: int = 1024,
 ) -> QuantumSecurityEstimate:
     alpha = classical.alpha_per_query
     grover_iters = (math.pi / 4.0) / math.sqrt(alpha)
     grover_bits = math.log2(grover_iters)
     hash160_preimage_bits = 80.0
-    hash160_collision_bht_bits = round(160.0 / 3.0, 2)  # 53.33 bits (BHT with QRAQM); ~80 bits without QRAQM
-    # Even before considering multi-disclosure or adaptive correlations, effective ceiling is bounded by min(Grover, HASH160)
+    hash160_collision_bht_bits = round(160.0 / 3.0, 2)
     effective_ceiling = min(grover_bits, hash160_preimage_bits)
 
-    # Depth-limited parallel QROM bound: P * (2*D + 1)^2 * alpha
-    # Note: illustrative_oracle_hz is a synthetic stress parameter, NOT a measured hardware benchmark.
+    # Idealized QROM depth-limited query-complexity sensitivity table (NOT a demonstrated attack).
     window_stress: dict[str, dict[str, float | str]] = {}
     for label, secs in EXPOSURE_WINDOWS_SECONDS.items():
         depth = illustrative_oracle_hz * secs
-        # Upper-bound heuristic for P parallel depth-D Grover instances: min(1, P * (2D+1)^2 * alpha)
         success_ub = _sig(min(1.0, parallel_processors * ((2.0 * depth + 1.0) ** 2) * alpha))
         window_stress[label] = {
             "window_seconds": float(secs),
-            "sequential_oracle_depth": depth,
-            "parallel_processors": float(parallel_processors),
-            "qrom_success_upper_bound": success_ub,
-            "status": "SEVERE_EXPOSURE" if success_ub >= 1e-6 else ("ELEVATED_EXPOSURE" if success_ub >= 1e-12 else "BOUNDED_UNDER_STRESS_MODEL"),
+            "illustrative_sequential_oracle_depth": depth,
+            "illustrative_parallel_processors": float(parallel_processors),
+            "idealized_qrom_query_upper_bound": success_ub,
+            "model_classification": "ILLUSTRATIVE_IDEALIZED_QROM_SENSITIVITY_NOT_DEMONSTRATED_ATTACK",
+            "sensitivity_band": "EXCEEDS_1E-6_IDEALIZED_ENVELOPE" if success_ub >= 1e-6 else (
+                "EXCEEDS_1E-12_IDEALIZED_ENVELOPE" if success_ub >= 1e-12 else "WITHIN_1E-12_IDEALIZED_ENVELOPE"
+            ),
         }
 
     return QuantumSecurityEstimate(
@@ -203,13 +204,15 @@ def compute_quantum_estimate(
         grover_expected_iterations=_sig(grover_iters),
         hash160_preimage_quantum_ceiling_bits=hash160_preimage_bits,
         hash160_collision_bht_ceiling_bits=hash160_collision_bht_bits,
-        effective_single_spend_quantum_ceiling_bits=round(effective_ceiling, 4),
-        meets_nist_level1_128bit_pq=False,  # Strictly false: P2WSH HASH160 is 160-bit and classical alpha <= 95 bits
-        exposure_window_stress=window_stress,
+        effective_single_spend_idealized_ceiling_bits=round(effective_ceiling, 4),
+        concrete_quantum_security_proved=False,
+        meets_nist_level1_128bit_pq=False,
+        illustrative_qrom_exposure_sensitivity=window_stress,
         scope_warning=(
-            "Analytical QROM/Grover envelope only; NOT a proved concrete quantum security bound. "
-            "Ignores adaptive multi-spend disclosure, BIP-143 digest correlations, and concrete "
-            "fault-tolerant surface-code overhead. Classical exponents are never promoted to quantum bits."
+            "Idealized QROM query-complexity envelope only; strictly distinct from concrete quantum security. "
+            "Concrete quantum security requires fault-tolerant surface-code resource accounting for reversible "
+            "BIP-143/ECDSA oracles plus adaptive multi-spend QROM reductions. Illustrative exposure ratios are "
+            "sensitivity stress envelopes, NOT demonstrated attacks. Classical exponents are never promoted to quantum bits."
         ),
     )
 
@@ -384,14 +387,47 @@ def simulate_kept_rate(
     }
 
 
-def estimate_signer_trials(n: int, t_lengths: tuple[int, ...], kept_rate: float) -> dict:
-    """Expected signer transaction trials = 1 / ((n)_h * prod p_exact(D_i) * kept)."""
+# Locally measured EspressoVM-10 solver throughput (tries/s) on owned workstation hardware
+LOCAL_MEASURED_RATES_TRIES_PER_SEC: dict[str, dict[str, float | None]] = {
+    "ryzen_ai9_365_shani_cpu": {
+        "published_422_n113": 77_651_648.0,
+        "published_224_n113": 77_651_648.0,
+        "reduced_422_n74": 37_969_564.0,
+        "reduced_224_n74": 49_230_612.0,
+        "reduced_424_n56": 31_811_684.0,
+        "reduced_424_n48": 37_902_536.0,
+    },
+    "rtx5080_laptop_sm120_cuda": {
+        "published_422_n113": 651_956_283.0,
+        "published_224_n113": 651_956_283.0,
+        "reduced_422_n74": 668_153_130.0,
+        "reduced_224_n74": 593_594_436.0,
+        "reduced_424_n56": None,
+        "reduced_424_n48": None,
+    },
+}
+
+
+def estimate_signer_trials(
+    n: int,
+    t_lengths: tuple[int, ...],
+    kept_rate: float,
+    *,
+    layout_key: str | None = None,
+) -> dict:
+    """Expected signer transaction trials = 1 / ((n)_h * prod p_exact(D_i) * kept).
+
+    Strictly separates locally measured workstation solver rates from upstream-reported
+    hardware extrapolations (which were NOT locally measured).
+    """
     h = len(t_lengths)
     ff_nh = falling_factorial(n, h)
     prob_exact = math.prod(p_exact(d) for d in t_lengths)
     if kept_rate <= 0.0 or ff_nh == 0:
         return {"log2_expected_trials": None, "expected_trials": None, "falling_factorial_nh": ff_nh}
     expected = 1.0 / (ff_nh * prob_exact * kept_rate)
+    cpu_rate = LOCAL_MEASURED_RATES_TRIES_PER_SEC["ryzen_ai9_365_shani_cpu"].get(layout_key or "")
+    gpu_rate = LOCAL_MEASURED_RATES_TRIES_PER_SEC["rtx5080_laptop_sm120_cuda"].get(layout_key or "")
     return {
         "falling_factorial_nh": ff_nh,
         "log2_falling_factorial": round(math.log2(ff_nh), 4),
@@ -399,9 +435,17 @@ def estimate_signer_trials(n: int, t_lengths: tuple[int, ...], kept_rate: float)
         "kept_rate": kept_rate,
         "expected_trials": _sig(expected),
         "log2_expected_trials": round(math.log2(expected), 4),
-        # Reference throughput extrapolations (upstream-reported RTX 5090 = 5.4e9 tries/s, 4-core x86 = 4.21e7 tries/s)
-        "extrapolated_rtx5090_seconds": round(expected / 5.4e9, 4),
-        "extrapolated_x86_4core_seconds": round(expected / 4.21e7, 4),
+        "locally_measured_workstation_estimates": {
+            "evidence_class": "DERIVED_FROM_LOCALLY_MEASURED_SOLVER_RATES",
+            "ryzen_ai9_365_shani_cpu_seconds": round(expected / cpu_rate, 4) if cpu_rate else None,
+            "rtx5080_laptop_sm120_cuda_seconds": round(expected / gpu_rate, 4) if gpu_rate else None,
+        },
+        "upstream_hardware_extrapolations": {
+            "evidence_class": "UPSTREAM_REPORTED_EXTRAPOLATION_NOT_LOCALLY_MEASURED",
+            "extrapolated_rtx5090_desktop_seconds": round(expected / 5.4e9, 4),
+            "extrapolated_m3_hybrid_seconds": round(expected / 141.4e6, 4),
+            "extrapolated_xeon_4core_seconds": round(expected / 4.21e7, 4),
+        },
     }
 
 
@@ -415,12 +459,17 @@ def authorization_profile_summary(
     kept_rate: float,
     baseline_n: int,
     baseline_kept_rate: float,
+    *,
+    layout_key: str | None = None,
+    baseline_layout_key: str | None = None,
 ) -> dict:
-    """Bundle classical bound, quantum estimate, and reduced-pool signer work penalty."""
+    """Bundle classical bound, idealized QROM envelope, and reduced-pool signer work penalty."""
     classical = compute_classical_bound(t_lengths, cap)
     quantum = compute_quantum_estimate(classical)
-    signer = estimate_signer_trials(n, t_lengths, kept_rate)
-    baseline_signer = estimate_signer_trials(baseline_n, t_lengths, baseline_kept_rate)
+    signer = estimate_signer_trials(n, t_lengths, kept_rate, layout_key=layout_key)
+    baseline_signer = estimate_signer_trials(
+        baseline_n, t_lengths, baseline_kept_rate, layout_key=baseline_layout_key
+    )
     penalty_bits = None
     penalty_factor = None
     if signer["log2_expected_trials"] is not None and baseline_signer["log2_expected_trials"] is not None:

@@ -5,4 +5,6 @@ import EspressoVM.Provenance
 import EspressoVM.WrapperInterface
 import EspressoVM.StateMachine
 import EspressoVM.Certificate
+import EspressoVM.ArrangementBounds
+import EspressoVM.ScriptRefinement
 import EspressoVM.AxiomAudit

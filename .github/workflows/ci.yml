@@ -33,14 +33,20 @@ jobs:
           cmp "$RUNNER_TEMP/espressovm/qualify.json" receipts/espressovm09_qualification.json
           PYTHONPATH=src python3 -m espressovm bitvm3-whir --out "$RUNNER_TEMP/espressovm/bitvm3_whir.json"
           cmp "$RUNNER_TEMP/espressovm/bitvm3_whir.json" receipts/bitvm3_whir_study.json
+          PYTHONPATH=src python3 -m espressovm architectures --out "$RUNNER_TEMP/espressovm/architectures.json"
+          cmp "$RUNNER_TEMP/espressovm/architectures.json" receipts/architecture_comparison.json
           PYTHONPATH=src python3 - <<'PY'
           import json
           from pathlib import Path
           from espressovm.bundle import verify_evidence_bundle
+          from espressovm.proof_system import PinnedSpartanWhirVerifier
           bundle = json.loads(Path("receipts/evidence_bundle.json").read_text(encoding="utf-8"))
           ok, errs = verify_evidence_bundle(bundle)
           if not ok:
               raise SystemExit(f"Committed evidence bundle failed verification: {errs}")
+          w_ok, w_errs, _ = PinnedSpartanWhirVerifier().load_and_audit_receipt()
+          if not w_ok:
+              raise SystemExit(f"Committed real WHIR verifier receipt failed audit: {w_errs}")
           print("Evidence bundle verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
@@ -119,6 +125,14 @@ jobs:
             --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
             --out "$RUNNER_TEMP/core31_bitvm3_whir.json"
           cat "$RUNNER_TEMP/core31_bitvm3_whir.json"
+      - name: Run EspressoVM-10 full-size dual-pool wrapper refinement on Core 31.1
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest wrapper-refinement \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
+            --out "$RUNNER_TEMP/core31_wrapper_refinement.json"
+          cat "$RUNNER_TEMP/core31_wrapper_refinement.json"
       - name: Upload native verification artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -127,3 +141,4 @@ jobs:
           path: |
             ${{ runner.temp }}/core31_boundaries.json
             ${{ runner.temp }}/core31_bitvm3_whir.json
+            ${{ runner.temp }}/core31_wrapper_refinement.json
