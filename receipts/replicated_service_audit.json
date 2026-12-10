@@ -1,0 +1,82 @@
+{
+  "authenticated_evidence_binding": {
+    "binds_exact_payload_sha256": true,
+    "binds_immutable_policy_digest": true,
+    "binds_reservation_id": true,
+    "scheme": "HMAC-SHA256 over canonical SHA256(reservation_id, policy_digest, payload_sha256) + replica_id + epoch + entry_hash",
+    "tampered_payload_sha256_rejected": true,
+    "tampered_policy_digest_rejected": true
+  },
+  "comparison_with_abstract_lean_model": {
+    "abstract_assumptions_realized_by_service": [
+      "Strict quorum intersection (N=3, Q=2 -> 2*Q > N) across separate OS processes.",
+      "Crash-safe WAL + fsync + atomic staging temp-file recovery on hard SIGKILL restart.",
+      "Exact-byte recovery and authenticated evidence binding (reservation_id, policy_digest, payload_sha256).",
+      "Strict separation of minority-partition unavailability from global consistency."
+    ],
+    "abstract_model_module": "lean/EspressoVM/ReplicatedDisclosure.lean",
+    "gaps_remaining_beyond_software_service": [
+      "Software-only rollback detection fails if an intersecting replica silently restores a full disk snapshot while peers carrying higher epochs are unreachable (confirmed by negative control).",
+      "Does not prevent out-of-band key egress if a host compromises raw PQSB openings outside the reservation API."
+    ]
+  },
+  "latency_benchmark_10_commits_ms": {
+    "max_ms": 419.875,
+    "mean_ms": 253.41,
+    "median_ms": 251.679,
+    "min_ms": 109.773,
+    "samples_n": 10
+  },
+  "operational_scenarios": {
+    "hard_kill_crash_and_exact_byte_recovery": {
+      "conflicting_spend_rejected_under_1_crash": true,
+      "exact_bytes_recovered_after_restart": true,
+      "exact_bytes_recovered_under_1_crash": true,
+      "restarted_with_new_os_pid": true
+    },
+    "interrupted_torn_write_recovery": {
+      "prior_committed_state_preserved": true,
+      "torn_staging_bytes_discarded": 53,
+      "torn_staging_file_cleaned_on_restart": true
+    },
+    "negative_control_software_only_blind_rollback_limit": {
+      "global_consistency_violated": true,
+      "matches_lean_theorem_rollback_violates_replicated_consistency": true,
+      "s1_committed": true,
+      "s2_conflicting_committed_after_silent_rollback": true
+    },
+    "network_partition_isolation": {
+      "global_consistency_preserved": true,
+      "majority_partition_permits_exact_replay": true,
+      "majority_partition_rejects_conflict": true,
+      "minority_partition_unavailable": true
+    },
+    "quorum_commit_N3_Q2": {
+      "all_signatures_valid": true,
+      "committed": true,
+      "distinct_os_process_count": 3,
+      "elapsed_ms": 183.717
+    },
+    "storage_rollback_detection_with_peer_anti_entropy": {
+      "conflicting_commit_blocked_by_epoch_floor": true,
+      "epoch_regression_detected": true,
+      "missing_peer_reservation_detected": true,
+      "rollback_detected_by_software_anti_entropy": true
+    }
+  },
+  "replica_trust_and_fault_model_boundaries": {
+    "byzantine_fault_tolerance_achieved": false,
+    "cft_vs_bft_distinction": "Under CFT (N=3, Q=2), every non-crashed replica faithfully checks existing reservations and enforces monotonic writes; a single Byzantine replica can equivocate to two disjoint subsets [0, 1] and [1, 2] and violate one-time PQSB safety. Tolerating f = 1 Byzantine replica requires N >= 3f + 1 = 4, Q >= 2f + 1 = 3 with asymmetric public-key quorum certificates and still requires rollback-resistant hardware (HSM/TPM monotonic counters) against full-volume snapshot rollbacks.",
+    "fault_model_implemented": "CRASH_FAULT_TOLERANT_CFT_ONLY (N = 2f + 1; tolerates f = 1 crash fault under rollback-free storage)",
+    "per_replica_trust_assumptions": [
+      "Honest-but-crash-prone execution (no intentional equivocation).",
+      "Non-volatile monotonic storage (hardware/NVMe/HSM monotonic counter or reachable anti-entropy peers).",
+      "Exclusive custody of signing egress (no unmediated key leakage bypassing reserve_quorum)."
+    ],
+    "software_only_rollback_detection_limits": "Peer anti-entropy and epoch-floor checks detect 1-replica rollback ONLY when at least one non-rolled-back peer or external monotonic witness is consulted before authorizing a new spend. Full-volume rollback of an intersecting replica during peer outage, or simultaneous majority rollback, cannot be prevented in software alone."
+  },
+  "schema": "espressovm-multiprocess-disclosure-service-v1",
+  "storage_engine": "per-replica SQLite WAL (synchronous=FULL) + atomic staging.tmp fsync + hash-chained wal_journal.jsonl",
+  "tranche": "EspressoVM-12",
+  "transport": "isolated loopback TCP (127.0.0.1 ephemeral ports), separate OS processes per replica"
+}

@@ -48,6 +48,7 @@ from espressovm.proof_system import (
     build_synthetic_whir_fixture,
 )
 from espressovm.qualification import generate_espressovm09_report
+from espressovm.replicated_service import run_multiprocess_disclosure_service_audit
 from espressovm.semantics import (
     CertificateTarget,
     EvidenceScope,
@@ -194,6 +195,35 @@ class DisclosureTests(unittest.TestCase):
         self.assertTrue(rep["separated_obligations"]["consistency_and_availability_are_distinct"])
         auth = ReplicatedReservationAuthority(3, 2)
         self.assertTrue(auth.strict_quorum_intersection)
+
+    def test_multiprocess_replicated_disclosure_service_operational_suite(self) -> None:
+        svc = run_multiprocess_disclosure_service_audit()
+        self.assertEqual(svc["schema"], "espressovm-multiprocess-disclosure-service-v1")
+        ab = svc["authenticated_evidence_binding"]
+        self.assertTrue(ab["binds_reservation_id"])
+        self.assertTrue(ab["binds_immutable_policy_digest"])
+        self.assertTrue(ab["binds_exact_payload_sha256"])
+        self.assertTrue(ab["tampered_policy_digest_rejected"])
+        self.assertTrue(ab["tampered_payload_sha256_rejected"])
+
+        ops = svc["operational_scenarios"]
+        self.assertEqual(ops["quorum_commit_N3_Q2"]["distinct_os_process_count"], 3)
+        self.assertTrue(ops["quorum_commit_N3_Q2"]["committed"])
+        self.assertTrue(ops["quorum_commit_N3_Q2"]["all_signatures_valid"])
+        self.assertTrue(ops["hard_kill_crash_and_exact_byte_recovery"]["restarted_with_new_os_pid"])
+        self.assertTrue(ops["hard_kill_crash_and_exact_byte_recovery"]["exact_bytes_recovered_under_1_crash"])
+        self.assertTrue(ops["hard_kill_crash_and_exact_byte_recovery"]["conflicting_spend_rejected_under_1_crash"])
+        self.assertTrue(ops["hard_kill_crash_and_exact_byte_recovery"]["exact_bytes_recovered_after_restart"])
+        self.assertTrue(ops["interrupted_torn_write_recovery"]["torn_staging_file_cleaned_on_restart"])
+        self.assertTrue(ops["interrupted_torn_write_recovery"]["prior_committed_state_preserved"])
+        self.assertTrue(ops["network_partition_isolation"]["minority_partition_unavailable"])
+        self.assertTrue(ops["network_partition_isolation"]["majority_partition_rejects_conflict"])
+        self.assertTrue(ops["network_partition_isolation"]["majority_partition_permits_exact_replay"])
+        self.assertTrue(ops["network_partition_isolation"]["global_consistency_preserved"])
+        self.assertTrue(ops["storage_rollback_detection_with_peer_anti_entropy"]["rollback_detected_by_software_anti_entropy"])
+        self.assertTrue(ops["storage_rollback_detection_with_peer_anti_entropy"]["conflicting_commit_blocked_by_epoch_floor"])
+        self.assertTrue(ops["negative_control_software_only_blind_rollback_limit"]["matches_lean_theorem_rollback_violates_replicated_consistency"])
+        self.assertFalse(svc["replica_trust_and_fault_model_boundaries"]["byzantine_fault_tolerance_achieved"])
 
 
 class AccountingTests(unittest.TestCase):
@@ -347,14 +377,29 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertTrue(ms_rec["streaming_garble_and_evaluate"]["mutated_round0_opening_negative_control"]["rejected_with_garbled_reject_label"])
         self.assertFalse(ms_rec["scope_separation"]["grants_onchain_custody_certificate"])
 
-    def test_architecture_comparison_and_espressovm10_receipts(self) -> None:
+        if pinned_whir.streaming_perf_v2_path.is_file():
+            v2_ok, v2_errs, v2_rec = pinned_whir.load_and_audit_streaming_perf_v2_receipt()
+            self.assertTrue(v2_ok, v2_errs)
+            self.assertTrue(v2_rec["matched_honest_vs_rejected_runs"]["data_oblivious_ciphertext_parity"])
+            self.assertFalse(v2_rec["scope_separation"]["grants_onchain_custody_certificate"])
+
+    def test_architecture_comparison_and_espressovm12_receipts(self) -> None:
         comp = build_architecture_comparison(watcher_count=3)
+        self.assertEqual(comp["schema"], "espressovm-architecture-comparison-v3")
         self.assertEqual(len(comp["architectures"]), 6)
         self.assertFalse(comp["stock_consensus_limits"]["taproot_keypath_quantum_safe"])
         self.assertTrue(comp["summary_findings"]["in_script_multi_watcher_p2wsh_infeasible"])
         self.assertTrue(comp["summary_findings"]["segregated_recovery_still_requires_covenant_or_trusted_relay"])
         self.assertTrue(comp["summary_findings"]["minimal_keyless_covenant_comparator_kept_separate_architecture"])
+        self.assertTrue(comp["summary_findings"]["inclusion_assumptions_required_in_both_stock_and_softfork"])
         self.assertFalse(comp["summary_findings"]["stock_consensus_permissionless_pq_slashing_achieved"])
+        env_cmp = comp["conditional_safety_envelope_comparison"]
+        self.assertTrue(env_cmp["softfork_kept_strictly_separate_comparator"])
+        self.assertTrue(env_cmp["transaction_inclusion_assumptions_accounted_in_both_architectures"])
+        epist = comp["epistemic_provenance_classification"]
+        self.assertGreaterEqual(len(epist["follows_from_checked_lean_proofs"]), 5)
+        self.assertGreaterEqual(len(epist["depends_on_architectural_or_empirical_model"]), 5)
+        self.assertGreaterEqual(len(epist["remains_conjectural_or_unproved"]), 4)
 
         sim_audit = json.loads((RECEIPTS_DIR / "simulation_audit_receipt.json").read_text(encoding="utf-8"))
         self.assertTrue(sim_audit["conclusions"]["zero_algorithmic_discrepancy_between_sim_kept_and_upstream"])
@@ -362,10 +407,26 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertTrue(sim_audit["conclusions"]["all_sampling_differences_within_binomial_variance"])
 
         lean_rec = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 69)
+        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 82)
         self.assertEqual(lean_rec["sorry_tokens_found"], 0)
         self.assertEqual(lean_rec["custom_axioms_found"], 0)
         self.assertFalse(lean_rec["sorryAx_detected"])
+        axiom_blob = "\n".join(lean_rec["axiom_inventory"])
+        for req_thm in (
+            "EspressoVM.smallstep_conditional_settlement_safety",
+            "EspressoVM.smallstep_regtest_260000_sat_censorship_trace",
+            "EspressoVM.multi_step_isolates_other_claims",
+            "EspressoVM.multi_claim_isolation_censored_a_safe_b",
+        ):
+            self.assertIn(f"'{req_thm}'", axiom_blob)
+
+        rep_svc = json.loads((RECEIPTS_DIR / "replicated_service_audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(rep_svc["schema"], "espressovm-multiprocess-disclosure-service-v1")
+        self.assertTrue(rep_svc["operational_scenarios"]["negative_control_software_only_blind_rollback_limit"]["matches_lean_theorem_rollback_violates_replicated_consistency"])
+
+        prereg = json.loads((RECEIPTS_DIR / "liveness_v3_preregistration.json").read_text(encoding="utf-8"))
+        self.assertEqual(prereg["schema"], "espressovm-liveness-v3-preregistration-v1")
+        self.assertEqual(prereg["sample_size_justification"]["min_all_success_n_for_two_sided_95_clopper_pearson_lb_gt_0_95"], 72)
 
         wrap_ref = json.loads((RECEIPTS_DIR / "core31_wrapper_refinement.json").read_text(encoding="utf-8"))
         self.assertEqual(wrap_ref["summary"]["total_wrapper_controls"], 19)
@@ -390,6 +451,15 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertEqual(live_v2["summary"]["reduced_224_n74_L79eq_confirmed"], 4)
         self.assertEqual(live_v2["summary"]["total_right_censored_deadline_trials"], 4)
         self.assertEqual(live_v2["cryptographic_qualification"], "UNVERIFIED")
+
+        live_v3_path = RECEIPTS_DIR / "core31_liveness_v3.json"
+        if live_v3_path.is_file():
+            live_v3 = json.loads(live_v3_path.read_text(encoding="utf-8"))
+            self.assertEqual(live_v3["schema"], "espressovm-core31-liveness-v3")
+            self.assertEqual(live_v3["summary"]["reduced_224_n74_L79eq_trials"], 30)
+            self.assertEqual(live_v3["summary"]["reduced_422_n74_L80eq_trials"], 30)
+            self.assertTrue(live_v3["summary"]["all_confirmed_trials_authenticated_by_multiprocess_disclosure"])
+            self.assertEqual(live_v3["cryptographic_qualification"], "UNVERIFIED")
 
     def test_bundle_integrity_and_manifests(self) -> None:
         inv = json.loads((MANIFESTS_DIR / "imported_inventory.json").read_text(encoding="utf-8"))

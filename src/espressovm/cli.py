@@ -22,8 +22,10 @@ from .regtest import (
     run_core31_boundary_controls,
     run_core31_liveness_campaign,
     run_core31_liveness_v2_campaign,
+    run_core31_liveness_v3_campaign,
     run_core31_wrapper_refinement,
 )
+from .replicated_service import run_multiprocess_disclosure_service_audit
 from .semantics import audit_numeric_encodings
 
 
@@ -121,8 +123,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rep = sub.add_parser("replicated-disclosure", help="Run replicated disclosure authority scenario and negative-control audit")
     p_rep.add_argument("--out", type=Path)
 
+    p_repsvc = sub.add_parser("replicated-service", help="Run isolated multi-process replicated disclosure authority service audit")
+    p_repsvc.add_argument("--out", type=Path)
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
-    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2"))
+    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2", "liveness-v3"))
     p_reg.add_argument("--pqsb", type=Path, required=True, help="Path to clean EspressoSystems/PQSB checkout at 3580b122...")
     p_reg.add_argument("--binary-sha256", type=str, default=None)
     p_reg.add_argument("--out", type=Path)
@@ -153,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
         _emit(build_architecture_comparison(watcher_count=args.watchers), args.out)
     elif args.cmd == "replicated-disclosure":
         _emit(run_replicated_disclosure_audit(), args.out)
+    elif args.cmd == "replicated-service":
+        _emit(run_multiprocess_disclosure_service_audit(), args.out)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":
@@ -164,8 +171,10 @@ def main(argv: list[str] | None = None) -> int:
             res = run_core31_wrapper_refinement(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         elif args.suite == "liveness":
             res = run_core31_liveness_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
-        else:
+        elif args.suite == "liveness-v2":
             res = run_core31_liveness_v2_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
+        else:
+            res = run_core31_liveness_v3_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         _emit(res, args.out)
     elif args.cmd == "bundle":
         bundle = build_evidence_bundle(producer_commit=args.producer_commit)

@@ -1,0 +1,273 @@
+{
+  "backpressure_channel_sweep": {
+    "deep_cap256_64mib": {
+      "accepted": true,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 13747.3,
+        "consumer_blocked_pct_of_evaluator": 8.75,
+        "consumer_blocked_recvs": 2492,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 207,
+        "producer_blocked_ms": 0.0,
+        "producer_blocked_pct_of_garbler": 0.0,
+        "producer_blocked_sends": 0
+      },
+      "channel_capacity_chunks": 256,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 157.061,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 158.404,
+      "host_load": {
+        "cpu_load1_post": 26.28,
+        "cpu_load1_pre": 23.31,
+        "cpu_load5_post": 23.81,
+        "cpu_load5_pre": 23.17,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 64.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 324288,
+      "rejected_with_garbled_reject_label": false,
+      "run_label": "backpressure_deep_cap256",
+      "throughput_nonfree_gates_per_sec": 1373087.4,
+      "wall_seconds": 163.956
+    },
+    "medium_cap32_8mib": {
+      "accepted": true,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 29094.26,
+        "consumer_blocked_pct_of_evaluator": 11.03,
+        "consumer_blocked_recvs": 1935,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 32,
+        "producer_blocked_ms": 8731.36,
+        "producer_blocked_pct_of_garbler": 3.28,
+        "producer_blocked_sends": 507
+      },
+      "channel_capacity_chunks": 32,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 263.782,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 266.242,
+      "host_load": {
+        "cpu_load1_post": 24.28,
+        "cpu_load1_pre": 23.03,
+        "cpu_load5_post": 21.51,
+        "cpu_load5_pre": 17.82,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 8.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 316340,
+      "rejected_with_garbled_reject_label": false,
+      "run_label": "matched_honest_cap32",
+      "throughput_nonfree_gates_per_sec": 844746.0,
+      "wall_seconds": 266.502
+    },
+    "tight_cap4_1mib": {
+      "accepted": true,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 31306.81,
+        "consumer_blocked_pct_of_evaluator": 17.81,
+        "consumer_blocked_recvs": 5097,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 4,
+        "producer_blocked_ms": 11571.2,
+        "producer_blocked_pct_of_garbler": 6.47,
+        "producer_blocked_sends": 499
+      },
+      "channel_capacity_chunks": 4,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 175.802,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 178.754,
+      "host_load": {
+        "cpu_load1_post": 23.31,
+        "cpu_load1_pre": 23.63,
+        "cpu_load5_post": 23.17,
+        "cpu_load5_pre": 23.1,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 1.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 316340,
+      "rejected_with_garbled_reject_label": false,
+      "run_label": "backpressure_tight_cap4",
+      "throughput_nonfree_gates_per_sec": 1241298.6,
+      "wall_seconds": 181.364
+    }
+  },
+  "independent_verifier_stages_ms": {
+    "fastpath_prefilter_insight": "Watchers run native Rust vk.verify() in milliseconds to detect invalid claims BEFORE spending ~3.35 GiB of streaming garbled-circuit evaluation to extract the on-chain reject_label.",
+    "stage0a_spartan_setup_ms": 0.148,
+    "stage0b_synthetic_prove_ms": 69.765,
+    "stage0c_native_fastpath_verify_honest_ms": 2.653,
+    "stage0d_native_fastpath_reject_mutated_ms": 0.467,
+    "stage0e_proof_framing_and_digest_binding_ms": 0.197
+  },
+  "matched_honest_vs_rejected_runs": {
+    "data_oblivious_ciphertext_parity": true,
+    "honest_cap32": {
+      "accepted": true,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 29094.26,
+        "consumer_blocked_pct_of_evaluator": 11.03,
+        "consumer_blocked_recvs": 1935,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 32,
+        "producer_blocked_ms": 8731.36,
+        "producer_blocked_pct_of_garbler": 3.28,
+        "producer_blocked_sends": 507
+      },
+      "channel_capacity_chunks": 32,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 263.782,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 266.242,
+      "host_load": {
+        "cpu_load1_post": 24.28,
+        "cpu_load1_pre": 23.03,
+        "cpu_load5_post": 21.51,
+        "cpu_load5_pre": 17.82,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 8.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 316340,
+      "rejected_with_garbled_reject_label": false,
+      "run_label": "matched_honest_cap32",
+      "throughput_nonfree_gates_per_sec": 844746.0,
+      "wall_seconds": 266.502
+    },
+    "mutated_round0_opening_cap32": {
+      "accepted": false,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 29462.33,
+        "consumer_blocked_pct_of_evaluator": 14.93,
+        "consumer_blocked_recvs": 3554,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 32,
+        "producer_blocked_ms": 3232.35,
+        "producer_blocked_pct_of_garbler": 1.62,
+        "producer_blocked_sends": 178
+      },
+      "channel_capacity_chunks": 32,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 197.372,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 199.063,
+      "host_load": {
+        "cpu_load1_post": 23.63,
+        "cpu_load1_pre": 23.54,
+        "cpu_load5_post": 23.1,
+        "cpu_load5_pre": 22.74,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 8.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 316340,
+      "rejected_with_garbled_reject_label": true,
+      "run_label": "matched_mutated_opening_cap32",
+      "throughput_nonfree_gates_per_sec": 1129843.1,
+      "wall_seconds": 199.255
+    },
+    "wrong_statement_digest_cap32": {
+      "accepted": false,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 30339.21,
+        "consumer_blocked_pct_of_evaluator": 14.22,
+        "consumer_blocked_recvs": 3044,
+        "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+        "max_channel_occupancy_chunks": 32,
+        "producer_blocked_ms": 5243.45,
+        "producer_blocked_pct_of_garbler": 2.44,
+        "producer_blocked_sends": 151
+      },
+      "channel_capacity_chunks": 32,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "evaluator_thread_seconds": 213.369,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "garbler_thread_seconds": 215.301,
+      "host_load": {
+        "cpu_load1_post": 23.54,
+        "cpu_load1_pre": 24.28,
+        "cpu_load5_post": 22.74,
+        "cpu_load5_pre": 21.51,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "max_channel_buffer_mib": 8.0,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 316340,
+      "rejected_with_garbled_reject_label": true,
+      "run_label": "matched_wrong_stmt_cap32",
+      "throughput_nonfree_gates_per_sec": 1019992.9,
+      "wall_seconds": 220.714
+    }
+  },
+  "pinned_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "invocation_mode": "external_standalone_rust_harness_never_vendored",
+    "license": "GPL-3.0-only",
+    "profile": "release_opt_level_3",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+  },
+  "proof_profile": {
+    "check_statement_digest_enabled": true,
+    "intermediate_whir_rounds": 1,
+    "num_variables": 9,
+    "proof_framed_words": 2706,
+    "proof_raw_bytes": 9352,
+    "proof_raw_words": 2338,
+    "proof_sha256": "2c94cb0aaec4637f28f83ce6d4d6ceb4b79c702ff0523ba53282e2966bccfc81",
+    "round0_domain_size": 32768,
+    "round0_pow_bits": 5,
+    "round0_queries": 13,
+    "vk_id_sha256": "5dec5394764cc67987b4dc80bfdb8e33566b3cb7a71c17675122ca8cc34d49ad"
+  },
+  "schema": "espressovm-whir-streaming-perf-v2",
+  "scope_separation": {
+    "grants_onchain_custody_certificate": false,
+    "offchain_execution": "Native pre-filtering, proof framing, and concurrent streaming GarbleMode + EvaluateMode execute strictly off-chain in external Rust over 3.3546 GiB ciphertext traffic.",
+    "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the 32-byte SHA256(reject_label) hash-lock, relative CSV timelock, and custody script; off-chain streaming WHIR performance NEVER certifies on-chain post-quantum custody."
+  },
+  "streaming_batching_and_stage_evaluation": {
+    "chunk_batching_channel_op_reduction_factor": 16384,
+    "materialized_ciphertext_buffer_only_kib": 3517596,
+    "multi_proof_batching_boundary": "VK/spec derivation amortizes O(1) across proofs, but garbled half-gate ciphertexts (3.3546 GiB/proof) CANNOT be reused across distinct evaluations without violating garbling security; ciphertext traffic therefore scales strictly linearly O(K) with evaluated disputes.",
+    "streaming_overall_peak_rss_kib": 324288,
+    "streaming_vs_materialized_ram_reduction_factor": 11.85,
+    "total_benchmark_elapsed_seconds": 1032.05
+  },
+  "tranche": "EspressoVM-12"
+}

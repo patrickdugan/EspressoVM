@@ -4,7 +4,7 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "audited_theorem_count": 69,
+  "audited_theorem_count": 82,
   "axiom_inventory": [
     "'EspressoVM.conforms_implies_zero_diversion' depends on axioms: [propext]",
     "'EspressoVM.conforms_implies_conservation' depends on axioms: [propext]",
@@ -74,7 +74,20 @@
     "'EspressoVM.exact_byte_recovery_unique' depends on axioms: [propext, Classical.choice, Quot.sound]",
     "'EspressoVM.partition_unavailability_preserves_consistency' depends on axioms: [propext, Classical.choice, Quot.sound]",
     "'EspressoVM.rollback_violates_replicated_consistency' depends on axioms: [propext, Quot.sound]",
-    "'EspressoVM.split_brain_nonintersecting_violates_consistency' depends on axioms: [propext, Quot.sound]"
+    "'EspressoVM.split_brain_nonintersecting_violates_consistency' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.smallstep_preserves_policy' does not depend on any axioms",
+    "'EspressoVM.smallreach_preserves_policy' does not depend on any axioms",
+    "'EspressoVM.smallstep_preserves_invariant' depends on axioms: [propext]",
+    "'EspressoVM.smallreach_from_funded_invariant' depends on axioms: [propext]",
+    "'EspressoVM.smallstep_csv_cannot_preempt_before_maturity' depends on axioms: [propext]",
+    "'EspressoVM.smallstep_csv_blocked_while_recovery_confirmed' does not depend on any axioms",
+    "'EspressoVM.smallstep_conditional_settlement_safety' depends on axioms: [propext]",
+    "'EspressoVM.smallstep_regtest_260000_sat_censorship_trace' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.smallstep_tracks_availability_delay_safety_independently' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.multi_step_isolates_other_claims' depends on axioms: [propext]",
+    "'EspressoVM.multi_reach_projects_to_single_claim' depends on axioms: [propext]",
+    "'EspressoVM.multi_reach_preserves_disjoint_outpoints' depends on axioms: [propext]",
+    "'EspressoVM.multi_claim_isolation_censored_a_safe_b' depends on axioms: [propext, Quot.sound]"
   ],
   "custom_axioms_found": 0,
   "lake_build_ok": true,

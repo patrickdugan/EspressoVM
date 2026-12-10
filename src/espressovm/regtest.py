@@ -13,6 +13,7 @@ import base64
 import hashlib
 import http.client
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -2105,7 +2106,7 @@ def run_core31_liveness_v2_campaign(
             "cohort_statistics": cohort_summaries,
             "trials": trials_log,
             "scope_boundaries": (
-                "Measured EspressoVM-11 honest completion campaign on isolated Core 31.1 using grouped 16-sequence "
+                "Measured EspressoVM-11 honest completion campaign on isolated Core 31.1 using grouped 8-sequence "
                 "search_cuda launches with per-trial nvidia-smi/loadavg contention telemetry, right-censored deadline "
                 "probes, and exact Clopper-Pearson 95% CIs. Strictly distinguishes estimated unloaded solve times from "
                 "observed end-to-end completion times and never infers guaranteed reliability from small samples. "
@@ -2114,4 +2115,644 @@ def run_core31_liveness_v2_campaign(
             "cryptographic_qualification": "UNVERIFIED",
         }
     finally:
+        node.stop()
+
+
+def _kaplan_meier_survival(
+    observations: list[tuple[float, bool]],
+    grid_seconds: list[float],
+) -> dict:
+    """Exact Kaplan-Meier survival curve S(t) = P(signing_time > t) handling right-censoring.
+
+    Each observation is `(time_seconds, event_confirmed)`. Right-censored trials
+    (`event_confirmed=False`) stay at risk until their censoring time and never decrement S(t).
+    """
+    n_total = len(observations)
+    if n_total == 0:
+        return {"event_steps": [], "grid_survival": {str(g): 1.0 for g in grid_seconds}}
+    ordered = sorted(observations, key=lambda x: (x[0], 0 if x[1] else 1))
+    at_risk = n_total
+    surv = 1.0
+    steps: list[dict] = []
+    idx = 0
+    while idx < n_total:
+        t = ordered[idx][0]
+        events = 0
+        censored = 0
+        while idx < n_total and ordered[idx][0] == t:
+            if ordered[idx][1]:
+                events += 1
+            else:
+                censored += 1
+            idx += 1
+        if events > 0 and at_risk > 0:
+            surv *= (at_risk - events) / at_risk
+            steps.append(
+                {
+                    "time_seconds": round(t, 4),
+                    "at_risk": at_risk,
+                    "confirmed_events": events,
+                    "censored_at_t": censored,
+                    "survival_prob_gt_t": round(surv, 4),
+                    "cumulative_completion_le_t": round(1.0 - surv, 4),
+                }
+            )
+        at_risk -= (events + censored)
+
+    grid_out: dict[str, float] = {}
+    for g in grid_seconds:
+        s_val = 1.0
+        for st in steps:
+            if st["time_seconds"] <= g:
+                s_val = st["survival_prob_gt_t"]
+            else:
+                break
+        grid_out[str(g)] = round(s_val, 4)
+    return {"event_steps": steps, "grid_survival": grid_out}
+
+
+def _sample_host_contention_local() -> dict:
+    """Sample nvidia-smi + /proc/loadavg locally (native Linux or WSL fallback)."""
+    if sys.platform == "win32":
+        return _sample_host_contention_wsl()
+    proc = subprocess.run(
+        [
+            "bash",
+            "-lc",
+            "nvidia-smi --query-gpu=utilization.gpu,memory.used,temperature.gpu,power.draw,clocks.current.graphics,clocks.max.graphics,pstate --format=csv,noheader,nounits 2>/dev/null || echo 'NA,NA,NA,NA,NA,NA,NA'; cat /proc/loadavg 2>/dev/null || echo '0 0 0'",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    gpu_util = gpu_vram = gpu_temp = gpu_power = gpu_clock = gpu_max_clock = None
+    gpu_pstate = None
+    if lines:
+        parts = [p.strip() for p in lines[0].split(",")]
+        if len(parts) >= 7:
+            try:
+                gpu_util = float(parts[0])
+                gpu_vram = float(parts[1])
+                gpu_temp = float(parts[2])
+                gpu_power = float(parts[3])
+                gpu_clock = float(parts[4])
+                gpu_max_clock = float(parts[5])
+                gpu_pstate = parts[6]
+            except ValueError:
+                pass
+    load1 = load5 = None
+    if len(lines) >= 2:
+        lparts = lines[1].split()
+        if len(lparts) >= 2:
+            try:
+                load1 = float(lparts[0])
+                load5 = float(lparts[1])
+            except ValueError:
+                pass
+    throttled = bool(gpu_clock is not None and gpu_max_clock is not None and gpu_clock < 0.5 * gpu_max_clock)
+    contended = bool(
+        (gpu_util is not None and gpu_util > 10.0)
+        or (gpu_vram is not None and gpu_vram > 800.0)
+        or (load1 is not None and load1 > 3.0)
+        or throttled
+    )
+    return {
+        "gpu_util_pct": gpu_util,
+        "gpu_vram_used_mib": gpu_vram,
+        "gpu_temp_c": gpu_temp,
+        "gpu_power_w": gpu_power,
+        "gpu_clock_mhz": gpu_clock,
+        "gpu_max_clock_mhz": gpu_max_clock,
+        "gpu_pstate": gpu_pstate,
+        "gpu_clock_throttled": throttled,
+        "cpu_load1": load1,
+        "cpu_load5": load5,
+        "host_state": "CONTENDED_SHARED_HOST" if contended else "DEDICATED_UNLOADED_HOST",
+    }
+
+
+def _solve_lock_linux_grouped(
+    lock,
+    tx,
+    amount: int,
+    *,
+    solver_path: str,
+    is_gpu: bool,
+    deadline_seconds: float,
+    sequence_list: list[int],
+    solver_mod,
+    gpu_group_size: int = 8,
+) -> dict:
+    """Native Linux grouped multi-sequence solver with strict process-group watchdog and honest CUDA-busy retry accounting."""
+    import signal
+    import threading
+
+    batch = (1 << 24) if is_gpu else (1 << 20)
+    group_sz = gpu_group_size if is_gpu else 1
+    count_per_seq = solver_mod.LOCKTIME_COUNT if is_gpu else min(solver_mod.LOCKTIME_COUNT, 1 << 26)
+    t_start = time.monotonic()
+    total_tries = 0
+    total_hits_checked = 0
+    peak_rss_kib = None
+    cuda_busy_retries = 0
+
+    def _kill_group(p: subprocess.Popen) -> None:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            try:
+                p.kill()
+            except OSError:
+                pass
+
+    chunk_idx = 0
+    while chunk_idx < len(sequence_list):
+        remaining = deadline_seconds - (time.monotonic() - t_start)
+        if remaining <= 0.5:
+            return {
+                "found": False,
+                "sol": None,
+                "tries": total_tries,
+                "hits_checked": total_hits_checked,
+                "elapsed_seconds": round(time.monotonic() - t_start, 4),
+                "timed_out": True,
+                "peak_rss_kib": peak_rss_kib,
+                "cuda_busy_retries": cuda_busy_retries,
+                "sequence_used": None,
+                "locktime_used": None,
+            }
+        chunk_seqs = sequence_list[chunk_idx : chunk_idx + group_sz]
+        job_paths: list[Path] = []
+        tag = f"espressovm12_grp_{os.getpid()}_{chunk_idx}"
+        try:
+            for k, seq in enumerate(chunk_seqs):
+                tx.inputs[0].sequence = seq
+                jb = solver_mod.job(lock, tx, amount, start=solver_mod.LOCKTIME_START, count=count_per_seq)
+                jp = Path(f"/tmp/{tag}_{k}.qsbjob")
+                jp.write_bytes(jb)
+                job_paths.append(jp)
+
+            cmd = ["/usr/bin/time", "-f", "RSS_KIB=%M", solver_path] + [str(p) for p in job_paths] + [
+                "--max-hits", "64", "--batch", str(batch),
+            ]
+            if not is_gpu:
+                cmd += ["--threads", "12"]
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+                start_new_session=True,
+            )
+            stderr_lines: list[str] = []
+
+            def _drain_err() -> None:
+                assert proc.stderr is not None
+                for ln in proc.stderr:
+                    stderr_lines.append(ln.strip())
+
+            t_err = threading.Thread(target=_drain_err, daemon=True)
+            t_err.start()
+            timed_out_flag = [False]
+
+            def _kill_watchdog() -> None:
+                timed_out_flag[0] = True
+                _kill_group(proc)
+
+            timer = threading.Timer(max(0.5, remaining), _kill_watchdog)
+            timer.daemon = True
+            timer.start()
+
+            found_sol = None
+            found_seq = None
+            found_lt = None
+            cur_job_idx = 0
+            chunk_done_tries = 0
+            assert proc.stdout is not None
+            try:
+                for ln in proc.stdout:
+                    w = ln.split()
+                    if not w:
+                        continue
+                    if w[0] == "JOB":
+                        cur_job_idx = int(w[1])
+                    elif w[0] == "HIT":
+                        fields = dict(x.split("=") for x in w[1:])
+                        lt = int(fields["b"])
+                        seq_cand = chunk_seqs[min(cur_job_idx, len(chunk_seqs) - 1)]
+                        tx.inputs[0].sequence = seq_cand
+                        tx.locktime = lt
+                        total_hits_checked += 1
+                        sol = lock.try_tx(tx, amount)
+                        if sol is not None and lock.items_ok(tx, amount, sol):
+                            found_sol = sol
+                            found_seq = seq_cand
+                            found_lt = lt
+                            _kill_group(proc)
+                            break
+                    elif w[0] == "DONE":
+                        fields = dict(x.split("=") for x in w[1:])
+                        chunk_done_tries += int(fields["searched"])
+            finally:
+                timer.cancel()
+
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                _kill_group(proc)
+                proc.wait(timeout=3)
+            t_err.join(timeout=2)
+            for el in stderr_lines:
+                if el.startswith("RSS_KIB="):
+                    try:
+                        val = int(el.split("=", 1)[1])
+                        peak_rss_kib = max(peak_rss_kib or 0, val)
+                    except ValueError:
+                        pass
+
+            if found_sol is not None and found_seq is not None and found_lt is not None:
+                job_tries = min(count_per_seq, -(-(found_lt - solver_mod.LOCKTIME_START + 1) // batch) * batch)
+                total_tries += chunk_done_tries + max(1, job_tries)
+                return {
+                    "found": True,
+                    "sol": found_sol,
+                    "tries": total_tries,
+                    "hits_checked": total_hits_checked,
+                    "elapsed_seconds": round(time.monotonic() - t_start, 4),
+                    "timed_out": False,
+                    "peak_rss_kib": peak_rss_kib,
+                    "cuda_busy_retries": cuda_busy_retries,
+                    "sequence_used": found_seq,
+                    "locktime_used": found_lt,
+                }
+            if timed_out_flag[0]:
+                total_tries += chunk_done_tries
+                return {
+                    "found": False,
+                    "sol": None,
+                    "tries": total_tries,
+                    "hits_checked": total_hits_checked,
+                    "elapsed_seconds": round(time.monotonic() - t_start, 4),
+                    "timed_out": True,
+                    "peak_rss_kib": peak_rss_kib,
+                    "cuda_busy_retries": cuda_busy_retries,
+                    "sequence_used": None,
+                    "locktime_used": None,
+                }
+
+            # Detect transient shared-host CUDA busy/unavailable error; retry honestly inside deadline
+            err_blob = " ".join(stderr_lines).lower()
+            if is_gpu and chunk_done_tries == 0 and ("busy" in err_blob or "unavailable" in err_blob or "out of memory" in err_blob):
+                cuda_busy_retries += 1
+                time.sleep(1.0)
+                continue
+
+            total_tries += chunk_done_tries if chunk_done_tries > 0 else (count_per_seq * len(chunk_seqs))
+            chunk_idx += group_sz
+        finally:
+            for jp in job_paths:
+                try:
+                    jp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+    return {
+        "found": False,
+        "sol": None,
+        "tries": total_tries,
+        "hits_checked": total_hits_checked,
+        "elapsed_seconds": round(time.monotonic() - t_start, 4),
+        "timed_out": True,
+        "peak_rss_kib": peak_rss_kib,
+        "cuda_busy_retries": cuda_busy_retries,
+        "sequence_used": None,
+        "locktime_used": None,
+    }
+
+
+def run_core31_liveness_v3_campaign(
+    upstream: Path,
+    *,
+    cpu_solver_path: str = "/tmp/espressovm10-build/search_shani_cpu",
+    gpu_solver_path: str = "/tmp/espressovm10-build/search_cuda",
+    expected_binary_sha256: str | None = None,
+    n_reps_primary: int = 30,
+    deadline_primary_s: float = 30.0,
+) -> dict:
+    """EspressoVM-12 Workstream B: Preregistered n=30/cohort L79/L80-eq + n=30 published L80 anchor
+    campaign (90 live isolated Core 31.1 trials) with Kaplan-Meier survival curves, exact
+    Clopper-Pearson 95% CIs, and 5-stage end-to-end settlement latency decomposition.
+    """
+    from .replicated_service import MultiProcessDisclosureCluster
+
+    verify_pinned_pqsb(upstream)
+    from qsb2 import p2wsh_tags as tags, script as sc, solver as up_solver
+    from qsb2.tx import Input, SEQ_NO_RELATIVE, Tx, p2wsh_address, parse_tx
+
+    prereg_path = Path(__file__).resolve().parents[2] / "receipts" / "liveness_v3_preregistration.json"
+    prereg_sha256 = hashlib.sha256(prereg_path.read_bytes()).hexdigest() if prereg_path.is_file() else None
+
+    node = IsolatedRegtestNode(expected_binary_sha256=expected_binary_sha256)
+    rep_dir = Path(tempfile.mkdtemp(prefix="espressovm12_liveness_rep_"))
+    rep_cluster = MultiProcessDisclosureCluster(rep_dir, n_replicas=3, quorum_size=2)
+    dispute_window = 6
+    amount = 300_000
+    payout = 260_000
+    survival_grid = [1, 2, 5, 10, 15, 20, 30, 45, 60]
+    trials_log: list[dict] = []
+
+    try:
+        rep_cluster.start_all()
+        _, honest_spk = node.new_spk("liveness_v3_honest")
+        _, recovery_spk = node.new_spk("liveness_v3_recovery")
+
+        # 1. Published standalone L80 anchor cohort (n=30 fresh pools on SHA-NI CPU, 60s budget)
+        for rep in range(1, n_reps_primary + 1):
+            label = f"published_L80_standalone_cpu_60s_r{rep:02d}"
+            pre_tel = _sample_host_contention_local()
+            lock = tags.TagLock.level(80, test=False)
+            txid, vout, _, _ = node.fund_p2wsh(lock.script, amount, p2wsh_address, parse_tx)
+            tx = Tx(2, 0)
+            tx.inputs = [Input(txid, vout)]
+            tx.outputs = [(payout, honest_spk)]
+            seqs = [SEQ_NO_RELATIVE | k for k in range(1, 65)]
+            res = _solve_lock_linux_grouped(
+                lock, tx, amount,
+                solver_path=cpu_solver_path, is_gpu=False,
+                deadline_seconds=60.0, sequence_list=seqs, solver_mod=up_solver, gpu_group_size=1,
+            )
+            tx_prep_s = disc_auth_s = incl_s = None
+            mempool_ok = block_ok = disc_ok = False
+            if res["found"]:
+                t_prep0 = time.perf_counter()
+                tx.inputs[0].sequence = res["sequence_used"]
+                tx.locktime = res["locktime_used"]
+                tx.inputs[0].witness = lock.witness(tx, amount, res["sol"])
+                raw_bytes = tx.serialize()
+                raw_hex = raw_bytes.hex()
+                tx_prep_s = round(time.perf_counter() - t_prep0, 5)
+
+                t_disc0 = time.perf_counter()
+                pol_dig = hashlib.sha256(f"policy:{label}".encode()).hexdigest()
+                qres = rep_cluster.reserve_quorum(reservation_id=label, policy_digest=pol_dig, raw_payload=raw_bytes)
+                disc_ok = bool(qres["committed"] and qres["quorum_certificate"]["all_signatures_valid"])
+                disc_auth_s = round(time.perf_counter() - t_disc0, 5)
+
+                t_inc0 = time.perf_counter()
+                mempool_ok = bool(node.relay(raw_hex)["allowed"])
+                block_ok, _, _ = node.mine_tx(raw_hex)
+                incl_s = round(time.perf_counter() - t_inc0, 5)
+            post_tel = _sample_host_contention_local()
+            status = "CONFIRMED" if (res["found"] and disc_ok and mempool_ok and block_ok) else ("RIGHT_CENSORED_DEADLINE" if res["timed_out"] else "FAILED")
+            complete_ex_proof_s = round((disc_auth_s or 0.0) + res["elapsed_seconds"] + (tx_prep_s or 0.0) + (incl_s or 0.0), 4) if status == "CONFIRMED" else None
+            print(f"[liveness-v3] {label}/{n_reps_primary}: {status} sign={res['elapsed_seconds']}s disc={disc_auth_s}s incl={incl_s}s ok=({disc_ok},{mempool_ok},{block_ok})", file=sys.stderr, flush=True)
+            trials_log.append(
+                {
+                    "trial_id": label,
+                    "cohort": "published_L80_standalone_cpu_60s",
+                    "candidate_id": "published_L80_422_n113",
+                    "hardware": "ryzen_ai9_365_shani_cpu",
+                    "estimated_unloaded_expected_seconds": 2.39,
+                    "t_lengths": list(lock.D),
+                    "script_bytes": len(lock.script),
+                    "script_ops": _count_script_ops_raw(lock.script),
+                    "deadline_budget_seconds": 60.0,
+                    "status": status,
+                    "right_censored": status == "RIGHT_CENSORED_DEADLINE",
+                    "stages_seconds": {
+                        "disclosure_authorization": disc_auth_s,
+                        "signing_search": res["elapsed_seconds"],
+                        "tx_preparation": tx_prep_s,
+                        "core31_inclusion": incl_s,
+                        "complete_settlement_ex_offchain_proof": complete_ex_proof_s,
+                    },
+                    "tries_searched": res["tries"],
+                    "hits_checked": res["hits_checked"],
+                    "cuda_busy_retries": res["cuda_busy_retries"],
+                    "peak_rss_kib": res["peak_rss_kib"],
+                    "disclosure_quorum_authenticated": disc_ok,
+                    "core_mempool_accepted": mempool_ok,
+                    "core_block_confirmed": block_ok,
+                    "legitimate_completion": status == "CONFIRMED",
+                    "contention_pre": pre_tel,
+                    "contention_post": post_tel,
+                }
+            )
+
+        # 2. Primary preregistered n=30/cohort reduced dual-pool wrapper campaigns (fresh synthetic pools per trial)
+        primary_specs = [
+            ("reduced_224_n74_L79eq_gpu_30s", "assertion_reduced_224_n74", 74, "AlBllCllllf", "224", 2, (56,) + (59,) * 7, 11.81),
+            ("reduced_422_n74_L80eq_gpu_30s", "assertion_reduced_422_n74", 74, "AllBlCllllf", "422", 1, (56,) + (59,) * 7, 18.85),
+        ]
+        for cohort_id, cand_id, n_pool, sched, joins, cap, D, est_s in primary_specs:
+            for rep in range(1, n_reps_primary + 1):
+                pre_tel = _sample_host_contention_local()
+                lock_rec = tags.TagLock.generate(D, n_pool, sched, joins, cap)
+                lock_rel = tags.TagLock.generate(D, n_pool, sched, joins, cap)
+                sk_as, pk_as = _make_lamport_branch_pair(f"liveness-v3-{cohort_id}-r{rep}")
+                w_script = _build_dual_pool_assertion_script(sc, lock_rec, lock_rel, pk_as, dispute_window)
+                wlock_rec = _bind_lock_to_wrapper(lock_rec, w_script, sc.separators_after)
+
+                txid, vout, _, _ = node.fund_p2wsh(w_script, amount, p2wsh_address, parse_tx)
+                tx = Tx(2, 0)
+                tx.inputs = [Input(txid, vout)]
+                tx.outputs = [(payout, recovery_spk)]
+                seqs = [SEQ_NO_RELATIVE | k for k in range(1, 513)]
+
+                res = _solve_lock_linux_grouped(
+                    wlock_rec, tx, amount,
+                    solver_path=gpu_solver_path, is_gpu=True,
+                    deadline_seconds=deadline_primary_s, sequence_list=seqs, solver_mod=up_solver, gpu_group_size=8,
+                )
+                tx_prep_s = disc_auth_s = incl_s = None
+                mempool_ok = block_ok = disc_ok = False
+                if res["found"]:
+                    t_prep0 = time.perf_counter()
+                    tx.inputs[0].sequence = res["sequence_used"]
+                    tx.locktime = res["locktime_used"]
+                    base_wit = wlock_rec.witness(tx, amount, res["sol"])
+                    tx.inputs[0].witness = base_wit[:-1] + [b"", sk_as["x0"], sk_as["y0"], b"\x01", w_script]
+                    raw_bytes = tx.serialize()
+                    raw_hex = raw_bytes.hex()
+                    tx_prep_s = round(time.perf_counter() - t_prep0, 5)
+
+                    t_disc0 = time.perf_counter()
+                    pol_dig = hashlib.sha256(f"policy:{cohort_id}:r{rep}".encode()).hexdigest()
+                    qres = rep_cluster.reserve_quorum(
+                        reservation_id=f"{cohort_id}_r{rep}",
+                        policy_digest=pol_dig,
+                        raw_payload=raw_bytes,
+                    )
+                    disc_ok = bool(qres["committed"] and qres["quorum_certificate"]["all_signatures_valid"])
+                    disc_auth_s = round(time.perf_counter() - t_disc0, 5)
+
+                    t_inc0 = time.perf_counter()
+                    mempool_ok = bool(node.relay(raw_hex)["allowed"])
+                    block_ok, _, _ = node.mine_tx(raw_hex)
+                    incl_s = round(time.perf_counter() - t_inc0, 5)
+
+                post_tel = _sample_host_contention_local()
+                status = "CONFIRMED" if (res["found"] and disc_ok and mempool_ok and block_ok) else ("RIGHT_CENSORED_DEADLINE" if res["timed_out"] else "FAILED")
+                complete_ex_proof_s = round((disc_auth_s or 0.0) + res["elapsed_seconds"] + (tx_prep_s or 0.0) + (incl_s or 0.0), 4) if status == "CONFIRMED" else None
+                print(
+                    f"[liveness-v3] {cohort_id}_r{rep:02d}/{n_reps_primary}: {status} "
+                    f"sign={res['elapsed_seconds']}s tries={res['tries']} retries={res['cuda_busy_retries']} "
+                    f"clk={pre_tel.get('gpu_clock_mhz')}MHz/{pre_tel.get('gpu_pstate')} vram={pre_tel.get('gpu_vram_used_mib')}MiB",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                trials_log.append(
+                    {
+                        "trial_id": f"{cohort_id}_r{rep:02d}",
+                        "cohort": cohort_id,
+                        "candidate_id": cand_id,
+                        "hardware": "rtx5080_laptop_sm120_cuda",
+                        "estimated_unloaded_expected_seconds": est_s,
+                        "t_lengths": list(D),
+                        "script_bytes": len(w_script),
+                        "script_ops": _count_script_ops_raw(w_script),
+                        "deadline_budget_seconds": deadline_primary_s,
+                        "status": status,
+                        "right_censored": status == "RIGHT_CENSORED_DEADLINE",
+                        "stages_seconds": {
+                            "disclosure_authorization": disc_auth_s,
+                            "signing_search": res["elapsed_seconds"],
+                            "tx_preparation": tx_prep_s,
+                            "core31_inclusion": incl_s,
+                            "complete_settlement_ex_offchain_proof": complete_ex_proof_s,
+                        },
+                        "tries_searched": res["tries"],
+                        "hits_checked": res["hits_checked"],
+                        "cuda_busy_retries": res["cuda_busy_retries"],
+                        "peak_rss_kib": res["peak_rss_kib"],
+                        "disclosure_quorum_authenticated": disc_ok,
+                        "core_mempool_accepted": mempool_ok,
+                        "core_block_confirmed": block_ok,
+                        "legitimate_completion": status == "CONFIRMED",
+                        "contention_pre": pre_tel,
+                        "contention_post": post_tel,
+                    }
+                )
+
+        # Aggregate per-cohort Kaplan-Meier survival curves, exact Clopper-Pearson 95% CIs, and stage medians
+        cohort_summaries: dict[str, dict] = {}
+        all_cohorts_meta = [
+            ("published_L80_standalone_cpu_60s", "published_L80_422_n113", 60.0, 2.39),
+            ("reduced_224_n74_L79eq_gpu_30s", "assertion_reduced_224_n74", deadline_primary_s, 11.81),
+            ("reduced_422_n74_L80eq_gpu_30s", "assertion_reduced_422_n74", deadline_primary_s, 18.85),
+        ]
+        for cohort_id, cand_id, c_deadline, est_s in all_cohorts_meta:
+            ct = [t for t in trials_log if t["cohort"] == cohort_id]
+            n_tot = len(ct)
+            n_ok = sum(1 for t in ct if t["status"] == "CONFIRMED")
+            n_cens = sum(1 for t in ct if t["right_censored"])
+            ci_lo, ci_hi = _clopper_pearson_ci(n_ok, n_tot)
+            km = _kaplan_meier_survival(
+                [(t["stages_seconds"]["signing_search"], t["status"] == "CONFIRMED") for t in ct],
+                survival_grid,
+            )
+            ok_sign = sorted(t["stages_seconds"]["signing_search"] for t in ct if t["status"] == "CONFIRMED")
+            ok_disc = sorted(t["stages_seconds"]["disclosure_authorization"] for t in ct if t["status"] == "CONFIRMED")
+            ok_prep = sorted(t["stages_seconds"]["tx_preparation"] for t in ct if t["status"] == "CONFIRMED")
+            ok_incl = sorted(t["stages_seconds"]["core31_inclusion"] for t in ct if t["status"] == "CONFIRMED")
+            ok_comp = sorted(t["stages_seconds"]["complete_settlement_ex_offchain_proof"] for t in ct if t["status"] == "CONFIRMED")
+            contended_n = sum(1 for t in ct if t["contention_pre"]["host_state"] == "CONTENDED_SHARED_HOST")
+
+            def _pct(arr: list[float], p: float) -> float | None:
+                if not arr:
+                    return None
+                idx_p = min(len(arr) - 1, max(0, int(math.ceil(p * len(arr))) - 1))
+                return round(arr[idx_p], 4)
+
+            cohort_summaries[cohort_id] = {
+                "candidate_id": cand_id,
+                "deadline_budget_seconds": c_deadline,
+                "trials_n": n_tot,
+                "confirmed_k": n_ok,
+                "right_censored_count": n_cens,
+                "observed_completion_rate": round(n_ok / n_tot, 4) if n_tot else 0.0,
+                "clopper_pearson_95_ci": [ci_lo, ci_hi],
+                "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+                "estimated_unloaded_expected_seconds": est_s,
+                "signing_confirmed_percentiles_seconds": {
+                    "min": ok_sign[0] if ok_sign else None,
+                    "p50": _pct(ok_sign, 0.50),
+                    "p90": _pct(ok_sign, 0.90),
+                    "max": ok_sign[-1] if ok_sign else None,
+                    "mean": round(sum(ok_sign) / len(ok_sign), 4) if ok_sign else None,
+                },
+                "stage_medians_confirmed_seconds": {
+                    "stage2_disclosure_authorization_p50": _pct(ok_disc, 0.50),
+                    "stage3_signing_search_p50": _pct(ok_sign, 0.50),
+                    "stage4_tx_preparation_p50": _pct(ok_prep, 0.50),
+                    "stage5_core31_inclusion_p50": _pct(ok_incl, 0.50),
+                    "complete_settlement_ex_offchain_proof_p50": _pct(ok_comp, 0.50),
+                },
+                "kaplan_meier_survival": km,
+                "contended_shared_host_trials": contended_n,
+                "dedicated_unloaded_host_trials": n_tot - contended_n,
+                "total_cuda_busy_retries": sum(t["cuda_busy_retries"] for t in ct),
+                "scope_warning": (
+                    f"Exact Clopper-Pearson 95% CI [{ci_lo:.4f}, {ci_hi:.4f}] over n={n_tot} trials "
+                    f"({contended_n}/{n_tot} on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound "
+                    f"requires >=72 all-success trials on dedicated uncontended hardware."
+                ),
+            }
+
+        node.check_isolation_still_holds()
+        return {
+            "schema": "espressovm-core31-liveness-v3",
+            "tranche": "EspressoVM-12",
+            "preregistration_receipt": "receipts/liveness_v3_preregistration.json",
+            "preregistration_sha256": prereg_sha256,
+            "dedicated_hardware_available": False,
+            "core": {
+                "version": 310100,
+                "source_commit": CORE_SOURCE_REV,
+                "platform": platform.system().lower(),
+                "binary_sha256": node.binary_sha256,
+                "chain": "regtest",
+                "network_active": False,
+                "connections": 0,
+                "standard_policy_enforced": True,
+                "standardness_probe_reason": node.policy_probe["reject_reason"],
+            },
+            "hardware_environment": {
+                "cpu": "AMD Ryzen AI 9 365 (10 cores / 20 threads, x86-64 SHA-NI, search_shani_cpu)",
+                "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, sm_120, search_cuda grouped 8-seq launches)",
+                "disclosure_service": "Live local 3-process N=3 Q=2 MultiProcessDisclosureCluster (loopback TCP + SQLite WAL + HMAC-SHA256)",
+            },
+            "upstream_commit": PINNED_UPSTREAM_REV,
+            "summary": {
+                "total_trials": len(trials_log),
+                "published_L80_standalone_cpu_confirmed": cohort_summaries["published_L80_standalone_cpu_60s"]["confirmed_k"],
+                "published_L80_standalone_cpu_trials": cohort_summaries["published_L80_standalone_cpu_60s"]["trials_n"],
+                "reduced_224_n74_L79eq_confirmed": cohort_summaries["reduced_224_n74_L79eq_gpu_30s"]["confirmed_k"],
+                "reduced_224_n74_L79eq_trials": cohort_summaries["reduced_224_n74_L79eq_gpu_30s"]["trials_n"],
+                "reduced_422_n74_L80eq_confirmed": cohort_summaries["reduced_422_n74_L80eq_gpu_30s"]["confirmed_k"],
+                "reduced_422_n74_L80eq_trials": cohort_summaries["reduced_422_n74_L80eq_gpu_30s"]["trials_n"],
+                "total_right_censored_deadline_trials": sum(1 for t in trials_log if t["right_censored"]),
+                "contended_host_trials": sum(1 for t in trials_log if t["contention_pre"]["host_state"] == "CONTENDED_SHARED_HOST"),
+                "dedicated_host_trials": sum(1 for t in trials_log if t["contention_pre"]["host_state"] == "DEDICATED_UNLOADED_HOST"),
+                "all_confirmed_trials_authenticated_by_multiprocess_disclosure": all(
+                    t["disclosure_quorum_authenticated"] for t in trials_log if t["status"] == "CONFIRMED"
+                ),
+            },
+            "cohort_statistics": cohort_summaries,
+            "trials": trials_log,
+            "scope_boundaries": (
+                "Preregistered EspressoVM-12 n=30/cohort (90 total trials) honest completion campaign on isolated Bitcoin Core 31.1 "
+                "with fresh synthetic pools, Kaplan-Meier survival curves, exact Clopper-Pearson 95% CIs, and "
+                "live 5-stage settlement latency separation (off-chain WHIR proof verification referenced separately "
+                "from live 3-process disclosure authorization, PQSB signing, tx preparation, and Core 31.1 inclusion). "
+                "Dedicated uncontended hardware was unavailable (GPU power-clamped at 180 MHz P8 / ~18 W); contended-host "
+                "telemetry is preserved transparently and all six reduced dual-pool wrappers retain UNVERIFIED cryptographic status."
+            ),
+            "cryptographic_qualification": "UNVERIFIED",
+        }
+    finally:
+        rep_cluster.stop_all()
+        shutil.rmtree(rep_dir, ignore_errors=True)
         node.stop()

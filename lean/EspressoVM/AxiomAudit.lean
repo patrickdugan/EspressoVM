@@ -9,6 +9,7 @@ import EspressoVM.ArrangementBounds
 import EspressoVM.ScriptRefinement
 import EspressoVM.ContestedInclusion
 import EspressoVM.ReplicatedDisclosure
+import EspressoVM.SmallStepSettlement
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -106,5 +107,20 @@ namespace EspressoVM
 #print axioms partition_unavailability_preserves_consistency
 #print axioms rollback_violates_replicated_consistency
 #print axioms split_brain_nonintersecting_violates_consistency
+
+-- SmallStepSettlement (EspressoVM-12: small-step transitions, reorg eviction & concurrent multi-claim isolation)
+#print axioms smallstep_preserves_policy
+#print axioms smallreach_preserves_policy
+#print axioms smallstep_preserves_invariant
+#print axioms smallreach_from_funded_invariant
+#print axioms smallstep_csv_cannot_preempt_before_maturity
+#print axioms smallstep_csv_blocked_while_recovery_confirmed
+#print axioms smallstep_conditional_settlement_safety
+#print axioms smallstep_regtest_260000_sat_censorship_trace
+#print axioms smallstep_tracks_availability_delay_safety_independently
+#print axioms multi_step_isolates_other_claims
+#print axioms multi_reach_projects_to_single_claim
+#print axioms multi_reach_preserves_disjoint_outpoints
+#print axioms multi_claim_isolation_censored_a_safe_b
 
 end EspressoVM

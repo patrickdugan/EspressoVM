@@ -1,48 +1,32 @@
-# EspressoVM — Post-Quantum BitVM Settlement Under Stock Bitcoin Consensus
+# EspressoVM — Post-Quantum BitVM Under Stock Bitcoin Consensus
 
-Research implementation, 69-theorem Lean 4.19.0 formal verification suite, and empirical settlement-safety & liveness evaluation of post-quantum BitVM settlement using Espresso PQSB authorization under **unmodified Bitcoin consensus** (Bitcoin Core v31.1, standard P2WSH relay policy).
+Research-grade BitVM settlement architecture using **Espresso PQSB** authorization under **unmodified Bitcoin consensus** (Bitcoin Core v31.1, standard P2WSH relay policy `-acceptnonstdtxn=0`), paired with an independent four-axis qualification track in [`BitVMArena`](https://github.com/patrickdugan/BitVMArena/tree/research/espressovm-track-20261209/research/espressovm_track).
 
-> **EspressoVM-11 Four-Axis Verdict:**
-> 1. **Structural Compatibility:** `PASS_STANDARD_P2WSH_REDUCED_POOLS_ONLY` (`6/6` reduced wrappers fit `<= 3,600 B / <= 201 ops`; `19/19` Core 31.1 wrapper refinement controls; `0/40` published profiles fit directly).
-> 2. **Measured Liveness:** `OBSERVED_UNDER_CONTENTION_WITH_TAIL_DEADLINE_CENSORING_NO_RELIABILITY_GUARANTEE` (live grouped-CUDA Core 31.1 confirmations at `L79/L80-eq`, alongside heavy-tail right-censoring and wide small-sample exact Clopper-Pearson 95% CIs).
-> 3. **Conditional Settlement Safety:** `CONDITIONAL_ON_INCLUSION_MARGIN_ROLLBACK_FREE_QUORUM_AND_DESTINATION_BINDING` (69 Lean 4.19.0 theorems, `0 sorry`, `0 custom axioms`, encoding the `260,000 sat` Core 31.1 censorship failure as a machine-checked regression obligation).
-> 4. **Cryptographic Assurance:** **`UNVERIFIED`** (`6/6` reduced dual-pool wrappers `UNVERIFIED`; `0/6` native PQ certificates granted).
+## Current Checkpoint: EspressoVM-12 (Compositional Settlement Assurance & Operational Reliability)
 
-## Architecture & Interfaces (`src/espressovm/`)
+- **Four-Axis Compositional Verdict:**
+  1. **Structural Compatibility:** `PASS_STANDARD_P2WSH_REDUCED_POOLS_ONLY` — `0/40` published PQSB profiles fit direct wrappers; `6/6` exact-identity reduced dual-pool wrappers (`n=74/56/48`) fit `<= 3,600 B / <= 201 ops` and pass `19/19` isolated Core 31.1 wrapper refinement controls.
+  2. **Measured Liveness:** `PREREGISTERED_CONTENDED_HOST_SURVIVAL_CHARACTERIZED_BELOW_95PCT_LB_NO_RELIABILITY_GUARANTEE` — preregistered **90-trial** Core 31.1 `liveness-v3` campaign (`n=30`/cohort on contended shared host, live 3-process disclosure auth per trial): published standalone `n=113` CPU confirms **`30/30` (`100%`, CI `[0.8843, 1.0000]`, `p50` signing `5.89 s`, disclosure `81 ms`, inclusion `26 ms`, complete ex-proof `6.65 s`)**, whereas `180 MHz P8` GPU clamping collapses reduced `n=74` 30 s completion to **`2/30` (`6.7%`, CI `[0.0082, 0.2207]`)** for `224` and **`0/30` (`0.0%`, CI `[0.0000, 0.1157]`)** for `422`. Reaching a 95% Clopper-Pearson lower bound `> 0.95` requires `>= 72` all-success dedicated trials.
+  3. **Conditional Settlement Safety:** `COMPOSITIONAL_SMALLSTEP_SAFETY_CONDITIONAL_ON_INCLUSION_MARGIN_CFT_QUORUM_AND_DESTINATION_BINDING` — **82 audited Lean 4.19.0 theorems** across 13 modules (`0 sorry`, `0 custom axioms`), including `SmallStepSettlement.lean` (small-step transitions, reorg eviction, 9-step `260,000 sat` censorship replay, and concurrent multi-claim policy/outpoint isolation), plus a live **3-process CFT (`N=3, Q=2`) replicated disclosure service** with HMAC-SHA256 evidence binding and explicit software-only rollback limit.
+  4. **Cryptographic Assurance:** **`UNVERIFIED`** — all six reduced dual-pool wrapper candidates remain **`UNVERIFIED`** (`0/6` native PQ certificates granted).
+- **Off-Chain Spartan-WHIR Streaming v2 (`whir-bitvm@c2060240`, GPL-3.0-only, invoked externally):** Native fast-path pre-filtering (`2.65 ms` honest / `0.47 ms` mutated rejection); matched `16,384`-ciphertext chunk-batched streaming runs emit bit-identical `225,126,203` ciphertexts (`3.3546 GiB`, `data_oblivious_ciphertext_parity = true`, `GARBLER_PRODUCER_BOUND`); `64 MiB` channel cuts producer stalls `11,571 ms -> 0.0 ms` at `324,288 KiB` (`316.7 MiB` = `11.85×` below materialized buffer). Strictly off-chain (`grants_onchain_custody_certificate = false`).
 
-| Module | Interface Responsibility |
-|---|---|
-| `espressovm.policy` | Immutable funded settlement policy, transaction-graph commitments, domain separation, separate custody safety vs. legitimate completion scoring |
-| `espressovm.authorization` | Exact secp256k1 classical per-query bounds $\alpha(A,D)$, strictly separate idealized QROM query-complexity envelopes, and reduced-pool signer work separating locally measured workstation rates from upstream extrapolations |
-| `espressovm.disclosure` | Local SQLite reservation ledger + EspressoVM-11 `ReplicatedReservationAuthority` (`N`-replica, quorum-`Q` crash recovery, exact-byte recovery, partitions, rollback & split-brain negative controls separating global consistency from availability) |
-| `espressovm.accounting` | Static Bitcoin Script byte/op/witness/vsize metering for all 20 published profiles, 1,388 wrapper frontier entries (616 feasible, 338 grouped-tag), and soft-fork comparators |
-| `espressovm.semantics` | Exhaustive 65,793 `CScriptNum` encoding audit and fail-closed scope-bound refinement certificate verifier |
-| `espressovm.regtest` | Network-isolated disposable Bitcoin Core 31.1 regtest runner (`-connect=0 -networkactive=0 -dnsseed=0 -acceptnonstdtxn=0`): 12 semantic boundaries, 19 wrapper refinement controls, BitVM3+WHIR+L64 controls, EspressoVM-10 liveness/censorship (`20` trials), and EspressoVM-11 grouped-CUDA `liveness-v2` (`15` trials with clock/P-state/contention telemetry & exact Clopper-Pearson 95% CIs) |
-| `espressovm.proof_system` | Pluggable `ProofVerifier` including `PinnedSpartanWhirVerifier` auditing real ExecuteMode (`whir_real_verifier_receipt.json`) AND end-to-end multi-round streaming `GarbleMode+EvaluateMode` (`whir_multiround_streaming_receipt.json`) against pinned `whir-bitvm@c2060240` (GPL-3.0-only, invoked externally), strictly separating off-chain verification from on-chain enforcement |
-| `espressovm.architectures` | Comparative evaluation of monolithic `n=74`, decoupled recovery, segregated recovery custody, in-script multi-watcher P2WSH (plus Taproot NUMS ECDLP analysis), segregated watcher bounty vaults, and the separate minimal keyless-covenant soft-fork architecture (`stock_consensus_frontier_matrix`) |
-| `espressovm.qualification` | EspressoVM-09/10/11 explicit assurance cases & 4-axis verdicts for all 6 reduced wrappers with PQ-RACE-compatible manifests |
-| `espressovm.bundle` | Canonical SHA-256-pinned evidence bundle (`receipts/evidence_bundle.json`) for independent evaluation in `BitVMArena` |
+## Repository Structure
 
-## Formal Verification (`lean/EspressoVM/`)
+- [`src/espressovm/`](src/espressovm/) — Modular interfaces: `policy.py`, `authorization.py`, `disclosure.py`, `replicated_service.py`, `accounting.py`, `semantics.py`, `regtest.py`, `proof_system.py`, `architectures.py`, `qualification.py`, `bundle.py`, `cli.py`.
+- [`lean/EspressoVM/`](lean/EspressoVM/) — Zero-Mathlib Lean 4.19.0 assurance framework (**13 modules, 82 audited theorems, 0 `sorry`, 0 custom axioms**), including `SmallStepSettlement.lean`, `ContestedInclusion.lean`, `ReplicatedDisclosure.lean`, `ArrangementBounds.lean`, `ScriptRefinement.lean`, and `AxiomAudit.lean`.
+- [`receipts/`](receipts/) — Deterministic offline receipts, Lean axiom inventory, live multi-process disclosure service audit, preregistered Core 31.1 `liveness-v3` (`90` trials), `whir_streaming_perf_v2.json`, and canonical `evidence_bundle.json`.
+- [`paper/`](paper/) — Technical report ([`espressovm_paper.md`](paper/espressovm_paper.md), [`espressovm_paper.tex`](paper/espressovm_paper.tex), [`espressovm_paper.pdf`](paper/espressovm_paper.pdf)).
+- [`history/`](history/) & [`manifests/`](manifests/) — Preserved EspressoVM-01..08 lineage (`patrickdugan/jurassic-bitcoin@c6cdc2d0`) and pinned dependency manifests.
 
-Machine-checked in **Lean 4.19.0** (`lean/lean-toolchain`), zero Mathlib dependency, **12 modules, 69 audited theorems, 0 `sorry`, 0 custom axioms**:
-- `Assumptions.lean`, `Policy.lean`, `Disclosure.lean`, `Provenance.lean`, `WrapperInterface.lean`, `StateMachine.lean`, `Certificate.lean` (38 foundational compositional theorems)
-- `ArrangementBounds.lean` & `ScriptRefinement.lean` (19 EspressoVM-10 theorems: 8-position `422/224 n=74` conditional arrangement bounds & small-step altstack/4-byte `CScriptNum` refinement)
-- **`ContestedInclusion.lean`** (6 EspressoVM-11 theorems: weakest sufficient assumptions `recoveryAvailable ∧ (watcherSolveLatency + inclusionDelay + reorgDepth < Δ_CSV) ∧ destinationBound`, 4 individual tightness counterexamples, and the exact `260,000 sat` Core 31.1 censorship regression obligation `regtest_260000_sat_censorship_regression`)
-- **`ReplicatedDisclosure.lean`** (6 EspressoVM-11 theorems: pure pigeonhole `quorum_intersection`, `replicated_quorum_consistency`, `exact_byte_recovery_unique`, `partition_unavailability_preserves_consistency`, plus rollback and split-brain negative controls)
-- `AxiomAudit.lean`: automated `#print axioms` audit over all 69 theorems (`receipts/lean_audit_receipt.json`)
-
-## Technical Report
-
-See [`paper/espressovm_paper.md`](paper/espressovm_paper.md), [`paper/espressovm_paper.tex`](paper/espressovm_paper.tex), and [`paper/espressovm_paper.pdf`](paper/espressovm_paper.pdf).
-
-## Quickstart & Verification
+## Quick Verification
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests -v
-PYTHONPATH=src python3 -m espressovm qualify
-PYTHONPATH=src python3 -m espressovm bitvm3-whir
-PYTHONPATH=src python3 -m espressovm architectures
-PYTHONPATH=src python3 -m espressovm replicated-disclosure
-PYTHONPATH=src python3 -m espressovm verify-lean
+PYTHONPATH=src python3 -m espressovm qualify --out receipts/espressovm09_qualification.json
+PYTHONPATH=src python3 -m espressovm bitvm3-whir --out receipts/bitvm3_whir_study.json
+PYTHONPATH=src python3 -m espressovm architectures --out receipts/architecture_comparison.json
+PYTHONPATH=src python3 -m espressovm verify-lean --out receipts/lean_audit_receipt.json
 ```
+
+See [`AGENTS.md`](AGENTS.md), [`HANDOFF.md`](HANDOFF.md), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for safety boundaries, attribution, and open proof obligations.

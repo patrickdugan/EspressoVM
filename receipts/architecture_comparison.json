@@ -381,13 +381,57 @@
       ]
     }
   ],
-  "schema": "espressovm-architecture-comparison-v2",
+  "conditional_safety_envelope_comparison": {
+    "additional_assumptions_required_by_stock_consensus_espressovm": [
+      "Probabilistic reduced-pool trial-search convergence (`n=74`: 52.6x-68.2x penalty) within dispute deadlines despite exponential tail variance and GPU contention.",
+      "Permissioned availability of the recovery-branch PQSB opening holder (no permissionless 1-of-N slashing).",
+      "Crash-fault-tolerant replicated disclosure quorum (`N=3, Q=2`, `2*Q > N`) with hardware/peer-anchored rollback prevention (software-only rollback detection fails under silent snapshot restore during peer outage).",
+      "Undischarged multi-disclosure safety of the shared recovery pool and concrete multi-block quantum resistance under `OP_HASH160`'s 80-bit preimage ceiling."
+    ],
+    "assumptions_eliminated_by_separate_softfork_comparator": [
+      "Zero-delay mempool front-running theft (`CTV`/`TXHASH` enforces `destinationBound = true` permissionlessly without secret signing keys).",
+      "Quantum-vulnerable Taproot NUMS key path (`P2MR` enables multi-watcher MAST trees with no ECC internal key).",
+      "Reduced-pool trial-search grinding, GPU contention, and `OP_HASH160`'s 80-bit preimage ceiling (native `>= 128`-bit PQ signature opcodes + 256-bit witness commitments).",
+      "One-time commitment pool exhaustion if stateless native PQ signatures are deployed (compact stateful `SHRINCS` still retains monotonic-state + stateless-fallback obligations per PQ-RACE-03)."
+    ],
+    "shared_transaction_inclusion_assumptions_both_architectures": [
+      "Strict contested-inclusion margin `watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV` (SmallStepSettlement.smallstep_conditional_settlement_safety, ContestedInclusion.contested_recovery_preserves_principal).",
+      "Absence of sustained miner censorship across `Delta_CSV` consecutive blocks \u2014 neither stock P2WSH nor soft-fork covenants (`CTV`/`TXHASH`/`P2MR`) prevent consensus-legal empty-block mining (`SmallStepSettlement.smallstep_regtest_260000_sat_censorship_trace`).",
+      "Absence of chain reorganizations evicting a tentatively confirmed recovery spend past CSV maturity (`SmallStepSettlement.smallstep_tracks_availability_delay_safety_independently`).",
+      "At least one online watcher executing off-chain Spartan-WHIR proof verification and broadcasting the disprove spend before dispute expiry."
+    ],
+    "softfork_kept_strictly_separate_comparator": true,
+    "transaction_inclusion_assumptions_accounted_in_both_architectures": true
+  },
+  "epistemic_provenance_classification": {
+    "depends_on_architectural_or_empirical_model": [
+      "Static P2WSH byte/op accounting (`0/40` published wrappers fit; `6/6` reduced wrappers fit `<= 3,600 B / 201 ops`; in-script 1-of-3 P2WSH overflows at `8,066 B / 609 ops`).",
+      "Fee-vB, capital-lockup multiplier, and monthly OpEx envelope estimates across the 6 compared architectures.",
+      "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`) and locally measured workstation solver rates vs upstream hardware extrapolations.",
+      "Isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness`, `liveness-v2`, `liveness-v3` Kaplan-Meier survival curves & 5-stage settlement latencies on contended shared host).",
+      "Real local multi-process replicated disclosure service operational tests (CFT `N=3, Q=2` crash, partition, torn-write, peer-detected rollback, and blind-rollback limit) and external `whir-bitvm@c2060240` streaming + backpressure benchmarks."
+    ],
+    "follows_from_checked_lean_proofs": [
+      "Immutable policy preservation across single-claim small-step transitions and concurrent multi-claim interleavings (`SmallStepSettlement.smallreach_preserves_policy`, `multi_reach_projects_to_single_claim`, `multi_reach_preserves_disjoint_outpoints`).",
+      "Consensus CSV maturity lower bound (`assertHeight + Delta <= finalHeight`) and UTXO mutual exclusion while recovery is confirmed (`smallstep_csv_cannot_preempt_before_maturity`, `smallstep_csv_blocked_while_recovery_confirmed`).",
+      "Derived small-step conditional settlement safety (`smallstep_conditional_settlement_safety`), exact tightness of inclusion/reorg/destination-binding/availability bounds (`ContestedInclusion.lean`), and the formalized 260,000-sat 6-block censorship trace (`smallstep_regtest_260000_sat_censorship_trace`, `multi_claim_isolation_censored_a_safe_b`).",
+      "Quorum intersection (`2*Q > N`) implying replicated global consistency & unique exact-byte recovery separated from minority-partition unavailability, plus constructive rollback and split-brain counterexamples (`ReplicatedDisclosure.lean`).",
+      "Conditional 8-position arrangement-cap bounds for `422 n=74` and `224 n=74`, CScriptNum 4-byte rejection, and altstack-free refinement (`ArrangementBounds.lean`, `ScriptRefinement.lean`)."
+    ],
+    "remains_conjectural_or_unproved": [
+      "Concrete fault-tolerant quantum security against reduced-pool PQSB wrappers under multi-block BitVM dispute windows and `OP_HASH160`'s 80-bit preimage ceiling (`6/6` remain `UNVERIFIED`).",
+      "Complete mechanization of Bitcoin Core's full C++ `EvalScript` interpreter and BIP-143 sighash serialization.",
+      "Physical hardware rollback immunity (HSM/TPM monotonic counters) and Byzantine-fault-tolerant (`N >= 3f + 1`) deployment against compromised replica operators.",
+      "Mainnet adversarial miner censorship economics, fee-market spike dynamics, and soft-fork activation feasibility or timeline for `P2MR + CTV/TXHASH + native PQ signatures`."
+    ]
+  },
+  "schema": "espressovm-architecture-comparison-v3",
   "stock_consensus_frontier_matrix": {
     "permitted_under_stock_consensus": [
       "Quantum-keypath-free standalone P2WSH vaults (published n=113 L64-L80 solving in seconds on CPU/GPU).",
       "Syntactically standard dual-pool P2WSH wrappers at reduced pools (n=74 for 8-pos 422/224, n=56/48 for 9-pos 424).",
       "Relative CSV dispute delays and 32-byte SHA256(reject_label) off-chain WHIR disprove hash-locks.",
-      "Off-chain replicated quorum disclosure authorities (N=3, Q=2) providing global consistency under rollback-free persistence.",
+      "Off-chain crash-fault-tolerant replicated quorum disclosure authorities (N=3, Q=2) providing global consistency under rollback-free persistence.",
       "Segregated watcher bounty/reimbursement vaults at linear M*x capital and fee overhead."
     ],
     "requires_additional_consensus_primitives": [
@@ -405,12 +449,13 @@
   "summary_findings": {
     "decoupled_eliminates_pool_shrinkage_but_opens_frontrunning_gap": true,
     "in_script_multi_watcher_p2wsh_infeasible": true,
+    "inclusion_assumptions_required_in_both_stock_and_softfork": true,
     "minimal_keyless_covenant_comparator_kept_separate_architecture": true,
     "monolithic_fits_stock_p2wsh_only_with_reduced_pools": true,
     "segregated_recovery_still_requires_covenant_or_trusted_relay": true,
     "segregated_watcher_vaults_trade_linear_capital_for_liveness_isolation": true,
     "stock_consensus_permissionless_pq_slashing_achieved": false
   },
-  "tranche": "EspressoVM-11",
+  "tranche": "EspressoVM-12",
   "watcher_count_parameter": 3
 }

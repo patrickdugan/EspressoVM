@@ -53,7 +53,10 @@ jobs:
           ms_ok, ms_errs, _ = pv.load_and_audit_multiround_streaming_receipt()
           if not ms_ok:
               raise SystemExit(f"Committed multi-round streaming WHIR receipt failed audit: {ms_errs}")
-          print("Evidence bundle and real/streaming WHIR receipts verified cleanly:", bundle["bundle_content_sha256"])
+          v2_ok, v2_errs, _ = pv.load_and_audit_streaming_perf_v2_receipt()
+          if not v2_ok:
+              raise SystemExit(f"Committed WHIR streaming perf v2 receipt failed audit: {v2_errs}")
+          print("Evidence bundle and all WHIR/streaming/perf-v2 receipts verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
   lean-formal-verification:

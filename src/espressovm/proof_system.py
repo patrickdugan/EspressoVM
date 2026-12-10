@@ -35,6 +35,7 @@ PINNED_WHIR_CRATE_REL = "integrations/bitvm3-nova/whir-bitvm"
 PINNED_WHIR_LICENSE = "GPL-3.0-only"
 DEFAULT_WHIR_REAL_RECEIPT = RECEIPTS_DIR / "whir_real_verifier_receipt.json"
 DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT = RECEIPTS_DIR / "whir_multiround_streaming_receipt.json"
+DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT = RECEIPTS_DIR / "whir_streaming_perf_v2.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -195,9 +196,38 @@ class PinnedSpartanWhirVerifier:
         self,
         receipt_path: Path | None = None,
         multiround_streaming_path: Path | None = None,
+        streaming_perf_v2_path: Path | None = None,
     ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
         self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
+        self.streaming_perf_v2_path = streaming_perf_v2_path or DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT
+
+    def load_and_audit_streaming_perf_v2_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-12 matched honest/rejected + backpressure + stage receipt."""
+        errors: list[str] = []
+        if not self.streaming_perf_v2_path.is_file():
+            return False, ["missing_whir_streaming_perf_v2_receipt"], {}
+        rec = json.loads(self.streaming_perf_v2_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-streaming-perf-v2":
+            errors.append("unexpected_whir_streaming_perf_v2_schema")
+        if rec.get("pinned_verifier", {}).get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("whir_streaming_perf_v2_commit_mismatch")
+        matched = rec.get("matched_honest_vs_rejected_runs", {})
+        if not (
+            matched.get("honest_cap32", {}).get("accepted") is True
+            and matched.get("wrong_statement_digest_cap32", {}).get("rejected_with_garbled_reject_label") is True
+            and matched.get("mutated_round0_opening_cap32", {}).get("rejected_with_garbled_reject_label") is True
+            and matched.get("data_oblivious_ciphertext_parity") is True
+        ):
+            errors.append("whir_streaming_perf_v2_matched_runs_invalid")
+        bp = rec.get("backpressure_channel_sweep", {})
+        for key in ("tight_cap4_1mib", "medium_cap32_8mib", "deep_cap256_64mib"):
+            if not bp.get(key, {}).get("backpressure", {}).get("dominant_bottleneck"):
+                errors.append(f"whir_streaming_perf_v2_missing_backpressure:{key}")
+        sep = rec.get("scope_separation", {})
+        if not (sep.get("offchain_execution") and sep.get("onchain_enforcement") and sep.get("grants_onchain_custody_certificate") is False):
+            errors.append("whir_streaming_perf_v2_scope_separation_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_multiround_streaming_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the EspressoVM-11 multi-round streaming GarbleMode+EvaluateMode receipt."""
@@ -386,6 +416,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     mr_stream_ok, mr_stream_errors, mr_stream_rec = verifier.load_and_audit_multiround_streaming_receipt()
     if verifier.multiround_streaming_path.is_file() and not mr_stream_ok:
         raise RuntimeError(f"Multi-round streaming WHIR receipt audit failed: {mr_stream_errors}")
+    perf_v2_ok, perf_v2_errors, perf_v2_rec = verifier.load_and_audit_streaming_perf_v2_receipt()
+    if verifier.streaming_perf_v2_path.is_file() and not perf_v2_ok:
+        raise RuntimeError(f"WHIR streaming perf v2 receipt audit failed: {perf_v2_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -622,16 +655,17 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v3",
-        "tranche": "EspressoVM-11",
+        "schema": "espressovm-bitvm3-whir-study-v4",
+        "tranche": "EspressoVM-12",
         "scope": (
-            "EspressoVM-11 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification "
-            "AND end-to-end streaming GarbleMode + EvaluateMode on the multi-round + PoW verifier against "
-            "pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
+            "EspressoVM-12 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
+            "multi-round streaming GarbleMode + EvaluateMode, and matched honest/rejected backpressure & verifier-stage "
+            "benchmarks against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
             "off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
         ),
         "real_whir_verifier_execution": real_rec,
         "multiround_streaming_garble_and_evaluate": mr_stream_rec if mr_stream_ok else None,
+        "streaming_perf_v2_backpressure_and_stages": perf_v2_rec if perf_v2_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

@@ -367,6 +367,7 @@
           "details": {
             "censored_controls_executed": 0,
             "liveness_v2_cohort_statistics": null,
+            "liveness_v3_cohort_statistics": null,
             "locally_measured_rtx5080_laptop_expected_seconds": 18.8457,
             "locally_measured_ryzen_cpu_expected_seconds": 331.6295,
             "measured_deadline_failures": 0,
@@ -472,7 +473,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "78b12c6c925df6d9b497084f26765a613deb047d658e3b18fb3aae2db24ed869",
+        "certificate_digest": "d17fa2e859c3f01fdcdcd699c91933df7c7d2885b60695d277ed841678fdba2c",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:native_regtest!=cryptographic_qualification",
@@ -850,6 +851,7 @@
           "details": {
             "censored_controls_executed": 0,
             "liveness_v2_cohort_statistics": null,
+            "liveness_v3_cohort_statistics": null,
             "locally_measured_rtx5080_laptop_expected_seconds": 11.808,
             "locally_measured_ryzen_cpu_expected_seconds": 142.3745,
             "measured_deadline_failures": 0,
@@ -955,7 +957,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "3a1cf1ea7ab3299f419fad693311da768fa4a9aa84b4ff4059ff2bb5695d8e80",
+        "certificate_digest": "c9e62f12c9d3f10a971202cfa98b7914f56caf8cc70db53fb405b028d57fb9ab",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:native_regtest!=cryptographic_qualification",
@@ -1337,6 +1339,7 @@
           "details": {
             "censored_controls_executed": 0,
             "liveness_v2_cohort_statistics": null,
+            "liveness_v3_cohort_statistics": null,
             "locally_measured_rtx5080_laptop_expected_seconds": null,
             "locally_measured_ryzen_cpu_expected_seconds": 47441.827,
             "measured_deadline_failures": 0,
@@ -1442,7 +1445,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "080eaa0e4a2b07b8b0e1dbcf781f4bd43c53db37b584385f38047cb06fa6a674",
+        "certificate_digest": "adde563b1638b7127aa69c1513d26407408428272372eb24a24b0cce47732d6a",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
@@ -1843,9 +1846,56 @@
               "small_sample_warning": "Exact Clopper-Pearson 95% CI [0.1941, 0.9937] over n=4 trials does NOT justify claiming guaranteed reliability; exponential tail variance and host contention remain material.",
               "trials_n": 4
             },
+            "liveness_v3_cohort_statistics": {
+              "candidate_id": "assertion_reduced_422_n74",
+              "clopper_pearson_95_ci": [
+                0.0,
+                0.1157
+              ],
+              "cohort": "reduced_422_n74_L80eq_gpu_30s",
+              "confirmed_k": 0,
+              "contended_shared_host_trials": 30,
+              "deadline_budget_seconds": 30.0,
+              "dedicated_unloaded_host_trials": 0,
+              "estimated_unloaded_expected_seconds": 18.85,
+              "kaplan_meier_survival": {
+                "event_steps": [],
+                "grid_survival": {
+                  "1": 1.0,
+                  "10": 1.0,
+                  "15": 1.0,
+                  "2": 1.0,
+                  "20": 1.0,
+                  "30": 1.0,
+                  "45": 1.0,
+                  "5": 1.0,
+                  "60": 1.0
+                }
+              },
+              "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+              "observed_completion_rate": 0.0,
+              "right_censored_count": 30,
+              "scope_warning": "Exact Clopper-Pearson 95% CI [0.0000, 0.1157] over n=30 trials (30/30 on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound requires >=72 all-success trials on dedicated uncontended hardware.",
+              "signing_confirmed_percentiles_seconds": {
+                "max": null,
+                "mean": null,
+                "min": null,
+                "p50": null,
+                "p90": null
+              },
+              "stage_medians_confirmed_seconds": {
+                "complete_settlement_ex_offchain_proof_p50": null,
+                "stage2_disclosure_authorization_p50": null,
+                "stage3_signing_search_p50": null,
+                "stage4_tx_preparation_p50": null,
+                "stage5_core31_inclusion_p50": null
+              },
+              "total_cuda_busy_retries": 2,
+              "trials_n": 30
+            },
             "locally_measured_rtx5080_laptop_expected_seconds": 18.8457,
             "locally_measured_ryzen_cpu_expected_seconds": 331.6295,
-            "measured_deadline_failures": 6,
+            "measured_deadline_failures": 36,
             "native_candidate_executions": 11,
             "native_real_length_confirmations": 8,
             "native_test_length_confirmations": 3,
@@ -1948,7 +1998,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "600bf02bef55f98473a575e737870f6162f675f94e777ff97e6bcbd8c08fd91b",
+        "certificate_digest": "5b3fe67ed23540214bc4bd64e1ecd09196d3f09f3ae05f8af0c2186534ff7303",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:native_regtest!=cryptographic_qualification",
@@ -2351,11 +2401,75 @@
               "small_sample_warning": "Exact Clopper-Pearson 95% CI [0.3976, 1.0000] over n=4 trials does NOT justify claiming guaranteed reliability; exponential tail variance and host contention remain material.",
               "trials_n": 4
             },
+            "liveness_v3_cohort_statistics": {
+              "candidate_id": "assertion_reduced_224_n74",
+              "clopper_pearson_95_ci": [
+                0.0082,
+                0.2207
+              ],
+              "cohort": "reduced_224_n74_L79eq_gpu_30s",
+              "confirmed_k": 2,
+              "contended_shared_host_trials": 30,
+              "deadline_budget_seconds": 30.0,
+              "dedicated_unloaded_host_trials": 0,
+              "estimated_unloaded_expected_seconds": 11.81,
+              "kaplan_meier_survival": {
+                "event_steps": [
+                  {
+                    "at_risk": 30,
+                    "censored_at_t": 0,
+                    "confirmed_events": 1,
+                    "cumulative_completion_le_t": 0.0333,
+                    "survival_prob_gt_t": 0.9667,
+                    "time_seconds": 18.7236
+                  },
+                  {
+                    "at_risk": 29,
+                    "censored_at_t": 0,
+                    "confirmed_events": 1,
+                    "cumulative_completion_le_t": 0.0667,
+                    "survival_prob_gt_t": 0.9333,
+                    "time_seconds": 28.2673
+                  }
+                ],
+                "grid_survival": {
+                  "1": 1.0,
+                  "10": 1.0,
+                  "15": 1.0,
+                  "2": 1.0,
+                  "20": 0.9667,
+                  "30": 0.9333,
+                  "45": 0.9333,
+                  "5": 1.0,
+                  "60": 0.9333
+                }
+              },
+              "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+              "observed_completion_rate": 0.0667,
+              "right_censored_count": 28,
+              "scope_warning": "Exact Clopper-Pearson 95% CI [0.0082, 0.2207] over n=30 trials (30/30 on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound requires >=72 all-success trials on dedicated uncontended hardware.",
+              "signing_confirmed_percentiles_seconds": {
+                "max": 28.2673,
+                "mean": 23.4954,
+                "min": 18.7236,
+                "p50": 18.7236,
+                "p90": 28.2673
+              },
+              "stage_medians_confirmed_seconds": {
+                "complete_settlement_ex_offchain_proof_p50": 19.9467,
+                "stage2_disclosure_authorization_p50": 0.1696,
+                "stage3_signing_search_p50": 18.7236,
+                "stage4_tx_preparation_p50": 0.0437,
+                "stage5_core31_inclusion_p50": 0.1643
+              },
+              "total_cuda_busy_retries": 6,
+              "trials_n": 30
+            },
             "locally_measured_rtx5080_laptop_expected_seconds": 11.808,
             "locally_measured_ryzen_cpu_expected_seconds": 142.3745,
-            "measured_deadline_failures": 1,
-            "native_candidate_executions": 8,
-            "native_real_length_confirmations": 5,
+            "measured_deadline_failures": 29,
+            "native_candidate_executions": 10,
+            "native_real_length_confirmations": 7,
             "native_test_length_confirmations": 3,
             "signer_work_penalty_factor_vs_published": 52.52,
             "target_log2_expected_trials": 32.7066,
@@ -2369,7 +2483,7 @@
         "resource_constraints": {
           "details": {
             "byte_headroom": 22,
-            "core31_exact_size_spends_confirmed": 8,
+            "core31_exact_size_spends_confirmed": 10,
             "estimated_vsize_by_branch": {
               "recovery": 1458,
               "release": 1441
@@ -2456,7 +2570,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "dd04fac3c4facefb303d16f3a67f86787ca3eaa988e7ab8d6c3f9209c375c5bd",
+        "certificate_digest": "42dc4357c572bb53224ee3bff4a937bb063a4b7d2678fd635cfb228f5812aa58",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:native_regtest!=cryptographic_qualification",
@@ -2838,6 +2952,7 @@
           "details": {
             "censored_controls_executed": 0,
             "liveness_v2_cohort_statistics": null,
+            "liveness_v3_cohort_statistics": null,
             "locally_measured_rtx5080_laptop_expected_seconds": null,
             "locally_measured_ryzen_cpu_expected_seconds": 485936.6653,
             "measured_deadline_failures": 2,
@@ -2943,7 +3058,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "743af940dd8cf86c623ba48c01345248663f6f1283483010753f2e4517f03ad9",
+        "certificate_digest": "f2b8a6256589653d0893ec1e9ba0ede0809192d8386c31c20e5665e2c785ea70",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
@@ -2956,13 +3071,14 @@
   ],
   "four_axis_verdict": {
     "conditional_settlement_safety": {
-      "lean_theorems_total": 69,
-      "verdict": "CONDITIONAL_ON_CONTESTED_INCLUSION_ROLLBACK_FREE_QUORUM_AND_DESTINATION_BINDING",
+      "lean_theorems_total": 82,
+      "multiprocess_disclosure_service_verified": true,
+      "verdict": "CONDITIONAL_ON_SMALLSTEP_INCLUSION_MARGIN_CFT_QUORUM_AND_DESTINATION_BINDING",
       "weakest_assumptions_lean_proved": [
-        "watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV (tight: equality permits CSV diversion; 260,000-sat Core 31.1 censorship trace encoded as Lean regression obligation)",
-        "recoveryAvailable = true (online watcher with valid witness & signing capacity before expiry)",
+        "Small-step consensus rules enforce immutable policy, CSV maturity (assertHeight + Delta <= finalHeight), UTXO mutual exclusion while recovery is confirmed, and concurrent multi-claim policy/outpoint isolation (SmallStepSettlement.lean)",
+        "Transaction inclusion & availability are external operational assumptions (NOT consensus-enforced): watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV; 6-block 260,000-sat censorship trace derived step-by-step in Lean",
         "destinationBound = true (output scriptPubKey bound to recovery beneficiary; dropping it admits zero-delay front-run theft under stock consensus)",
-        "replicated disclosure quorum intersection (2*Q > N) with zero silent storage rollback (global consistency strictly separated from service availability)"
+        "Replicated CFT disclosure quorum (N=3, Q=2; 2*Q > N) with authenticated HMAC-SHA256 evidence binding; software-only rollback detection fails under silent snapshot restore during peer outage"
       ]
     },
     "cryptographic_assurance": {
@@ -3033,8 +3149,419 @@
         "total_right_censored_deadline_trials": 4,
         "total_trials": 15
       },
-      "summary": "Published standalone n=113 (L64-L80) confirms in seconds. For reduced 8-pos n=74 at L79/L80-eq, unloaded local GPU throughput implies 11.8-18.9 s expected, whereas real shared-host GPU P-state throttling/contention and exponential tail variance cause material latency expansion and deadline censoring; small-sample Clopper-Pearson 95% CIs do NOT support claiming guaranteed reliability.",
-      "verdict": "ESTIMATED_VS_OBSERVED_GAP_UNDER_CONTENTION_UNQUALIFIED_RELIABILITY"
+      "liveness_v3_cohorts": {
+        "published_L80_standalone_cpu_60s": {
+          "candidate_id": "published_L80_422_n113",
+          "clopper_pearson_95_ci": [
+            0.8843,
+            1.0
+          ],
+          "confirmed_k": 30,
+          "contended_shared_host_trials": 30,
+          "deadline_budget_seconds": 60.0,
+          "dedicated_unloaded_host_trials": 0,
+          "estimated_unloaded_expected_seconds": 2.39,
+          "kaplan_meier_survival": {
+            "event_steps": [
+              {
+                "at_risk": 30,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.0333,
+                "survival_prob_gt_t": 0.9667,
+                "time_seconds": 0.5968
+              },
+              {
+                "at_risk": 29,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.0667,
+                "survival_prob_gt_t": 0.9333,
+                "time_seconds": 1.6028
+              },
+              {
+                "at_risk": 28,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.1,
+                "survival_prob_gt_t": 0.9,
+                "time_seconds": 2.3652
+              },
+              {
+                "at_risk": 27,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.1333,
+                "survival_prob_gt_t": 0.8667,
+                "time_seconds": 2.4007
+              },
+              {
+                "at_risk": 26,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.1667,
+                "survival_prob_gt_t": 0.8333,
+                "time_seconds": 2.4043
+              },
+              {
+                "at_risk": 25,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.2,
+                "survival_prob_gt_t": 0.8,
+                "time_seconds": 3.7009
+              },
+              {
+                "at_risk": 24,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.2333,
+                "survival_prob_gt_t": 0.7667,
+                "time_seconds": 4.2798
+              },
+              {
+                "at_risk": 23,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.2667,
+                "survival_prob_gt_t": 0.7333,
+                "time_seconds": 4.4524
+              },
+              {
+                "at_risk": 22,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.3,
+                "survival_prob_gt_t": 0.7,
+                "time_seconds": 4.4749
+              },
+              {
+                "at_risk": 21,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.3333,
+                "survival_prob_gt_t": 0.6667,
+                "time_seconds": 4.8407
+              },
+              {
+                "at_risk": 20,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.3667,
+                "survival_prob_gt_t": 0.6333,
+                "time_seconds": 4.8667
+              },
+              {
+                "at_risk": 19,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.4,
+                "survival_prob_gt_t": 0.6,
+                "time_seconds": 5.1232
+              },
+              {
+                "at_risk": 18,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.4333,
+                "survival_prob_gt_t": 0.5667,
+                "time_seconds": 5.4934
+              },
+              {
+                "at_risk": 17,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.4667,
+                "survival_prob_gt_t": 0.5333,
+                "time_seconds": 5.4968
+              },
+              {
+                "at_risk": 16,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.5,
+                "survival_prob_gt_t": 0.5,
+                "time_seconds": 5.8943
+              },
+              {
+                "at_risk": 15,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.5333,
+                "survival_prob_gt_t": 0.4667,
+                "time_seconds": 6.2241
+              },
+              {
+                "at_risk": 14,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.5667,
+                "survival_prob_gt_t": 0.4333,
+                "time_seconds": 6.2326
+              },
+              {
+                "at_risk": 13,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.6,
+                "survival_prob_gt_t": 0.4,
+                "time_seconds": 6.4461
+              },
+              {
+                "at_risk": 12,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.6333,
+                "survival_prob_gt_t": 0.3667,
+                "time_seconds": 6.6994
+              },
+              {
+                "at_risk": 11,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.6667,
+                "survival_prob_gt_t": 0.3333,
+                "time_seconds": 7.0036
+              },
+              {
+                "at_risk": 10,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.7,
+                "survival_prob_gt_t": 0.3,
+                "time_seconds": 7.6763
+              },
+              {
+                "at_risk": 9,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.7333,
+                "survival_prob_gt_t": 0.2667,
+                "time_seconds": 10.4202
+              },
+              {
+                "at_risk": 8,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.7667,
+                "survival_prob_gt_t": 0.2333,
+                "time_seconds": 10.7751
+              },
+              {
+                "at_risk": 7,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.8,
+                "survival_prob_gt_t": 0.2,
+                "time_seconds": 10.9459
+              },
+              {
+                "at_risk": 6,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.8333,
+                "survival_prob_gt_t": 0.1667,
+                "time_seconds": 12.8236
+              },
+              {
+                "at_risk": 5,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.8667,
+                "survival_prob_gt_t": 0.1333,
+                "time_seconds": 12.9975
+              },
+              {
+                "at_risk": 4,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.9,
+                "survival_prob_gt_t": 0.1,
+                "time_seconds": 17.0313
+              },
+              {
+                "at_risk": 3,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.9333,
+                "survival_prob_gt_t": 0.0667,
+                "time_seconds": 19.4395
+              },
+              {
+                "at_risk": 2,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.9667,
+                "survival_prob_gt_t": 0.0333,
+                "time_seconds": 22.7192
+              },
+              {
+                "at_risk": 1,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 1.0,
+                "survival_prob_gt_t": 0.0,
+                "time_seconds": 42.5685
+              }
+            ],
+            "grid_survival": {
+              "1": 0.9667,
+              "10": 0.3,
+              "15": 0.1333,
+              "2": 0.9333,
+              "20": 0.0667,
+              "30": 0.0333,
+              "45": 0.0,
+              "5": 0.6333,
+              "60": 0.0
+            }
+          },
+          "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+          "observed_completion_rate": 1.0,
+          "right_censored_count": 0,
+          "scope_warning": "Exact Clopper-Pearson 95% CI [0.8843, 1.0000] over n=30 trials (30/30 on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound requires >=72 all-success trials on dedicated uncontended hardware.",
+          "signing_confirmed_percentiles_seconds": {
+            "max": 42.5685,
+            "mean": 8.5999,
+            "min": 0.5968,
+            "p50": 5.8943,
+            "p90": 17.0313
+          },
+          "stage_medians_confirmed_seconds": {
+            "complete_settlement_ex_offchain_proof_p50": 6.6506,
+            "stage2_disclosure_authorization_p50": 0.0812,
+            "stage3_signing_search_p50": 5.8943,
+            "stage4_tx_preparation_p50": 0.3357,
+            "stage5_core31_inclusion_p50": 0.0257
+          },
+          "total_cuda_busy_retries": 0,
+          "trials_n": 30
+        },
+        "reduced_224_n74_L79eq_gpu_30s": {
+          "candidate_id": "assertion_reduced_224_n74",
+          "clopper_pearson_95_ci": [
+            0.0082,
+            0.2207
+          ],
+          "confirmed_k": 2,
+          "contended_shared_host_trials": 30,
+          "deadline_budget_seconds": 30.0,
+          "dedicated_unloaded_host_trials": 0,
+          "estimated_unloaded_expected_seconds": 11.81,
+          "kaplan_meier_survival": {
+            "event_steps": [
+              {
+                "at_risk": 30,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.0333,
+                "survival_prob_gt_t": 0.9667,
+                "time_seconds": 18.7236
+              },
+              {
+                "at_risk": 29,
+                "censored_at_t": 0,
+                "confirmed_events": 1,
+                "cumulative_completion_le_t": 0.0667,
+                "survival_prob_gt_t": 0.9333,
+                "time_seconds": 28.2673
+              }
+            ],
+            "grid_survival": {
+              "1": 1.0,
+              "10": 1.0,
+              "15": 1.0,
+              "2": 1.0,
+              "20": 0.9667,
+              "30": 0.9333,
+              "45": 0.9333,
+              "5": 1.0,
+              "60": 0.9333
+            }
+          },
+          "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+          "observed_completion_rate": 0.0667,
+          "right_censored_count": 28,
+          "scope_warning": "Exact Clopper-Pearson 95% CI [0.0082, 0.2207] over n=30 trials (30/30 on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound requires >=72 all-success trials on dedicated uncontended hardware.",
+          "signing_confirmed_percentiles_seconds": {
+            "max": 28.2673,
+            "mean": 23.4954,
+            "min": 18.7236,
+            "p50": 18.7236,
+            "p90": 28.2673
+          },
+          "stage_medians_confirmed_seconds": {
+            "complete_settlement_ex_offchain_proof_p50": 19.9467,
+            "stage2_disclosure_authorization_p50": 0.1696,
+            "stage3_signing_search_p50": 18.7236,
+            "stage4_tx_preparation_p50": 0.0437,
+            "stage5_core31_inclusion_p50": 0.1643
+          },
+          "total_cuda_busy_retries": 6,
+          "trials_n": 30
+        },
+        "reduced_422_n74_L80eq_gpu_30s": {
+          "candidate_id": "assertion_reduced_422_n74",
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.1157
+          ],
+          "confirmed_k": 0,
+          "contended_shared_host_trials": 30,
+          "deadline_budget_seconds": 30.0,
+          "dedicated_unloaded_host_trials": 0,
+          "estimated_unloaded_expected_seconds": 18.85,
+          "kaplan_meier_survival": {
+            "event_steps": [],
+            "grid_survival": {
+              "1": 1.0,
+              "10": 1.0,
+              "15": 1.0,
+              "2": 1.0,
+              "20": 1.0,
+              "30": 1.0,
+              "45": 1.0,
+              "5": 1.0,
+              "60": 1.0
+            }
+          },
+          "min_all_success_n_required_for_ci_lb_gt_0_95": 72,
+          "observed_completion_rate": 0.0,
+          "right_censored_count": 30,
+          "scope_warning": "Exact Clopper-Pearson 95% CI [0.0000, 0.1157] over n=30 trials (30/30 on CONTENDED_SHARED_HOST). Exceeding a 95% two-sided lower bound requires >=72 all-success trials on dedicated uncontended hardware.",
+          "signing_confirmed_percentiles_seconds": {
+            "max": null,
+            "mean": null,
+            "min": null,
+            "p50": null,
+            "p90": null
+          },
+          "stage_medians_confirmed_seconds": {
+            "complete_settlement_ex_offchain_proof_p50": null,
+            "stage2_disclosure_authorization_p50": null,
+            "stage3_signing_search_p50": null,
+            "stage4_tx_preparation_p50": null,
+            "stage5_core31_inclusion_p50": null
+          },
+          "total_cuda_busy_retries": 2,
+          "trials_n": 30
+        }
+      },
+      "liveness_v3_summary": {
+        "all_confirmed_trials_authenticated_by_multiprocess_disclosure": true,
+        "contended_host_trials": 90,
+        "dedicated_host_trials": 0,
+        "published_L80_standalone_cpu_confirmed": 30,
+        "published_L80_standalone_cpu_trials": 30,
+        "reduced_224_n74_L79eq_confirmed": 2,
+        "reduced_224_n74_L79eq_trials": 30,
+        "reduced_422_n74_L80eq_confirmed": 0,
+        "reduced_422_n74_L80eq_trials": 30,
+        "total_right_censored_deadline_trials": 58,
+        "total_trials": 90
+      },
+      "summary": "Published standalone n=113 (L64-L80) confirms in seconds. For reduced 8-pos n=74 at L79/L80-eq, signing latency is strictly separated from multi-process disclosure authorization, tx preparation, Core 31.1 inclusion, and off-chain WHIR proof verification; empirical Kaplan-Meier survival curves and exact Clopper-Pearson 95% CIs over contended-host trials do NOT establish >95% lower-bound reliability (which requires >=72 all-success dedicated uncontended trials).",
+      "verdict": "PREREGISTERED_CONTENDED_HOST_CHARACTERIZATION_NO_RELIABILITY_GUARANTEE"
     },
     "structural_compatibility": {
       "summary": "All 6 reduced dual-pool wrappers fit stock Bitcoin Core 31.1 P2WSH limits (<= 3,600 B, <= 201 ops) and 19/19 full-size wrapper refinement controls passed; 0/40 published profiles fit directly.",
@@ -3065,10 +3592,10 @@
     "candidates_evaluated": 6,
     "conditional_pass_count": 0,
     "cryptographic_qualifications": 0,
-    "native_candidate_executions": 23,
+    "native_candidate_executions": 25,
     "unverified_count": 6,
     "verified_count": 0
   },
-  "tranche": "EspressoVM-11",
+  "tranche": "EspressoVM-12",
   "upstream_pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
 }

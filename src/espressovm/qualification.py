@@ -79,6 +79,7 @@ def build_wrapper_assurance_case(
     wrapper_ref_receipt: dict | None = None,
     liveness_receipt: dict | None = None,
     liveness_v2_receipt: dict | None = None,
+    liveness_v3_receipt: dict | None = None,
     online_runs: int = 80,
 ) -> dict:
     """Construct the complete EspressoVM-09/10 assurance case for one reduced dual-pool wrapper."""
@@ -175,6 +176,17 @@ def build_wrapper_assurance_case(
         for cname, cstat in liveness_v2_receipt.get("cohort_statistics", {}).items():
             if cstat.get("profile") == prof:
                 v2_cohort_stats = {"cohort": cname, **cstat}
+    v3_cohort_stats: dict | None = None
+    if liveness_v3_receipt:
+        for t in liveness_v3_receipt.get("trials", []):
+            if t.get("candidate_id") == entry["candidate_id"]:
+                if t["status"] == "CONFIRMED":
+                    native_liveness_confirmed += 1
+                elif t["status"] == "RIGHT_CENSORED_DEADLINE":
+                    native_deadline_failures += 1
+        for cname, cstat in liveness_v3_receipt.get("cohort_statistics", {}).items():
+            if cstat.get("candidate_id") == entry["candidate_id"]:
+                v3_cohort_stats = {"cohort": cname, **cstat}
 
     native_total_confirmed = native_ref_confirmed + native_liveness_confirmed
     has_lean_arrangement = (h == 8 and n == 74 and joins in ("422", "224"))
@@ -327,6 +339,7 @@ def build_wrapper_assurance_case(
                 "measured_deadline_failures": native_deadline_failures,
                 "censored_controls_executed": native_censored_runs,
                 "liveness_v2_cohort_statistics": v2_cohort_stats,
+                "liveness_v3_cohort_statistics": v3_cohort_stats,
                 "target_log2_expected_trials": sw["log2_expected_trials"],
                 "signer_work_penalty_factor_vs_published": target_auth["vs_published_standalone"]["signer_work_penalty_factor"],
                 "locally_measured_ryzen_cpu_expected_seconds": local_est["ryzen_ai9_365_shani_cpu_seconds"],
@@ -395,6 +408,10 @@ def build_wrapper_assurance_case(
         "EspressoVM.regtest_260000_sat_censorship_regression",
         "EspressoVM.replicated_quorum_consistency",
         "EspressoVM.partition_unavailability_preserves_consistency",
+        "EspressoVM.smallstep_conditional_settlement_safety",
+        "EspressoVM.smallstep_regtest_260000_sat_censorship_trace",
+        "EspressoVM.multi_step_isolates_other_claims",
+        "EspressoVM.multi_claim_isolation_censored_a_safe_b",
     ]
     if has_lean_arrangement:
         lean_theorems.extend(
@@ -475,6 +492,8 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
     wrapper_ref = _load_optional_receipt("core31_wrapper_refinement.json")
     liveness = _load_optional_receipt("core31_liveness_campaign.json")
     liveness_v2 = _load_optional_receipt("core31_liveness_v2.json")
+    liveness_v3 = _load_optional_receipt("core31_liveness_v3.json")
+    rep_svc = _load_optional_receipt("replicated_service_audit.json")
     cases = [
         build_wrapper_assurance_case(
             w,
@@ -482,6 +501,7 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
             wrapper_ref_receipt=wrapper_ref,
             liveness_receipt=liveness,
             liveness_v2_receipt=liveness_v2,
+            liveness_v3_receipt=liveness_v3,
             online_runs=online_runs,
         )
         for w in data["wrappers"]
@@ -491,9 +511,11 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
     )
     v2_summary = liveness_v2.get("summary") if liveness_v2 else None
     v2_cohorts = liveness_v2.get("cohort_statistics") if liveness_v2 else None
+    v3_summary = liveness_v3.get("summary") if liveness_v3 else None
+    v3_cohorts = liveness_v3.get("cohort_statistics") if liveness_v3 else None
     return {
         "schema": "espressovm09-qualification-v1",
-        "tranche": "EspressoVM-11",
+        "tranche": "EspressoVM-12",
         "upstream_pqsb_commit": data["upstream_pqsb_commit"],
         "source_lineage": data["source_lineage"],
         "summary": {
@@ -514,25 +536,29 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
                 ),
             },
             "measured_liveness": {
-                "verdict": "ESTIMATED_VS_OBSERVED_GAP_UNDER_CONTENTION_UNQUALIFIED_RELIABILITY",
+                "verdict": "PREREGISTERED_CONTENDED_HOST_CHARACTERIZATION_NO_RELIABILITY_GUARANTEE",
                 "liveness_v2_summary": v2_summary,
                 "liveness_v2_cohorts": v2_cohorts,
+                "liveness_v3_summary": v3_summary,
+                "liveness_v3_cohorts": v3_cohorts,
                 "summary": (
                     "Published standalone n=113 (L64-L80) confirms in seconds. For reduced 8-pos n=74 at L79/L80-eq, "
-                    "unloaded local GPU throughput implies 11.8-18.9 s expected, whereas real shared-host GPU P-state "
-                    "throttling/contention and exponential tail variance cause material latency expansion and deadline "
-                    "censoring; small-sample Clopper-Pearson 95% CIs do NOT support claiming guaranteed reliability."
+                    "signing latency is strictly separated from multi-process disclosure authorization, tx preparation, "
+                    "Core 31.1 inclusion, and off-chain WHIR proof verification; empirical Kaplan-Meier survival curves "
+                    "and exact Clopper-Pearson 95% CIs over contended-host trials do NOT establish >95% lower-bound "
+                    "reliability (which requires >=72 all-success dedicated uncontended trials)."
                 ),
             },
             "conditional_settlement_safety": {
-                "verdict": "CONDITIONAL_ON_CONTESTED_INCLUSION_ROLLBACK_FREE_QUORUM_AND_DESTINATION_BINDING",
+                "verdict": "CONDITIONAL_ON_SMALLSTEP_INCLUSION_MARGIN_CFT_QUORUM_AND_DESTINATION_BINDING",
                 "weakest_assumptions_lean_proved": [
-                    "watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV (tight: equality permits CSV diversion; 260,000-sat Core 31.1 censorship trace encoded as Lean regression obligation)",
-                    "recoveryAvailable = true (online watcher with valid witness & signing capacity before expiry)",
+                    "Small-step consensus rules enforce immutable policy, CSV maturity (assertHeight + Delta <= finalHeight), UTXO mutual exclusion while recovery is confirmed, and concurrent multi-claim policy/outpoint isolation (SmallStepSettlement.lean)",
+                    "Transaction inclusion & availability are external operational assumptions (NOT consensus-enforced): watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV; 6-block 260,000-sat censorship trace derived step-by-step in Lean",
                     "destinationBound = true (output scriptPubKey bound to recovery beneficiary; dropping it admits zero-delay front-run theft under stock consensus)",
-                    "replicated disclosure quorum intersection (2*Q > N) with zero silent storage rollback (global consistency strictly separated from service availability)",
+                    "Replicated CFT disclosure quorum (N=3, Q=2; 2*Q > N) with authenticated HMAC-SHA256 evidence binding; software-only rollback detection fails under silent snapshot restore during peer outage",
                 ],
-                "lean_theorems_total": 69,
+                "lean_theorems_total": 82,
+                "multiprocess_disclosure_service_verified": bool(rep_svc and rep_svc.get("schema") == "espressovm-multiprocess-disclosure-service-v1"),
             },
             "cryptographic_assurance": {
                 "verdict": "UNVERIFIED",
