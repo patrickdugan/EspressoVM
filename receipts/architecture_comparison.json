@@ -3,36 +3,61 @@
     {
       "architecture_id": "monolithic_dual_pool_n74",
       "availability_assumptions": [
-        "Signer must remain online with GPU/multi-core SHA-256 hardware capable of solving ~45x-68x harder n=74 pools before CSV expiry.",
-        "Must survive fee spikes and miner censorship via CPFP/RBF without disclosing a second conflicting PQSB spend."
+        "Dedicated uncontended GPU hardware required to keep L79/L80-eq solving inside tight deadlines (shared-GPU contention causes deadline misses).",
+        "Replicated disclosure quorum (at least Q of N replicas online) must be reachable before CSV expiry."
       ],
       "blocking_limitations": [
-        "Remains UNVERIFIED: no full Bitcoin Core EvalScript refinement or concrete quantum QROM bound.",
+        "Remains UNVERIFIED: no full Bitcoin Core EvalScript refinement or concrete quantum QROM bound (HASH160 <= 80-bit preimage ceiling).",
         "Shared recovery pool across assertion cases lacks multi-disclosure security proof.",
         "Permissioned slashing (not permissionless disprove)."
       ],
       "capital_and_fee_tradeoffs": [
         "Minimal principal lockup (1.0x principal + dispute bond).",
-        "Large on-chain footprint (~4,200+ vB honest path, ~6.4x soft-fork comparator).",
-        "High signing work penalty (~5.5-6.1 bits / ~45-68x vs published n=113)."
+        "Large on-chain footprint (4,287 vB honest / 4,507 vB dispute; ~6.4x-7.1x soft-fork comparator).",
+        "High signing work penalty (+5.72 to +6.09 bits / 52.6x-68.2x vs published n=113)."
       ],
       "capital_lockup_multiplier": 1.0,
+      "capital_requirement_detail": "1.0x principal + claimant/disprove fee bond (~0.002-0.01 BTC for 4.5k vB CPFP spikes)",
       "custody_qualification_status": "UNVERIFIED",
       "disclosure_assumptions": [
         "Assertion wrapper shares ONE recovery commitment pool across case 0 and case 1; requires globally linearizable one-time disclosure.",
-        "Local SQLite reservation alone is insufficient under cross-host failover or storage rollback.",
-        "Multi-block BitVM dispute windows (24-144 blocks) expose disclosed openings longer than 1-block mempool windows."
+        "Requires strict quorum intersection (2*Q > N) with zero silent storage rollback (ReplicatedDisclosure.lean).",
+        "Multi-block BitVM dispute windows (24-144 blocks) widen disclosure exposure beyond 1-block mempool windows."
+      ],
+      "dispute_fee_sats_10_50_100": [
+        45070,
+        225350,
+        450700
       ],
       "dispute_graph_vbytes": 4507,
       "fits_p2wsh_limits": true,
+      "honest_fee_sats_10_50_100": [
+        42870,
+        214350,
+        428700
+      ],
       "honest_graph_vbytes": 4287,
+      "is_separate_softfork_architecture": false,
       "min_dispute_window_blocks": 24,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "$450-$900 / month per operator",
+        "hardware_tier": "Dedicated RTX-class CUDA GPU (uncontended) + 3-replica rollback-resistant disclosure quorum (N=3, Q=2)",
+        "onchain_dispute_fee_band_sats": "45,070-450,700 sats (10-100 sat/vB)",
+        "signing_compute_driver": "52.6x-68.2x reduced-pool penalty (~7.0B-12.6B trials at L79/L80-eq)"
+      },
       "p2wsh_counted_ops_max": 199,
       "p2wsh_script_bytes_max": 3578,
       "permissionless_disprove_safe": false,
+      "policy_preservation_conditions": [
+        "Contested inclusion bound holds strictly: watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV (ContestedInclusion.lean).",
+        "Recovery-branch opening holder remains online with dedicated GPU capacity and commits exact spend bytes via intersecting rollback-free quorum (2*Q > N).",
+        "Output destination bound by PQSB recovery spend (no unauthenticated hash-lock theft).",
+        "Cryptographic assumptions (HASH160 preimage resistance, BIP-143 RO independence, concrete multi-block QROM bound) hold."
+      ],
       "pqsb_pool_size_n": 74,
       "quantum_keypath_free": true,
       "recommended_dispute_window_blocks": 144,
+      "required_consensus_primitives": [],
       "stock_consensus_deployable": true,
       "title": "Monolithic Dual-Pool Wrapper (422 / 224 at n=74 + L80 Holding)",
       "trust_assumptions": [
@@ -44,40 +69,129 @@
     {
       "architecture_id": "decoupled_two_stage_recovery",
       "availability_assumptions": [
-        "Published n=113 solving is ~45-68x faster than n=74, substantially easing signing liveness once funds reach the standalone holding vault.",
+        "Published n=113 solving is ~52-68x faster than n=74, easing signing liveness once funds reach the standalone holding vault.",
         "Adds an extra confirmation hop (assertion -> holding -> terminal), increasing mempool pinning exposure."
       ],
       "blocking_limitations": [
-        "Unauthenticated SHA256(reject_label) disprove leaf is front-runnable by any mempool observer or dishonest claimant under stock consensus.",
+        "Unauthenticated SHA256(reject_label) disprove leaf is front-runnable at zero delay under stock consensus.",
         "Adding ECC presigning to bind assertion outputs forfeits post-ECC-loss safety."
       ],
       "capital_and_fee_tradeoffs": [
         "Lower on-chain footprint (1,567 vB honest path, ~2.7x smaller than monolithic n=74).",
-        "Avoids the 45-68x reduced-pool signing work blowup.",
-        "Security fails closed on the unauthenticated assertion UTXO under adversarial mempool front-running."
+        "Avoids reduced-pool signing blowup.",
+        "Fails closed under adversarial mempool front-running (zero-delay principal theft proved in ContestedInclusion.lean)."
       ],
       "capital_lockup_multiplier": 1.0,
+      "capital_requirement_detail": "1.0x principal + modest fee bond (~1.6k-1.8k vB graph)",
       "custody_qualification_status": "BLOCKED_COVENANT_FRONT_RUNNING_GAP",
       "disclosure_assumptions": [
-        "Cleanly separates honest and recovery holding vaults into disjoint standalone n=113 commitment pools (no shared recovery pool across assertion subcases).",
-        "Each standalone holding vault still requires globally linearizable one-time disclosure and rollback-resistant reservation."
+        "Cleanly separates honest and recovery holding vaults into disjoint standalone n=113 commitment pools.",
+        "Each standalone holding vault still requires intersecting rollback-free quorum disclosure."
+      ],
+      "dispute_fee_sats_10_50_100": [
+        17870,
+        89350,
+        178700
       ],
       "dispute_graph_vbytes": 1787,
       "fits_p2wsh_limits": true,
+      "honest_fee_sats_10_50_100": [
+        15670,
+        78350,
+        156700
+      ],
       "honest_graph_vbytes": 1567,
+      "is_separate_softfork_architecture": false,
       "min_dispute_window_blocks": 12,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "$120-$280 / month",
+        "hardware_tier": "CPU-only SHA-NI host (published n=113 solves in ~2-5 s) + 3-replica disclosure quorum",
+        "onchain_dispute_fee_band_sats": "17,870-178,700 sats (10-100 sat/vB)",
+        "signing_compute_driver": "Avoids 52.6x-68.2x reduced-pool penalty (uses published n=113)"
+      },
       "p2wsh_counted_ops_max": 201,
       "p2wsh_script_bytes_max": 2686,
       "permissionless_disprove_safe": false,
+      "policy_preservation_conditions": [
+        "IMPOSSIBLE without extra trust under stock consensus: intermediate SHA256(reject_label) assertion UTXO cannot bind its output scriptPubKey.",
+        "Preserves policy ONLY under an explicit non-front-running miner/private-relay trust assumption OR a soft-fork covenant."
+      ],
       "pqsb_pool_size_n": 113,
       "quantum_keypath_free": true,
       "recommended_dispute_window_blocks": 72,
+      "required_consensus_primitives": [
+        "CTV or TXHASH required to close mempool front-running gap"
+      ],
       "stock_consensus_deployable": true,
       "title": "Decoupled Two-Stage Recovery (Hash-Lock/CSV Assertion -> Standalone Published n=113 Vault)",
       "trust_assumptions": [
         "Eliminates reduced-pool shrinkage: holding/recovery vaults use published n=113 (422) layout.",
         "CRITICAL TRUST GAP: without keyless covenants (CTV/TXHASH), the intermediate hash-lock disprove script CANNOT constrain its output scriptPubKey.",
-        "To prevent mempool front-running theft of the revealed WHIR reject_label, either (a) an ECC presigned tx gates the assertion (breaks under ECC loss), or (b) a trusted miner/private relay mines the disprove tx without stealing it, or (c) PQSB gates the assertion (collapsing back into the monolithic 201-op frontier)."
+        "Preventing mempool front-running theft requires either ECC presigning (breaks under ECC loss), a trusted non-MEV miner/private relay, or collapsing back into monolithic PQSB wrappers."
+      ]
+    },
+    {
+      "architecture_id": "segregated_recovery_custody_p2wsh",
+      "availability_assumptions": [
+        "Recovery custodian can sign standalone n=113 spends on commodity SHA-NI CPU in seconds.",
+        "Requires an additional on-chain transition hop (disprove -> recovery vault -> terminal payout)."
+      ],
+      "blocking_limitations": [
+        "Assertion-to-recovery-vault handoff hits the exact stock-consensus keyless-covenant gap (front-runnable without private relay or soft fork).",
+        "Standalone n=113 vaults remain unproved against concrete multi-block quantum attacks (HASH160 <= 80-bit preimage ceiling)."
+      ],
+      "capital_and_fee_tradeoffs": [
+        "Low capital overhead (1.1x vs 3.0x for segregated multi-watcher reimbursement vaults).",
+        "~2.5x smaller dispute graph than monolithic n=74 (1,787 vs 4,507 vB).",
+        "Cannot enforce trustless destination binding at the assertion hop under stock Bitcoin consensus."
+      ],
+      "capital_lockup_multiplier": 1.1,
+      "capital_requirement_detail": "1.0x principal + 0.1x segregated recovery fee/CPFP liquidity reserve",
+      "custody_qualification_status": "BLOCKED_WITHOUT_COVENANT_OR_TRUSTED_RELAY",
+      "disclosure_assumptions": [
+        "Strict cryptographic & operational isolation between honest and recovery commitment pools (zero shared recovery pool).",
+        "Each custody domain still requires rollback-free quorum persistence (N=3, Q=2)."
+      ],
+      "dispute_fee_sats_10_50_100": [
+        17870,
+        89350,
+        178700
+      ],
+      "dispute_graph_vbytes": 1787,
+      "fits_p2wsh_limits": true,
+      "honest_fee_sats_10_50_100": [
+        15670,
+        78350,
+        156700
+      ],
+      "honest_graph_vbytes": 1567,
+      "is_separate_softfork_architecture": false,
+      "min_dispute_window_blocks": 12,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "$240-$500 / month (2 isolated disclosure clusters, no heavy GPU required)",
+        "hardware_tier": "Two independent CPU SHA-NI clusters (separate honest & recovery N=3, Q=2 disclosure authorities)",
+        "onchain_dispute_fee_band_sats": "17,870-178,700 sats (10-100 sat/vB)",
+        "signing_compute_driver": "Standalone published n=113 (<5 s CPU solving, eliminating reduced-pool penalty)"
+      },
+      "p2wsh_counted_ops_max": 201,
+      "p2wsh_script_bytes_max": 2686,
+      "permissionless_disprove_safe": false,
+      "policy_preservation_conditions": [
+        "Eliminates BOTH the 68x reduced-pool penalty AND the shared recovery pool across assertion cases 0 and 1.",
+        "HOWEVER, preserving original funded policy from assertion into the segregated recovery vault still requires either: (a) a keyless covenant (soft fork), OR (b) an explicit trusted miner/private-relay preventing disprove front-running, OR (c) a post-quantum-federated custodial intermediary.",
+        "Contested inclusion bound (`delay + reorgDepth < Delta_CSV`) and rollback-free quorum disclosure remain mandatory."
+      ],
+      "pqsb_pool_size_n": 113,
+      "quantum_keypath_free": true,
+      "recommended_dispute_window_blocks": 72,
+      "required_consensus_primitives": [
+        "CTV or TXHASH required to bind assertion -> segregated recovery vault transition without ECC or trusted relay"
+      ],
+      "stock_consensus_deployable": true,
+      "title": "Segregated Recovery Custody (Dedicated Standalone n=113 Recovery Vault + Separated Honest Vault)",
+      "trust_assumptions": [
+        "Separates honest-operator custody from recovery-guardian custody across disjoint P2WSH UTXOs and disclosure logs.",
+        "Still CANNOT bind the assertion-to-recovery-vault output destination under stock consensus without introducing a trusted relay or re-entering ECC/monolithic limits."
       ]
     },
     {
@@ -87,27 +201,52 @@
       ],
       "blocking_limitations": [
         "Exceeds stock P2WSH 3,600 B limit (8066 B) and 201-op consensus limit (609 ops).",
-        "Taproot/Tapscript alternative is NOT quantum-keypath-free under secp256k1 ECDLP compromise (requires P2MR soft fork)."
+        "Taproot/Tapscript alternative is NOT quantum-keypath-free under secp256k1 ECDLP compromise."
       ],
       "capital_and_fee_tradeoffs": [
-        "Requires >= 8066 B and >= 609 counted ops for M=3 standalone pools.",
-        "Moving multi-watcher leaves into Tapscript (BIP 342) lifts op/byte limits ONLY by introducing a Taproot key path whose NUMS internal key is vulnerable to quantum ECDLP."
+        "Requires >= 8,066 B and >= 609 counted ops for M=3 standalone pools.",
+        "Tapscript alternative is NOT quantum-keypath-free under secp256k1 ECDLP compromise (requires P2MR soft fork)."
       ],
       "capital_lockup_multiplier": 1.0,
+      "capital_requirement_detail": "N/A \u2014 unspendable under stock P2WSH limits",
       "custody_qualification_status": "INFEASIBLE_STOCK_P2WSH_LIMITS",
       "disclosure_assumptions": [
         "Would isolate each watcher into its own independent PQSB commitment pool if consensus allowed larger scripts."
       ],
+      "dispute_fee_sats_10_50_100": [
+        0,
+        0,
+        0
+      ],
       "dispute_graph_vbytes": 0,
       "fits_p2wsh_limits": false,
+      "honest_fee_sats_10_50_100": [
+        0,
+        0,
+        0
+      ],
       "honest_graph_vbytes": 0,
+      "is_separate_softfork_architecture": false,
       "min_dispute_window_blocks": 24,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "Infeasible under stock P2WSH",
+        "hardware_tier": "N/A (consensus-invalid under stock Bitcoin Core 31.1)",
+        "onchain_dispute_fee_band_sats": "Infeasible (exceeds 201 ops and 3,600 B)",
+        "signing_compute_driver": "Blocked at script validation"
+      },
       "p2wsh_counted_ops_max": 609,
       "p2wsh_script_bytes_max": 8066,
       "permissionless_disprove_safe": false,
+      "policy_preservation_conditions": [
+        "Cannot execute under stock Bitcoin Core 31.1 P2WSH consensus (201-op ceiling) or standard policy (3,600 B ceiling).",
+        "Porting multi-watcher leaves into Tapscript (BIP 342) breaks post-ECC-loss safety because Taproot NUMS key paths remain forgeable under quantum ECDLP."
+      ],
       "pqsb_pool_size_n": 113,
       "quantum_keypath_free": true,
       "recommended_dispute_window_blocks": 144,
+      "required_consensus_primitives": [
+        "P2MR (quantum-keypath-free MAST) or raised P2WSH op/byte limits"
+      ],
       "stock_consensus_deployable": false,
       "title": "In-Script 1-of-3 Independent PQSB Watchers (Single P2WSH UTXO)",
       "trust_assumptions": [
@@ -123,33 +262,56 @@
       ],
       "blocking_limitations": [
         "Does not provide trustless single-principal multi-watcher slashing under stock consensus (reimbursement/bond model only).",
-        "Each standalone n=113 vault still lacks a concrete quantum security proof (HASH160 <= 80-bit preimage ceiling) and global rollback-resistant egress proof."
+        "Each standalone n=113 vault still lacks a concrete quantum security proof (HASH160 <= 80-bit preimage ceiling)."
       ],
       "capital_and_fee_tradeoffs": [
         "Linear capital lockup overhead: 3.0x locked collateral/reimbursement liquidity compared to monolithic principal custody.",
-        "Linear on-chain funding/reclaim footprint: 3x standalone P2WSH lifecycle transactions.",
-        "Preserves full published n=113 signing speed (no 45-68x reduced-pool penalty)."
+        "Linear on-chain funding/reclaim footprint: 3x standalone P2WSH lifecycle transactions (4,116 / 4,776 vB).",
+        "Preserves full published n=113 signing speed (no 52.6x-68.2x reduced-pool penalty)."
       ],
       "capital_lockup_multiplier": 3.0,
+      "capital_requirement_detail": "3.0x linear locked collateral/bounty liquidity across 3 independent P2WSH vaults",
       "custody_qualification_status": "UNVERIFIED",
       "disclosure_assumptions": [
-        "Each of the 3 watchers maintains its own isolated one-time disclosure ledger; compromise or rollback of one watcher's storage does NOT leak another watcher's commitment pool.",
+        "Each of the 3 watchers maintains its own isolated one-time disclosure ledger; rollback on one watcher does NOT compromise another watcher's commitment pool.",
         "Wait-time disclosure exposure remains bounded by dispute window length for whichever watcher broadcasts."
+      ],
+      "dispute_fee_sats_10_50_100": [
+        47760,
+        238800,
+        477600
       ],
       "dispute_graph_vbytes": 4776,
       "fits_p2wsh_limits": true,
+      "honest_fee_sats_10_50_100": [
+        41160,
+        205800,
+        411600
+      ],
       "honest_graph_vbytes": 4116,
+      "is_separate_softfork_architecture": false,
       "min_dispute_window_blocks": 12,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "$360-$900 / month aggregate (3x linear scaling)",
+        "hardware_tier": "3 independent SHA-NI CPU watcher operators, each running an N=3, Q=2 disclosure quorum",
+        "onchain_dispute_fee_band_sats": "47,760-477,600 sats aggregate (10-100 sat/vB)",
+        "signing_compute_driver": "Standalone published n=113 (<5 s CPU solving per watcher)"
+      },
       "p2wsh_counted_ops_max": 201,
       "p2wsh_script_bytes_max": 2686,
       "permissionless_disprove_safe": false,
+      "policy_preservation_conditions": [
+        "Provides 1-of-3 independent watcher liveness ONLY for pre-funded watcher reimbursement/bounty vaults \u2014 does NOT grant trustless multi-watcher slashing of a single shared principal UTXO.",
+        "Preserves per-vault policy only when each vault's watcher satisfies `delay + reorgDepth < Delta_CSV` and rollback-free quorum persistence."
+      ],
       "pqsb_pool_size_n": 113,
       "quantum_keypath_free": true,
       "recommended_dispute_window_blocks": 72,
+      "required_consensus_primitives": [],
       "stock_consensus_deployable": true,
       "title": "Independently Authorized Watchers via 3 Segregated Pre-Funded P2WSH Vaults",
       "trust_assumptions": [
-        "Distributes liveness across 3 independent watcher operators (each controlling a distinct standalone n=113 PQSB vault or reimbursement bond).",
+        "Distributes liveness across 3 independent watcher operators (each controlling a distinct standalone n=113 PQSB vault).",
         "Eliminates single-host availability failure for watcher reimbursement/bounty vaults.",
         "Still CANNOT enforce permissionless covenant-bound slashing of a single shared principal UTXO without either a monolithic wrapper or trusted federation."
       ]
@@ -157,41 +319,83 @@
     {
       "architecture_id": "softfork_comparator_p2mr_shrincs_ctv",
       "availability_assumptions": [
-        "Deterministic stateless/hybrid PQ signing eliminates probabilistic PQSB trial-search latency.",
+        "Deterministic stateless/hybrid PQ signing eliminates probabilistic PQSB trial-search latency and GPU contention risk.",
         "Any 1-of-N permissionless watcher can broadcast the covenant-bound disprove transaction."
       ],
       "blocking_limitations": [
-        "Requires Bitcoin consensus soft fork (research comparator only; out of scope for stock-consensus deployment)."
+        "Requires Bitcoin consensus soft fork (out of scope for stock-consensus deployment; analyzed strictly as a separate comparator architecture)."
       ],
       "capital_and_fee_tradeoffs": [
-        "1.0x capital lockup; ~674 vB honest graph (~6.4x smaller than monolithic n=74).",
-        "Requires a Bitcoin consensus soft fork (not deployable on stock Bitcoin Core 31.1)."
+        "1.0x capital lockup; 674 vB honest / 634 vB dispute (~6.4x-7.1x smaller than monolithic n=74).",
+        "Not deployable on unmodified Bitcoin Core 31.1 (separate soft-fork architecture)."
       ],
       "capital_lockup_multiplier": 1.0,
-      "custody_qualification_status": "OUT_OF_STOCK_CONSENSUS_COMPARATOR",
+      "capital_requirement_detail": "1.0x principal + minimal fee bond (~634-674 vB full graph; ~6.4x-7.1x smaller than monolithic n=74)",
+      "custody_qualification_status": "OUT_OF_STOCK_CONSENSUS_SEPARATE_ARCHITECTURE",
       "disclosure_assumptions": [
-        "Eliminates PQSB commitment-pool disclosure exhaustion.",
-        "Compact stateful SHRINCS mode still requires monotonic signing state + stateless fallback verification (PQ-RACE-03)."
+        "Eliminates PQSB commitment-pool disclosure exhaustion and shared-recovery-pool hazards.",
+        "Compact stateful SHRINCS mode still requires monotonic signing state + stateless fallback audit (PQ-RACE-03)."
+      ],
+      "dispute_fee_sats_10_50_100": [
+        6340,
+        31700,
+        63400
       ],
       "dispute_graph_vbytes": 634,
       "fits_p2wsh_limits": true,
+      "honest_fee_sats_10_50_100": [
+        6740,
+        33700,
+        67400
+      ],
       "honest_graph_vbytes": 674,
+      "is_separate_softfork_architecture": true,
       "min_dispute_window_blocks": 6,
+      "operating_cost_profile": {
+        "estimated_monthly_usd_band": "$30-$100 / month per watcher (any 1-of-N observer can slash)",
+        "hardware_tier": "Commodity CPU watcher (no GPU grinding; stateless/permissionless disprove submission)",
+        "onchain_dispute_fee_band_sats": "6,340-63,400 sats (10-100 sat/vB)",
+        "signing_compute_driver": "Deterministic ms-scale hash-based signatures (zero trial search)"
+      },
       "p2wsh_counted_ops_max": 6,
       "p2wsh_script_bytes_max": 96,
       "permissionless_disprove_safe": true,
+      "policy_preservation_conditions": [
+        "Requires Bitcoin consensus soft fork activating P2MR + CTV/TXHASH + native PQ signatures.",
+        "At least 1-of-N permissionless watchers evaluates off-chain Spartan-WHIR garbled verifier and broadcasts the covenant-bound disprove tx with `watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV`.",
+        "If compact stateful SHRINCS mode is used for cooperative/honest payout, monotonic signing state + stateless fallback verification (PQ-RACE-03) remain mandatory."
+      ],
       "pqsb_pool_size_n": null,
       "quantum_keypath_free": true,
       "recommended_dispute_window_blocks": 24,
+      "required_consensus_primitives": [
+        "P2MR (Pay-to-Merkle-Root: MAST script trees with NO quantum-vulnerable Taproot key path)",
+        "CTV or TXHASH (keyless covenant binding disprove output destination & amount permissionlessly)",
+        "Native post-quantum signature opcode (e.g. SHRINCS / SPHINCS+ with >= 128-bit PQ security)"
+      ],
       "stock_consensus_deployable": false,
-      "title": "Soft-Fork Research Comparator (P2MR + SHRINCS + Keyless Covenant CTV/TXHASH)",
+      "title": "Separate Soft-Fork Architecture \u2014 Minimal Keyless Covenant Comparator (P2MR + CTV/TXHASH + SHRINCS)",
       "trust_assumptions": [
-        "Keyless covenant (CTV/TXHASH) binds disprove output destination permissionlessly: ANY observer who evaluates the garbled WHIR circuit and obtains reject_label can slash without holding signing secrets.",
-        "P2MR removes the quantum-vulnerable Taproot key path while keeping MAST script trees."
+        "Keyless covenant (CTV/TXHASH) binds disprove output destination permissionlessly: ANY observer who obtains reject_label can slash without holding signing secrets.",
+        "P2MR removes the quantum-vulnerable Taproot key path while keeping MAST multi-leaf script trees."
       ]
     }
   ],
-  "schema": "espressovm-architecture-comparison-v1",
+  "schema": "espressovm-architecture-comparison-v2",
+  "stock_consensus_frontier_matrix": {
+    "permitted_under_stock_consensus": [
+      "Quantum-keypath-free standalone P2WSH vaults (published n=113 L64-L80 solving in seconds on CPU/GPU).",
+      "Syntactically standard dual-pool P2WSH wrappers at reduced pools (n=74 for 8-pos 422/224, n=56/48 for 9-pos 424).",
+      "Relative CSV dispute delays and 32-byte SHA256(reject_label) off-chain WHIR disprove hash-locks.",
+      "Off-chain replicated quorum disclosure authorities (N=3, Q=2) providing global consistency under rollback-free persistence.",
+      "Segregated watcher bounty/reimbursement vaults at linear M*x capital and fee overhead."
+    ],
+    "requires_additional_consensus_primitives": [
+      "Permissionless destination-bound disprove slashing (eliminating zero-delay mempool front-running) -> requires CTV or TXHASH keyless covenant.",
+      "Multi-watcher in-script MAST leaves without a quantum-vulnerable NUMS key path -> requires P2MR soft fork.",
+      "Eliminating probabilistic trial-search grinding, one-time pool exhaustion, and the 80-bit OP_HASH160 Grover preimage ceiling -> requires native >= 128-bit PQ signature opcodes & 256-bit witness commitments."
+    ]
+  },
   "stock_consensus_limits": {
     "max_p2wsh_script_bytes": 3600,
     "max_script_ops_consensus": 201,
@@ -201,9 +405,12 @@
   "summary_findings": {
     "decoupled_eliminates_pool_shrinkage_but_opens_frontrunning_gap": true,
     "in_script_multi_watcher_p2wsh_infeasible": true,
+    "minimal_keyless_covenant_comparator_kept_separate_architecture": true,
     "monolithic_fits_stock_p2wsh_only_with_reduced_pools": true,
+    "segregated_recovery_still_requires_covenant_or_trusted_relay": true,
     "segregated_watcher_vaults_trade_linear_capital_for_liveness_isolation": true,
     "stock_consensus_permissionless_pq_slashing_achieved": false
   },
+  "tranche": "EspressoVM-11",
   "watcher_count_parameter": 3
 }

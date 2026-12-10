@@ -35,6 +35,8 @@ jobs:
           cmp "$RUNNER_TEMP/espressovm/bitvm3_whir.json" receipts/bitvm3_whir_study.json
           PYTHONPATH=src python3 -m espressovm architectures --out "$RUNNER_TEMP/espressovm/architectures.json"
           cmp "$RUNNER_TEMP/espressovm/architectures.json" receipts/architecture_comparison.json
+          PYTHONPATH=src python3 -m espressovm replicated-disclosure --out "$RUNNER_TEMP/espressovm/replicated_disclosure.json"
+          cmp "$RUNNER_TEMP/espressovm/replicated_disclosure.json" receipts/replicated_disclosure_audit.json
           PYTHONPATH=src python3 - <<'PY'
           import json
           from pathlib import Path
@@ -44,10 +46,14 @@ jobs:
           ok, errs = verify_evidence_bundle(bundle)
           if not ok:
               raise SystemExit(f"Committed evidence bundle failed verification: {errs}")
-          w_ok, w_errs, _ = PinnedSpartanWhirVerifier().load_and_audit_receipt()
+          pv = PinnedSpartanWhirVerifier()
+          w_ok, w_errs, _ = pv.load_and_audit_receipt()
           if not w_ok:
               raise SystemExit(f"Committed real WHIR verifier receipt failed audit: {w_errs}")
-          print("Evidence bundle verified cleanly:", bundle["bundle_content_sha256"])
+          ms_ok, ms_errs, _ = pv.load_and_audit_multiround_streaming_receipt()
+          if not ms_ok:
+              raise SystemExit(f"Committed multi-round streaming WHIR receipt failed audit: {ms_errs}")
+          print("Evidence bundle and real/streaming WHIR receipts verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
   lean-formal-verification:

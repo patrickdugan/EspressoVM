@@ -14,7 +14,7 @@ import subprocess
 
 from . import LEAN_DIR, MANIFESTS_DIR, RECEIPTS_DIR, REPO_ROOT
 from .accounting import full_accounting_report
-from .disclosure import run_finite_disclosure_model
+from .disclosure import run_finite_disclosure_model, run_replicated_disclosure_audit
 from .policy import synthetic_holding_policy_matrix
 from .proof_system import build_bitvm3_whir_resource_study
 from .qualification import generate_espressovm09_report
@@ -45,6 +45,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     accounting = full_accounting_report()
     policy_matrix = synthetic_holding_policy_matrix()
     disclosure_model = run_finite_disclosure_model()
+    replicated_disclosure = run_replicated_disclosure_audit()
     numeric_audit = audit_numeric_encodings()
     qual = generate_espressovm09_report()
     bitvm3_whir = build_bitvm3_whir_resource_study()
@@ -55,6 +56,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     core_bitvm3_receipt = _load_optional_json(RECEIPTS_DIR / "core31_bitvm3_integration.json")
     core_wrapper_ref_receipt = _load_optional_json(RECEIPTS_DIR / "core31_wrapper_refinement.json")
     core_liveness_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_campaign.json")
+    core_liveness_v2_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v2.json")
     replay_baseline_receipt = _load_optional_json(RECEIPTS_DIR / "replay_baseline_receipt.json")
 
     lean_files = sorted(LEAN_DIR.rglob("*.lean"))
@@ -62,7 +64,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
 
     bundle_body = {
         "schema": "espressovm-evidence-bundle-v1",
-        "tranche": "EspressoVM-10",
+        "tranche": "EspressoVM-11",
         "producer_repository": "https://github.com/patrickdugan/EspressoVM",
         "producer_commit": producer_commit or _git_head(REPO_ROOT),
         "upstream_pqsb_commit": deps["upstream_pqsb"]["commit"],
@@ -86,6 +88,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
             "finite_models": {
                 "holding_policy_matrix": policy_matrix,
                 "disclosure_transition_model": disclosure_model,
+                "replicated_disclosure_audit": replicated_disclosure,
                 "numeric_encoding_audit": numeric_audit,
                 "imported_history_file_count": inv["file_count"],
                 "baseline_replay_receipt": replay_baseline_receipt,
@@ -101,6 +104,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "bitvm3_whir_regtest_controls": core_bitvm3_receipt,
                 "core31_wrapper_refinement": core_wrapper_ref_receipt,
                 "core31_liveness_campaign": core_liveness_receipt,
+                "core31_liveness_v2": core_liveness_v2_receipt,
                 "historical_hosted_l72_l80_note": (
                     "Historical jurassic-bitcoin EspressoVM-02 run 48272321229 (artifact IDs 16268006929, 16268280808); "
                     "distinguished from EspressoVM-10 newly reproduced local Core 31.1 standalone L64/L72/L80 and "

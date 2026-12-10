@@ -34,6 +34,7 @@ PINNED_WHIR_COMMIT = "c206024010dd04d505f89e2802d5b4b87a0e8574"
 PINNED_WHIR_CRATE_REL = "integrations/bitvm3-nova/whir-bitvm"
 PINNED_WHIR_LICENSE = "GPL-3.0-only"
 DEFAULT_WHIR_REAL_RECEIPT = RECEIPTS_DIR / "whir_real_verifier_receipt.json"
+DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT = RECEIPTS_DIR / "whir_multiround_streaming_receipt.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -190,8 +191,46 @@ class PinnedSpartanWhirVerifier:
     name = "spartan_whir_pinned_rust_verifier"
     post_quantum_sound = True
 
-    def __init__(self, receipt_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        receipt_path: Path | None = None,
+        multiround_streaming_path: Path | None = None,
+    ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
+        self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
+
+    def load_and_audit_multiround_streaming_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-11 multi-round streaming GarbleMode+EvaluateMode receipt."""
+        errors: list[str] = []
+        if not self.multiround_streaming_path.is_file():
+            return False, ["missing_multiround_streaming_whir_receipt"], {}
+        rec = json.loads(self.multiround_streaming_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-multiround-streaming-v1":
+            errors.append("unexpected_multiround_streaming_schema")
+        pv = rec.get("pinned_verifier", {})
+        if pv.get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("multiround_streaming_commit_mismatch")
+        psb = rec.get("proof_statement_binding", {})
+        if not (psb.get("check_statement_digest_enabled") is True and psb.get("intermediate_whir_rounds", 0) >= 1):
+            errors.append("multiround_statement_binding_missing")
+        sg = rec.get("streaming_garble_and_evaluate", {})
+        hon = sg.get("honest_dynamic_statement_bound", {})
+        if not (hon.get("accepted") is True and hon.get("rejected") is False):
+            errors.append("multiround_streaming_honest_not_accepted")
+        if not (0 < hon.get("garbled_ciphertexts_exact", 0) <= hon.get("nonfree_gates", 0)):
+            errors.append("multiround_streaming_ciphertext_count_invalid")
+        if hon.get("ciphertext_traffic_bytes") != (hon.get("garbled_ciphertexts_exact", 0) * 16):
+            errors.append("multiround_streaming_byte_traffic_mismatch")
+        ws = sg.get("wrong_statement_digest_binding_negative_control", {})
+        if not (ws.get("accepted") is False and ws.get("rejected_with_garbled_reject_label") is True):
+            errors.append("multiround_streaming_wrong_statement_not_rejected")
+        mp = sg.get("mutated_round0_opening_negative_control", {})
+        if not (mp.get("accepted") is False and mp.get("rejected_with_garbled_reject_label") is True):
+            errors.append("multiround_streaming_mutated_proof_not_rejected")
+        sep = rec.get("scope_separation", {})
+        if not (sep.get("offchain_execution") and sep.get("onchain_enforcement") and sep.get("grants_onchain_custody_certificate") is False):
+            errors.append("multiround_streaming_scope_separation_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the real executed Spartan-WHIR verifier receipt."""
@@ -344,6 +383,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     real_ok, real_errors, real_rec = verifier.load_and_audit_receipt()
     if not real_ok:
         raise RuntimeError(f"Real Spartan-WHIR verifier receipt audit failed: {real_errors}")
+    mr_stream_ok, mr_stream_errors, mr_stream_rec = verifier.load_and_audit_multiround_streaming_receipt()
+    if verifier.multiround_streaming_path.is_file() and not mr_stream_ok:
+        raise RuntimeError(f"Multi-round streaming WHIR receipt audit failed: {mr_stream_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -580,13 +622,16 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v2",
+        "schema": "espressovm-bitvm3-whir-study-v3",
+        "tranche": "EspressoVM-11",
         "scope": (
-            "EspressoVM-10 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification "
-            "against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
+            "EspressoVM-11 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification "
+            "AND end-to-end streaming GarbleMode + EvaluateMode on the multi-round + PoW verifier against "
+            "pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
             "off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
         ),
         "real_whir_verifier_execution": real_rec,
+        "multiround_streaming_garble_and_evaluate": mr_stream_rec if mr_stream_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

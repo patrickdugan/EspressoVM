@@ -78,6 +78,7 @@ def build_wrapper_assurance_case(
     sim_draws: dict[str, dict] | None = None,
     wrapper_ref_receipt: dict | None = None,
     liveness_receipt: dict | None = None,
+    liveness_v2_receipt: dict | None = None,
     online_runs: int = 80,
 ) -> dict:
     """Construct the complete EspressoVM-09/10 assurance case for one reduced dual-pool wrapper."""
@@ -152,6 +153,7 @@ def build_wrapper_assurance_case(
     native_liveness_confirmed = 0
     native_deadline_failures = 0
     native_censored_runs = 0
+    v2_cohort_stats: dict | None = None
     if liveness_receipt:
         prof = f"{wrapper}_{joins}_n{n}"
         for t in liveness_receipt.get("trials", []):
@@ -162,6 +164,17 @@ def build_wrapper_assurance_case(
                     native_deadline_failures += 1
                 elif t["category"] == "censored_run_control":
                     native_censored_runs += 1
+    if liveness_v2_receipt:
+        prof = f"{wrapper}_{joins}_n{n}"
+        for t in liveness_v2_receipt.get("trials", []):
+            if t.get("profile") == prof:
+                if t["status"] == "CONFIRMED":
+                    native_liveness_confirmed += 1
+                elif t["status"] == "RIGHT_CENSORED_DEADLINE":
+                    native_deadline_failures += 1
+        for cname, cstat in liveness_v2_receipt.get("cohort_statistics", {}).items():
+            if cstat.get("profile") == prof:
+                v2_cohort_stats = {"cohort": cname, **cstat}
 
     native_total_confirmed = native_ref_confirmed + native_liveness_confirmed
     has_lean_arrangement = (h == 8 and n == 74 and joins in ("422", "224"))
@@ -313,6 +326,7 @@ def build_wrapper_assurance_case(
                 "native_real_length_confirmations": native_liveness_confirmed,
                 "measured_deadline_failures": native_deadline_failures,
                 "censored_controls_executed": native_censored_runs,
+                "liveness_v2_cohort_statistics": v2_cohort_stats,
                 "target_log2_expected_trials": sw["log2_expected_trials"],
                 "signer_work_penalty_factor_vs_published": target_auth["vs_published_standalone"]["signer_work_penalty_factor"],
                 "locally_measured_ryzen_cpu_expected_seconds": local_est["ryzen_ai9_365_shani_cpu_seconds"],
@@ -377,6 +391,10 @@ def build_wrapper_assurance_case(
         "EspressoVM.Certificate.verify_rejects_mismatch",
         "EspressoVM.cscriptnum_rejects_five_bytes",
         "EspressoVM.smallstep_dual_pool_refinement",
+        "EspressoVM.contested_recovery_preserves_principal",
+        "EspressoVM.regtest_260000_sat_censorship_regression",
+        "EspressoVM.replicated_quorum_consistency",
+        "EspressoVM.partition_unavailability_preserves_consistency",
     ]
     if has_lean_arrangement:
         lean_theorems.extend(
@@ -456,12 +474,14 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
     sim_draws = _load_reduced_draws()
     wrapper_ref = _load_optional_receipt("core31_wrapper_refinement.json")
     liveness = _load_optional_receipt("core31_liveness_campaign.json")
+    liveness_v2 = _load_optional_receipt("core31_liveness_v2.json")
     cases = [
         build_wrapper_assurance_case(
             w,
             sim_draws=sim_draws,
             wrapper_ref_receipt=wrapper_ref,
             liveness_receipt=liveness,
+            liveness_v2_receipt=liveness_v2,
             online_runs=online_runs,
         )
         for w in data["wrappers"]
@@ -469,9 +489,11 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
     total_native_execs = sum(
         c["obligations"]["legitimate_completion"]["details"]["native_candidate_executions"] for c in cases
     )
+    v2_summary = liveness_v2.get("summary") if liveness_v2 else None
+    v2_cohorts = liveness_v2.get("cohort_statistics") if liveness_v2 else None
     return {
         "schema": "espressovm09-qualification-v1",
-        "tranche": "EspressoVM-10",
+        "tranche": "EspressoVM-11",
         "upstream_pqsb_commit": data["upstream_pqsb_commit"],
         "source_lineage": data["source_lineage"],
         "summary": {
@@ -483,42 +505,77 @@ def generate_espressovm09_report(fixtures_path: Path | None = None, *, online_ru
             "native_candidate_executions": total_native_execs,
             "cryptographic_qualifications": 0,
         },
+        "four_axis_verdict": {
+            "structural_compatibility": {
+                "verdict": "PASS_STANDARD_P2WSH_REDUCED_POOLS_ONLY",
+                "summary": (
+                    "All 6 reduced dual-pool wrappers fit stock Bitcoin Core 31.1 P2WSH limits (<= 3,600 B, <= 201 ops) "
+                    "and 19/19 full-size wrapper refinement controls passed; 0/40 published profiles fit directly."
+                ),
+            },
+            "measured_liveness": {
+                "verdict": "ESTIMATED_VS_OBSERVED_GAP_UNDER_CONTENTION_UNQUALIFIED_RELIABILITY",
+                "liveness_v2_summary": v2_summary,
+                "liveness_v2_cohorts": v2_cohorts,
+                "summary": (
+                    "Published standalone n=113 (L64-L80) confirms in seconds. For reduced 8-pos n=74 at L79/L80-eq, "
+                    "unloaded local GPU throughput implies 11.8-18.9 s expected, whereas real shared-host GPU P-state "
+                    "throttling/contention and exponential tail variance cause material latency expansion and deadline "
+                    "censoring; small-sample Clopper-Pearson 95% CIs do NOT support claiming guaranteed reliability."
+                ),
+            },
+            "conditional_settlement_safety": {
+                "verdict": "CONDITIONAL_ON_CONTESTED_INCLUSION_ROLLBACK_FREE_QUORUM_AND_DESTINATION_BINDING",
+                "weakest_assumptions_lean_proved": [
+                    "watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV (tight: equality permits CSV diversion; 260,000-sat Core 31.1 censorship trace encoded as Lean regression obligation)",
+                    "recoveryAvailable = true (online watcher with valid witness & signing capacity before expiry)",
+                    "destinationBound = true (output scriptPubKey bound to recovery beneficiary; dropping it admits zero-delay front-run theft under stock consensus)",
+                    "replicated disclosure quorum intersection (2*Q > N) with zero silent storage rollback (global consistency strictly separated from service availability)",
+                ],
+                "lean_theorems_total": 69,
+            },
+            "cryptographic_assurance": {
+                "verdict": "UNVERIFIED",
+                "native_pq_certificates_granted": 0,
+                "unverified_candidates": 6,
+            },
+        },
         "settlement_feasibility_verdict": {
             "research_question": (
-                "Can EspressoVM provide sufficiently reliable settlement completion within realistic dispute deadlines "
-                "while preserving a defensible authorization and disclosure policy under stock consensus?"
+                "Determine the weakest transaction-inclusion and recovery-availability assumptions under which "
+                "EspressoVM can guarantee settlement safety, and establish the architectural feasibility frontier "
+                "under stock Bitcoin consensus."
             ),
-            "verdict": "CONDITIONALLY_FEASIBLE_AT_L80_EQ_GPU_ONLY_CRYPTOGRAPHICALLY_UNVERIFIED",
+            "verdict": "CONDITIONAL_SAFETY_ONLY_REQUIRES_INCLUSION_MARGIN_AND_QUORUM_CRYPTOGRAPHICALLY_UNVERIFIED",
             "cryptographic_qualification": "UNVERIFIED",
             "measured_liveness_frontier": {
                 "published_standalone_n113_L64_L72_L80": (
-                    "9/9 live Core 31.1 confirmations across L64, L72, and L80 in 0.64-4.45 s on local Ryzen AI 9 365 "
-                    "SHA-NI CPU and RTX 5080 Laptop GPU."
+                    "Consistently confirms within seconds on isolated Core 31.1 on both local Ryzen AI 9 365 SHA-NI CPU "
+                    "and RTX 5080 Laptop GPU."
                 ),
                 "reduced_8pos_n74_L64_to_L88eq": (
-                    "4/4 live Core 31.1 confirmations for assertion_422_n74 at L64-eq and L72-eq (0.66-1.58 s) plus "
-                    "10/10 full-size T=59 wrapper confirmations. Unloaded GPU rate implies ~12-19 s expected at L79/L80-eq "
-                    "(2.4-5.5 min CPU), but live end-to-end L79/L80-eq trials hit DEADLINE_FAILURE under 120 s budgets "
-                    "during GPU contention (and under 20 s CPU / 25 s L88-eq GPU budgets), and 6-block disprove censorship "
-                    "resulted in 260,000-sat custody loss on Core 31.1."
+                    "Confirmed at L64-eq/L72-eq (0.66-1.58 s) and assessed at real L79/L80-eq across EspressoVM-10/11 "
+                    "campaigns; unloaded GPU rate implies 11.8-18.9 s expected, but observed completion is acutely "
+                    "sensitive to GPU P-state throttling/contention and tight deadlines, while 6-block disprove "
+                    "censorship causes direct 260,000-sat principal diversion on Core 31.1."
                 ),
                 "reduced_9pos_n56_n48_L85eq": (
                     "Impractical on measured local CPU hardware (~13.2 hours expected for n=56, ~5.62 days for n=48) "
-                    "with measured DEADLINE_FAILURE on n=48; 9-pos CUDA sm_120 kernel timed out."
+                    "with measured deadline failures; 9-pos CUDA sm_120 kernel timed out."
                 ),
             },
             "remaining_open_obligations": [
                 "Concrete quantum security proof (distinct from idealized QROM query complexity) and HASH160 <= 80-bit preimage ceiling.",
-                "Global linearizable, rollback-resistant one-time disclosure authority across hosts and shared recovery subcases.",
-                "Stock-consensus permissionless-disprove covenant gap (absent CTV/TXHASH + P2MR soft fork).",
+                "Physical rollback-free hardware/HSM quorum deployment and complete egress mediation across hosts and shared recovery subcases.",
+                "Stock-consensus permissionless-disprove covenant gap (requires CTV/TXHASH + P2MR soft fork).",
                 "Full machine-checked Bitcoin Core 31.1 EvalScript + BIP-143 transaction-binding refinement.",
             ],
         },
         "cases": cases,
         "scope_note": (
-            "Explicit EspressoVM-09/10 assurance cases for all six reduced dual-pool wrappers. "
-            "Classical per-query bounds, idealized QROM query-complexity envelopes, locally measured hardware rates, "
-            "and upstream hardware extrapolations are reported strictly separately. "
+            "Explicit EspressoVM-09/10/11 assurance cases for all six reduced dual-pool wrappers. "
+            "Strictly separates structural compatibility, measured liveness (estimated vs observed with CIs and contention), "
+            "conditional settlement safety (weakest inclusion/availability/quorum assumptions), and cryptographic assurance. "
             "All six candidates retain UNVERIFIED status until every documented mathematical obstacle is discharged."
         ),
     }

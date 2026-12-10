@@ -7,6 +7,8 @@ import EspressoVM.StateMachine
 import EspressoVM.Certificate
 import EspressoVM.ArrangementBounds
 import EspressoVM.ScriptRefinement
+import EspressoVM.ContestedInclusion
+import EspressoVM.ReplicatedDisclosure
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -88,5 +90,21 @@ namespace EspressoVM
 #print axioms stepOp_altfree_preserves_alt
 #print axioms altfree_program_preserves_altstack
 #print axioms smallstep_dual_pool_refinement
+
+-- ContestedInclusion (EspressoVM-11: delayed inclusion, reorg, availability & 260k-sat regression)
+#print axioms contested_recovery_preserves_principal
+#print axioms inclusion_bound_is_tight
+#print axioms reorg_erodes_effective_dispute_window
+#print axioms missing_destination_binding_permits_zero_delay_frontrun
+#print axioms unavailability_permits_csv_diversion
+#print axioms regtest_260000_sat_censorship_regression
+
+-- ReplicatedDisclosure (EspressoVM-11: quorum consistency, recovery, partition, rollback & split-brain)
+#print axioms quorum_intersection
+#print axioms replicated_quorum_consistency
+#print axioms exact_byte_recovery_unique
+#print axioms partition_unavailability_preserves_consistency
+#print axioms rollback_violates_replicated_consistency
+#print axioms split_brain_nonintersecting_violates_consistency
 
 end EspressoVM

@@ -2,38 +2,35 @@
 
 ## Completed Tranches
 
-### EspressoVM-09 (Standalone Architecture & Baseline Qualification)
-- **Branch:** `research/espressovm-09-architecture-20261209`
-- Verbatim import of EspressoVM-01..08 from `patrickdugan/jurassic-bitcoin@c6cdc2d0c8ae67547c4bc0e99cd1a7ca900b27ea` (44 files, indexed in `manifests/imported_inventory.json`).
-- Established 7 modular interfaces (`src/espressovm/`), 38-theorem Lean 4.19.0 assurance framework, 12/12 Core 31.1 boundary controls, and BitVM3+WHIR+L64 regtest lifecycle controls.
+### EspressoVM-09 & EspressoVM-10 (Baseline Architecture & Practical Frontier)
+- Imported EspressoVM-01..08 lineage (`patrickdugan/jurassic-bitcoin@c6cdc2d0`), established 7 modular interfaces, 57-theorem Lean 4.19.0 suite, 3-seed pooled `count.cc` simulation audit (`0/104` parity mismatches, `BEST=1 == BEST=0`), 19/19 full-size Core 31.1 wrapper refinement controls, 20-trial Core 31.1 liveness/censorship campaign (identifying `260,000 sat` principal diversion under 6-block disprove censorship), and real ExecuteMode verification of pinned `whir-bitvm@c2060240`.
 
-### EspressoVM-10 (Practical Settlement Frontier — Completed)
-- **Research question answered:** *Can EspressoVM provide sufficiently reliable settlement completion within realistic dispute deadlines while preserving a defensible authorization and disclosure policy under stock consensus?*
-- **Verdict:** `CONDITIONALLY_FEASIBLE_AT_L80_EQ_GPU_ONLY_CRYPTOGRAPHICALLY_UNVERIFIED` — all six reduced dual-pool wrappers retain **`UNVERIFIED`** (`0/6` native PQ certificates).
-- **Item #1 — Simulation Audit & Local Solver Benchmarks (`receipts/simulation_audit_receipt.json`):**
-  - `0/104` draw-by-draw mismatches vs. upstream `qsb2/p2wsh_tags.py`; exact bit-for-bit reproduction of upstream published `422`/`224` $n=113$ draw histograms; all EspressoVM-09 `sim_kept.rs` variances reconciled within binomial variance ($|z| \le 1.63$, $p \ge 0.103$) via 3-seed pooled upstream `count.cc` (`180k` / `60k` draws).
-  - Exhaustive `BEST=1` tag search yields **100% identical histograms** to `BEST=0` first-fit (0.0% `kept` recovery).
-  - Locally measured solver rates (Ryzen AI 9 365 20-thread SHA-NI CPU: `18.39M–77.65M/s` across all 7 profiles; RTX 5080 Laptop GPU `sm_120`: `481.36M–668.15M/s` across all 5 eight-position profiles; `h=9` CUDA timed out) strictly separated from upstream extrapolations (`RTX 5090`, `M3`, `Xeon`).
-- **Item #2 — Lean 4.19.0 8-Position Arrangement Bounds (`lean/EspressoVM/ArrangementBounds.lean`, `receipts/lean_audit_receipt.json`):**
-  - Extended framework from 38 to **57 audited theorems** across 10 modules (**0 `sorry`**, **0 custom axioms**, standard `[propext, Quot.sound, Classical.choice]` only).
-  - Proved exact 8-position pool-removal bijections (`422` & `224`), distinctness/disjointness/length properties, `forward_tag_hash_no_extra_{422,224}`, `distinct_orders_le_arrangements`, `conditional_arrangement_union_bound` (explicitly parameterized by `CryptoAssumptions`), and kernel-checked $n=74$ concrete witnesses.
-- **Item #3 — Extended Core 31.1 Wrapper Refinement (`lean/EspressoVM/ScriptRefinement.lean`, `receipts/core31_wrapper_refinement.json`):**
-  - Lean 4-byte `CScriptNum` bounds + small-step `stepOp`/`execProg` altstack preservation (`smallstep_dual_pool_refinement`).
-  - **19/19 isolated Core 31.1 full-size dual-pool wrapper controls passed** (`3,573 B / 195 ops` reserve & `3,578 B / 199 ops` assertion at $T=59$): `10/10` positive spends confirmed, `8/8` negative controls rejected (wrong altstack branch keys, cross-branch/cross-case replays, premature CSV, cleanstack), `1/1` SegWit v0 `MINIMALIF` policy-vs-consensus divergence observed, and `qsb2/model.py` missing `OP_IF` recorded.
-- **Item #4 — Measured Core 31.1 Liveness, Deadline Failures & Censorship (`receipts/core31_liveness_campaign.json`):**
-  - `20` live isolated Core 31.1 trials: `9/9` published standalone `L64/L72/L80` controls confirmed (`0.64–4.45 s`), `4/4` reduced `assertion_422_n74` confirmed at `L64-eq/L72-eq` (`0.66–1.58 s`), `5` measured `DEADLINE_FAILURE` runs (including `n=74 L80-eq/L79-eq` under 120 s budget during ~18 W shared laptop GPU contention, `n=74` CPU 20 s, `n=74 L88-eq` GPU 25 s, and `n=48 L85-eq` CPU 20 s), and `2` live 6-block censorship controls demonstrating **direct 260,000-sat custody loss** when disprove recovery is censored across CSV.
-- **Item #5 — Architectural Comparison (`src/espressovm/architectures.py`, `receipts/architecture_comparison.json`):**
-  - Documented exact trust, availability, capital-lockup, and disclosure trade-offs across monolithic `n=74`, decoupled two-stage recovery (`BLOCKED_COVENANT_FRONT_RUNNING_GAP`), in-script 1-of-3 P2WSH watchers (`INFEASIBLE_STOCK_P2WSH_LIMITS`, `8,066 B / 609 ops`, plus Taproot NUMS ECDLP vulnerability), segregated watcher vaults (`3.0x` capital lockup), and soft-fork comparator (`P2MR+SHRINCS+CTV`).
-- **Item #6 — Real Pinned Spartan-WHIR Proof Verification (`receipts/whir_real_verifier_receipt.json`, `src/espressovm/proof_system.py`):**
-  - Executed external `cargo test --locked --test spartan_whir_verifier` against pinned `patrickdugan/zk-rusto-no-bitcoino@c206024010dd04d505f89e2802d5b4b87a0e8574` (`whir-bitvm`, GPL-3.0-only): `4/4` tests passed (`1,399.96 s`, `1.17 GiB` peak RSS); DirectSparse Control (`52,006,551` nonfree gates, `793.56 MiB`, `85.14 s` streaming garble+eval, `18/18` mutations rejected) and Multi-Round + PoW (`224,662,387` nonfree gates, implied `3.35 GiB`, `224.52 s` execute, `7/7` mutations rejected), strictly distinguishing off-chain verification from on-chain enforcement.
-- **Item #7 & Paper:** Updated `paper/espressovm_paper.{md,tex,pdf}` and synchronized independent BitVMArena evaluation in `BitVMArena/research/espressovm_track/`.
+### EspressoVM-11 (Settlement Safety Under Contested Inclusion — Completed)
+- **Objective answered:** Determined the weakest transaction-inclusion and recovery-availability assumptions guaranteeing settlement safety, and established the exact architectural feasibility frontier between stock Bitcoin consensus and additional consensus primitives.
+- **Four-Axis Verdict:**
+  1. `structural_compatibility`: `PASS_STANDARD_P2WSH_REDUCED_POOLS_ONLY`
+  2. `measured_liveness`: `OBSERVED_UNDER_CONTENTION_WITH_TAIL_DEADLINE_CENSORING_NO_RELIABILITY_GUARANTEE`
+  3. `conditional_settlement_safety`: `CONDITIONAL_ON_INCLUSION_MARGIN_ROLLBACK_FREE_QUORUM_AND_DESTINATION_BINDING`
+  4. `cryptographic_assurance`: **`UNVERIFIED`** (`6/6` reduced wrappers `UNVERIFIED`, `0/6` native PQ certificates)
+- **Item #1 — Formal Settlement Safety (`lean/EspressoVM/ContestedInclusion.lean`, `receipts/lean_audit_receipt.json`):**
+  - Extended Lean 4.19.0 suite to **12 modules, 69 audited theorems, 0 `sorry`, 0 custom axioms**.
+  - Proved `contested_recovery_preserves_principal` under weakest operational assumptions (`recoveryAvailable = true`, `watcherSolveLatency + inclusionDelay + reorgDepth < Δ_CSV`, `destinationBound = true`), 4 individual tightness theorems (`inclusion_bound_is_tight`, `reorg_erodes_effective_dispute_window`, `missing_destination_binding_permits_zero_delay_frontrun`, `unavailability_permits_csv_diversion`), and the exact `260,000 sat` Core 31.1 censorship regression obligation (`regtest_260000_sat_censorship_regression`).
+- **Item #2 — Measured Liveness v2 (`receipts/core31_liveness_v2.json`):**
+  - Grouped multi-sequence CUDA launches with per-trial `nvidia-smi` clock/P-state/power/VRAM + `/proc/loadavg` contention telemetry (`15/15` trials logged transparently as `CONTENDED_SHARED_HOST`):
+    - `published_L80_standalone_anchor`: `2/2` confirmed (`6.08 s` GPU, `15.16 s` CPU).
+    - `reduced_422_n74_L80eq_gpu_300s`: `3/4` confirmed (`10.66 s`, `17.25 s`, `67.97 s`; med `17.25 s` vs unloaded est `18.85 s`), `1/4` heavy-tail right-censored miss at `300.42 s` after `42.95B` tries (`3.41×` mean), exact Clopper-Pearson 95% CI `[0.1941, 0.9937]`.
+    - `reduced_224_n74_L79eq_gpu_300s`: `4/4` confirmed (`5.77–17.72 s`; med `12.84 s` vs unloaded est `11.81 s`), exact Clopper-Pearson 95% CI `[0.3976, 1.0000]`.
+    - Tight 30 s GPU probes: `2/2` confirmed (`24.34 s` / `15.14 s`); CPU/L88-eq/n=48 stress probes: `3/3` right-censored.
+- **Item #3 — Replicated Disclosure Authority (`lean/EspressoVM/ReplicatedDisclosure.lean`, `src/espressovm/disclosure.py`, `receipts/replicated_disclosure_audit.json`):**
+  - Proved pure pigeonhole `quorum_intersection` (`2*Q > N`), `replicated_quorum_consistency`, `exact_byte_recovery_unique`, `partition_unavailability_preserves_consistency`, plus constructive negative controls for 1-replica silent rollback (`N=3, Q=2`) and non-intersecting split-brain (`N=4, Q=2`).
+- **Item #4 — Architectural Comparison (`src/espressovm/architectures.py`, `receipts/architecture_comparison.json`):**
+  - Quantified capital lockup, monthly OpEx, on-chain fees (10/50/100 sat/vB), trust assumptions, and policy-preservation conditions across 6 architectures (including `segregated_recovery_custody_p2wsh` and the separate soft-fork `minimal_keyless_covenant_comparator`), plus the `stock_consensus_frontier_matrix`.
+- **Item #5 — Multi-Round Spartan-WHIR Streaming `GarbleMode+EvaluateMode` (`receipts/whir_multiround_streaming_receipt.json`):**
+  - External release-mode Rust execution of pinned `whir-bitvm@c2060240` (`check_statement_digest = true`, `num_vars=9, whir_rounds=1, pow=5`): `225,126,451` non-free gates (`225,126,203` exact half-gate ciphertexts + `248` constant-folded; `3,602,019,248 B` = `3.3546 GiB` traffic), `360,864 KiB` (`352.4 MiB`) peak RSS, `60.39 s` unloaded (`3.73M` nonfree/s), honest accepted, both wrong statement-digest binding and mutated `round0_opening` rejected with garbled `reject_label`, strictly off-chain.
+- **Items #6 & #7:** Extended BitVMArena (`research/espressovm_track/`) with 4-axis independent verdicts (`16` regression tests, `13/13` negative results) and revised `paper/espressovm_paper.{md,tex,pdf}`.
 
-## Remaining Open Proof Obligations (Why All 6 Wrappers Remain `UNVERIFIED`)
-1. **Concrete quantum security & HASH160 ceiling:** Idealized QROM query counts (`39.15–42.15` bits at $T_0=56$; `OP_HASH160` 80-bit preimage ceiling) do not establish concrete fault-tolerant quantum security or NIST Level 1 (128-bit) security; 8-position Lean arrangement bounds remain conditional on `CryptoAssumptions`, and 9-position `424` lacks a Lean formalization.
-2. **Global linearizable disclosure authority:** Local SQLite reservation cannot enforce cross-host linearizability or rollback resistance, and `assertion` shares one recovery pool across cases 0 and 1.
-3. **Stock-consensus permissionless-disprove covenant gap:** Without `CTV`/`TXHASH` + `P2MR`, slashing is either front-runnable or permissioned.
-4. **Complete Bitcoin Core `EvalScript` + BIP-143 refinement:** Lean `ScriptRefinement.lean` models 4-byte `CScriptNum` and small-step altstack preservation, not full Core 31.1 `EvalScript` + `SignatureHash`.
+## Open Obligations & Next Research Question (EspressoVM-12)
 
-## Next Falsifiable Research Question (EspressoVM-11)
-
-> **RQ-11:** For concrete post-quantum BitVM settlement under a minimal soft-fork comparator (`P2MR + SHRINCS + CTV/TXHASH` vs. `OP_CAT`-emulated keyless covenants + SPHINCS+/Winternitz), what is the exact fault-tolerant surface-code resource margin vs. on-chain witness/vsize/liveness cost when paired with end-to-end streaming garbled multi-round Spartan-WHIR (`224.66M` non-free gates) and durable replicated disclosure ledgers?
+1. **Dedicated uncontended hardware liveness sample ($n \ge 30$):** All 15 EspressoVM-11 trials ran on a contended shared workstation; establishing a tight lower confidence bound (`CI_lo > 0.90`) for `n=74 L79/L80-eq` requires an uncontended dedicated GPU campaign over larger $n$.
+2. **Cryptographic & full-interpreter obligations (all 6 wrappers `UNVERIFIED`):** Concrete fault-tolerant quantum security (distinct from idealized QROM query complexity) under `OP_HASH160`'s 80-bit preimage ceiling; physical rollback-resistant HSM/quorum egress deployment; and full Bitcoin Core 31.1 `EvalScript` + BIP-143 refinement.
+3. **Next Research Question (RQ-12):** On a dedicated uncontended GPU host with $n \ge 30$ trials per layout, what is the empirical 95th/99th-percentile tail latency of `422/224 n=74` vs. a minimal soft-fork regtest prototype (`P2MR + CTV + SHRINCS`), and how does end-to-end streaming multi-round WHIR garbling compose with physical rollback-resistant replicated quorum authorities under realistic Bitcoin fee-market spikes?
