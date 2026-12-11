@@ -54,6 +54,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     sim_audit_receipt = _load_optional_json(RECEIPTS_DIR / "simulation_audit_receipt.json")
     rep_service_receipt = _load_optional_json(RECEIPTS_DIR / "replicated_service_audit.json")
     bft_disclosure_receipt = _load_optional_json(RECEIPTS_DIR / "bft_disclosure_audit.json")
+    pq_bft_disclosure_receipt = _load_optional_json(RECEIPTS_DIR / "pq_bft_disclosure_audit.json")
+    settlement_sim_receipt = _load_optional_json(RECEIPTS_DIR / "end_to_end_settlement_sim.json")
     core_boundary_receipt = _load_optional_json(RECEIPTS_DIR / "core31_boundary_receipt.json")
     core_bitvm3_receipt = _load_optional_json(RECEIPTS_DIR / "core31_bitvm3_integration.json")
     core_wrapper_ref_receipt = _load_optional_json(RECEIPTS_DIR / "core31_wrapper_refinement.json")
@@ -63,6 +65,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     core_liveness_v3_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v3.json")
     liveness_v4_prereg = _load_optional_json(RECEIPTS_DIR / "liveness_v4_preregistration.json")
     core_liveness_v4_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v4.json")
+    v14_gpu_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v14_gpu_hardware_gate.json")
+    native_pq_comparator_receipt = _load_optional_json(RECEIPTS_DIR / "native_pq_comparator_regtest.json")
     replay_baseline_receipt = _load_optional_json(RECEIPTS_DIR / "replay_baseline_receipt.json")
 
     lean_files = sorted(LEAN_DIR.rglob("*.lean"))
@@ -70,7 +74,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
 
     bundle_body = {
         "schema": "espressovm-evidence-bundle-v1",
-        "tranche": "EspressoVM-13",
+        "tranche": "EspressoVM-14",
         "producer_repository": "https://github.com/patrickdugan/EspressoVM",
         "producer_commit": producer_commit or _git_head(REPO_ROOT),
         "upstream_pqsb_commit": deps["upstream_pqsb"]["commit"],
@@ -97,6 +101,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "replicated_disclosure_audit": replicated_disclosure,
                 "replicated_service_audit": rep_service_receipt,
                 "bft_disclosure_audit": bft_disclosure_receipt,
+                "pq_bft_disclosure_audit": pq_bft_disclosure_receipt,
+                "end_to_end_settlement_sim": settlement_sim_receipt,
                 "numeric_encoding_audit": numeric_audit,
                 "imported_history_file_count": inv["file_count"],
                 "baseline_replay_receipt": replay_baseline_receipt,
@@ -117,6 +123,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "core31_liveness_v3": core_liveness_v3_receipt,
                 "liveness_v4_preregistration": liveness_v4_prereg,
                 "core31_liveness_v4": core_liveness_v4_receipt,
+                "v14_gpu_hardware_gate": v14_gpu_gate_receipt,
+                "native_pq_comparator_regtest": native_pq_comparator_receipt,
                 "historical_hosted_l72_l80_note": (
                     "Historical jurassic-bitcoin EspressoVM-02 run 48272321229 (artifact IDs 16268006929, 16268280808); "
                     "distinguished from EspressoVM-10 newly reproduced local Core 31.1 standalone L64/L72/L80 and "

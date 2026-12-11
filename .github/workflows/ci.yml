@@ -37,6 +37,8 @@ jobs:
           cmp "$RUNNER_TEMP/espressovm/architectures.json" receipts/architecture_comparison.json
           PYTHONPATH=src python3 -m espressovm replicated-disclosure --out "$RUNNER_TEMP/espressovm/replicated_disclosure.json"
           cmp "$RUNNER_TEMP/espressovm/replicated_disclosure.json" receipts/replicated_disclosure_audit.json
+          PYTHONPATH=src python3 -m espressovm settlement-sim --trials 400 --out "$RUNNER_TEMP/espressovm/settlement_sim.json"
+          cmp "$RUNNER_TEMP/espressovm/settlement_sim.json" receipts/end_to_end_settlement_sim.json
           PYTHONPATH=src python3 - <<'PY'
           import json
           from pathlib import Path
@@ -59,7 +61,10 @@ jobs:
           v3_ok, v3_errs, _ = pv.load_and_audit_operational_scheduling_v3_receipt()
           if not v3_ok:
               raise SystemExit(f"Committed WHIR operational scheduling v3 receipt failed audit: {v3_errs}")
-          print("Evidence bundle and all WHIR/streaming/perf-v2/sched-v3 receipts verified cleanly:", bundle["bundle_content_sha256"])
+          v4_ok, v4_errs, _ = pv.load_and_audit_throughput_scaling_v4_receipt()
+          if not v4_ok:
+              raise SystemExit(f"Committed WHIR throughput scaling v4 receipt failed audit: {v4_errs}")
+          print("Evidence bundle and all WHIR v1..v4 + settlement-sim receipts verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
   lean-formal-verification:
@@ -145,6 +150,13 @@ jobs:
             --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
             --out "$RUNNER_TEMP/core31_wrapper_refinement.json"
           cat "$RUNNER_TEMP/core31_wrapper_refinement.json"
+      - name: Run EspressoVM-14 isolated-regtest native PQ consensus comparator (P2MR+CTV+SHRINCS)
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest pq-comparator \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --out "$RUNNER_TEMP/native_pq_comparator_regtest.json"
+          cat "$RUNNER_TEMP/native_pq_comparator_regtest.json"
       - name: Upload native verification artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

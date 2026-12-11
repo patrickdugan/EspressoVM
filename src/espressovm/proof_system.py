@@ -37,6 +37,7 @@ DEFAULT_WHIR_REAL_RECEIPT = RECEIPTS_DIR / "whir_real_verifier_receipt.json"
 DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT = RECEIPTS_DIR / "whir_multiround_streaming_receipt.json"
 DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT = RECEIPTS_DIR / "whir_streaming_perf_v2.json"
 DEFAULT_WHIR_SCHEDULING_V3_RECEIPT = RECEIPTS_DIR / "whir_operational_scheduling_v3.json"
+DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT = RECEIPTS_DIR / "whir_throughput_scaling_v4.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -199,11 +200,40 @@ class PinnedSpartanWhirVerifier:
         multiround_streaming_path: Path | None = None,
         streaming_perf_v2_path: Path | None = None,
         operational_scheduling_v3_path: Path | None = None,
+        throughput_scaling_v4_path: Path | None = None,
     ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
         self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
         self.streaming_perf_v2_path = streaming_perf_v2_path or DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT
         self.operational_scheduling_v3_path = operational_scheduling_v3_path or DEFAULT_WHIR_SCHEDULING_V3_RECEIPT
+        self.throughput_scaling_v4_path = throughput_scaling_v4_path or DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT
+
+    def load_and_audit_throughput_scaling_v4_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-14 K=1..32 WHIR throughput scaling receipt."""
+        errors: list[str] = []
+        if not self.throughput_scaling_v4_path.is_file():
+            return False, ["missing_whir_throughput_scaling_v4_receipt"], {}
+        rec = json.loads(self.throughput_scaling_v4_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-throughput-scaling-v4":
+            errors.append("unexpected_whir_throughput_v4_schema")
+        if rec.get("pinned_verifier", {}).get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("whir_throughput_v4_commit_mismatch")
+        table = rec.get("batch_scaling_K_1_2_4_8_16_32", [])
+        ks = [row.get("batch_size_K") for row in table]
+        if ks != [1, 2, 4, 8, 16, 32]:
+            errors.append(f"whir_throughput_v4_batch_sizes_invalid:{ks}")
+        for row in table:
+            p4 = row.get("policy_4_shared_computation_amortization", {})
+            if p4.get("garbled_ciphertext_sharing_permitted") is not False:
+                errors.append("whir_throughput_v4_illegal_ciphertext_sharing_claim")
+        waves = rec.get("live_concurrency_scaling_waves", {})
+        for wkey in ("W1_honest", "W1_invalid", "W2_parallel", "W4_parallel", "W8_parallel_dispute_burst"):
+            if wkey not in waves:
+                errors.append(f"whir_throughput_v4_missing_wave:{wkey}")
+        sb = rec.get("scope_boundary", {})
+        if not (sb.get("offchain_verifier_execution_only") is True and sb.get("grants_onchain_custody_certificate") is False):
+            errors.append("whir_throughput_v4_scope_boundary_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_operational_scheduling_v3_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the EspressoVM-13 64 MiB streaming + multi-claim scheduling receipt."""
@@ -463,6 +493,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     sched_v3_ok, sched_v3_errors, sched_v3_rec = verifier.load_and_audit_operational_scheduling_v3_receipt()
     if verifier.operational_scheduling_v3_path.is_file() and not sched_v3_ok:
         raise RuntimeError(f"WHIR operational scheduling v3 receipt audit failed: {sched_v3_errors}")
+    scale_v4_ok, scale_v4_errors, scale_v4_rec = verifier.load_and_audit_throughput_scaling_v4_receipt()
+    if verifier.throughput_scaling_v4_path.is_file() and not scale_v4_ok:
+        raise RuntimeError(f"WHIR throughput scaling v4 receipt audit failed: {scale_v4_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -699,19 +732,20 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v5",
-        "tranche": "EspressoVM-13",
+        "schema": "espressovm-bitvm3-whir-study-v6",
+        "tranche": "EspressoVM-14",
         "scope": (
-            "EspressoVM-13 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
-            "64 MiB streaming GarbleMode + EvaluateMode, matched honest/rejected runs, and multi-claim resource "
-            "scheduling (FIFO queueing vs. native pre-filter gating vs. parallel shared-host contention) against "
-            "pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing off-chain "
-            "proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
+            "EspressoVM-14 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
+            "64 MiB streaming GarbleMode + EvaluateMode, and multi-claim throughput scaling across K=1,2,4,8,16,32 "
+            "synthetic claims (FIFO vs. native-prefilter gating vs. live W=1..8 parallel verification vs. O(1) "
+            "shared setup amortization) against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), "
+            "strictly distinguishing off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
         ),
         "real_whir_verifier_execution": real_rec,
         "multiround_streaming_garble_and_evaluate": mr_stream_rec if mr_stream_ok else None,
         "streaming_perf_v2_backpressure_and_stages": perf_v2_rec if perf_v2_ok else None,
         "operational_scheduling_v3": sched_v3_rec if sched_v3_ok else None,
+        "throughput_scaling_v4": scale_v4_rec if scale_v4_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

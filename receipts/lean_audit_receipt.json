@@ -4,7 +4,7 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "audited_theorem_count": 99,
+  "audited_theorem_count": 110,
   "axiom_inventory": [
     "'EspressoVM.conforms_implies_zero_diversion' depends on axioms: [propext]",
     "'EspressoVM.conforms_implies_conservation' depends on axioms: [propext]",
@@ -104,7 +104,18 @@
     "'EspressoVM.bft_configurations_n4_q3_and_n7_q5' does not depend on any axioms",
     "'EspressoVM.bft_cft_n3_q2_broken_by_one_equivocator' depends on axioms: [propext, Quot.sound]",
     "'EspressoVM.bft_n4_q3_broken_by_two_equivocators' depends on axioms: [propext, Quot.sound]",
-    "'EspressoVM.bft_reconfiguration_epoch_safety' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    "'EspressoVM.bft_reconfiguration_epoch_safety' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'EspressoVM.cumulative_shallow_reorgs_break_per_step_bound' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.common_prefix_to_global_reach' does not depend on any axioms",
+    "'EspressoVM.cumulative_reorg_height_lower_bound' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.cumulative_reorg_budget_implies_common_prefix' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.common_prefix_finality_preserves_principal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'EspressoVM.cumulative_reorg_budget_preserves_principal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'EspressoVM.common_prefix_strictly_weaker_than_hnoCompoundBelow' depends on axioms: [propext]",
+    "'EspressoVM.correlated_multi_claim_capacity_ceiling' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.correlated_multi_claim_capacity_pigeonhole_starvation' depends on axioms: [propext,",
+    "'EspressoVM.correlated_reorg_plus_capacity_amplifies_exposure' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.audit_global_bounded_reorg_premises_complete' does not depend on any axioms"
   ],
   "custom_axioms_found": 0,
   "lake_build_ok": true,

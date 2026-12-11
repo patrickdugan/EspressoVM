@@ -12,6 +12,7 @@ import EspressoVM.ReplicatedDisclosure
 import EspressoVM.ByzantineDisclosure
 import EspressoVM.SmallStepSettlement
 import EspressoVM.GlobalChainSettlement
+import EspressoVM.CumulativeFinality
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -145,5 +146,18 @@ namespace EspressoVM
 #print axioms bft_cft_n3_q2_broken_by_one_equivocator
 #print axioms bft_n4_q3_broken_by_two_equivocators
 #print axioms bft_reconfiguration_epoch_safety
+
+-- CumulativeFinality (EspressoVM-14: cumulative shallow reorgs, common-prefix refinement, premise audit & correlated capacity bounds)
+#print axioms cumulative_shallow_reorgs_break_per_step_bound
+#print axioms common_prefix_to_global_reach
+#print axioms cumulative_reorg_height_lower_bound
+#print axioms cumulative_reorg_budget_implies_common_prefix
+#print axioms common_prefix_finality_preserves_principal
+#print axioms cumulative_reorg_budget_preserves_principal
+#print axioms common_prefix_strictly_weaker_than_hnoCompoundBelow
+#print axioms correlated_multi_claim_capacity_ceiling
+#print axioms correlated_multi_claim_capacity_pigeonhole_starvation
+#print axioms correlated_reorg_plus_capacity_amplifies_exposure
+#print axioms audit_global_bounded_reorg_premises_complete
 
 end EspressoVM

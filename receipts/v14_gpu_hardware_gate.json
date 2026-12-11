@@ -1,0 +1,57 @@
+{
+  "schema": "espressovm-v14-gpu-hardware-gate-v1",
+  "tranche": "EspressoVM-14",
+  "preregistration_reference": "receipts/liveness_v4_preregistration.json",
+  "gate_passed_exclusive_unthrottled_gpu": false,
+  "verdict": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+  "throttled_gpu_campaign_repeated": false,
+  "redirected_compute_to_cpu_and_formal": true,
+  "measured_telemetry": {
+    "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "active_pstates_observed": [
+      "P8"
+    ],
+    "active_clock_mhz_range": [
+      180,
+      180
+    ],
+    "max_clock_mhz": 3090,
+    "active_power_w_range": [
+      19.02,
+      19.45
+    ],
+    "active_temp_c_range": [
+      53,
+      53
+    ],
+    "pre_launch_gpu_utilization_pct": 100,
+    "pre_launch_vram_used_mib": 3284,
+    "active_vram_used_mib": 3479,
+    "host_cpu_load1_range": [
+      1.08,
+      1.23
+    ],
+    "published_L80_control_gpu_rate_m_per_s": 13.38,
+    "published_L80_control_threshold_m_per_s": 500.0,
+    "published_L80_control_elapsed_s": 10.124,
+    "published_L80_control_timed_out": true
+  },
+  "failure_reasons": [
+    "gpu_clock_throttled:180-180MHz",
+    "pre_launch_gpu_utilization_100pct_vram_3284MiB",
+    "published_L80_gpu_throughput_below_500Ms:13.38Ms"
+  ],
+  "blocked_reduced_gpu_cohorts": {
+    "reduced_224_n74_L79eq_gpu_dedicated_n72": {
+      "status": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+      "target_trials": 72,
+      "trials_executed": 0
+    },
+    "reduced_422_n74_L80eq_gpu_dedicated_n72": {
+      "status": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+      "target_trials": 72,
+      "trials_executed": 0
+    }
+  },
+  "cryptographic_qualification": "UNVERIFIED"
+}

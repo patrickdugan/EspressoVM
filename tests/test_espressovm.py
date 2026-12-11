@@ -31,7 +31,34 @@ from espressovm.bft_disclosure import (
     verify_handover_certificate,
 )
 from espressovm.bundle import build_evidence_bundle, verify_evidence_bundle
+from espressovm.native_pq_comparator import (
+    SIMULATED_CONSENSUS_TAG,
+    SHRINCS_STATEFUL_SIG_BYTES,
+    bip119_ctv_template_hash,
+    shrincs_stateful_keygen,
+    shrincs_stateful_sign,
+    shrincs_stateful_verify,
+)
+from espressovm.pq_bft_disclosure import (
+    PqMultiProcessBftCluster,
+    verify_pq_bft_certificate,
+    verify_pq_equivocation_fraud_proof,
+    verify_pq_handover_certificate,
+)
+from espressovm.pq_sigs import (
+    ML_DSA_44_PK_BYTES,
+    ML_DSA_44_SIG_BYTES,
+    SLH_DSA_SHA2_128F,
+    SLH_DSA_SHA2_128S,
+    ml_dsa_44_keygen_from_seed,
+    ml_dsa_44_sign,
+    ml_dsa_44_verify,
+    slh_dsa_keygen_from_seed,
+    slh_dsa_sign,
+    slh_dsa_verify,
+)
 from espressovm.regtest import _kaplan_meier_cohort_analysis
+from espressovm.settlement_sim import run_end_to_end_settlement_simulation
 from espressovm.cli import main as cli_main
 from espressovm.disclosure import (
     DomainState,
@@ -396,6 +423,158 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
             self.assertTrue(v3_ok, v3_errs)
             self.assertTrue(v3_rec["matched_64mib_streaming_runs"]["data_oblivious_ciphertext_parity"])
             self.assertFalse(v3_rec["scope_separation"]["grants_onchain_custody_certificate"])
+
+        if pinned_whir.throughput_scaling_v4_path.is_file():
+            v4_ok, v4_errs, v4_rec = pinned_whir.load_and_audit_throughput_scaling_v4_receipt()
+            self.assertTrue(v4_ok, v4_errs)
+            self.assertEqual([r["batch_size_K"] for r in v4_rec["batch_scaling_K_1_2_4_8_16_32"]], [1, 2, 4, 8, 16, 32])
+            self.assertFalse(v4_rec["scope_boundary"]["grants_onchain_custody_certificate"])
+
+    def test_espressovm14_pq_sigs_and_live_mldsa44_bft_cluster(self) -> None:
+        msg = b"espressovm14-unit-test-pq-msg"
+        pk44, sk44 = ml_dsa_44_keygen_from_seed(b"\x11" * 32)
+        self.assertEqual(len(pk44), ML_DSA_44_PK_BYTES)
+        sig44 = ml_dsa_44_sign(sk44, msg)
+        self.assertEqual(len(sig44), ML_DSA_44_SIG_BYTES)
+        self.assertTrue(ml_dsa_44_verify(pk44, msg, sig44))
+        self.assertFalse(ml_dsa_44_verify(pk44, msg + b"!", sig44))
+
+        pkf, skf = slh_dsa_keygen_from_seed(b"\x01" * 16, b"\x02" * 16, b"\x03" * 16, SLH_DSA_SHA2_128F)
+        sigf = slh_dsa_sign(skf, msg, SLH_DSA_SHA2_128F)
+        self.assertEqual(len(pkf), 32)
+        self.assertEqual(len(sigf), 17088)
+        self.assertTrue(slh_dsa_verify(pkf, msg, sigf, SLH_DSA_SHA2_128F))
+        self.assertFalse(slh_dsa_verify(pkf, msg + b"!", sigf, SLH_DSA_SHA2_128F))
+
+        # Compact stateful SHRINCS 324B leaf round-trip
+        tree = shrincs_stateful_keygen(b"\x04" * 16, b"\x05" * 16)
+        sig324, _, _ = shrincs_stateful_sign(b"\x04" * 16, tree, 0, msg)
+        self.assertEqual(len(sig324), SHRINCS_STATEFUL_SIG_BYTES)
+        ok324, _ = shrincs_stateful_verify(b"\x05" * 16, tree["stateful_root"], msg, sig324)
+        self.assertTrue(ok324)
+        bad324, _ = shrincs_stateful_verify(b"\x05" * 16, tree["stateful_root"], msg + b"!", sig324)
+        self.assertFalse(bad324)
+
+        # Live 4-process ML-DSA-44 N=4, Q=3 smoke cluster
+        with tempfile.TemporaryDirectory() as tmp:
+            cl = PqMultiProcessBftCluster(
+                Path(tmp) / "mldsa44_smoke",
+                cluster_id="unit-mldsa44",
+                config_epoch=1,
+                scheme="ML-DSA-44",
+                n_replicas=4,
+                quorum_size=3,
+                f_byzantine=1,
+            )
+            try:
+                pids = cl.start_all()
+                self.assertEqual(len(set(pids.values())), 4)
+                res = cl.reserve_bft_quorum(
+                    reservation_id="unit-res-1",
+                    policy_digest="22" * 32,
+                    raw_payload=b"UNIT_MLDSA44_MOCK_PAYLOAD",
+                )
+                self.assertTrue(res["committed"], res.get("verify_errors"))
+                ok_v, errs_v = verify_pq_bft_certificate(
+                    res["certificate"],
+                    pubkeys_by_id=cl.pubkeys_by_id,
+                    expected_scheme="ML-DSA-44",
+                    expected_n=4,
+                    expected_q=3,
+                    expected_f=1,
+                )
+                self.assertTrue(ok_v, errs_v)
+            finally:
+                cl.stop_all()
+
+    def test_espressovm14_receipts_lean110_pq_bft_comparator_and_sim(self) -> None:
+        # 1. Lean 110-theorem cumulative finality audit
+        lean_rec = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 110)
+        axiom_blob = "\n".join(lean_rec["axiom_inventory"])
+        for thm in (
+            "EspressoVM.cumulative_shallow_reorgs_break_per_step_bound",
+            "EspressoVM.common_prefix_to_global_reach",
+            "EspressoVM.cumulative_reorg_height_lower_bound",
+            "EspressoVM.cumulative_reorg_budget_implies_common_prefix",
+            "EspressoVM.common_prefix_finality_preserves_principal",
+            "EspressoVM.cumulative_reorg_budget_preserves_principal",
+            "EspressoVM.common_prefix_strictly_weaker_than_hnoCompoundBelow",
+            "EspressoVM.correlated_multi_claim_capacity_ceiling",
+            "EspressoVM.correlated_multi_claim_capacity_pigeonhole_starvation",
+            "EspressoVM.correlated_reorg_plus_capacity_amplifies_exposure",
+            "EspressoVM.audit_global_bounded_reorg_premises_complete",
+        ):
+            self.assertIn(f"'{thm}'", axiom_blob)
+
+        # 2. GPU hardware gate blocker receipt (never repeats throttled GPU campaign)
+        gate = json.loads((RECEIPTS_DIR / "v14_gpu_hardware_gate.json").read_text(encoding="utf-8"))
+        self.assertEqual(gate["verdict"], "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU")
+        self.assertFalse(gate["throttled_gpu_campaign_repeated"])
+        self.assertTrue(gate["redirected_compute_to_cpu_and_formal"])
+
+        # 3. PQ BFT disclosure receipt: verify real ML-DSA-44, SLH-DSA-128f, SLH-DSA-128s certificates
+        pq_rec = json.loads((RECEIPTS_DIR / "pq_bft_disclosure_audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(pq_rec["schema"], "espressovm-pq-bft-disclosure-audit-v1")
+        self.assertTrue(pq_rec["classical_ed25519_dependency_replaced_in_pq_arms"])
+        self.assertFalse(pq_rec["hardware_monotonic_storage_probe"]["provides_physical_hardware_assurance"])
+        for scheme in ("ML-DSA-44", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-128s"):
+            self.assertTrue(pq_rec["nist_rust_cross_validation"][scheme]["bit_exact_keygen_and_sign_match"])
+            arm = pq_rec["arms"][scheme]
+            ok4, e4 = verify_pq_bft_certificate(
+                arm["N4_Q3_f1"]["sample_verifiable_certificate"],
+                pubkeys_by_id=arm["N4_Q3_f1"]["pubkeys_by_id"],
+                expected_scheme=scheme,
+                expected_n=4,
+                expected_q=3,
+                expected_f=1,
+            )
+            self.assertTrue(ok4, f"{scheme} N4 cert: {e4}")
+            self.assertTrue(
+                verify_pq_equivocation_fraud_proof(
+                    arm["N4_Q3_f1"]["f1_equivocation_fraud_proof"],
+                    pubkeys_by_id=arm["N4_Q3_f1"]["pubkeys_by_id"],
+                    expected_scheme=scheme,
+                )
+            )
+            ok7, e7 = verify_pq_bft_certificate(
+                arm["N7_Q5_f2"]["sample_verifiable_certificate"],
+                pubkeys_by_id=arm["N7_Q5_f2"]["pubkeys_by_id"],
+                expected_scheme=scheme,
+                expected_n=7,
+                expected_q=5,
+                expected_f=2,
+            )
+            self.assertTrue(ok7, f"{scheme} N7 cert: {e7}")
+            ho = arm["epoch1_to_epoch2_handover"]
+            self.assertTrue(ho["handover_certificate_verified"])
+            if ho.get("handover_certificate"):
+                ok_ho, e_ho = verify_pq_handover_certificate(
+                    ho["handover_certificate"],
+                    old_pubkeys_by_id=arm["N4_Q3_f1"]["pubkeys_by_id"],
+                    expected_scheme=scheme,
+                    old_n=4,
+                    old_q=3,
+                )
+                self.assertTrue(ok_ho, f"{scheme} handover: {e_ho}")
+
+        # 4. Native PQ isolated-regtest comparator receipt
+        cmp_rec = json.loads((RECEIPTS_DIR / "native_pq_comparator_regtest.json").read_text(encoding="utf-8"))
+        self.assertEqual(cmp_rec["consensus_status"], SIMULATED_CONSENSUS_TAG)
+        self.assertFalse(cmp_rec["active_in_stock_bitcoin_core_31_1"])
+        self.assertTrue(cmp_rec["core_31_1_non_activation_probe"]["p2mr_spend_rejected_by_core_31_1_standardness"])
+        self.assertTrue(cmp_rec["scenarios"]["1_shrincs_stateful_ctv_payout"]["simulated_softfork_accepted"])
+        self.assertTrue(cmp_rec["scenarios"]["2_shrincs_stateless_slh_dsa_128s_fallback"]["simulated_softfork_accepted"])
+        self.assertTrue(cmp_rec["scenarios"]["3_permissionless_ctv_disprove_recovery"]["simulated_softfork_accepted"])
+        self.assertTrue(cmp_rec["scenarios"]["4_negative_control_frontrunning_destination_tamper"]["simulated_ctv_rejected_destination_tamper"])
+
+        # 5. Deterministic end-to-end settlement simulation parity & safety/completion separation
+        sim_disk = json.loads((RECEIPTS_DIR / "end_to_end_settlement_sim.json").read_text(encoding="utf-8"))
+        sim_replay = run_end_to_end_settlement_simulation(receipts_dir=RECEIPTS_DIR, trials_per_cell=400)
+        self.assertEqual(sim_disk, sim_replay)
+        self.assertTrue(sim_disk["safety_and_completion_reported_separately"])
+        self.assertFalse(sim_disk["scope_boundary"]["grants_native_pq_certificate_to_reduced_wrappers"])
+        self.assertEqual(len(bip119_ctv_template_hash(version=2, locktime=0, sequences=[0xFFFFFFFD], outputs=[(1000, b"\x00\x14" + b"\x11" * 20)])), 32)
 
     def test_bft_disclosure_authority_and_ed25519(self) -> None:
         self.assertTrue(verify_ed25519_rfc8032_vector())

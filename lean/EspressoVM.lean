@@ -12,4 +12,5 @@ import EspressoVM.ReplicatedDisclosure
 import EspressoVM.ByzantineDisclosure
 import EspressoVM.SmallStepSettlement
 import EspressoVM.GlobalChainSettlement
+import EspressoVM.CumulativeFinality
 import EspressoVM.AxiomAudit
