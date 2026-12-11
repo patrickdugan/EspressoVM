@@ -29,6 +29,7 @@ from .regtest import (
     run_core31_liveness_v2_campaign,
     run_core31_liveness_v3_campaign,
     run_core31_liveness_v4_hardware_gate_campaign,
+    run_core31_liveness_v5_80w_gpu_campaign,
     run_core31_wrapper_refinement,
 )
 from .replicated_service import run_multiprocess_disclosure_service_audit
@@ -155,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
     p_reg.add_argument(
         "suite",
-        choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2", "liveness-v3", "liveness-v4", "pq-comparator"),
+        choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2", "liveness-v3", "liveness-v4", "liveness-v5", "pq-comparator"),
     )
     p_reg.add_argument("--pqsb", type=Path, required=True, help="Path to clean EspressoSystems/PQSB checkout at 3580b122...")
     p_reg.add_argument("--binary-sha256", type=str, default=None)
@@ -222,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
             res = run_core31_liveness_v3_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         elif args.suite == "pq-comparator":
             res = run_native_pq_regtest_comparator(pqsb_dir=args.pqsb.resolve())
+        elif args.suite == "liveness-v5":
+            res = run_core31_liveness_v5_80w_gpu_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         else:
             res = run_core31_liveness_v4_hardware_gate_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         _emit(res, args.out)

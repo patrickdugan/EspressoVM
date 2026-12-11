@@ -3331,3 +3331,445 @@ def run_core31_liveness_v4_hardware_gate_campaign(
         shutil.rmtree(bft_dir, ignore_errors=True)
         node.stop()
 
+
+def _thermal_cooldown_guard(
+    *,
+    target_temp_c: int = 80,
+    min_gap_s: float = 1.0,
+    max_wait_s: float = 20.0,
+) -> dict:
+    """Enforce inter-trial GPU thermal guard for 80W laptop power-cap safety.
+
+    Waits at least `min_gap_s` and until GPU temperature <= `target_temp_c`
+    (capped at `max_wait_s`), logging telemetry strictly outside signing latency.
+    """
+    t0 = time.monotonic()
+
+    def _read_gpu() -> dict:
+        try:
+            out = subprocess.check_output(
+                [
+                    "nvidia-smi",
+                    "--query-gpu=temperature.gpu,power.draw,clocks.gr,pstate,memory.used",
+                    "--format=csv,noheader",
+                ],
+                text=True,
+                timeout=3.0,
+            ).strip()
+            parts = [p.strip() for p in out.split(",")]
+            return {
+                "temp_c": int(parts[0]),
+                "power_w": float(parts[1].replace("W", "").strip()),
+                "clock_mhz": int(parts[2].replace("MHz", "").strip()),
+                "pstate": parts[3],
+                "vram_used_mib": int(parts[4].replace("MiB", "").strip()),
+            }
+        except Exception:
+            return {"temp_c": 0, "power_w": 0.0, "clock_mhz": 0, "pstate": "UNKNOWN", "vram_used_mib": 0}
+
+    before = _read_gpu()
+    time.sleep(min_gap_s)
+    cur = _read_gpu()
+    while cur["temp_c"] > target_temp_c and (time.monotonic() - t0) < max_wait_s:
+        time.sleep(1.0)
+        cur = _read_gpu()
+    return {
+        "cooldown_seconds": round(time.monotonic() - t0, 3),
+        "temp_before_cooldown_c": before["temp_c"],
+        "temp_after_cooldown_c": cur["temp_c"],
+        "power_w_after": cur["power_w"],
+        "clock_mhz_after": cur["clock_mhz"],
+        "pstate_after": cur["pstate"],
+        "vram_used_mib_after": cur["vram_used_mib"],
+    }
+
+
+def run_core31_liveness_v5_80w_gpu_campaign(
+    upstream: Path,
+    expected_binary_sha256: str | None = None,
+    *,
+    n_control: int = 10,
+    n_primary: int = 72,
+    deadline_primary_s: float = 120.0,
+    target_temp_c: int = 80,
+    checkpoint_path: Path | None = None,
+) -> dict:
+    """EspressoVM-15 80W Thermal-Guarded Dedicated GPU n=72 Reduced-Wrapper Liveness Campaign.
+
+    1. Re-verifies the exclusive GPU hardware gate (`>= 1200 MHz`, `>= 500 M/s`,
+       `0` competing compute apps, `load1 <= 4.0`) under the operator's 80W power cap.
+    2. Executes preregistered cohorts on fresh synthetic pools with inter-trial
+       thermal cooldown guard (`<= 80 C`), live FIPS 204 `ML-DSA-44` `N=4, Q=3` BFT
+       disclosure authentication, and isolated Bitcoin Core 31.1 regtest confirmation:
+       - `published_L80_422_n113_gpu_80w_control` (`n = 10`, `30 s` deadline)
+       - `reduced_224_n74_L79eq_gpu_80w_n72` (`n = 72`, `120 s` deadline, full `3,578 B / 199 op` wrapper)
+       - `reduced_422_n74_L80eq_gpu_80w_n72` (`n = 72`, `120 s` deadline, full `3,578 B / 199 op` wrapper)
+    3. Strictly separates signing latency vs. complete settlement latency,
+       success-only quantiles vs. Kaplan-Meier cohort quantiles, identifies completion
+       probabilities at `[10, 15, 20, 30, 45, 60, 90, 120] s`, marks `[180, 300] s`
+       `UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP`, and retains `UNVERIFIED` cryptographic status.
+    """
+    from .pq_bft_disclosure import PqMultiProcessBftCluster
+
+    verify_pinned_pqsb(upstream)
+    from qsb2 import p2wsh_tags as tags, script as sc, solver as up_solver
+    from qsb2.tx import Input, Tx, p2wsh_address, parse_tx
+
+    gpu_solver_path = "/tmp/espressovm13-build/search_cuda"
+    if not Path(gpu_solver_path).is_file():
+        raise RuntimeError(f"Expected compiled CUDA solver at {gpu_solver_path}")
+    SEQ_NO_RELATIVE = 0x80000000
+
+    # 1. Verify exclusive GPU hardware gate BEFORE running any trial
+    ctrl_gate_lock = tags.TagLock.level(80, test=False)
+    gate = _probe_exclusive_gpu_hardware_gate(
+        gpu_solver_path=gpu_solver_path,
+        lock=ctrl_gate_lock,
+        solver_mod=up_solver,
+        tx_cls=Tx,
+        input_cls=Input,
+        seq_no_rel=SEQ_NO_RELATIVE,
+        probe_timeout_s=12.0,
+    )
+    if not gate["gate_passed_exclusive_unthrottled_gpu"]:
+        return {
+            "schema": "espressovm-core31-liveness-v5-80w-gpu",
+            "tranche": "EspressoVM-15",
+            "hardware_gate": gate,
+            "verdict": "BLOCKED_HARDWARE_GATE_FAILED",
+            "trials_executed": 0,
+            "cryptographic_qualification": "UNVERIFIED",
+        }
+
+    # 2. Launch isolated Core 31.1 regtest & live 4-process FIPS 204 ML-DSA-44 N=4, Q=3 BFT cluster
+    node = IsolatedRegtestNode(expected_binary_sha256=expected_binary_sha256)
+    bft_dir = Path(tempfile.mkdtemp(prefix="espressovm15_liveness_v5_mldsa_"))
+    bft_cluster = PqMultiProcessBftCluster(
+        bft_dir,
+        cluster_id="espressovm15-liveness-v5-80w",
+        config_epoch=1,
+        scheme="ML-DSA-44",
+        n_replicas=4,
+        quorum_size=3,
+        f_byzantine=1,
+        use_simulated_nv_counter=True,
+    )
+    amount = 300_000
+    payout = 260_000
+    dispute_window = 6
+    trials_log: list[dict] = []
+    ckpt = checkpoint_path or Path("/tmp/espressovm15_liveness_v5_checkpoint.jsonl")
+    ckpt.write_text("", encoding="utf-8")
+
+    def _pct(vals: list[float], p: float) -> float | None:
+        if not vals:
+            return None
+        sv = sorted(vals)
+        idx = min(len(sv) - 1, max(0, int(math.ceil(p * len(sv))) - 1))
+        return round(sv[idx], 4)
+
+    def _run_cohort(
+        *,
+        cohort_id: str,
+        candidate_id: str,
+        n_trials: int,
+        deadline_s: float,
+        is_wrapper: bool,
+        n_pool: int,
+        sched: str,
+        joins: str,
+        cap: int,
+        gpu_group_size: int,
+        dest_spk: bytes,
+    ) -> dict:
+        cohort_trials: list[dict] = []
+        D = (56,) + (59,) * 7
+        for rep in range(1, n_trials + 1):
+            cool = _thermal_cooldown_guard(target_temp_c=target_temp_c, min_gap_s=1.0, max_wait_s=20.0)
+            pre_tel = _sample_host_contention_local()
+            label = f"{cohort_id}_r{rep:02d}"
+
+            if is_wrapper:
+                lock_rec = tags.TagLock.generate(D, n_pool, sched, joins, cap)
+                lock_rel = tags.TagLock.generate(D, n_pool, sched, joins, cap)
+                sk_as, pk_as = _make_lamport_branch_pair(f"liveness-v5-{label}")
+                w_script = _build_dual_pool_assertion_script(sc, lock_rec, lock_rel, pk_as, dispute_window)
+                solve_lock = _bind_lock_to_wrapper(lock_rec, w_script, sc.separators_after)
+                fund_script = w_script
+            else:
+                solve_lock = tags.TagLock.generate(D, n_pool, sched, joins, cap)
+                fund_script = solve_lock.script
+                sk_as = None
+
+            txid, vout, _, _ = node.fund_p2wsh(fund_script, amount, p2wsh_address, parse_tx)
+            tx = Tx(2, 0)
+            tx.inputs = [Input(txid, vout)]
+            tx.outputs = [(payout, dest_spk)]
+            seqs = [SEQ_NO_RELATIVE | k for k in range(1, 513)]
+
+            res = _solve_lock_linux_grouped(
+                solve_lock,
+                tx,
+                amount,
+                solver_path=gpu_solver_path,
+                is_gpu=True,
+                deadline_seconds=deadline_s,
+                sequence_list=seqs,
+                solver_mod=up_solver,
+                gpu_group_size=gpu_group_size,
+            )
+            post_tel = _sample_host_contention_local()
+
+            tx_prep_s = disc_auth_s = incl_s = None
+            mempool_ok = block_ok = disc_ok = False
+            if res["found"]:
+                t_prep0 = time.perf_counter()
+                tx.inputs[0].sequence = res["sequence_used"]
+                tx.locktime = res["locktime_used"]
+                base_wit = solve_lock.witness(tx, amount, res["sol"])
+                if is_wrapper:
+                    assert sk_as is not None
+                    tx.inputs[0].witness = base_wit[:-1] + [b"", sk_as["x0"], sk_as["y0"], b"\x01", fund_script]
+                else:
+                    tx.inputs[0].witness = base_wit
+                raw_bytes = tx.serialize()
+                raw_hex = raw_bytes.hex()
+                tx_prep_s = round(time.perf_counter() - t_prep0, 5)
+
+                t_disc0 = time.perf_counter()
+                pol_dig = hashlib.sha256(f"policy-v5:{label}".encode()).hexdigest()
+                bres = bft_cluster.reserve_bft_quorum(
+                    reservation_id=label, policy_digest=pol_dig, raw_payload=raw_bytes
+                )
+                disc_ok = bool(bres["committed"] and bres["certificate_verified"])
+                disc_auth_s = round(time.perf_counter() - t_disc0, 5)
+
+                t_inc0 = time.perf_counter()
+                mempool_ok = bool(node.relay(raw_hex)["allowed"])
+                block_ok, _, _ = node.mine_tx(raw_hex)
+                incl_s = round(time.perf_counter() - t_inc0, 5)
+
+            status = (
+                "CONFIRMED"
+                if (res["found"] and disc_ok and mempool_ok and block_ok)
+                else ("RIGHT_CENSORED_DEADLINE" if res["timed_out"] else "FAILED")
+            )
+            complete_ex_proof_s = (
+                round((disc_auth_s or 0.0) + res["elapsed_seconds"] + (tx_prep_s or 0.0) + (incl_s or 0.0), 4)
+                if status == "CONFIRMED"
+                else None
+            )
+            eff_rate_ms = round((res["tries"] / max(res["elapsed_seconds"], 1e-6)) / 1e6, 2)
+            print(
+                f"[liveness-v5-80w] {label} ({rep}/{n_trials}): {status} sign={res['elapsed_seconds']}s "
+                f"rate={eff_rate_ms}M/s mldsa={disc_auth_s}s temp={cool['temp_after_cooldown_c']}->{post_tel.get('gpu_temp_c')}C "
+                f"pwr={post_tel.get('gpu_power_w')}W cool={cool['cooldown_seconds']}s",
+                file=sys.stderr,
+                flush=True,
+            )
+            rec = {
+                "trial_id": label,
+                "cohort": cohort_id,
+                "candidate_id": candidate_id,
+                "hardware": "rtx5080_laptop_sm120_cuda_80w_cap",
+                "script_bytes": len(fund_script),
+                "script_ops": _count_script_ops_raw(fund_script),
+                "deadline_budget_seconds": deadline_s,
+                "status": status,
+                "right_censored": status == "RIGHT_CENSORED_DEADLINE",
+                "stages_seconds": {
+                    "mldsa44_bft_n4_q3_disclosure_authorization": disc_auth_s,
+                    "signing_search": res["elapsed_seconds"],
+                    "tx_preparation": tx_prep_s,
+                    "core31_inclusion": incl_s,
+                    "complete_settlement_ex_offchain_proof": complete_ex_proof_s,
+                },
+                "tries_searched": res["tries"],
+                "effective_rate_m_per_s": eff_rate_ms,
+                "hits_checked": res["hits_checked"],
+                "cuda_busy_retries": res["cuda_busy_retries"],
+                "peak_rss_kib": res["peak_rss_kib"],
+                "mldsa44_bft_quorum_authenticated": disc_ok,
+                "core_mempool_accepted": mempool_ok,
+                "core_block_confirmed": block_ok,
+                "legitimate_completion": status == "CONFIRMED",
+                "thermal_cooldown": cool,
+                "contention_pre": pre_tel,
+                "contention_post": post_tel,
+            }
+            cohort_trials.append(rec)
+            trials_log.append(rec)
+            with ckpt.open("a", encoding="utf-8") as cf:
+                cf.write(json.dumps(rec, sort_keys=True) + "\n")
+
+        ok_t = [t for t in cohort_trials if t["status"] == "CONFIRMED"]
+        ok_sign = sorted(t["stages_seconds"]["signing_search"] for t in ok_t)
+        ok_disc = sorted(t["stages_seconds"]["mldsa44_bft_n4_q3_disclosure_authorization"] for t in ok_t if t["stages_seconds"]["mldsa44_bft_n4_q3_disclosure_authorization"] is not None)
+        ok_prep = sorted(t["stages_seconds"]["tx_preparation"] for t in ok_t if t["stages_seconds"]["tx_preparation"] is not None)
+        ok_incl = sorted(t["stages_seconds"]["core31_inclusion"] for t in ok_t if t["stages_seconds"]["core31_inclusion"] is not None)
+        ok_comp = sorted(t["stages_seconds"]["complete_settlement_ex_offchain_proof"] for t in ok_t if t["stages_seconds"]["complete_settlement_ex_offchain_proof"] is not None)
+
+        k_ok = len(ok_t)
+        n_tot = len(cohort_trials)
+        ci_lo, ci_hi = _clopper_pearson_ci(k_ok, n_tot)
+        grid = [10, 15, 20, 30] if deadline_s <= 30.0 else [10, 15, 20, 30, 45, 60, 90, 120]
+        beyond = [60, 120] if deadline_s <= 30.0 else [180, 300]
+        km = _kaplan_meier_cohort_analysis(
+            [
+                (
+                    t["stages_seconds"]["signing_search"] if t["status"] == "CONFIRMED" else float(deadline_s),
+                    t["status"] == "CONFIRMED",
+                )
+                for t in cohort_trials
+            ],
+            observed_followup_max_s=deadline_s,
+            preregistered_deadlines=grid,
+            beyond_followup_probes=beyond,
+        )
+        temps = [
+            x for t in cohort_trials
+            for x in (t["thermal_cooldown"]["temp_after_cooldown_c"], t["contention_post"].get("gpu_temp_c"))
+            if isinstance(x, (int, float)) and x > 0
+        ]
+        pwrs = [
+            x for t in cohort_trials
+            for x in (t["contention_pre"].get("gpu_power_w"), t["contention_post"].get("gpu_power_w"))
+            if isinstance(x, (int, float)) and x > 0
+        ]
+        rates = [t["effective_rate_m_per_s"] for t in cohort_trials if t["effective_rate_m_per_s"] > 0]
+        return {
+            "cohort_id": cohort_id,
+            "candidate_id": candidate_id,
+            "trials_n": n_tot,
+            "deadline_budget_seconds": deadline_s,
+            "confirmed_k": k_ok,
+            "right_censored_count": sum(1 for t in cohort_trials if t["right_censored"]),
+            "failed_non_timeout_count": sum(1 for t in cohort_trials if t["status"] == "FAILED"),
+            "observed_completion_rate": round(k_ok / n_tot, 4) if n_tot else 0.0,
+            "exact_clopper_pearson_95_ci": [ci_lo, ci_hi],
+            "exceeds_95pct_two_sided_lower_bound": ci_lo > 0.95,
+            "thermal_and_throughput_summary": {
+                "operator_power_cap_w": 80.0,
+                "observed_temp_c_min_max": [min(temps), max(temps)] if temps else [],
+                "observed_power_w_min_max": [round(min(pwrs), 2), round(max(pwrs), 2)] if pwrs else [],
+                "total_cooldown_seconds": round(sum(t["thermal_cooldown"]["cooldown_seconds"] for t in cohort_trials), 2),
+                "mean_effective_rate_m_per_s": round(sum(rates) / len(rates), 2) if rates else 0.0,
+                "median_effective_rate_m_per_s": _pct(rates, 0.50),
+                "total_tries_searched": sum(t["tries_searched"] for t in cohort_trials),
+            },
+            "success_only_latency_summary_seconds": {
+                "warning": "Conditioned ONLY on confirmed trials; NOT equal to cohort Kaplan-Meier quantiles when censoring > 0.",
+                "n_confirmed": k_ok,
+                "signing_min": ok_sign[0] if ok_sign else None,
+                "signing_p50": _pct(ok_sign, 0.50),
+                "signing_p90": _pct(ok_sign, 0.90),
+                "signing_max": ok_sign[-1] if ok_sign else None,
+                "signing_mean": round(sum(ok_sign) / len(ok_sign), 4) if ok_sign else None,
+                "mldsa44_bft_disclosure_p50": _pct(ok_disc, 0.50),
+                "tx_preparation_p50": _pct(ok_prep, 0.50),
+                "core31_inclusion_p50": _pct(ok_incl, 0.50),
+                "complete_settlement_ex_proof_p50": _pct(ok_comp, 0.50),
+                "complete_settlement_ex_proof_p90": _pct(ok_comp, 0.90),
+            },
+            "kaplan_meier_cohort_analysis": km,
+        }
+
+    try:
+        bft_cluster.start_all()
+        _, honest_spk = node.new_spk("liveness_v5_honest")
+        _, recovery_spk = node.new_spk("liveness_v5_recovery")
+
+        c_ctrl = _run_cohort(
+            cohort_id="published_L80_422_n113_gpu_80w_control",
+            candidate_id="published_L80_422_n113",
+            n_trials=n_control,
+            deadline_s=30.0,
+            is_wrapper=False,
+            n_pool=113,
+            sched="AllBlCllllf",
+            joins="422",
+            cap=1,
+            gpu_group_size=4,
+            dest_spk=honest_spk,
+        )
+        c_224 = _run_cohort(
+            cohort_id="reduced_224_n74_L79eq_gpu_80w_n72",
+            candidate_id="assertion_reduced_224_n74",
+            n_trials=n_primary,
+            deadline_s=deadline_primary_s,
+            is_wrapper=True,
+            n_pool=74,
+            sched="AlBllCllllf",
+            joins="224",
+            cap=2,
+            gpu_group_size=8,
+            dest_spk=recovery_spk,
+        )
+        c_422 = _run_cohort(
+            cohort_id="reduced_422_n74_L80eq_gpu_80w_n72",
+            candidate_id="assertion_reduced_422_n74",
+            n_trials=n_primary,
+            deadline_s=deadline_primary_s,
+            is_wrapper=True,
+            n_pool=74,
+            sched="AllBlCllllf",
+            joins="422",
+            cap=1,
+            gpu_group_size=8,
+            dest_spk=recovery_spk,
+        )
+
+        node.check_isolation_still_holds()
+        bc = node.call("getblockchaininfo")
+        net = node.call("getnetworkinfo")
+        return {
+            "schema": "espressovm-core31-liveness-v5-80w-gpu",
+            "tranche": "EspressoVM-15",
+            "hardware_envelope": {
+                "gpu_model": "NVIDIA GeForce RTX 5080 Laptop GPU",
+                "operator_power_cap_w": 80.0,
+                "thermal_cooldown_target_c": target_temp_c,
+                "disclosure_service": "Live 4-process N=4, Q=3, f=1 FIPS 204 ML-DSA-44 BFT cluster + simulated monotonic counter (non-hardware-backed)",
+                "provides_physical_hardware_monotonic_assurance": False,
+            },
+            "hardware_gate": gate,
+            "core": {
+                "version": net["version"],
+                "subversion": net["subversion"],
+                "binary_sha256": node.binary_sha256,
+                "chain": bc["chain"],
+                "blocks": bc["blocks"],
+                "network_active": net["networkactive"],
+                "connections": net["connections"],
+                "standard_policy_enforced": True,
+                "standardness_probe_reason": node.policy_probe["reject_reason"],
+            },
+            "cohorts": {
+                "published_L80_422_n113_gpu_80w_control": c_ctrl,
+                "reduced_224_n74_L79eq_gpu_80w_n72": c_224,
+                "reduced_422_n74_L80eq_gpu_80w_n72": c_422,
+            },
+            "summary": {
+                "total_trials": len(trials_log),
+                "total_confirmed": sum(1 for t in trials_log if t["status"] == "CONFIRMED"),
+                "total_right_censored": sum(1 for t in trials_log if t["right_censored"]),
+                "published_control_confirmed": c_ctrl["confirmed_k"],
+                "reduced_224_n74_confirmed": c_224["confirmed_k"],
+                "reduced_224_n74_ci95": c_224["exact_clopper_pearson_95_ci"],
+                "reduced_224_n74_exceeds_95pct_lb_at_120s": c_224["exceeds_95pct_two_sided_lower_bound"],
+                "reduced_422_n74_confirmed": c_422["confirmed_k"],
+                "reduced_422_n74_ci95": c_422["exact_clopper_pearson_95_ci"],
+                "reduced_422_n74_exceeds_95pct_lb_at_120s": c_422["exceeds_95pct_two_sided_lower_bound"],
+                "all_confirmed_authenticated_by_mldsa44_bft": all(
+                    t["mldsa44_bft_quorum_authenticated"] for t in trials_log if t["status"] == "CONFIRMED"
+                ),
+            },
+            "trials": trials_log,
+            "cryptographic_qualification": "UNVERIFIED",
+        }
+    finally:
+        bft_cluster.stop_all()
+        shutil.rmtree(bft_dir, ignore_errors=True)
+        node.stop()
+
+

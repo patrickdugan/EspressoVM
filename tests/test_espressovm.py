@@ -877,6 +877,75 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertTrue(dlc_disk["formal_invariant_replay_summary"]["all_batches_per_trade_isolation_preserved"])
         self.assertEqual(dlc_disk["formal_invariant_replay_summary"]["total_synthetic_trades_verified"], 21824)
 
+        # 7. Preregistered 80W thermal-guarded RTX 5080 Laptop GPU liveness-v5 n=72 campaign
+        prereg5 = json.loads((RECEIPTS_DIR / "liveness_v5_preregistration.json").read_text(encoding="utf-8"))
+        live5 = json.loads((RECEIPTS_DIR / "core31_liveness_v5_80w_gpu.json").read_text(encoding="utf-8"))
+        self.assertEqual(prereg5["schema"], "espressovm-liveness-v5-preregistration-v1")
+        self.assertEqual(live5["schema"], "espressovm-core31-liveness-v5-80w-gpu")
+        self.assertEqual(live5["cryptographic_qualification"], "UNVERIFIED")
+        self.assertEqual(live5["hardware_gate"]["verdict"], "EXCLUSIVE_UNTHROTTLED_GPU_VERIFIED")
+        self.assertTrue(live5["hardware_gate"]["gate_passed_exclusive_unthrottled_gpu"])
+        self.assertEqual(live5["hardware_gate"]["pre_launch_competing_compute_app_count"], 0)
+        self.assertGreaterEqual(live5["hardware_gate"]["published_L80_control_gpu_rate_m_per_s"], 500.0)
+        self.assertEqual(live5["hardware_envelope"]["operator_power_cap_w"], 80.0)
+        self.assertFalse(live5["hardware_envelope"]["provides_physical_hardware_monotonic_assurance"])
+        self.assertEqual(live5["summary"]["total_trials"], 154)
+        self.assertEqual(live5["summary"]["total_confirmed"], 124)
+        self.assertEqual(live5["summary"]["total_right_censored"], 30)
+        self.assertTrue(live5["summary"]["all_confirmed_authenticated_by_mldsa44_bft"])
+        self.assertFalse(live5["summary"]["reduced_224_n74_exceeds_95pct_lb_at_120s"])
+        self.assertFalse(live5["summary"]["reduced_422_n74_exceeds_95pct_lb_at_120s"])
+        self.assertEqual(len(live5["trials"]), 154)
+
+        c_pub = live5["cohorts"]["published_L80_422_n113_gpu_80w_control"]
+        c_224 = live5["cohorts"]["reduced_224_n74_L79eq_gpu_80w_n72"]
+        c_422 = live5["cohorts"]["reduced_422_n74_L80eq_gpu_80w_n72"]
+        self.assertEqual((c_pub["confirmed_k"], c_pub["trials_n"]), (10, 10))
+        self.assertEqual((c_224["confirmed_k"], c_224["trials_n"]), (71, 72))
+        self.assertEqual(c_224["exact_clopper_pearson_95_ci"], [0.925, 0.9996])
+        self.assertEqual((c_422["confirmed_k"], c_422["trials_n"]), (43, 72))
+        self.assertEqual(c_422["exact_clopper_pearson_95_ci"], [0.475, 0.7112])
+
+        # Verify survival unidentified outside observed follow-up and KM p75/p90/p95 unidentified on 422 n=74
+        for cname in ("reduced_224_n74_L79eq_gpu_80w_n72", "reduced_422_n74_L80eq_gpu_80w_n72"):
+            km = live5["cohorts"][cname]["kaplan_meier_cohort_analysis"]
+            for probe in ("180", "300"):
+                self.assertEqual(km["survival_outside_followup"][probe]["status"], "UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP")
+                self.assertIsNone(km["survival_outside_followup"][probe]["value"])
+        km422 = c_422["kaplan_meier_cohort_analysis"]["kaplan_meier_cohort_quantiles_seconds"]
+        for qk in ("p75", "p90", "p95"):
+            self.assertEqual(km422[qk]["status"], "UNIDENTIFIED_BEYOND_FOLLOWUP")
+            self.assertIsNone(km422[qk]["value"])
+        self.assertGreater(km422["p50"]["value"], c_422["success_only_latency_summary_seconds"]["signing_p50"] * 3.0)
+
+        # Verify stage-sum identity on every confirmed trial and P8 thermal-latch attribution on censored trials
+        confirmed_seen = 0
+        p8_censored_by_cohort = {"reduced_224_n74_L79eq_gpu_80w_n72": 0, "reduced_422_n74_L80eq_gpu_80w_n72": 0}
+        for t in live5["trials"]:
+            if t["status"] == "CONFIRMED":
+                confirmed_seen += 1
+                self.assertTrue(t["mldsa44_bft_quorum_authenticated"])
+                self.assertTrue(t["core_block_confirmed"])
+                st = t["stages_seconds"]
+                stage_sum = (
+                    st["mldsa44_bft_n4_q3_disclosure_authorization"]
+                    + st["signing_search"]
+                    + st["tx_preparation"]
+                    + st["core31_inclusion"]
+                )
+                self.assertAlmostEqual(stage_sum, st["complete_settlement_ex_offchain_proof"], delta=0.0005)
+            else:
+                self.assertEqual(t["status"], "RIGHT_CENSORED_DEADLINE")
+                self.assertTrue(t["right_censored"])
+                if (
+                    t["contention_pre"].get("gpu_pstate") == "P8"
+                    or t["contention_post"].get("gpu_pstate") == "P8"
+                ):
+                    p8_censored_by_cohort[t["cohort"]] += 1
+        self.assertEqual(confirmed_seen, 124)
+        self.assertEqual(p8_censored_by_cohort["reduced_224_n74_L79eq_gpu_80w_n72"], 1)
+        self.assertEqual(p8_censored_by_cohort["reduced_422_n74_L80eq_gpu_80w_n72"], 29)
+
 
 if __name__ == "__main__":
     unittest.main()

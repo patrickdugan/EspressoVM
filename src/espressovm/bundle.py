@@ -67,6 +67,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     core_liveness_v3_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v3.json")
     liveness_v4_prereg = _load_optional_json(RECEIPTS_DIR / "liveness_v4_preregistration.json")
     core_liveness_v4_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v4.json")
+    liveness_v5_prereg = _load_optional_json(RECEIPTS_DIR / "liveness_v5_preregistration.json")
+    core_liveness_v5_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v5_80w_gpu.json")
     v14_gpu_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v14_gpu_hardware_gate.json")
     v15_gpu_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v15_gpu_hardware_gate.json")
     native_pq_comparator_receipt = _load_optional_json(RECEIPTS_DIR / "native_pq_comparator_regtest.json")
@@ -129,6 +131,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "core31_liveness_v3": core_liveness_v3_receipt,
                 "liveness_v4_preregistration": liveness_v4_prereg,
                 "core31_liveness_v4": core_liveness_v4_receipt,
+                "liveness_v5_preregistration": liveness_v5_prereg,
+                "core31_liveness_v5_80w_gpu": core_liveness_v5_receipt,
                 "v14_gpu_hardware_gate": v14_gpu_gate_receipt,
                 "v15_gpu_hardware_gate": v15_gpu_gate_receipt,
                 "native_pq_comparator_regtest": native_pq_comparator_receipt,

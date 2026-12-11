@@ -587,7 +587,7 @@
         "Isolated experimental P2MR + CTV/TXHASH + SHRINCS consensus prototype (207 vB stateful, 249 vB dynamic CPFP at 249 sat/vB, 16-leaf stateful lifecycle + anti-reuse, 2,090 vB stateless SLH-DSA-128s, 133 vB permissionless disprove, 101 vB CSV payout) strictly separated from stock Bitcoin Core 31.1 regtest rejection (`bad-txns-nonstandard-inputs`).",
         "Live optimized Rust `fips204 0.5.0` ML-DSA-44 multi-process BFT clusters (`30.35 / 35.40 ms` N=4/N=7 commits, `0.631 / 0.845 ms` Q=3/Q=5 verify = `44.2x-55.0x` vs Python, `4,041.1 certs/s` 8-thread batch) cross-verified bit-exact by pure Python.",
         "Live `whir-bitvm@c2060240` AES-NI/AVX-512 SIMD + zero-alloc recycled ring + MultiGarble<4> acceleration (`1.986 -> 8.461 claims/min`, `4.26x` speedup, `484.4 MiB/s`, `2,872 MiB` peak RSS, strictly preserving independent garbling domains and off-chain-only scope).",
-        "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`), isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness` v1..v4 with `n=72` CPU control), and end-to-end settlement parameter sweeps."
+        "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`), isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness` v1..v4 with `n=72` CPU control, plus preregistered 80W thermal-guarded RTX 5080 Laptop GPU `liveness-v5` `154`-trial live Core 31.1 + `ML-DSA-44` BFT campaign: `10/10` published control, `71/72` `224 n=74` `[0.9250, 0.9996]` KM `p50=5.71 s / p95=77.45 s`, `43/72` `422 n=74` `[0.4750, 0.7112]` KM `p50=46.71 s` exposing the `86-87 C -> P8 180 MHz / ~18 W` laptop firmware thermal-latch hysteresis), and end-to-end settlement parameter sweeps."
       ],
       "follows_from_checked_lean_proofs": [
         "Batched settlement exact value conservation, per-trade policy isolation, aggregate Merkle/proof root binding, batch cumulative reorganization budgets, and stateful PQ signature counter anti-reuse / epoch handover / rollback counterexample / stateless fallback invariants (`BatchedSettlement.lean`, bringing total to 125 audited Lean 4.19.0 theorems across 17 modules, 0 sorry, 0 custom axioms).",
@@ -601,7 +601,7 @@
         "Concrete fault-tolerant quantum security against reduced-pool PQSB wrappers under multi-block BitVM dispute windows and `OP_HASH160`'s 80-bit preimage ceiling (`6/6` remain `UNVERIFIED`).",
         "Complete mechanization of Bitcoin Core's full C++ `EvalScript` interpreter and BIP-143 sighash serialization.",
         "Physical hardware rollback immunity (real TPM 2.0 NV / FIPS HSM monotonic counters) for BOTH PQ BFT disclosure replicas and stateful SHRINCS leaf counters, and full partial-synchrony BFT SMR view-change liveness against adaptive WAN adversaries.",
-        "Dedicated uncontended GPU `n >= 72` reduced-wrapper `224/422 n=74` completion lower bounds (blocked by v15 GPU hardware gate at 202 MHz P4 / 12,766 MiB VRAM occupied) and end-to-end executed (non-modeled) recursive WHIR IVC folding prover at K=8,192.",
+        "Datacenter/desktop-cooled (non-latching `< 84 C`) GPU `n >= 72` reduced-wrapper `224/422 n=74` cohorts clearing the two-sided 95% Clopper-Pearson lower bound `> 0.95` (the 80W RTX 5080 Laptop GPU passed the exclusive hardware gate at `1,001.29 M/s` and reached `71/72 = [0.9250, 0.9996]` on `224 n=74`, but sustained `422 n=74` triggered an `86-87 C -> P8` laptop firmware thermal latch yielding `43/72 = [0.4750, 0.7112]`), and end-to-end executed (non-modeled) recursive WHIR IVC folding prover at K=8,192.",
         "Mainnet adversarial miner censorship economics, fee-market spike dynamics, 128-bit production WHIR circuit sizing, and soft-fork activation feasibility for `P2MR + CTV/TXHASH + SHRINCS`."
       ]
     },
@@ -660,7 +660,7 @@
         "authorization_availability_model": "Permissioned to recovery-branch PQSB opening authority; BFT quorum availability requires >= Q online honest replicas (N=4/Q=3 tolerates f=1 crash/Byzantine fault; N=7/Q=5 tolerates f=2).",
         "capital_lockup_multiplier": 1.0,
         "explicit_finality_assumptions": "Parameterized k-confirmation finality (GlobalChainSettlement.lean): recovery confirmation at depth >= k survives only bounded reorgs depth < k without compounding below confH; shared block capacity couples concurrent claim liveness.",
-        "settlement_latency_envelope": "Off-chain WHIR prefilter (~0.5-3 ms) + 64 MiB streaming garble/eval (~60-267 s) + BFT disclosure (N=4/Q=3 ~102 ms, N=7/Q=5 ~181 ms) + reduced n=74 GPU signing (11.8-18.9 s unloaded mean; collapses under 180 MHz host throttling) + on-chain inclusion + k-confirmation finality (k*10 min).",
+        "settlement_latency_envelope": "Off-chain WHIR prefilter (~0.5-3 ms) + accelerated streaming garble/eval (33.7 s W=4 / 8.46 claims/min W=8) + Rust ML-DSA-44 BFT disclosure (N=4/Q=3 30.4 ms, N=7/Q=5 35.4 ms) + reduced n=74 80W laptop GPU signing (liveness-v5 n=72: 224 n=74 71/72=98.6% KM p50=5.71s/p95=77.45s; 422 n=74 43/72=59.7% KM p50=46.71s with 29/29 censored trials in 86-87C->P8 firmware thermal latch) + on-chain inclusion + k-confirmation finality (k*10 min).",
         "transaction_fees_sats_10_50_100_satvb": {
           "dispute": [
             45070,
@@ -761,7 +761,43 @@
         "rust_mldsa44_n4_commit_median_ms": 30.351,
         "rust_mldsa44_q3_verify_median_ms": 0.631,
         "rust_mldsa44_q5_verify_median_ms": 0.845,
-        "stock_monolithic_n74_gpu_status": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU (202 MHz P4 / 12,766 MiB VRAM occupied; throttled campaign not repeated)",
+        "stock_monolithic_n74_gpu_80w_liveness_v5": {
+          "posthoc_p8_thermal_latch_censored_attribution": {
+            "reduced_224_n74": "1/1 right-censored trial in P8 latch (non-P8 stratum: 56/56 confirmed)",
+            "reduced_422_n74": "29/29 right-censored trials in pre/post P8 latch (non-P8 stratum: 36/36 confirmed; 5 multi-trial latch episodes triggered at 86-87C until cooling to 50-51C)"
+          },
+          "published_control_confirmed_k_of_n": [
+            10,
+            10
+          ],
+          "published_control_signing_p50_s": 1.0176,
+          "reduced_224_n74_ci95": [
+            0.925,
+            0.9996
+          ],
+          "reduced_224_n74_confirmed_k_of_n": [
+            71,
+            72
+          ],
+          "reduced_224_n74_exceeds_95pct_lb_at_120s": false,
+          "reduced_224_n74_km_p50_p95_s": [
+            5.7106,
+            77.4522
+          ],
+          "reduced_422_n74_ci95": [
+            0.475,
+            0.7112
+          ],
+          "reduced_422_n74_confirmed_k_of_n": [
+            43,
+            72
+          ],
+          "reduced_422_n74_exceeds_95pct_lb_at_120s": false,
+          "reduced_422_n74_km_p50_s": 46.7071,
+          "reduced_422_n74_km_p75_p90_p95": "UNIDENTIFIED_BEYOND_FOLLOWUP",
+          "reduced_422_n74_success_only_p50_s": 11.3167
+        },
+        "stock_monolithic_n74_gpu_status": "80W_THERMAL_GUARDED_GPU_N72_MEASURED_HYSTERESIS_EXPOSED (passed exclusive gate at 1,001.29 M/s, 1,500 MHz P4, 0 competing apps under 80W operator cap; published n=113 control 10/10 p50=1.018s; reduced 224 n=74 71/72=98.61% CI95=[0.9250,0.9996] KM p50=5.71s p95=77.45s; reduced 422 n=74 43/72=59.72% CI95=[0.4750,0.7112] KM p50=46.71s vs success-only 11.32s, KM p75/p90/p95 UNIDENTIFIED; post-hoc diagnostic: 30/30 right-censored trials across both cohorts had P8 180MHz ~16-21W firmware thermal latch at 86-87C)",
         "stock_standalone_n113_cpu_median_s": 1.904
       },
       "stock_core_and_experimental_consensus_strictly_separate": true,
