@@ -1,5 +1,5 @@
 {
-  "bundle_content_sha256": "14fc9baa2d17aec111a125152e4495e5658c830c72d3a144dfc10198fc1d397d",
+  "bundle_content_sha256": "fa2199394beb9bfb47189a80e1b4f52d2cd1068bbfde4d8bc4fad9b5e4eef24a",
   "evidence_layers": {
     "bitvm3_whir_study": {
       "acceleration_v5": {
@@ -587,13 +587,16 @@
           "depends_on_architectural_or_empirical_model": [
             "Static P2WSH byte/op accounting (`0/40` published wrappers fit; `6/6` reduced wrappers fit `<= 3,600 B / 201 ops`; modeled in-script 1-of-3 P2WSH overflows at `8,066 B / 609 ops`).",
             "Quantified stock EspressoVM vs. native PQ BitVM comparison across fees, throughput, recovery availability, signing latency, and capital efficiency (individual and SatsHedgeZero / Lightninger batch DLCs K=32..8192).",
-            "Isolated experimental P2MR + CTV/TXHASH + SHRINCS consensus prototype (207 vB stateful, 249 vB dynamic CPFP at 249 sat/vB, 16-leaf stateful lifecycle + anti-reuse, 2,090 vB stateless SLH-DSA-128s, 133 vB permissionless disprove, 101 vB CSV payout) strictly separated from stock Bitcoin Core 31.1 regtest rejection (`bad-txns-nonstandard-inputs`).",
+            "Isolated experimental P2MR + CTV/TXHASH + SHRINCS consensus prototype (86 experimental blocks mined: 207 vB stateful, 249 vB dynamic CPFP at 249 sat/vB, 16-leaf stateful lifecycle + anti-reuse, 2,090 vB stateless SLH-DSA-128s, 133 vB permissionless disprove, 101 vB CSV payout; plus K=32..8,192 batched pool-root 246 vs 2,129 vB [8.65x] and K=8,192 direct-net stateful vs stateless crossover [+4.26% SatsHedgeZero / +8.47% Lightninger], SQLite WAL crash recovery, TPM 2.0 NV wear ceiling 2.03 days unbatched vs 45.6-273.8 yrs batched, and 4/4 concurrent batch recoveries) strictly separated from stock Bitcoin Core 31.1 regtest rejection (`bad-txns-nonstandard-inputs`).",
+            "Executed Rust recursive WHIR batching (`recursive_whir_batch_v6.json`, `whir-bitvm@c2060240` + `spartan-whir@14d6da4`): measured 80/100/120-bit `CapacityBound` + 100-bit `JohnsonBound` (rejecting 128-bit with `SecurityAboveMaximum` and 123-bit composed with `ComposedSecurityUnavailable { attainable_bits: 121 }`), 511 real tree proofs at K=8,192 in 0.04 s (2,244 B O(1) root, 85.30M gates / 1.271 GiB / 7.77 s AES-NI streaming garble+eval at 120-bit, 260.4 MiB RSS), vs monolithic DirectSparse blowing up to 353.1M gates already at K=128; explicitly separated from projected 128-bit widened Poseidon2 digest and projected in-circuit SNARK-in-SNARK IVC arithmetization.",
+            "Correlated-failure & thermal-scheduling qualification (`thermal_reliability_audit.json`, `v16_gpu_thermal_gate.json`) over all 154 raw `liveness-v5` trials (`422 n=74` lag-1 censoring autocorr +0.7019, `N_eff = 18.4`, permutation `p = 0.003`, block-bootstrap CI `[0.3889, 0.7778]`; `224 n=74` `56/56` non-P8 cold-start vs `0.8374` M=16 steady campaign reliability; empirically calibrated 50/60/70/80W model showing 60-70W avoids 86C latch).",
             "Live optimized Rust `fips204 0.5.0` ML-DSA-44 multi-process BFT clusters (`30.35 / 35.40 ms` N=4/N=7 commits, `0.631 / 0.845 ms` Q=3/Q=5 verify = `44.2x-55.0x` vs Python, `4,041.1 certs/s` 8-thread batch) cross-verified bit-exact by pure Python.",
             "Live `whir-bitvm@c2060240` AES-NI/AVX-512 SIMD + zero-alloc recycled ring + MultiGarble<4> acceleration (`1.986 -> 8.461 claims/min`, `4.26x` speedup, `484.4 MiB/s`, `2,872 MiB` peak RSS, strictly preserving independent garbling domains and off-chain-only scope).",
             "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`), isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness` v1..v4 with `n=72` CPU control, plus preregistered 80W thermal-guarded RTX 5080 Laptop GPU `liveness-v5` `154`-trial live Core 31.1 + `ML-DSA-44` BFT campaign: `10/10` published control, `71/72` `224 n=74` `[0.9250, 0.9996]` KM `p50=5.71 s / p95=77.45 s`, `43/72` `422 n=74` `[0.4750, 0.7112]` KM `p50=46.71 s` exposing the `86-87 C -> P8 180 MHz / ~18 W` laptop firmware thermal-latch hysteresis), and end-to-end settlement parameter sweeps."
           ],
           "follows_from_checked_lean_proofs": [
-            "Batched settlement exact value conservation, per-trade policy isolation, aggregate Merkle/proof root binding, batch cumulative reorganization budgets, and stateful PQ signature counter anti-reuse / epoch handover / rollback counterexample / stateless fallback invariants (`BatchedSettlement.lean`, bringing total to 125 audited Lean 4.19.0 theorems across 17 modules, 0 sorry, 0 custom axioms).",
+            "Correlated operational failures & hysteretic thermal-latch runs (`thermal_budget_below_trip_prevents_latch`, `latch_induces_correlated_failure_run`, `correlated_run_failure_exceeds_iid_product`, `campaign_reliability_strictly_bounded_by_per_claim`), bilateral netting & multi-batch conservation, recursive binary-tree folding conservation & leaf-tamper invalidation, independent `(claimId, batchRoot)` cross-batch replay prevention, concurrent outage isolation, and persistent non-volatile crash recovery vs. volatile rollback leaf reuse vs. rollback-immune stateless PQ auth (`CorrelatedThermalBatch.lean`, expanding total to 140 audited Lean 4.19.0 theorems across 18 modules, 0 sorry, 0 custom axioms).",
+            "Batched settlement exact value conservation, per-trade policy isolation, aggregate Merkle/proof root binding, batch cumulative reorganization budgets, and stateful PQ signature counter anti-reuse / epoch handover / rollback counterexample / stateless fallback invariants (`BatchedSettlement.lean`).",
             "Cumulative shallow-reorg counterexample, Bitcoin Backbone common-prefix finality from cumulative reorg budget `spent < k`, 7-premise audit completeness, and W-block correlated multi-claim capacity pigeonhole starvation (`CumulativeFinality.lean`).",
             "Global shared-chain policy immutability, outpoint disjointness, parameterized `k`-confirmation finality under bounded reorgs (`depth < k`), exact depth-`k` eviction counterexample, and the shared-chain safety-vs-liveness isolation dichotomy (`GlobalChainSettlement.lean`).",
             "BFT quorum intersection (`2Q > N+f` -> shared honest replica), availability (`Q <= N-f`), `N=4/Q=3` & `N=7/Q=5` instantiations, equivocation breaking `N=3/Q=2` (at `f=1`) and `N=4/Q=3` (at `2 > f`), and epoch-reconfiguration handover safety (`ByzantineDisclosure.lean`).",
@@ -604,7 +607,7 @@
             "Concrete fault-tolerant quantum security against reduced-pool PQSB wrappers under multi-block BitVM dispute windows and `OP_HASH160`'s 80-bit preimage ceiling (`6/6` remain `UNVERIFIED`).",
             "Complete mechanization of Bitcoin Core's full C++ `EvalScript` interpreter and BIP-143 sighash serialization.",
             "Physical hardware rollback immunity (real TPM 2.0 NV / FIPS HSM monotonic counters) for BOTH PQ BFT disclosure replicas and stateful SHRINCS leaf counters, and full partial-synchrony BFT SMR view-change liveness against adaptive WAN adversaries.",
-            "Datacenter/desktop-cooled (non-latching `< 84 C`) GPU `n >= 72` reduced-wrapper `224/422 n=74` cohorts clearing the two-sided 95% Clopper-Pearson lower bound `> 0.95` (the 80W RTX 5080 Laptop GPU passed the exclusive hardware gate at `1,001.29 M/s` and reached `71/72 = [0.9250, 0.9996]` on `224 n=74`, but sustained `422 n=74` triggered an `86-87 C -> P8` laptop firmware thermal latch yielding `43/72 = [0.4750, 0.7112]`), and end-to-end executed (non-modeled) recursive WHIR IVC folding prover at K=8,192.",
+            "Hardware-enforced live 50/60/70W TDP switching (blocked by `nvidia-smi -pl` `Insufficient Permissions` + active competing GPU workload in `v16_gpu_thermal_gate.json`), desktop/datacenter-cooled (`< 84 C`, non-latching) GPU `n >= 72` reduced-wrapper cohorts, widened `>= 10/16`-element KoalaBear Poseidon2 digests for `>= 128`-bit WHIR security beyond `MAX_SECURITY_BITS = 123`, and full in-circuit SNARK-in-SNARK arithmetization of `verify_spartan_whir` inside internal IVC fold nodes.",
             "Mainnet adversarial miner censorship economics, fee-market spike dynamics, 128-bit production WHIR circuit sizing, and soft-fork activation feasibility for `P2MR + CTV/TXHASH + SHRINCS`."
           ]
         },
@@ -828,7 +831,7 @@
           "segregated_watcher_vaults_trade_linear_capital_for_liveness_isolation": true,
           "stock_consensus_permissionless_pq_slashing_achieved_in_modeled_designs": false
         },
-        "tranche": "EspressoVM-15",
+        "tranche": "EspressoVM-16",
         "watcher_count_parameter": 3
       },
       "architectures": [
@@ -1577,8 +1580,642 @@
           "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the on-chain P2WSH disprove hash-lock SHA256(reject_label) EQUALVERIFY, CSV dispute delay, and PQSB/custody authorization. Off-chain WHIR verification passing does NOT by itself establish on-chain covenant output binding or post-quantum custody qualification."
         }
       },
+      "recursive_batch_v6": {
+        "binary_tree_recursive_whir_measured_K32_to_K8192": [
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 36.318,
+              "outer_verifier_nonfree_gates_per_trade": 2380168.3,
+              "proving_wall_ms_per_trade": 0.045,
+              "root_proof_bytes_per_trade": 222.625,
+              "tree_proof_bytes_per_trade": 222.63
+            },
+            "batch_size_K": 32,
+            "binary_tree_depth": 0,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.0,
+            "internal_fold_proofs_executed": 0,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7124,
+            "leaf_proofs_executed": 1,
+            "leaf_proving_wall_seconds": 0.001,
+            "outer_garble_eval_seconds": 6.933,
+            "outer_garbled_ciphertext_gib": 1.135,
+            "outer_verifier_free_gates": 198999235,
+            "outer_verifier_nonfree_gates": 76165384,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1520431314,
+            "root_native_verify_ms": 0.25,
+            "root_proof_bytes": 7124,
+            "security_level_bits": 100,
+            "total_native_verify_ms_sum": 0.25,
+            "total_proving_and_tree_verify_wall_seconds": 0.001,
+            "total_spartan_whir_proofs_executed": 1,
+            "total_tree_proof_bytes": 7124
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 9.08,
+              "outer_verifier_nonfree_gates_per_trade": 595042.1,
+              "proving_wall_ms_per_trade": 0.026,
+              "root_proof_bytes_per_trade": 16.938,
+              "tree_proof_bytes_per_trade": 269.94
+            },
+            "batch_size_K": 128,
+            "binary_tree_depth": 2,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.001,
+            "internal_fold_proofs_executed": 3,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7124,
+            "leaf_proofs_executed": 4,
+            "leaf_proving_wall_seconds": 0.002,
+            "outer_garble_eval_seconds": 6.933,
+            "outer_garbled_ciphertext_gib": 1.135,
+            "outer_verifier_free_gates": 198999235,
+            "outer_verifier_nonfree_gates": 76165384,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 40658187,
+            "root_native_verify_ms": 0.19,
+            "root_proof_bytes": 2168,
+            "security_level_bits": 100,
+            "total_native_verify_ms_sum": 2.0,
+            "total_proving_and_tree_verify_wall_seconds": 0.003,
+            "total_spartan_whir_proofs_executed": 7,
+            "total_tree_proof_bytes": 34552
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 2.27,
+              "outer_verifier_nonfree_gates_per_trade": 148760.5,
+              "proving_wall_ms_per_trade": 0.017,
+              "root_proof_bytes_per_trade": 4.484,
+              "tree_proof_bytes_per_trade": 283.7
+            },
+            "batch_size_K": 512,
+            "binary_tree_depth": 4,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.003,
+            "internal_fold_proofs_executed": 15,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7124,
+            "leaf_proofs_executed": 16,
+            "leaf_proving_wall_seconds": 0.005,
+            "outer_garble_eval_seconds": 6.933,
+            "outer_garbled_ciphertext_gib": 1.135,
+            "outer_verifier_free_gates": 198999235,
+            "outer_verifier_nonfree_gates": 76165384,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1966529641,
+            "root_native_verify_ms": 0.11,
+            "root_proof_bytes": 2296,
+            "security_level_bits": 100,
+            "total_native_verify_ms_sum": 6.18,
+            "total_proving_and_tree_verify_wall_seconds": 0.008,
+            "total_spartan_whir_proofs_executed": 31,
+            "total_tree_proof_bytes": 145256
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 0.567,
+              "outer_verifier_nonfree_gates_per_trade": 37190.1,
+              "proving_wall_ms_per_trade": 0.007,
+              "root_proof_bytes_per_trade": 1.121,
+              "tree_proof_bytes_per_trade": 287.1
+            },
+            "batch_size_K": 2048,
+            "binary_tree_depth": 6,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.008,
+            "internal_fold_proofs_executed": 63,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7124,
+            "leaf_proofs_executed": 64,
+            "leaf_proving_wall_seconds": 0.007,
+            "outer_garble_eval_seconds": 6.933,
+            "outer_garbled_ciphertext_gib": 1.135,
+            "outer_verifier_free_gates": 198999235,
+            "outer_verifier_nonfree_gates": 76165384,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1110985055,
+            "root_native_verify_ms": 0.19,
+            "root_proof_bytes": 2296,
+            "security_level_bits": 100,
+            "total_native_verify_ms_sum": 32.77,
+            "total_proving_and_tree_verify_wall_seconds": 0.015,
+            "total_spartan_whir_proofs_executed": 127,
+            "total_tree_proof_bytes": 587976
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 0.142,
+              "outer_verifier_nonfree_gates_per_trade": 9297.5,
+              "proving_wall_ms_per_trade": 0.005,
+              "root_proof_bytes_per_trade": 0.265,
+              "tree_proof_bytes_per_trade": 287.98
+            },
+            "batch_size_K": 8192,
+            "binary_tree_depth": 8,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.015,
+            "internal_fold_proofs_executed": 255,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7124,
+            "leaf_proofs_executed": 256,
+            "leaf_proving_wall_seconds": 0.024,
+            "outer_garble_eval_seconds": 6.933,
+            "outer_garbled_ciphertext_gib": 1.135,
+            "outer_verifier_free_gates": 198999235,
+            "outer_verifier_nonfree_gates": 76165384,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1226840093,
+            "root_native_verify_ms": 0.11,
+            "root_proof_bytes": 2168,
+            "security_level_bits": 100,
+            "total_native_verify_ms_sum": 142.37,
+            "total_proving_and_tree_verify_wall_seconds": 0.038,
+            "total_spartan_whir_proofs_executed": 511,
+            "total_tree_proof_bytes": 2359112
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 40.673,
+              "outer_verifier_nonfree_gates_per_trade": 2665513.8,
+              "proving_wall_ms_per_trade": 0.027,
+              "root_proof_bytes_per_trade": 239.0,
+              "tree_proof_bytes_per_trade": 239.0
+            },
+            "batch_size_K": 32,
+            "binary_tree_depth": 0,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.0,
+            "internal_fold_proofs_executed": 0,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 1,
+            "leaf_proving_wall_seconds": 0.001,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1520431314,
+            "root_native_verify_ms": 0.25,
+            "root_proof_bytes": 7648,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 0.25,
+            "total_proving_and_tree_verify_wall_seconds": 0.001,
+            "total_spartan_whir_proofs_executed": 1,
+            "total_tree_proof_bytes": 7648
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 10.168,
+              "outer_verifier_nonfree_gates_per_trade": 666378.4,
+              "proving_wall_ms_per_trade": 0.017,
+              "root_proof_bytes_per_trade": 18.531,
+              "tree_proof_bytes_per_trade": 296.84
+            },
+            "batch_size_K": 128,
+            "binary_tree_depth": 2,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.001,
+            "internal_fold_proofs_executed": 3,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 4,
+            "leaf_proving_wall_seconds": 0.001,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 40658187,
+            "root_native_verify_ms": 0.12,
+            "root_proof_bytes": 2372,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 1.36,
+            "total_proving_and_tree_verify_wall_seconds": 0.002,
+            "total_spartan_whir_proofs_executed": 7,
+            "total_tree_proof_bytes": 37996
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 2.542,
+              "outer_verifier_nonfree_gates_per_trade": 166594.6,
+              "proving_wall_ms_per_trade": 0.011,
+              "root_proof_bytes_per_trade": 4.383,
+              "tree_proof_bytes_per_trade": 308.68
+            },
+            "batch_size_K": 512,
+            "binary_tree_depth": 4,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.003,
+            "internal_fold_proofs_executed": 15,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 16,
+            "leaf_proving_wall_seconds": 0.002,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1966529641,
+            "root_native_verify_ms": 0.12,
+            "root_proof_bytes": 2244,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 8.47,
+            "total_proving_and_tree_verify_wall_seconds": 0.005,
+            "total_spartan_whir_proofs_executed": 31,
+            "total_tree_proof_bytes": 158044
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 0.636,
+              "outer_verifier_nonfree_gates_per_trade": 41648.7,
+              "proving_wall_ms_per_trade": 0.007,
+              "root_proof_bytes_per_trade": 1.158,
+              "tree_proof_bytes_per_trade": 312.23
+            },
+            "batch_size_K": 2048,
+            "binary_tree_depth": 6,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.008,
+            "internal_fold_proofs_executed": 63,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 64,
+            "leaf_proving_wall_seconds": 0.007,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1110985055,
+            "root_native_verify_ms": 0.12,
+            "root_proof_bytes": 2372,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 37.48,
+            "total_proving_and_tree_verify_wall_seconds": 0.015,
+            "total_spartan_whir_proofs_executed": 127,
+            "total_tree_proof_bytes": 639452
+          },
+          {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 0.159,
+              "outer_verifier_nonfree_gates_per_trade": 10412.2,
+              "proving_wall_ms_per_trade": 0.005,
+              "root_proof_bytes_per_trade": 0.274,
+              "tree_proof_bytes_per_trade": 312.86
+            },
+            "batch_size_K": 8192,
+            "binary_tree_depth": 8,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.016,
+            "internal_fold_proofs_executed": 255,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 256,
+            "leaf_proving_wall_seconds": 0.023,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1226840093,
+            "root_native_verify_ms": 0.12,
+            "root_proof_bytes": 2244,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 162.36,
+            "total_proving_and_tree_verify_wall_seconds": 0.039,
+            "total_spartan_whir_proofs_executed": 511,
+            "total_tree_proof_bytes": 2562972
+          }
+        ],
+        "monolithic_single_proof_whir_measured_K32_to_K8192": [
+          {
+            "batch_size_K": 32,
+            "bincode_proof_bytes": 5870,
+            "direct_sparse_verifier_nonfree_gates": 163942246,
+            "effective_security_level_bits": 100,
+            "encoded_proof_bytes": 5720,
+            "native_verify_ms": 0.19,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 178.75,
+            "prove_ms": 0.24,
+            "prove_ms_per_trade": 0.008,
+            "r1cs_nnz_total": 776,
+            "r1cs_num_cons": 164,
+            "r1cs_num_vars": 256,
+            "requested_security_level_bits": 100,
+            "setup_ms": 0.05
+          },
+          {
+            "batch_size_K": 128,
+            "bincode_proof_bytes": 8710,
+            "direct_sparse_verifier_nonfree_gates": 330661257,
+            "effective_security_level_bits": 100,
+            "encoded_proof_bytes": 8560,
+            "native_verify_ms": 0.31,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 66.88,
+            "prove_ms": 0.55,
+            "prove_ms_per_trade": 0.004,
+            "r1cs_nnz_total": 3080,
+            "r1cs_num_cons": 644,
+            "r1cs_num_vars": 1024,
+            "requested_security_level_bits": 100,
+            "setup_ms": 0.13
+          },
+          {
+            "batch_size_K": 512,
+            "bincode_proof_bytes": 19523,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 100,
+            "encoded_proof_bytes": 19280,
+            "native_verify_ms": 0.79,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 37.66,
+            "prove_ms": 2.72,
+            "prove_ms_per_trade": 0.005,
+            "r1cs_nnz_total": 12296,
+            "r1cs_num_cons": 2564,
+            "r1cs_num_vars": 4096,
+            "requested_security_level_bits": 100,
+            "setup_ms": 0.52
+          },
+          {
+            "batch_size_K": 2048,
+            "bincode_proof_bytes": 23963,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 100,
+            "encoded_proof_bytes": 23720,
+            "native_verify_ms": 1.43,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 11.58,
+            "prove_ms": 8.86,
+            "prove_ms_per_trade": 0.004,
+            "r1cs_nnz_total": 49160,
+            "r1cs_num_cons": 10244,
+            "r1cs_num_vars": 16384,
+            "requested_security_level_bits": 100,
+            "setup_ms": 1.8
+          },
+          {
+            "batch_size_K": 8192,
+            "bincode_proof_bytes": 34004,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 100,
+            "encoded_proof_bytes": 33692,
+            "native_verify_ms": 4.11,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 4.11,
+            "prove_ms": 42.43,
+            "prove_ms_per_trade": 0.005,
+            "r1cs_nnz_total": 196616,
+            "r1cs_num_cons": 40964,
+            "r1cs_num_vars": 65536,
+            "requested_security_level_bits": 100,
+            "setup_ms": 9.67
+          },
+          {
+            "batch_size_K": 32,
+            "bincode_proof_bytes": 6394,
+            "direct_sparse_verifier_nonfree_gates": 177051297,
+            "effective_security_level_bits": 120,
+            "encoded_proof_bytes": 6216,
+            "native_verify_ms": 0.23,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 194.25,
+            "prove_ms": 0.3,
+            "prove_ms_per_trade": 0.01,
+            "r1cs_nnz_total": 776,
+            "r1cs_num_cons": 164,
+            "r1cs_num_vars": 256,
+            "requested_security_level_bits": 120,
+            "setup_ms": 0.05
+          },
+          {
+            "batch_size_K": 128,
+            "bincode_proof_bytes": 9874,
+            "direct_sparse_verifier_nonfree_gates": 353100201,
+            "effective_security_level_bits": 120,
+            "encoded_proof_bytes": 9696,
+            "native_verify_ms": 0.45,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 75.75,
+            "prove_ms": 0.57,
+            "prove_ms_per_trade": 0.004,
+            "r1cs_nnz_total": 3080,
+            "r1cs_num_cons": 644,
+            "r1cs_num_vars": 1024,
+            "requested_security_level_bits": 120,
+            "setup_ms": 0.14
+          },
+          {
+            "batch_size_K": 512,
+            "bincode_proof_bytes": 22387,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 120,
+            "encoded_proof_bytes": 22104,
+            "native_verify_ms": 1.08,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 43.17,
+            "prove_ms": 3.13,
+            "prove_ms_per_trade": 0.006,
+            "r1cs_nnz_total": 12296,
+            "r1cs_num_cons": 2564,
+            "r1cs_num_vars": 4096,
+            "requested_security_level_bits": 120,
+            "setup_ms": 0.64
+          },
+          {
+            "batch_size_K": 2048,
+            "bincode_proof_bytes": 26347,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 120,
+            "encoded_proof_bytes": 26064,
+            "native_verify_ms": 1.99,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 12.73,
+            "prove_ms": 11.32,
+            "prove_ms_per_trade": 0.006,
+            "r1cs_nnz_total": 49160,
+            "r1cs_num_cons": 10244,
+            "r1cs_num_vars": 16384,
+            "requested_security_level_bits": 120,
+            "setup_ms": 2.29
+          },
+          {
+            "batch_size_K": 8192,
+            "bincode_proof_bytes": 37268,
+            "direct_sparse_verifier_nonfree_gates": null,
+            "effective_security_level_bits": 113,
+            "encoded_proof_bytes": 36924,
+            "native_verify_ms": 5.8,
+            "peak_rss_mib": 260.45,
+            "proof_bytes_per_trade": 4.51,
+            "prove_ms": 53.73,
+            "prove_ms_per_trade": 0.007,
+            "r1cs_nnz_total": 196616,
+            "r1cs_num_cons": 40964,
+            "r1cs_num_vars": 65536,
+            "requested_security_level_bits": 120,
+            "setup_ms": 11.21
+          }
+        ],
+        "pinned_verifier": {
+          "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+          "compiled_with_target_cpu_native": true,
+          "license": "GPL-3.0-only (invoked externally, never vendored)",
+          "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino",
+          "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+          "threads_used": 16
+        },
+        "recursion_architecture_honesty_boundary": {
+          "executed_real_spartan_whir_proofs_for_every_leaf_and_tree_node": true,
+          "executed_real_whir_bitvm_outer_boolean_and_garbled_verifier": true,
+          "explanation": "Every leaf (32-trade conservation R1CS) and every internal 2-to-1 tree node (conservation + algebraic commitment folding R1CS) executes REAL spartan-whir proof generation and native verification, and the final O(1) root proof executes REAL whir-bitvm Boolean ExecuteMode and AES-NI streaming GarbleMode+EvaluateMode (with +1 sat tamper rejection). However, full SNARK-in-SNARK arithmetization of verify_spartan_whir inside each internal fold node's R1CS is NOT implemented in spartan-whir@14d6da4 and is reported separately as projected IVC overhead.",
+          "in_circuit_recursive_whir_verifier_arithmetized_inside_fold_nodes": false,
+          "projected_full_in_circuit_ivc_K8192_prover_16core_seconds_range": [
+            180.0,
+            460.0
+          ],
+          "projected_full_in_circuit_ivc_fold_node_r1cs_constraints": 2500000
+        },
+        "schema": "espressovm-recursive-whir-batch-v6",
+        "scope_boundary": {
+          "grants_onchain_custody_certificate": false,
+          "offchain_proof_verification_only": true,
+          "stock_core_31_1_consensus_unchanged": true
+        },
+        "security_parameter_distinction": {
+          "measured_120bit_vs_80bit_verifier_gate_ratio": 1.235,
+          "measured_security_bits_executed": [
+            80,
+            100,
+            120
+          ],
+          "obstacle_to_128bit_in_pinned_spartan_whir": "Pinned spartan-whir@14d6da4 enforces MAX_SECURITY_BITS=123 because an 8-element KoalaBear (31-bit prime) Poseidon2 Merkle digest provides ~247.9 bits width (~123.9-bit classical collision bound), and composed WHIR argument slack further bounds attainable composed security to 120-121 bits. Achieving >=128-bit classical or PQ security requires widening the Poseidon2 digest to >=10 (classical) or 16 (PQ collision) field elements.",
+          "projected_128bit_widened_digest_outer_verifier": {
+            "classical_128bit_10elem_projected_ciphertext_gib": 1.6947,
+            "classical_128bit_10elem_projected_nonfree_gates": 113728588,
+            "measurement_status": "PROJECTED_NOT_EXECUTED_REQUIRES_WIDENED_POSEIDON_DIGEST",
+            "pq_128bit_16elem_projected_ciphertext_gib": 2.5081,
+            "pq_128bit_16elem_projected_nonfree_gates": 168318310
+          },
+          "projected_security_bits_not_yet_executable": [
+            128
+          ],
+          "requested_123bit_composed_rejected_reason": "InvalidConfig(ComposedSecurityUnavailable { requested_bits: 123, attainable_bits: 121, dominant_component: WhirArguments })",
+          "requested_128bit_rejected_with_security_above_maximum": true,
+          "spartan_whir_default_security_bits": 100,
+          "spartan_whir_max_security_bits": 123,
+          "spartan_whir_min_security_bits": 80
+        },
+        "security_parameter_frontier_measured": [
+          {
+            "bincode_proof_bytes": 2258,
+            "encoded_proof_bytes": 2164,
+            "execute_mode_honest_accepted": true,
+            "execute_mode_seconds": 5.678,
+            "execute_mode_tamper_rejected": true,
+            "garbled_ciphertext_gib": 1.0292,
+            "garbled_ciphertexts": 69065753,
+            "garbled_streaming_seconds": 9.919,
+            "garbled_tamper_rejected": true,
+            "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+            "merkle_security_bits": 80,
+            "native_verify_ms": 0.22,
+            "peak_rss_mib": 260.45,
+            "prove_ms": 0.27,
+            "regime_id": "80bit_CapacityBound",
+            "security_level_bits": 80,
+            "setup_ms": 0.08,
+            "soundness_assumption": "CapacityBound",
+            "total_stir_queries": 21,
+            "verifier_free_gates": 180431140,
+            "verifier_nonfree_gates": 69065753,
+            "whir_rounds": 0
+          },
+          {
+            "bincode_proof_bytes": 2410,
+            "encoded_proof_bytes": 2296,
+            "execute_mode_honest_accepted": true,
+            "execute_mode_seconds": 3.915,
+            "execute_mode_tamper_rejected": true,
+            "garbled_ciphertext_gib": 1.135,
+            "garbled_ciphertexts": 76165384,
+            "garbled_streaming_seconds": 6.933,
+            "garbled_tamper_rejected": false,
+            "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+            "merkle_security_bits": 100,
+            "native_verify_ms": 0.14,
+            "peak_rss_mib": 260.45,
+            "prove_ms": 0.25,
+            "regime_id": "100bit_CapacityBound_default",
+            "security_level_bits": 100,
+            "setup_ms": 0.04,
+            "soundness_assumption": "CapacityBound",
+            "total_stir_queries": 26,
+            "verifier_free_gates": 198999235,
+            "verifier_nonfree_gates": 76165384,
+            "whir_rounds": 0
+          },
+          {
+            "bincode_proof_bytes": 2510,
+            "encoded_proof_bytes": 2372,
+            "execute_mode_honest_accepted": true,
+            "execute_mode_seconds": 4.308,
+            "execute_mode_tamper_rejected": true,
+            "garbled_ciphertext_gib": 1.271,
+            "garbled_ciphertexts": 85296441,
+            "garbled_streaming_seconds": 7.77,
+            "garbled_tamper_rejected": true,
+            "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+            "merkle_security_bits": 120,
+            "native_verify_ms": 0.17,
+            "peak_rss_mib": 260.45,
+            "prove_ms": 0.2,
+            "regime_id": "120bit_CapacityBound_max_composed",
+            "security_level_bits": 120,
+            "setup_ms": 0.04,
+            "soundness_assumption": "CapacityBound",
+            "total_stir_queries": 32,
+            "verifier_free_gates": 222818352,
+            "verifier_nonfree_gates": 85296441,
+            "whir_rounds": 0
+          },
+          {
+            "bincode_proof_bytes": 2546,
+            "encoded_proof_bytes": 2324,
+            "execute_mode_honest_accepted": true,
+            "execute_mode_seconds": 5.586,
+            "execute_mode_tamper_rejected": true,
+            "garbled_ciphertext_gib": null,
+            "garbled_ciphertexts": null,
+            "garbled_streaming_seconds": null,
+            "garbled_tamper_rejected": false,
+            "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+            "merkle_security_bits": 100,
+            "native_verify_ms": 0.21,
+            "peak_rss_mib": 260.45,
+            "prove_ms": 0.33,
+            "regime_id": "100bit_JohnsonBound",
+            "security_level_bits": 100,
+            "setup_ms": 0.05,
+            "soundness_assumption": "JohnsonBound",
+            "total_stir_queries": 53,
+            "verifier_free_gates": 277851745,
+            "verifier_nonfree_gates": 106627789,
+            "whir_rounds": 0
+          }
+        ],
+        "tranche": "EspressoVM-16"
+      },
       "schema": "espressovm-bitvm3-whir-study-v7",
-      "scope": "EspressoVM-15 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, 64 MiB streaming GarbleMode + EvaluateMode, multi-claim throughput scaling across K=1..32, and AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> producer acceleration against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly preserving independent per-claim garbling domains and separating off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement.",
+      "scope": "EspressoVM-16 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, 64 MiB streaming GarbleMode + EvaluateMode, multi-claim throughput scaling across K=1..32, AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> acceleration, and executed binary-tree + monolithic batched Spartan-WHIR across K=32..8,192 at measured 80/100/120-bit security (explicitly separated from projected 128-bit widened-digest and in-circuit IVC bounds) against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly preserving independent per-claim garbling domains and separating off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement.",
       "stock_consensus_dilemma": {
         "name": "Permissionless-Disprove vs Post-Quantum Covenant Binding Dilemma",
         "statement": "Under stock Bitcoin consensus without covenants (CTV/TXHASH), a BitVM3 disprove leaf using only SHA256(reject_label) EQUALVERIFY allows any mempool observer or the malicious claimant to front-run and steal the recovery output. Gating the disprove leaf with PQSB restores output binding without ECC, but makes slashing permissioned to the secret opening holder and requires squeezing a dual-pool wrapper under the 201-op / 3,600-byte frontier."
@@ -2427,7 +3064,7 @@
         },
         "tranche": "EspressoVM-14"
       },
-      "tranche": "EspressoVM-15",
+      "tranche": "EspressoVM-16",
       "verifier_zoo_historical_comparator": {
         "hosted_run_id": 48227378334,
         "measured_shared_macro_ciphertext_bytes": [
@@ -6186,18 +6823,174 @@
           8192
         ],
         "bitcoin_block_vbytes_cap": 1000000,
+        "concurrent_recovery_requirements_K8192": {
+          "lightninger": [
+            {
+              "concurrent_disputed_batches_C": 1,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 7.77,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 62250,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 249,
+              "recursive_native_pq_permissionless_disprove_vbytes": 133,
+              "stock_individual_disprove_blocks_required": 36.92,
+              "total_trades_covered": 8192,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 5830.76
+            },
+            {
+              "concurrent_disputed_batches_C": 2,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 15.54,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 124500,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 498,
+              "recursive_native_pq_permissionless_disprove_vbytes": 266,
+              "stock_individual_disprove_blocks_required": 73.84,
+              "total_trades_covered": 16384,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 11661.52
+            },
+            {
+              "concurrent_disputed_batches_C": 4,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 31.08,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 249000,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 996,
+              "recursive_native_pq_permissionless_disprove_vbytes": 532,
+              "stock_individual_disprove_blocks_required": 147.69,
+              "total_trades_covered": 32768,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 23323.04
+            },
+            {
+              "concurrent_disputed_batches_C": 8,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 62.16,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 498000,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 1992,
+              "recursive_native_pq_permissionless_disprove_vbytes": 1064,
+              "stock_individual_disprove_blocks_required": 295.37,
+              "total_trades_covered": 65536,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 46646.08
+            }
+          ],
+          "satshedgezero": [
+            {
+              "concurrent_disputed_batches_C": 1,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 7.77,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 62250,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 249,
+              "recursive_native_pq_permissionless_disprove_vbytes": 133,
+              "stock_individual_disprove_blocks_required": 36.92,
+              "total_trades_covered": 8192,
+              "unfolded_native_pq_fits_50pct_csv_margin": true,
+              "unfolded_native_pq_stress_verify_seconds": 2923.3
+            },
+            {
+              "concurrent_disputed_batches_C": 2,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 15.54,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 124500,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 498,
+              "recursive_native_pq_permissionless_disprove_vbytes": 266,
+              "stock_individual_disprove_blocks_required": 73.84,
+              "total_trades_covered": 16384,
+              "unfolded_native_pq_fits_50pct_csv_margin": true,
+              "unfolded_native_pq_stress_verify_seconds": 5846.6
+            },
+            {
+              "concurrent_disputed_batches_C": 4,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 31.08,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 249000,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 996,
+              "recursive_native_pq_permissionless_disprove_vbytes": 532,
+              "stock_individual_disprove_blocks_required": 147.69,
+              "total_trades_covered": 32768,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 11693.2
+            },
+            {
+              "concurrent_disputed_batches_C": 8,
+              "permissionless_disprove_requires_signing_state": false,
+              "recursive_O1_120bit_fits_50pct_csv_margin": true,
+              "recursive_O1_120bit_outer_verify_seconds": 62.16,
+              "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 498000,
+              "recursive_native_pq_dynamic_cpfp_vbytes": 1992,
+              "recursive_native_pq_permissionless_disprove_vbytes": 1064,
+              "stock_individual_disprove_blocks_required": 295.37,
+              "total_trades_covered": 65536,
+              "unfolded_native_pq_fits_50pct_csv_margin": false,
+              "unfolded_native_pq_stress_verify_seconds": 23386.4
+            }
+          ]
+        },
         "evidence_separation": {
+          "executed_binary_tree_whir_v6_strictly_separated_from_projected_in_circuit_ivc": true,
           "outer_whir_garbled_verification_anchored_in_live_measurement": true,
           "recursive_folding_prover_is_modeled_not_executed_ivc": true,
           "stock_core_31_1_and_experimental_consensus_strictly_separate": true,
           "stock_espressovm_reduced_wrappers_remain_UNVERIFIED": true,
           "synthetic_workloads_only_no_live_funds": true
         },
+        "executed_recursive_whir_v6_anchor": {
+          "K8192_120bit_binary_tree_measured": {
+            "amortized_per_trade": {
+              "outer_garbled_mib_per_trade": 0.159,
+              "outer_verifier_nonfree_gates_per_trade": 10412.2,
+              "proving_wall_ms_per_trade": 0.005,
+              "root_proof_bytes_per_trade": 0.274,
+              "tree_proof_bytes_per_trade": 312.86
+            },
+            "batch_size_K": 8192,
+            "binary_tree_depth": 8,
+            "exact_batch_conservation_verified": true,
+            "fold_proving_wall_seconds": 0.016,
+            "internal_fold_proofs_executed": 255,
+            "leaf_chunk_trades": 32,
+            "leaf_proof_bytes_each": 7648,
+            "leaf_proofs_executed": 256,
+            "leaf_proving_wall_seconds": 0.023,
+            "outer_garble_eval_seconds": 7.77,
+            "outer_garbled_ciphertext_gib": 1.271,
+            "outer_verifier_free_gates": 222818352,
+            "outer_verifier_nonfree_gates": 85296441,
+            "peak_rss_mib": 260.45,
+            "root_aggregate_digest_fe": 1226840093,
+            "root_native_verify_ms": 0.12,
+            "root_proof_bytes": 2244,
+            "security_level_bits": 120,
+            "total_native_verify_ms_sum": 162.36,
+            "total_proving_and_tree_verify_wall_seconds": 0.039,
+            "total_spartan_whir_proofs_executed": 511,
+            "total_tree_proof_bytes": 2562972
+          },
+          "executed_v6_present": true,
+          "in_circuit_recursive_whir_verifier_arithmetized": false,
+          "measured_security_bits_executed": [
+            80,
+            100,
+            120
+          ],
+          "outer_120bit_garble_eval_seconds": 7.77,
+          "outer_120bit_garbled_ciphertext_gib": 1.271,
+          "projected_security_bits_not_yet_executable": [
+            128
+          ]
+        },
         "formal_invariant_replay_summary": {
           "all_batches_exact_value_conservation_holds": true,
           "all_batches_per_trade_isolation_preserved": true,
           "all_batches_single_trade_tamper_invalidates_root": true,
-          "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean",
+          "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean + CorrelatedThermalBatch.lean",
           "total_batches_verified": 10,
           "total_synthetic_trades_verified": 21824
         },
@@ -6237,6 +7030,7 @@
           "native_stateless_tx_vb": 2090,
           "op_return_32b_root_vbytes": 43,
           "p2mr_output_vbytes": 43,
+          "recursive_whir_v6_loaded": true,
           "rust_n4_commit_ms": 30.351,
           "rust_n7_commit_ms": 35.396,
           "rust_par8_certs_per_sec": 4041.1,
@@ -6253,8 +7047,220 @@
           "whir_v4_baseline_claims_per_min": 1.986,
           "whir_v4_w1_seconds": 83.977
         },
+        "persistent_state_and_tpm_wear_v16": {
+          "concurrent_4_batch_recovery": {
+            "aggregate_4_batch_recovery_vbytes": 700,
+            "all_4_concurrent_recoveries_mined": true,
+            "dynamic_txhash_cpfp_batches_mined": 2,
+            "permissionless_disprove_batches_mined": 2
+          },
+          "provides_physical_hardware_tpm_hsm_assurance": false,
+          "restored_counter_after_abrupt_crash": 3,
+          "sqlite_wal_fsync_crash_recovery_prevents_leaf_reuse": true,
+          "storage_warning": "SQLite WAL+fsync protects against OS process crashes ONLY; silent full-volume VM snapshot rollback still requires physical TPM 2.0 NV / FIPS HSM monotonic counters (or stateless SLH-DSA-128s).",
+          "tpm2_nv_wear_budget_100k_cycles": {
+            "individual_unbatched_K8192_days_to_100k_wear_limit": 2.03,
+            "individual_unbatched_K8192_lightninger_cycles_per_day": 49152,
+            "lightninger_6_epochs_per_day_years": 45.6,
+            "satshedgezero_1_epoch_per_day_years": 273.8
+          }
+        },
         "schema": "espressovm-batch-dlc-settlement-v1",
-        "tranche": "EspressoVM-15",
+        "stateful_vs_stateless_wire_crossover_v16": {
+          "crossover_finding": "For O(1) pool-root rollover txs (250 vB stateful), stateless SLH-DSA-128s adds +1,883 vB (+753%, 8.53x), making persistent stateful SHRINCS strongly preferred. Conversely, at K=8,192 direct net payout (44,239 vB SatsHedgeZero / 22,223 vB Lightninger), stateless SLH-DSA-128s adds only +4.26% / +8.47% while eliminating ALL persistent signing-state rollback exposure.",
+          "direct_net_payout_stateful_vs_stateless": {
+            "lightninger": [
+              {
+                "batch_size_K": 32,
+                "net_p2mr_outputs_M_net": 2,
+                "stateful_amortized_vb_per_trade": 9.0312,
+                "stateful_fee_250_satvb_sats": 72250,
+                "stateful_shrincs_vbytes": 289,
+                "stateful_shrincs_wu": 1154,
+                "stateless_amortized_vb_per_trade": 67.875,
+                "stateless_fee_250_satvb_sats": 543000,
+                "stateless_overhead_pct": 651.56,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 2172,
+                "stateless_slh_dsa_wu": 8686,
+                "stateless_wire_tx_executed_live": true
+              },
+              {
+                "batch_size_K": 128,
+                "net_p2mr_outputs_M_net": 8,
+                "stateful_amortized_vb_per_trade": 4.2734,
+                "stateful_fee_250_satvb_sats": 136750,
+                "stateful_shrincs_vbytes": 547,
+                "stateful_shrincs_wu": 2186,
+                "stateless_amortized_vb_per_trade": 18.9844,
+                "stateless_fee_250_satvb_sats": 607500,
+                "stateless_overhead_pct": 344.24,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 2430,
+                "stateless_slh_dsa_wu": 9718,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 512,
+                "net_p2mr_outputs_M_net": 32,
+                "stateful_amortized_vb_per_trade": 3.084,
+                "stateful_fee_250_satvb_sats": 394750,
+                "stateful_shrincs_vbytes": 1579,
+                "stateful_shrincs_wu": 6314,
+                "stateless_amortized_vb_per_trade": 6.7617,
+                "stateless_fee_250_satvb_sats": 865500,
+                "stateless_overhead_pct": 119.25,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 3462,
+                "stateless_slh_dsa_wu": 13846,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 2048,
+                "net_p2mr_outputs_M_net": 128,
+                "stateful_amortized_vb_per_trade": 2.7866,
+                "stateful_fee_250_satvb_sats": 1426750,
+                "stateful_shrincs_vbytes": 5707,
+                "stateful_shrincs_wu": 22826,
+                "stateless_amortized_vb_per_trade": 3.7061,
+                "stateless_fee_250_satvb_sats": 1897500,
+                "stateless_overhead_pct": 32.99,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 7590,
+                "stateless_slh_dsa_wu": 30358,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 8192,
+                "net_p2mr_outputs_M_net": 512,
+                "stateful_amortized_vb_per_trade": 2.7125,
+                "stateful_fee_250_satvb_sats": 5555250,
+                "stateful_shrincs_vbytes": 22221,
+                "stateful_shrincs_wu": 88882,
+                "stateless_amortized_vb_per_trade": 2.9424,
+                "stateless_fee_250_satvb_sats": 6026000,
+                "stateless_overhead_pct": 8.47,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 24104,
+                "stateless_slh_dsa_wu": 96414,
+                "stateless_wire_tx_executed_live": true
+              }
+            ],
+            "satshedgezero": [
+              {
+                "batch_size_K": 32,
+                "net_p2mr_outputs_M_net": 4,
+                "stateful_amortized_vb_per_trade": 11.7188,
+                "stateful_fee_250_satvb_sats": 93750,
+                "stateful_shrincs_vbytes": 375,
+                "stateful_shrincs_wu": 1498,
+                "stateless_amortized_vb_per_trade": 70.5625,
+                "stateless_fee_250_satvb_sats": 564500,
+                "stateless_overhead_pct": 502.13,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 2258,
+                "stateless_slh_dsa_wu": 9030,
+                "stateless_wire_tx_executed_live": true
+              },
+              {
+                "batch_size_K": 128,
+                "net_p2mr_outputs_M_net": 16,
+                "stateful_amortized_vb_per_trade": 6.9609,
+                "stateful_fee_250_satvb_sats": 222750,
+                "stateful_shrincs_vbytes": 891,
+                "stateful_shrincs_wu": 3562,
+                "stateless_amortized_vb_per_trade": 21.6719,
+                "stateless_fee_250_satvb_sats": 693500,
+                "stateless_overhead_pct": 211.34,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 2774,
+                "stateless_slh_dsa_wu": 11094,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 512,
+                "net_p2mr_outputs_M_net": 64,
+                "stateful_amortized_vb_per_trade": 5.7715,
+                "stateful_fee_250_satvb_sats": 738750,
+                "stateful_shrincs_vbytes": 2955,
+                "stateful_shrincs_wu": 11818,
+                "stateless_amortized_vb_per_trade": 9.4492,
+                "stateless_fee_250_satvb_sats": 1209500,
+                "stateless_overhead_pct": 63.72,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 4838,
+                "stateless_slh_dsa_wu": 19350,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 2048,
+                "net_p2mr_outputs_M_net": 256,
+                "stateful_amortized_vb_per_trade": 5.4751,
+                "stateful_fee_250_satvb_sats": 2803250,
+                "stateful_shrincs_vbytes": 11213,
+                "stateful_shrincs_wu": 44850,
+                "stateless_amortized_vb_per_trade": 6.3945,
+                "stateless_fee_250_satvb_sats": 3274000,
+                "stateless_overhead_pct": 16.79,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 13096,
+                "stateless_slh_dsa_wu": 52382,
+                "stateless_wire_tx_executed_live": false
+              },
+              {
+                "batch_size_K": 8192,
+                "net_p2mr_outputs_M_net": 1024,
+                "stateful_amortized_vb_per_trade": 5.4,
+                "stateful_fee_250_satvb_sats": 11059250,
+                "stateful_shrincs_vbytes": 44237,
+                "stateful_shrincs_wu": 176946,
+                "stateless_amortized_vb_per_trade": 5.6299,
+                "stateless_fee_250_satvb_sats": 11530000,
+                "stateless_overhead_pct": 4.26,
+                "stateless_overhead_vbytes": 1883,
+                "stateless_slh_dsa_vbytes": 46120,
+                "stateless_slh_dsa_wu": 184478,
+                "stateless_wire_tx_executed_live": true
+              }
+            ]
+          },
+          "pool_root_op_return_tamper_rejected_by_ctv": true,
+          "pool_root_stateful_shrincs": {
+            "accepted": true,
+            "amortized_vbytes_per_trade": 0.03,
+            "fee_sats_10_50_250": [
+              2460,
+              12300,
+              61500
+            ],
+            "net_p2mr_outputs_M_net": 1,
+            "reason": "mined_in_experimental_pq_consensus",
+            "sig_bytes": 324,
+            "sign_py_ms": 2.318,
+            "trade_count_K": 8192,
+            "vbytes": 246,
+            "weight_units": 982
+          },
+          "pool_root_stateless_overhead_ratio": 8.65,
+          "pool_root_stateless_slh_dsa_128s": {
+            "accepted": true,
+            "amortized_vbytes_per_trade": 0.2599,
+            "fee_sats_10_50_250": [
+              21290,
+              106450,
+              532250
+            ],
+            "net_p2mr_outputs_M_net": 1,
+            "reason": "mined_in_experimental_pq_consensus",
+            "sig_bytes": 7856,
+            "sign_py_ms": 3972.93,
+            "trade_count_K": 8192,
+            "vbytes": 2129,
+            "weight_units": 8514
+          },
+          "pool_root_tamper_reason": "ctv_template_hash_mismatch"
+        },
+        "tranche": "EspressoVM-16",
         "workloads": {
           "lightninger": {
             "batch_rows": [
@@ -13163,7 +14169,7 @@
           "Quot.sound",
           "Classical.choice"
         ],
-        "audited_theorem_count": 125,
+        "audited_theorem_count": 140,
         "axiom_inventory": [
           "'EspressoVM.conforms_implies_zero_diversion' depends on axioms: [propext]",
           "'EspressoVM.conforms_implies_conservation' depends on axioms: [propext]",
@@ -13289,7 +14295,22 @@
           "'EspressoVM.epoch_handover_preserves_counter_floor' depends on axioms: [propext, Quot.sound]",
           "'EspressoVM.rollback_permits_stateful_leaf_reuse' depends on axioms: [propext]",
           "'EspressoVM.exhaustion_triggers_stateless_fallback_without_leaf_reuse' depends on axioms: [propext, Quot.sound]",
-          "'EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant' does not depend on any axioms"
+          "'EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant' does not depend on any axioms",
+          "'EspressoVM.thermal_budget_below_trip_prevents_latch' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.thermal_trip_induces_hysteretic_latch' depends on axioms: [propext]",
+          "'EspressoVM.latch_persists_above_recovery_threshold' depends on axioms: [propext]",
+          "'EspressoVM.latch_induces_correlated_failure_run' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.correlated_run_failure_exceeds_iid_product' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.campaign_reliability_strictly_bounded_by_per_claim' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.batch_bilateral_netting_preserves_total_value' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.multi_batch_epoch_conservation' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.recursive_binary_tree_preserves_batch_conservation' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.recursive_binary_tree_leaf_tamper_invalidates_root' does not depend on any axioms",
+          "'EspressoVM.independent_claim_root_prevents_cross_batch_replay' does not depend on any axioms",
+          "'EspressoVM.concurrent_batch_isolation_under_correlated_outage' depends on axioms: [propext]",
+          "'EspressoVM.persistent_counter_crash_recovery_prevents_reuse' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.volatile_crash_rollback_permits_leaf_reuse' depends on axioms: [propext, Quot.sound]",
+          "'EspressoVM.stateless_auth_immune_to_storage_rollback' does not depend on any axioms"
         ],
         "custom_axioms_found": 0,
         "lake_build_ok": true,
@@ -13300,14 +14321,15 @@
         "sorry_tokens_found": 0
       },
       "lean_file_digests": {
-        "lean/EspressoVM.lean": "ff9c2b67033705771aee1ef119b30ec1e0582e70fda27b187fa791a900cbae76",
+        "lean/EspressoVM.lean": "c30a2c63e519ea4d4d6389781c2f3a6800b1794cac8f402abde4868a01c8c663",
         "lean/EspressoVM/ArrangementBounds.lean": "b2abdb74b00652686d2b6f937ee0c03ea0f63f3ab4b9db242d1227bf10e1d23c",
         "lean/EspressoVM/Assumptions.lean": "85c7886d3e2da8986a8b2899e939dc89a7760d675ee5e5a110186985ef4308dc",
-        "lean/EspressoVM/AxiomAudit.lean": "2563c2a449f97689f0691a34bf3b0a9367af2e7c71d007ee6f00d56d506b2fe5",
+        "lean/EspressoVM/AxiomAudit.lean": "e78157ec8abd52cb6d47763fbddd9aa274a004a7e6b962705ea4a35756252b78",
         "lean/EspressoVM/BatchedSettlement.lean": "5c7bab775cc7c1b630acaff4111f935d1762e3a4fda525d28425a49d473b1e90",
         "lean/EspressoVM/ByzantineDisclosure.lean": "2a798512feb689e2af645fefc47d2c50359b28176336aae0fabeb061a8b42743",
         "lean/EspressoVM/Certificate.lean": "8a9c24c04553f5ebf395e2d485b219b3a9f85b383992d62e7f09685ff0a11b9e",
         "lean/EspressoVM/ContestedInclusion.lean": "9acd131d65bc561a14f2786dc3b6966cdb8a537334554151fd0aad78e365b5a3",
+        "lean/EspressoVM/CorrelatedThermalBatch.lean": "871cde07de4d1da52702ab68fc6fc9e2c1cdc5c0482323445ce1d0930b5559bd",
         "lean/EspressoVM/CumulativeFinality.lean": "e677e75cb94b8a879212122a1abcd6d081dbd5dcc52d36bc99b0029868719ffc",
         "lean/EspressoVM/Disclosure.lean": "8daca16a7ccf422a5a2f0d22f1b592c981c466cbeba8a0db2413041d0cbb3a08",
         "lean/EspressoVM/GlobalChainSettlement.lean": "533e07d52911158d5f62cd491c6af55f385e5281d1e4bf7f3dfc460dcd271119",
@@ -35906,7 +36928,7 @@
         "experimental_p2mr_ctv_txhash_shrincs_consensus": {
           "consensus_engine": "EXPERIMENTAL_ISOLATED_PQ_CONSENSUS_PROTOTYPE_NOT_BITCOIN_CORE",
           "ecc_keys_present": 0,
-          "final_experimental_chain_height": 143,
+          "final_experimental_chain_height": 186,
           "p2mr_merkle_tree_leaves": 5,
           "p2mr_spk_bytes": 34,
           "scenarios": {
@@ -35918,9 +36940,9 @@
                 51750
               ],
               "sig_bytes": 324,
-              "sign_py_ms": 5.871,
+              "sign_py_ms": 2.929,
               "vbytes": 207,
-              "verify_py_ms": 4.093,
+              "verify_py_ms": 1.642,
               "weight_units": 826
             },
             "2_negative_ctv_destination_tamper": {
@@ -35941,7 +36963,7 @@
               "all_16_leaves_executed_and_mined": true,
               "exhausted_17th_stateful_blocked": true,
               "max_stateful_leaves": 16,
-              "median_stateful_sign_py_ms": 4.679,
+              "median_stateful_sign_py_ms": 2.236,
               "rolled_back_leaf_reuse_blocked": true,
               "stateless_fallback_activated_on_exhaustion": true,
               "total_unique_leaves_consumed": 16
@@ -35954,9 +36976,9 @@
                 522500
               ],
               "sig_bytes": 7856,
-              "sign_py_ms": 8023.18,
+              "sign_py_ms": 3568.46,
               "vbytes": 2090,
-              "verify_py_ms": 9.128,
+              "verify_py_ms": 10.521,
               "weight_units": 8358
             },
             "6_permissionless_disprove_and_csv_enforcement": {
@@ -35966,9 +36988,221 @@
               "permissionless_disprove_vbytes": 133,
               "premature_csv_reason": "csv_not_mature:age=1<req=6",
               "premature_csv_rejected": true
+            },
+            "7_batched_settlement_stateful_vs_stateless_K32_to_K8192": {
+              "crossover_finding": "For O(1) pool-root rollover txs (250 vB stateful), stateless SLH-DSA-128s adds +1,883 vB (+753%, 8.53x), making persistent stateful SHRINCS strongly preferred. Conversely, at K=8,192 direct net payout (44,239 vB SatsHedgeZero / 22,223 vB Lightninger), stateless SLH-DSA-128s adds only +4.26% / +8.47% while eliminating ALL persistent signing-state rollback exposure.",
+              "direct_net_payout_stateful_vs_stateless": {
+                "lightninger": [
+                  {
+                    "batch_size_K": 32,
+                    "net_p2mr_outputs_M_net": 2,
+                    "stateful_amortized_vb_per_trade": 9.0312,
+                    "stateful_fee_250_satvb_sats": 72250,
+                    "stateful_shrincs_vbytes": 289,
+                    "stateful_shrincs_wu": 1154,
+                    "stateless_amortized_vb_per_trade": 67.875,
+                    "stateless_fee_250_satvb_sats": 543000,
+                    "stateless_overhead_pct": 651.56,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 2172,
+                    "stateless_slh_dsa_wu": 8686,
+                    "stateless_wire_tx_executed_live": true
+                  },
+                  {
+                    "batch_size_K": 128,
+                    "net_p2mr_outputs_M_net": 8,
+                    "stateful_amortized_vb_per_trade": 4.2734,
+                    "stateful_fee_250_satvb_sats": 136750,
+                    "stateful_shrincs_vbytes": 547,
+                    "stateful_shrincs_wu": 2186,
+                    "stateless_amortized_vb_per_trade": 18.9844,
+                    "stateless_fee_250_satvb_sats": 607500,
+                    "stateless_overhead_pct": 344.24,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 2430,
+                    "stateless_slh_dsa_wu": 9718,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 512,
+                    "net_p2mr_outputs_M_net": 32,
+                    "stateful_amortized_vb_per_trade": 3.084,
+                    "stateful_fee_250_satvb_sats": 394750,
+                    "stateful_shrincs_vbytes": 1579,
+                    "stateful_shrincs_wu": 6314,
+                    "stateless_amortized_vb_per_trade": 6.7617,
+                    "stateless_fee_250_satvb_sats": 865500,
+                    "stateless_overhead_pct": 119.25,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 3462,
+                    "stateless_slh_dsa_wu": 13846,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 2048,
+                    "net_p2mr_outputs_M_net": 128,
+                    "stateful_amortized_vb_per_trade": 2.7866,
+                    "stateful_fee_250_satvb_sats": 1426750,
+                    "stateful_shrincs_vbytes": 5707,
+                    "stateful_shrincs_wu": 22826,
+                    "stateless_amortized_vb_per_trade": 3.7061,
+                    "stateless_fee_250_satvb_sats": 1897500,
+                    "stateless_overhead_pct": 32.99,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 7590,
+                    "stateless_slh_dsa_wu": 30358,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 8192,
+                    "net_p2mr_outputs_M_net": 512,
+                    "stateful_amortized_vb_per_trade": 2.7125,
+                    "stateful_fee_250_satvb_sats": 5555250,
+                    "stateful_shrincs_vbytes": 22221,
+                    "stateful_shrincs_wu": 88882,
+                    "stateless_amortized_vb_per_trade": 2.9424,
+                    "stateless_fee_250_satvb_sats": 6026000,
+                    "stateless_overhead_pct": 8.47,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 24104,
+                    "stateless_slh_dsa_wu": 96414,
+                    "stateless_wire_tx_executed_live": true
+                  }
+                ],
+                "satshedgezero": [
+                  {
+                    "batch_size_K": 32,
+                    "net_p2mr_outputs_M_net": 4,
+                    "stateful_amortized_vb_per_trade": 11.7188,
+                    "stateful_fee_250_satvb_sats": 93750,
+                    "stateful_shrincs_vbytes": 375,
+                    "stateful_shrincs_wu": 1498,
+                    "stateless_amortized_vb_per_trade": 70.5625,
+                    "stateless_fee_250_satvb_sats": 564500,
+                    "stateless_overhead_pct": 502.13,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 2258,
+                    "stateless_slh_dsa_wu": 9030,
+                    "stateless_wire_tx_executed_live": true
+                  },
+                  {
+                    "batch_size_K": 128,
+                    "net_p2mr_outputs_M_net": 16,
+                    "stateful_amortized_vb_per_trade": 6.9609,
+                    "stateful_fee_250_satvb_sats": 222750,
+                    "stateful_shrincs_vbytes": 891,
+                    "stateful_shrincs_wu": 3562,
+                    "stateless_amortized_vb_per_trade": 21.6719,
+                    "stateless_fee_250_satvb_sats": 693500,
+                    "stateless_overhead_pct": 211.34,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 2774,
+                    "stateless_slh_dsa_wu": 11094,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 512,
+                    "net_p2mr_outputs_M_net": 64,
+                    "stateful_amortized_vb_per_trade": 5.7715,
+                    "stateful_fee_250_satvb_sats": 738750,
+                    "stateful_shrincs_vbytes": 2955,
+                    "stateful_shrincs_wu": 11818,
+                    "stateless_amortized_vb_per_trade": 9.4492,
+                    "stateless_fee_250_satvb_sats": 1209500,
+                    "stateless_overhead_pct": 63.72,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 4838,
+                    "stateless_slh_dsa_wu": 19350,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 2048,
+                    "net_p2mr_outputs_M_net": 256,
+                    "stateful_amortized_vb_per_trade": 5.4751,
+                    "stateful_fee_250_satvb_sats": 2803250,
+                    "stateful_shrincs_vbytes": 11213,
+                    "stateful_shrincs_wu": 44850,
+                    "stateless_amortized_vb_per_trade": 6.3945,
+                    "stateless_fee_250_satvb_sats": 3274000,
+                    "stateless_overhead_pct": 16.79,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 13096,
+                    "stateless_slh_dsa_wu": 52382,
+                    "stateless_wire_tx_executed_live": false
+                  },
+                  {
+                    "batch_size_K": 8192,
+                    "net_p2mr_outputs_M_net": 1024,
+                    "stateful_amortized_vb_per_trade": 5.4,
+                    "stateful_fee_250_satvb_sats": 11059250,
+                    "stateful_shrincs_vbytes": 44237,
+                    "stateful_shrincs_wu": 176946,
+                    "stateless_amortized_vb_per_trade": 5.6299,
+                    "stateless_fee_250_satvb_sats": 11530000,
+                    "stateless_overhead_pct": 4.26,
+                    "stateless_overhead_vbytes": 1883,
+                    "stateless_slh_dsa_vbytes": 46120,
+                    "stateless_slh_dsa_wu": 184478,
+                    "stateless_wire_tx_executed_live": true
+                  }
+                ]
+              },
+              "pool_root_op_return_tamper_rejected_by_ctv": true,
+              "pool_root_stateful_shrincs": {
+                "accepted": true,
+                "amortized_vbytes_per_trade": 0.03,
+                "fee_sats_10_50_250": [
+                  2460,
+                  12300,
+                  61500
+                ],
+                "net_p2mr_outputs_M_net": 1,
+                "reason": "mined_in_experimental_pq_consensus",
+                "sig_bytes": 324,
+                "sign_py_ms": 2.318,
+                "trade_count_K": 8192,
+                "vbytes": 246,
+                "weight_units": 982
+              },
+              "pool_root_stateless_overhead_ratio": 8.65,
+              "pool_root_stateless_slh_dsa_128s": {
+                "accepted": true,
+                "amortized_vbytes_per_trade": 0.2599,
+                "fee_sats_10_50_250": [
+                  21290,
+                  106450,
+                  532250
+                ],
+                "net_p2mr_outputs_M_net": 1,
+                "reason": "mined_in_experimental_pq_consensus",
+                "sig_bytes": 7856,
+                "sign_py_ms": 3972.93,
+                "trade_count_K": 8192,
+                "vbytes": 2129,
+                "weight_units": 8514
+              },
+              "pool_root_tamper_reason": "ctv_template_hash_mismatch"
+            },
+            "8_persistent_signing_state_crash_recovery_and_concurrent_recovery": {
+              "concurrent_4_batch_recovery": {
+                "aggregate_4_batch_recovery_vbytes": 700,
+                "all_4_concurrent_recoveries_mined": true,
+                "dynamic_txhash_cpfp_batches_mined": 2,
+                "permissionless_disprove_batches_mined": 2
+              },
+              "provides_physical_hardware_tpm_hsm_assurance": false,
+              "restored_counter_after_abrupt_crash": 3,
+              "sqlite_wal_fsync_crash_recovery_prevents_leaf_reuse": true,
+              "storage_warning": "SQLite WAL+fsync protects against OS process crashes ONLY; silent full-volume VM snapshot rollback still requires physical TPM 2.0 NV / FIPS HSM monotonic counters (or stateless SLH-DSA-128s).",
+              "tpm2_nv_wear_budget_100k_cycles": {
+                "individual_unbatched_K8192_days_to_100k_wear_limit": 2.03,
+                "individual_unbatched_K8192_lightninger_cycles_per_day": 49152,
+                "lightninger_6_epochs_per_day_years": 45.6,
+                "satshedgezero_1_epoch_per_day_years": 273.8
+              }
             }
           },
-          "total_experimental_blocks_mined": 43
+          "total_experimental_blocks_mined": 86
         },
         "schema": "espressovm-experimental-pq-consensus-v1",
         "stock_bitcoin_core_31_1_control": {
@@ -35985,7 +37219,7 @@
           "p2mr_v2_funding_mined": true,
           "stock_core_and_experimental_consensus_strictly_separated": true
         },
-        "tranche": "EspressoVM-15"
+        "tranche": "EspressoVM-16"
       },
       "historical_hosted_l72_l80_note": "Historical jurassic-bitcoin EspressoVM-02 run 48272321229 (artifact IDs 16268006929, 16268280808); distinguished from EspressoVM-10 newly reproduced local Core 31.1 standalone L64/L72/L80 and reduced dual-pool wrapper runs.",
       "liveness_v3_preregistration": {
@@ -36506,6 +37740,600 @@
         "shared_consensus_invariants_note": "Native P2MR+CTV+SHRINCS eliminates pre-signed disclosure authorities, cuts cooperative witness footprint by ~70% (stateful) and disprove recovery by ~81%, and enforces destination binding at consensus with 1.0x capital lockup; however, BOTH stock-consensus EspressoVM and the proposed soft-fork architecture STILL require timely L1 inclusion within the CSV dispute window and bounded cumulative reorganizations.",
         "tranche": "EspressoVM-14"
       },
+      "thermal_reliability_audit": {
+        "hardware_prerequisite_gate": {
+          "failure_reasons": [
+            "competing_compute_apps_detected_max=2",
+            "gpu_clock_throttled_max_180MHz_lt_1200MHz",
+            "enforced_power_limit_clamped_15.0W_P8",
+            "nvidia_smi_pl_50_60_70_80W_insufficient_permissions"
+          ],
+          "firmware_thermal_protections_preserved": true,
+          "gate_passed_exclusive_unthrottled_gpu": false,
+          "receipt": "receipts/v16_gpu_thermal_gate.json",
+          "throttled_gpu_campaign_repeated": false,
+          "verdict": "BLOCKED_HARDWARE_PREREQUISITES_FAILED_COMPETING_WORKLOAD_AND_TDP_PERMISSIONS"
+        },
+        "measured_80w_correlated_reliability_qualification": {
+          "all_30_right_censored_trials_retained": true,
+          "cohorts": {
+            "published_L80_422_n113_gpu_80w_control": {
+              "all_censored_trials_retained": true,
+              "autocorrelation_censored": {
+                "lag_1": null,
+                "lag_2": null,
+                "lag_3": null
+              },
+              "autocorrelation_p8_latch": {
+                "lag_1": 0.6238,
+                "lag_2": 0.2476,
+                "lag_3": -0.1286
+              },
+              "censored_run_clustering": {
+                "max_run_length": 0,
+                "mean_run_length": 0.0,
+                "num_runs": 0,
+                "run_lengths": []
+              },
+              "circular_block_bootstrap_95_ci": {
+                "block_len": 10,
+                "ci95": [
+                  1.0,
+                  1.0
+                ],
+                "resamples": 2000,
+                "seed": 16011,
+                "std_err": 0.0
+              },
+              "cohort_id": "published_L80_422_n113_gpu_80w_control",
+              "cold_start_vs_sustained_campaign_reliability": {
+                "M_1": {
+                  "claims_in_campaign": 1,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                },
+                "M_16": {
+                  "claims_in_campaign": 16,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                },
+                "M_2": {
+                  "claims_in_campaign": 2,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                },
+                "M_32": {
+                  "claims_in_campaign": 32,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                },
+                "M_4": {
+                  "claims_in_campaign": 4,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                },
+                "M_8": {
+                  "claims_in_campaign": 8,
+                  "correlation_gap_cold_minus_iid": 0.0,
+                  "correlation_gap_steady_minus_iid": 0.0,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 1.0,
+                  "naive_iid_all_succeed_prob": 1.0
+                }
+              },
+              "confirmed_k": 10,
+              "effective_sample_size_n_eff": 10.0,
+              "empirical_markov_hysteresis_model": {
+                "cold_start_active_P4_confirmed_k_of_n": [
+                  7,
+                  7
+                ],
+                "cold_start_active_completion_prob": 1.0,
+                "cold_start_mean_signing_seconds": 1.393,
+                "expected_latch_duration_trials": null,
+                "latched_P8_completion_prob": 1.0,
+                "latched_P8_confirmed_k_of_n": [
+                  3,
+                  3
+                ],
+                "p_recover_P8_to_P4": 0.0,
+                "p_trip_P4_to_P8": 0.1429,
+                "stationary_active_P4_prob": 0.0,
+                "transition_counts": {
+                  "P4_to_P4": 6,
+                  "P4_to_P8": 1,
+                  "P8_to_P4": 0,
+                  "P8_to_P8": 2
+                }
+              },
+              "measured_sustained_throughput": {
+                "cooldown_overhead_fraction": 0.5682,
+                "mean_wall_seconds_per_trial": 6.15,
+                "sustained_confirmed_claims_per_hour": 585.7,
+                "total_cooldown_seconds": 34.92,
+                "total_signing_seconds": 26.54
+              },
+              "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+              "naive_iid_clopper_pearson_95_ci": [
+                0.6915,
+                1.0
+              ],
+              "p8_latch_run_clustering": {
+                "max_run_length": 3,
+                "mean_run_length": 3.0,
+                "num_runs": 1,
+                "run_lengths": [
+                  3
+                ]
+              },
+              "per_claim_observed_completion_rate": 1.0,
+              "randomized_order_permutation_test": {
+                "observed_max_censored_run": 0,
+                "p_value_ge_observed_max_run": 1.0,
+                "permutations": 2000,
+                "randomized_mean_max_run": 0.0,
+                "seed": 16012,
+                "statistically_clustered_alpha_0_01": false
+              },
+              "right_censored_count": 0,
+              "trials_n": 10
+            },
+            "reduced_224_n74_L79eq_gpu_80w_n72": {
+              "all_censored_trials_retained": true,
+              "autocorrelation_censored": {
+                "lag_1": -0.0143,
+                "lag_2": -0.0004,
+                "lag_3": -0.0006
+              },
+              "autocorrelation_p8_latch": {
+                "lag_1": 0.6121,
+                "lag_2": 0.2242,
+                "lag_3": -0.1637
+              },
+              "censored_run_clustering": {
+                "max_run_length": 1,
+                "mean_run_length": 1.0,
+                "num_runs": 1,
+                "run_lengths": [
+                  1
+                ]
+              },
+              "circular_block_bootstrap_95_ci": {
+                "block_len": 10,
+                "ci95": [
+                  0.9583,
+                  1.0
+                ],
+                "resamples": 2000,
+                "seed": 16074,
+                "std_err": 0.0131
+              },
+              "cohort_id": "reduced_224_n74_L79eq_gpu_80w_n72",
+              "cold_start_vs_sustained_campaign_reliability": {
+                "M_1": {
+                  "claims_in_campaign": 1,
+                  "correlation_gap_cold_minus_iid": 0.0139,
+                  "correlation_gap_steady_minus_iid": 0.0021,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 0.9882,
+                  "naive_iid_all_succeed_prob": 0.9861
+                },
+                "M_16": {
+                  "claims_in_campaign": 16,
+                  "correlation_gap_cold_minus_iid": 0.0622,
+                  "correlation_gap_steady_minus_iid": 0.0379,
+                  "markov_cold_start_all_succeed_prob": 0.8617,
+                  "markov_steady_state_all_succeed_prob": 0.8374,
+                  "naive_iid_all_succeed_prob": 0.7995
+                },
+                "M_2": {
+                  "claims_in_campaign": 2,
+                  "correlation_gap_cold_minus_iid": 0.0231,
+                  "correlation_gap_steady_minus_iid": 0.0045,
+                  "markov_cold_start_all_succeed_prob": 0.9955,
+                  "markov_steady_state_all_succeed_prob": 0.9769,
+                  "naive_iid_all_succeed_prob": 0.9724
+                },
+                "M_32": {
+                  "claims_in_campaign": 32,
+                  "correlation_gap_cold_minus_iid": 0.084,
+                  "correlation_gap_steady_minus_iid": 0.0636,
+                  "markov_cold_start_all_succeed_prob": 0.7232,
+                  "markov_steady_state_all_succeed_prob": 0.7028,
+                  "naive_iid_all_succeed_prob": 0.6392
+                },
+                "M_4": {
+                  "claims_in_campaign": 4,
+                  "correlation_gap_cold_minus_iid": 0.0341,
+                  "correlation_gap_steady_minus_iid": 0.0097,
+                  "markov_cold_start_all_succeed_prob": 0.9797,
+                  "markov_steady_state_all_succeed_prob": 0.9553,
+                  "naive_iid_all_succeed_prob": 0.9456
+                },
+                "M_8": {
+                  "claims_in_campaign": 8,
+                  "correlation_gap_cold_minus_iid": 0.0462,
+                  "correlation_gap_steady_minus_iid": 0.02,
+                  "markov_cold_start_all_succeed_prob": 0.9403,
+                  "markov_steady_state_all_succeed_prob": 0.9141,
+                  "naive_iid_all_succeed_prob": 0.8941
+                }
+              },
+              "confirmed_k": 71,
+              "effective_sample_size_n_eff": 72.0,
+              "empirical_markov_hysteresis_model": {
+                "cold_start_active_P4_confirmed_k_of_n": [
+                  56,
+                  56
+                ],
+                "cold_start_active_completion_prob": 1.0,
+                "cold_start_mean_signing_seconds": 8.423,
+                "expected_latch_duration_trials": 3.2,
+                "latched_P8_completion_prob": 0.9375,
+                "latched_P8_confirmed_k_of_n": [
+                  15,
+                  16
+                ],
+                "p_recover_P8_to_P4": 0.3125,
+                "p_trip_P4_to_P8": 0.0727,
+                "stationary_active_P4_prob": 0.8112,
+                "transition_counts": {
+                  "P4_to_P4": 51,
+                  "P4_to_P8": 4,
+                  "P8_to_P4": 5,
+                  "P8_to_P8": 11
+                }
+              },
+              "measured_sustained_throughput": {
+                "cooldown_overhead_fraction": 0.1504,
+                "mean_wall_seconds_per_trial": 19.29,
+                "sustained_confirmed_claims_per_hour": 183.99,
+                "total_cooldown_seconds": 208.91,
+                "total_signing_seconds": 1180.31
+              },
+              "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+              "naive_iid_clopper_pearson_95_ci": [
+                0.925,
+                0.9996
+              ],
+              "p8_latch_run_clustering": {
+                "max_run_length": 4,
+                "mean_run_length": 3.2,
+                "num_runs": 5,
+                "run_lengths": [
+                  3,
+                  3,
+                  3,
+                  4,
+                  3
+                ]
+              },
+              "per_claim_observed_completion_rate": 0.9861,
+              "randomized_order_permutation_test": {
+                "observed_max_censored_run": 1,
+                "p_value_ge_observed_max_run": 1.0,
+                "permutations": 2000,
+                "randomized_mean_max_run": 1.0,
+                "seed": 16075,
+                "statistically_clustered_alpha_0_01": false
+              },
+              "right_censored_count": 1,
+              "trials_n": 72
+            },
+            "reduced_422_n74_L80eq_gpu_80w_n72": {
+              "all_censored_trials_retained": true,
+              "autocorrelation_censored": {
+                "lag_1": 0.7019,
+                "lag_2": 0.4849,
+                "lag_3": 0.2446
+              },
+              "autocorrelation_p8_latch": {
+                "lag_1": 0.7361,
+                "lag_2": 0.4722,
+                "lag_3": 0.2361
+              },
+              "censored_run_clustering": {
+                "max_run_length": 10,
+                "mean_run_length": 5.8,
+                "num_runs": 5,
+                "run_lengths": [
+                  6,
+                  9,
+                  10,
+                  3,
+                  1
+                ]
+              },
+              "circular_block_bootstrap_95_ci": {
+                "block_len": 10,
+                "ci95": [
+                  0.3889,
+                  0.7778
+                ],
+                "resamples": 2000,
+                "seed": 16102,
+                "std_err": 0.1009
+              },
+              "cohort_id": "reduced_422_n74_L80eq_gpu_80w_n72",
+              "cold_start_vs_sustained_campaign_reliability": {
+                "M_1": {
+                  "claims_in_campaign": 1,
+                  "correlation_gap_cold_minus_iid": 0.4028,
+                  "correlation_gap_steady_minus_iid": -0.0391,
+                  "markov_cold_start_all_succeed_prob": 1.0,
+                  "markov_steady_state_all_succeed_prob": 0.5581,
+                  "naive_iid_all_succeed_prob": 0.5972
+                },
+                "M_16": {
+                  "claims_in_campaign": 16,
+                  "correlation_gap_cold_minus_iid": 0.1181,
+                  "correlation_gap_steady_minus_iid": 0.0552,
+                  "markov_cold_start_all_succeed_prob": 0.1184,
+                  "markov_steady_state_all_succeed_prob": 0.0555,
+                  "naive_iid_all_succeed_prob": 0.0003
+                },
+                "M_2": {
+                  "claims_in_campaign": 2,
+                  "correlation_gap_cold_minus_iid": 0.5314,
+                  "correlation_gap_steady_minus_iid": 0.0748,
+                  "markov_cold_start_all_succeed_prob": 0.8881,
+                  "markov_steady_state_all_succeed_prob": 0.4315,
+                  "naive_iid_all_succeed_prob": 0.3567
+                },
+                "M_32": {
+                  "claims_in_campaign": 32,
+                  "correlation_gap_cold_minus_iid": 0.0118,
+                  "correlation_gap_steady_minus_iid": 0.0055,
+                  "markov_cold_start_all_succeed_prob": 0.0118,
+                  "markov_steady_state_all_succeed_prob": 0.0055,
+                  "naive_iid_all_succeed_prob": 0.0
+                },
+                "M_4": {
+                  "claims_in_campaign": 4,
+                  "correlation_gap_cold_minus_iid": 0.5421,
+                  "correlation_gap_steady_minus_iid": 0.1871,
+                  "markov_cold_start_all_succeed_prob": 0.6693,
+                  "markov_steady_state_all_succeed_prob": 0.3143,
+                  "naive_iid_all_succeed_prob": 0.1272
+                },
+                "M_8": {
+                  "claims_in_campaign": 8,
+                  "correlation_gap_cold_minus_iid": 0.3596,
+                  "correlation_gap_steady_minus_iid": 0.16,
+                  "markov_cold_start_all_succeed_prob": 0.3758,
+                  "markov_steady_state_all_succeed_prob": 0.1762,
+                  "naive_iid_all_succeed_prob": 0.0162
+                }
+              },
+              "confirmed_k": 43,
+              "effective_sample_size_n_eff": 18.4,
+              "empirical_markov_hysteresis_model": {
+                "cold_start_active_P4_confirmed_k_of_n": [
+                  36,
+                  36
+                ],
+                "cold_start_active_completion_prob": 1.0,
+                "cold_start_mean_signing_seconds": 14.881,
+                "expected_latch_duration_trials": 8.75,
+                "latched_P8_completion_prob": 0.1944,
+                "latched_P8_confirmed_k_of_n": [
+                  7,
+                  36
+                ],
+                "p_recover_P8_to_P4": 0.1143,
+                "p_trip_P4_to_P8": 0.1389,
+                "stationary_active_P4_prob": 0.4514,
+                "transition_counts": {
+                  "P4_to_P4": 31,
+                  "P4_to_P8": 5,
+                  "P8_to_P4": 4,
+                  "P8_to_P8": 31
+                }
+              },
+              "measured_sustained_throughput": {
+                "cooldown_overhead_fraction": 0.0468,
+                "mean_wall_seconds_per_trial": 64.8,
+                "sustained_confirmed_claims_per_hour": 33.18,
+                "total_cooldown_seconds": 218.36,
+                "total_signing_seconds": 4447.41
+              },
+              "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+              "naive_iid_clopper_pearson_95_ci": [
+                0.475,
+                0.7112
+              ],
+              "p8_latch_run_clustering": {
+                "max_run_length": 10,
+                "mean_run_length": 7.2,
+                "num_runs": 5,
+                "run_lengths": [
+                  9,
+                  10,
+                  10,
+                  5,
+                  2
+                ]
+              },
+              "per_claim_observed_completion_rate": 0.5972,
+              "randomized_order_permutation_test": {
+                "observed_max_censored_run": 10,
+                "p_value_ge_observed_max_run": 0.003,
+                "permutations": 2000,
+                "randomized_mean_max_run": 4.219,
+                "seed": 16103,
+                "statistically_clustered_alpha_0_01": true
+              },
+              "right_censored_count": 29,
+              "trials_n": 72
+            }
+          },
+          "source_receipt": "receipts/core31_liveness_v5_80w_gpu.json",
+          "total_trials_replayed": 154
+        },
+        "priority_candidate": "assertion_reduced_224_n74",
+        "reliability_verdict_summary": {
+          "cryptographic_qualification_unchanged": "UNVERIFIED",
+          "grants_security_certificate": false,
+          "reduced_224_n74_cold_start_viability": "Cold-start non-P8 active completion: 56/56 (100.0%); unstratified per-claim 71/72 (98.61%, naive CI95=[0.925, 0.9996], block-bootstrap CI95=[0.9583, 1.0]).",
+          "reduced_224_n74_sustained_M16_campaign_reliability": 0.8374,
+          "reduced_422_n74_correlated_failure_collapse": {
+            "campaign_M8_markov_steady_prob": 0.1762,
+            "effective_sample_size_n_eff_vs_72": 18.4,
+            "lag1_autocorr_censored": 0.7019,
+            "max_censored_run_length": 10,
+            "naive_ci95_vs_block_bootstrap_ci95": [
+              [
+                0.475,
+                0.7112
+              ],
+              [
+                0.3889,
+                0.7778
+              ]
+            ],
+            "randomized_order_clustering_p_value": 0.003
+          }
+        },
+        "schema": "espressovm-thermal-reliability-audit-v1",
+        "thermal_aware_50_60_70_80w_scheduling": {
+          "model_calibration_basis": {
+            "ambient_idle_baseline_c": 46.0,
+            "anchored_to_measured_receipt": "receipts/core31_liveness_v5_80w_gpu.json (154 live trials)",
+            "blackwell_vf_power_exponent": 0.68,
+            "calibrated_thermal_resistance_c_per_w": 0.515,
+            "firmware_latch_trip_c": 86.0,
+            "firmware_latch_unlatch_c": 51.0,
+            "hardware_pl_50_60_70_80w_live_switched": false,
+            "reason_not_live_switched": "nvidia-smi -pl returned Insufficient Permissions (exit 4) + active competing GPU workload (v16_gpu_thermal_gate.json)"
+          },
+          "operating_profiles_50_60_70_80W": {
+            "50W": {
+              "crosses_86c_firmware_latch_sustained": false,
+              "firmware_thermal_protections_preserved": true,
+              "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=71.8C, +14.2C margin below 86C latch)",
+              "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+              "power_cap_w": 50,
+              "projected_steady_state_temp_c": 71.8,
+              "reduced_224_n74": {
+                "campaign_M16_all_succeed_prob": 0.9968,
+                "campaign_M8_all_succeed_prob": 0.9984,
+                "cooldown_overhead_fraction": 0.02,
+                "effective_active_rate_m_per_s": 515.8,
+                "mean_active_signing_seconds": 13.65,
+                "per_claim_120s_completion_prob": 0.9998,
+                "sustained_confirmed_claims_per_hour": 258.42
+              },
+              "reduced_422_n74": {
+                "campaign_M8_all_succeed_prob": 0.8919,
+                "cooldown_overhead_fraction": 0.03,
+                "effective_active_rate_m_per_s": 446.8,
+                "mean_active_signing_seconds": 28.2,
+                "per_claim_120s_completion_prob": 0.9858,
+                "sustained_confirmed_claims_per_hour": 122.06
+              },
+              "thermal_headroom_below_86c_latch_c": 14.2
+            },
+            "60W": {
+              "crosses_86c_firmware_latch_sustained": false,
+              "firmware_thermal_protections_preserved": true,
+              "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=76.9C, +9.1C margin below 86C latch)",
+              "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+              "power_cap_w": 60,
+              "projected_steady_state_temp_c": 76.9,
+              "reduced_224_n74": {
+                "campaign_M16_all_succeed_prob": 1.0,
+                "campaign_M8_all_succeed_prob": 1.0,
+                "cooldown_overhead_fraction": 0.02,
+                "effective_active_rate_m_per_s": 583.8,
+                "mean_active_signing_seconds": 12.06,
+                "per_claim_120s_completion_prob": 1.0,
+                "sustained_confirmed_claims_per_hour": 292.59
+              },
+              "reduced_422_n74": {
+                "campaign_M8_all_succeed_prob": 0.937,
+                "cooldown_overhead_fraction": 0.03,
+                "effective_active_rate_m_per_s": 505.7,
+                "mean_active_signing_seconds": 24.91,
+                "per_claim_120s_completion_prob": 0.9919,
+                "sustained_confirmed_claims_per_hour": 139.02
+              },
+              "thermal_headroom_below_86c_latch_c": 9.1
+            },
+            "70W": {
+              "crosses_86c_firmware_latch_sustained": false,
+              "firmware_thermal_protections_preserved": true,
+              "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=82.1C, +3.9C margin below 86C latch)",
+              "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+              "power_cap_w": 70,
+              "projected_steady_state_temp_c": 82.1,
+              "reduced_224_n74": {
+                "campaign_M16_all_succeed_prob": 1.0,
+                "campaign_M8_all_succeed_prob": 1.0,
+                "cooldown_overhead_fraction": 0.08,
+                "effective_active_rate_m_per_s": 648.4,
+                "mean_active_signing_seconds": 10.86,
+                "per_claim_120s_completion_prob": 1.0,
+                "sustained_confirmed_claims_per_hour": 305.03
+              },
+              "reduced_422_n74": {
+                "campaign_M8_all_succeed_prob": 0.9622,
+                "cooldown_overhead_fraction": 0.14,
+                "effective_active_rate_m_per_s": 561.6,
+                "mean_active_signing_seconds": 22.44,
+                "per_claim_120s_completion_prob": 0.9952,
+                "sustained_confirmed_claims_per_hour": 137.34
+              },
+              "thermal_headroom_below_86c_latch_c": 3.9
+            },
+            "80W": {
+              "crosses_86c_firmware_latch_sustained": true,
+              "firmware_thermal_protections_preserved": true,
+              "latch_risk_assessment": "HIGH_SUSTAINED_HYSTERESIS_LATCH_OBSERVED (86-87C -> P8 180MHz ~18W; 30/30 censored trials)",
+              "measurement_status": "MEASURED_80W_LIVE_HARDWARE_LIVENESS_V5",
+              "power_cap_w": 80,
+              "projected_steady_state_temp_c": 87.2,
+              "reduced_224_n74": {
+                "campaign_M16_all_succeed_prob": 0.8374,
+                "campaign_M8_all_succeed_prob": 0.9141,
+                "cooldown_overhead_fraction": 0.1504,
+                "effective_active_rate_m_per_s": 710.0,
+                "mean_active_signing_seconds": 9.92,
+                "per_claim_120s_completion_prob": 0.9861,
+                "sustained_confirmed_claims_per_hour": 183.99
+              },
+              "reduced_422_n74": {
+                "campaign_M8_all_succeed_prob": 0.1762,
+                "cooldown_overhead_fraction": 0.0468,
+                "effective_active_rate_m_per_s": 615.0,
+                "mean_active_signing_seconds": 20.49,
+                "per_claim_120s_completion_prob": 0.5972,
+                "sustained_confirmed_claims_per_hour": 33.18
+              },
+              "thermal_headroom_below_86c_latch_c": -1.2
+            }
+          },
+          "recommended_thermal_aware_profile": {
+            "primary_profile": "60W-70W_THERMAL_PACED_BELOW_84C",
+            "why_lower_watts_beats_80w_sustained": "Under Blackwell sub-linear V/f scaling (P^0.68), dropping power 12.5%-25% (80W -> 70W/60W) costs only ~9%-18% peak signing rate while cutting steady-state die temperature from ~87.2C (tripping the 86C -> 18W P8 firmware blackout latch) down to ~76.9C-82.0C, yielding higher sustained 224/422 claims/hour and avoiding 12-20 minute correlated outage clusters."
+          }
+        },
+        "tranche": "EspressoVM-16"
+      },
       "v14_gpu_hardware_gate": {
         "blocked_reduced_gpu_cohorts": {
           "reduced_224_n74_L79eq_gpu_dedicated_n72": {
@@ -36605,6 +38433,158 @@
         "throttled_gpu_campaign_repeated": false,
         "tranche": "EspressoVM-15",
         "verdict": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU"
+      },
+      "v16_gpu_thermal_gate": {
+        "action_taken": "Skipped new hardware-dependent 50/60/70/80W live GPU trials per prerequisite gate (competing host workloads occupying VRAM/99% GPU util at 15W P8 180MHz, plus nvidia-smi -pl requires OS elevation). Redirected GPU reliability work to rigorous empirical correlated-failure and thermal-hysteresis qualification directly over the 154 real hardware trials in core31_liveness_v5_80w_gpu.json, and redirected compute to executed Rust recursive WHIR batching, batched experimental PQ consensus, Batch DLC integration, and Lean 4.19.0.",
+        "default_power_limit_w": 80.0,
+        "failure_reasons": [
+          "competing_compute_apps_detected_max=2",
+          "gpu_clock_throttled_max_180MHz_lt_1200MHz",
+          "enforced_power_limit_clamped_15.0W_P8",
+          "nvidia_smi_pl_50_60_70_80W_insufficient_permissions"
+        ],
+        "firmware_thermal_protections_preserved": true,
+        "gate_passed_exclusive_unthrottled_gpu": false,
+        "gpu_model": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "hardware_supported_power_range_w": [
+          5.0,
+          150.0
+        ],
+        "power_limit_control_probes": {
+          "50W": {
+            "exit_code": 4,
+            "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+            "supported_in_current_privilege_context": false
+          },
+          "60W": {
+            "exit_code": 4,
+            "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+            "supported_in_current_privilege_context": false
+          },
+          "70W": {
+            "exit_code": 4,
+            "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+            "supported_in_current_privilege_context": false
+          },
+          "80W": {
+            "exit_code": 4,
+            "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+            "supported_in_current_privilege_context": false
+          }
+        },
+        "privileged_escalation_attempted": false,
+        "schema": "espressovm-v16-gpu-thermal-gate-v1",
+        "telemetry_sample_count": 5,
+        "telemetry_samples": [
+          {
+            "competing_compute_app_count": 2,
+            "competing_compute_apps": [
+              {
+                "pid_present": true,
+                "process_basename": "python.exe"
+              },
+              {
+                "pid_present": true,
+                "process_basename": "llama-server.exe"
+              }
+            ],
+            "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.49 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+            "sample_index": 0
+          },
+          {
+            "competing_compute_app_count": 2,
+            "competing_compute_apps": [
+              {
+                "pid_present": true,
+                "process_basename": "python.exe"
+              },
+              {
+                "pid_present": true,
+                "process_basename": "llama-server.exe"
+              }
+            ],
+            "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.42 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+            "sample_index": 1
+          },
+          {
+            "competing_compute_app_count": 2,
+            "competing_compute_apps": [
+              {
+                "pid_present": true,
+                "process_basename": "python.exe"
+              },
+              {
+                "pid_present": true,
+                "process_basename": "llama-server.exe"
+              }
+            ],
+            "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.43 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+            "sample_index": 2
+          },
+          {
+            "competing_compute_app_count": 2,
+            "competing_compute_apps": [
+              {
+                "pid_present": true,
+                "process_basename": "python.exe"
+              },
+              {
+                "pid_present": true,
+                "process_basename": "llama-server.exe"
+              }
+            ],
+            "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.32 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+            "sample_index": 3
+          },
+          {
+            "competing_compute_app_count": 2,
+            "competing_compute_apps": [
+              {
+                "pid_present": true,
+                "process_basename": "python.exe"
+              },
+              {
+                "pid_present": true,
+                "process_basename": "llama-server.exe"
+              }
+            ],
+            "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.41 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+            "sample_index": 4
+          }
+        ],
+        "telemetry_summary": {
+          "clock_mhz_range": [
+            180.0,
+            180.0
+          ],
+          "competing_compute_app_count_range": [
+            2,
+            2
+          ],
+          "enforced_power_limit_w_range": [
+            15.0,
+            15.0
+          ],
+          "gpu_util_pct_range": [
+            100.0,
+            100.0
+          ],
+          "power_draw_w_range": [
+            18.32,
+            18.49
+          ],
+          "temp_c_range": [
+            52.0,
+            52.0
+          ],
+          "vram_used_mib_range": [
+            9137.0,
+            9137.0
+          ]
+        },
+        "throttled_gpu_campaign_repeated": false,
+        "tranche": "EspressoVM-16",
+        "verdict": "BLOCKED_HARDWARE_PREREQUISITES_FAILED_COMPETING_WORKLOAD_AND_TDP_PERMISSIONS"
       }
     },
     "static_accounting": {
@@ -36789,10 +38769,10 @@
     "manifests/imported_inventory.json": "2b274c57001a86d115ddaf48ff8ebcda239a49f2e5fce9bae38b275c62500633"
   },
   "pinned_whir_commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
-  "producer_commit": "704218607afe1724109d8d96f677b32f8193dad5",
+  "producer_commit": "0a5ebc6fb46749346893619a57c92711173d8d65",
   "producer_repository": "https://github.com/patrickdugan/EspressoVM",
   "schema": "espressovm-evidence-bundle-v1",
   "self_report_warning": "Produced by the EspressoVM implementation repository. Passing implementation tests do NOT grant a security certificate; independent qualification verdicts must be computed externally.",
-  "tranche": "EspressoVM-15",
+  "tranche": "EspressoVM-16",
   "upstream_pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
 }
