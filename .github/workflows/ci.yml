@@ -39,6 +39,8 @@ jobs:
           cmp "$RUNNER_TEMP/espressovm/replicated_disclosure.json" receipts/replicated_disclosure_audit.json
           PYTHONPATH=src python3 -m espressovm settlement-sim --trials 400 --out "$RUNNER_TEMP/espressovm/settlement_sim.json"
           cmp "$RUNNER_TEMP/espressovm/settlement_sim.json" receipts/end_to_end_settlement_sim.json
+          PYTHONPATH=src python3 -m espressovm batch-dlc --out "$RUNNER_TEMP/espressovm/batch_dlc.json"
+          cmp "$RUNNER_TEMP/espressovm/batch_dlc.json" receipts/batch_dlc_settlement.json
           PYTHONPATH=src python3 - <<'PY'
           import json
           from pathlib import Path
@@ -64,7 +66,10 @@ jobs:
           v4_ok, v4_errs, _ = pv.load_and_audit_throughput_scaling_v4_receipt()
           if not v4_ok:
               raise SystemExit(f"Committed WHIR throughput scaling v4 receipt failed audit: {v4_errs}")
-          print("Evidence bundle and all WHIR v1..v4 + settlement-sim receipts verified cleanly:", bundle["bundle_content_sha256"])
+          v5_ok, v5_errs, _ = pv.load_and_audit_acceleration_v5_receipt()
+          if not v5_ok:
+              raise SystemExit(f"Committed WHIR acceleration v5 receipt failed audit: {v5_errs}")
+          print("Evidence bundle and all WHIR v1..v5 + batch-dlc + settlement-sim receipts verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
   lean-formal-verification:
@@ -157,6 +162,13 @@ jobs:
             --pqsb "$RUNNER_TEMP/PQSB" \
             --out "$RUNNER_TEMP/native_pq_comparator_regtest.json"
           cat "$RUNNER_TEMP/native_pq_comparator_regtest.json"
+      - name: Run EspressoVM-15 isolated experimental native PQ consensus prototype + Core 31.1 non-activation control
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm experimental-pq-consensus \
+            --bitcoind-dir "$BITCOIN_BIN" \
+            --out "$RUNNER_TEMP/experimental_pq_consensus.json"
+          cat "$RUNNER_TEMP/experimental_pq_consensus.json"
       - name: Upload native verification artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -166,3 +178,4 @@ jobs:
             ${{ runner.temp }}/core31_boundaries.json
             ${{ runner.temp }}/core31_bitvm3_whir.json
             ${{ runner.temp }}/core31_wrapper_refinement.json
+            ${{ runner.temp }}/experimental_pq_consensus.json

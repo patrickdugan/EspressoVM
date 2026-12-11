@@ -4,7 +4,7 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "audited_theorem_count": 110,
+  "audited_theorem_count": 125,
   "axiom_inventory": [
     "'EspressoVM.conforms_implies_zero_diversion' depends on axioms: [propext]",
     "'EspressoVM.conforms_implies_conservation' depends on axioms: [propext]",
@@ -115,7 +115,22 @@
     "'EspressoVM.correlated_multi_claim_capacity_ceiling' depends on axioms: [propext, Quot.sound]",
     "'EspressoVM.correlated_multi_claim_capacity_pigeonhole_starvation' depends on axioms: [propext,",
     "'EspressoVM.correlated_reorg_plus_capacity_amplifies_exposure' depends on axioms: [propext, Quot.sound]",
-    "'EspressoVM.audit_global_bounded_reorg_premises_complete' does not depend on any axioms"
+    "'EspressoVM.audit_global_bounded_reorg_premises_complete' does not depend on any axioms",
+    "'EspressoVM.batch_conservation_of_value' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.batch_net_payout_le_escrow' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'EspressoVM.batch_trade_isolation_under_update' depends on axioms: [propext]",
+    "'EspressoVM.batch_dispute_on_trade_i_preserves_trade_j_conservation' depends on axioms: [propext]",
+    "'EspressoVM.aggregate_proof_binds_every_trade' does not depend on any axioms",
+    "'EspressoVM.single_trade_tamper_invalidates_aggregate_root' does not depend on any axioms",
+    "'EspressoVM.batch_single_tx_beats_per_trade_capacity_starvation' depends on axioms: [propext,",
+    "'EspressoVM.batch_cumulative_reorg_budget_preserves_all_trades' depends on axioms: [propext,",
+    "'EspressoVM.batch_reorg_eviction_requires_one_reinclusion_slot' does not depend on any axioms",
+    "'EspressoVM.atomic_reservation_preserves_invariant' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.stateful_trace_no_leaf_reuse' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.epoch_handover_preserves_counter_floor' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.rollback_permits_stateful_leaf_reuse' depends on axioms: [propext]",
+    "'EspressoVM.exhaustion_triggers_stateless_fallback_without_leaf_reuse' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant' does not depend on any axioms"
   ],
   "custom_axioms_found": 0,
   "lake_build_ok": true,

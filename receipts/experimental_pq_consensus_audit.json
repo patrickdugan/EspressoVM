@@ -1,0 +1,92 @@
+{
+  "evidence_separation": {
+    "active_in_stock_bitcoin_core_31_1": false,
+    "experimental_consensus_engine": "EXPERIMENTAL_ISOLATED_PQ_CONSENSUS_PROTOTYPE_NOT_BITCOIN_CORE",
+    "stateful_counter_provides_physical_hardware_assurance": false,
+    "stateful_counter_storage_kind": "SIMULATED_MONOTONIC_STORAGE_NOT_HARDWARE_BACKED",
+    "stock_core_and_experimental_evidence_kept_strictly_separate": true
+  },
+  "experimental_p2mr_ctv_txhash_shrincs_consensus": {
+    "consensus_engine": "EXPERIMENTAL_ISOLATED_PQ_CONSENSUS_PROTOTYPE_NOT_BITCOIN_CORE",
+    "ecc_keys_present": 0,
+    "final_experimental_chain_height": 143,
+    "p2mr_merkle_tree_leaves": 5,
+    "p2mr_spk_bytes": 34,
+    "scenarios": {
+      "1_positive_shrincs_stateful_ctv": {
+        "accepted": true,
+        "fee_sats_10_50_250": [
+          2070,
+          10350,
+          51750
+        ],
+        "sig_bytes": 324,
+        "sign_py_ms": 5.871,
+        "vbytes": 207,
+        "verify_py_ms": 4.093,
+        "weight_units": 826
+      },
+      "2_negative_ctv_destination_tamper": {
+        "reject_reason": "ctv_template_hash_mismatch",
+        "tamper_rejected": true
+      },
+      "3_positive_txhash_dynamic_cpfp_fee_bump": {
+        "accepted": true,
+        "effective_fee_sats": 62000,
+        "effective_feerate_sat_vb": 249.0,
+        "inputs_count": 2,
+        "outputs_locked_tamper_rejected": true,
+        "tamper_reject_reason": "txhash_outputs_mismatch",
+        "vbytes": 249
+      },
+      "4_stateful_16_leaf_lifecycle_and_anti_reuse": {
+        "additional_lifecycle_txs_mined": 12,
+        "all_16_leaves_executed_and_mined": true,
+        "exhausted_17th_stateful_blocked": true,
+        "max_stateful_leaves": 16,
+        "median_stateful_sign_py_ms": 4.679,
+        "rolled_back_leaf_reuse_blocked": true,
+        "stateless_fallback_activated_on_exhaustion": true,
+        "total_unique_leaves_consumed": 16
+      },
+      "5_stateless_slh_dsa_128s_recovery_after_exhaustion": {
+        "accepted": true,
+        "fee_sats_10_50_250": [
+          20900,
+          104500,
+          522500
+        ],
+        "sig_bytes": 7856,
+        "sign_py_ms": 8023.18,
+        "vbytes": 2090,
+        "verify_py_ms": 9.128,
+        "weight_units": 8358
+      },
+      "6_permissionless_disprove_and_csv_enforcement": {
+        "matured_honest_csv_accepted": true,
+        "matured_honest_csv_vbytes": 101,
+        "permissionless_disprove_accepted": true,
+        "permissionless_disprove_vbytes": 133,
+        "premature_csv_reason": "csv_not_mature:age=1<req=6",
+        "premature_csv_rejected": true
+      }
+    },
+    "total_experimental_blocks_mined": 43
+  },
+  "schema": "espressovm-experimental-pq-consensus-v1",
+  "stock_bitcoin_core_31_1_control": {
+    "acceptnonstdtxn": false,
+    "binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "chain": "regtest",
+    "connections": 0,
+    "consensus_engine": "STOCK_BITCOIN_CORE_31_1_REGTEST",
+    "core_version": 310100,
+    "executed": true,
+    "networkactive": false,
+    "p2mr_v2_core_31_1_reject_reason": "bad-txns-nonstandard-inputs",
+    "p2mr_v2_experimental_spend_accepted_by_core_31_1": false,
+    "p2mr_v2_funding_mined": true,
+    "stock_core_and_experimental_consensus_strictly_separated": true
+  },
+  "tranche": "EspressoVM-15"
+}

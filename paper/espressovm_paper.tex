@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=0.75in]{geometry}
+\usepackage[margin=0.72in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -15,82 +15,86 @@
   urlcolor=blue
 }
 
-\title{\textbf{EspressoVM: End-to-End Post-Quantum BitVM Settlement vs.\ Native PQ Consensus Architecture}}
-\author{Patrick Dugan \\ EspressoVM Research Architecture (EspressoVM-14)}
+\title{\textbf{EspressoVM: Scalable Post-Quantum BitVM Settlement Under Stock Consensus vs.\ Native PQ Architecture}}
+\author{Patrick Dugan \\ EspressoVM Research Architecture (EspressoVM-15)}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We establish the measured operational performance and conditional safety frontier of \textbf{stock-consensus EspressoVM} (Bitcoin Core v31.1, standard P2WSH) versus an executable isolated-regtest \textbf{native PQ consensus comparator (\texttt{P2MR + CTV/TXHASH + SHRINCS})}:
-(1)~\texttt{CumulativeFinality.lean} expands our zero-Mathlib Lean~4.19.0 suite to \textbf{16 modules and 110 audited theorems} (0~\texttt{sorry}, 0~custom axioms), auditing all seven premises of \texttt{global\_bounded\_reorg\_finality\_preserves\_principal}, proving cumulative shallow reorgs break per-step bounds, discharging Bitcoin Backbone common-prefix safety from cumulative reorg budget $\mathrm{spent} < k$, proving EspressoVM-13's \texttt{hnoCompoundBelow} was strictly over-strengthened, and formalizing $W$-block multi-claim capacity pigeonhole starvation ($M > WB$);
-(2)~replacing Ed25519 in our live loopback TCP BFT disclosure clusters ($N{=}4, Q{=}3$ and $N{=}7, Q{=}5$) with bit-exact NIST \textbf{FIPS~204 \texttt{ML-DSA-44}} and \textbf{FIPS~205 \texttt{SLH-DSA-SHA2-128f/s}} (cross-validated against Rust \texttt{fips204}/\texttt{fips205~0.5.0}) yields $16.1/26.6\,\mathrm{KiB}$ \texttt{ML-DSA-44} certs ($0.39\,\mathrm{ms}$ native sign, $0.34/0.57\,\mathrm{ms}$ quorum verify) vs.\ hash-only \texttt{SLH-DSA-128s} ($48.8/81.1\,\mathrm{KiB}$, $1.05/1.74\,\mathrm{ms}$ verify) with explicitly labeled simulated monotonic storage (\texttt{provides\_physical\_hardware\_assurance = false});
-(3)~live isolated Core~31.1 regtest confirms SegWit~v2 P2MR spends fail standardness (\texttt{bad-txns-nonstandard-inputs}) while explicitly simulated soft-fork evaluation plus exact-weight carriers quantify $199\,\mathrm{vB}$ stateful SHRINCS ($-73.1\%$), $2{,}082\,\mathrm{vB}$ stateless \texttt{SLH-DSA-128s}, and $117\,\mathrm{vB}$ permissionless CTV disprove ($-84.2\%$) vs.\ $740$--$820\,\mathrm{vB}$ stock EspressoVM;
-(4)~16 live 64\,MiB streaming Spartan-WHIR runs ($53.67\,\mathrm{GiB}$ real ciphertexts, \texttt{whir-bitvm@c2060240}) across $W{=}1..8$ parallel workers scale $K{=}1..32$ batches, achieving a $10.32\times$ makespan speedup at $K{=}32$ ($2{,}493.7\,\mathrm{s} \to 241.7\,\mathrm{s}$, $-75\%$ traffic to $26.84\,\mathrm{GiB}$ via $61.9\,\mathrm{ms}$ native pre-filtering);
-(5)~400-trial/cell end-to-end sweeps separate conditional custody safety from legitimate completion across block capacity, fee pressure, confirmation depth, and $\Delta_{\mathrm{CSV}}$, while our GPU gate remains blocked ($180\,\mathrm{MHz}$ P8 / $13.38\,\mathrm{M/s}$) and all six reduced wrappers remain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates, \texttt{BitVMArena} v6, 24/24 negative controls).
+We establish a reproducible performance and formal-assurance frontier for post-quantum BitVM settlement at realistic exchange and liquidity-pool batch sizes ($K \in \{32, 128, 512, 2048, 8192\}$ synthetic trades), comparing \textbf{stock-consensus EspressoVM} (Bitcoin Core v31.1, standard P2WSH) against an \textbf{isolated experimental native PQ consensus prototype (\texttt{P2MR + CTV/TXHASH + SHRINCS})}:
+(1)~in an isolated standalone wire-format UTXO/block engine strictly separated from stock Bitcoin Core~31.1 (which rejects SegWit~v2 P2MR spends with \texttt{bad-txns-nonstandard-inputs}), we execute a 5-leaf zero-ECC P2MR tree across 43 blocks measuring \textbf{207\,vB} stateful SHRINCS ($324\,\mathrm{B}$ WOTS+C/XMSS) + CTV, \textbf{249\,vB} dynamic CPFP fee-bumping up to $249.0\,\mathrm{sat/vB}$ via \texttt{OP\_TXHASH\_OUTPUTS\_VERIFY}, full 16-leaf anti-reuse enforcement, \textbf{2,090\,vB} stateless \texttt{SLH-DSA-128s} ($7{,}856\,\mathrm{B}$) fallback, and \textbf{133 / 101\,vB} permissionless disprove / CSV payout;
+(2)~profiling EspressoVM-14's $1.986\,\mathrm{claims/min}$ streaming Spartan-WHIR bottleneck (\texttt{whir-bitvm@c2060240}) uncovered silent software AES fallback and per-chunk allocation churn—enabling \texttt{-C target-cpu=native} (\texttt{AES-NI}/\texttt{AVX-512}/\texttt{VAES}) + thin-LTO + zero-allocation recycled 16\,MiB rings boosts live throughput \textbf{4.26$\times$} to \textbf{8.461\,claims/min} ($484.4\,\mathrm{MiB/s}$, 8 claims in $56.73\,\mathrm{s}$, $-12.0\%$ peak RSS), while \texttt{Multigarble<4>} reaches $4.17\,\mathrm{claims/min}$ ($2.10\times$) with verified independent garbling domains;
+(3)~optimized Rust \texttt{fips204~0.5.0} \texttt{ML-DSA-44} multi-process BFT clusters cut $N{=}4/Q{=}3$ commit latency $5.35\times$ ($30.35\,\mathrm{ms}$) and quorum verification $44.2\times$--$55.0\times$ ($0.631/0.845\,\mathrm{ms}$, $4{,}041.1\,\mathrm{certs/s}$ on 8 threads), cross-verified bit-exact in pure Python with explicitly labeled simulated monotonic storage;
+(4)~modeling SatsHedgeZero and Lightninger across $21{,}824$ synthetic trades shows individual stock EspressoVM ($4{,}287\,\mathrm{vB/trade}$, $35.12$ blocks at $K{=}8{,}192$) collapses against native PQ aggregation ($5.42 / 2.73\,\mathrm{vB/trade}$, $6.79\times / 15.55\times$ capital compression) and recursive WHIR ($0.0305\,\mathrm{vB/trade}$ pool-root, $O(1)$ $33.69\,\mathrm{s}$ outer garbled verification, clearing Lightninger's 12-block stress dispute deadline that unfolded proofs miss);
+(5)~\texttt{BatchedSettlement.lean} expands our zero-Mathlib Lean~4.19.0 suite to \textbf{17 modules and 125 audited theorems} (0~\texttt{sorry}, 0~custom axioms), while our GPU gate remains blocked ($202\,\mathrm{MHz}$ P4 / $12{,}766\,\mathrm{MiB}$ VRAM) and all six stock-consensus reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates, \texttt{BitVMArena} v7, 28/28 negative controls).
 \end{abstract}
 
-\section{Global Finality Refinement and Seven-Premise Audit}
-\texttt{CumulativeFinality.lean} brings our Lean~4.19.0 assurance suite to \textbf{110 audited theorems} (standard \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} only):
-\begin{itemize}
-  \item \textbf{Cumulative shallow reorgs \& premise audit:} \texttt{cumulative\_\allowbreak shallow\_\allowbreak reorgs\_\allowbreak break\_\allowbreak per\_\allowbreak step\_\allowbreak bound} constructs two consecutive depth-1 reorgs satisfying \texttt{GlobalReachBounded 2} ($1 < 2$) that evict a 2-confirmed recovery and allow a $260{,}000$-sat CSV diversion. Conversely, \texttt{common\_\allowbreak prefix\_\allowbreak strictly\_\allowbreak weaker\_\allowbreak than\_\allowbreak hnoCompoundBelow} proves EspressoVM-13's floor assumption rejected harmless depth-1 reorgs above $\mathrm{confH}$. Replacing both with cumulative reorg budget $\mathrm{spent} < k$ discharges \texttt{GlobalReachCommonPrefix confH} and derives zero principal diversion (\texttt{cumulative\_\allowbreak reorg\_\allowbreak budget\_\allowbreak preserves\_\allowbreak principal}).
-  \item \textbf{Correlated multi-claim capacity pigeonhole:} \texttt{correlated\_\allowbreak multi\_\allowbreak claim\_\allowbreak capacity\_\allowbreak pigeonhole\_\allowbreak starvation} proves that when $M > WB$ concurrent ready claims share $W$ blocks of capacity $B$, at least $M - WB \ge 1$ claims fail to confirm before CSV maturity even with zero censorship, and reorg eviction of $E$ claims amplifies backlog to $M + E > WB$.
-\end{itemize}
+\section{Formal Verification (\texttt{BatchedSettlement.lean}, 125 Lean Theorems) and GPU Gate}
+Before launching any GPU signing campaign, hardware telemetry (\texttt{v15\_gpu\_hardware\_gate.json}) recorded active host contention on the RTX~5080 Laptop GPU (\texttt{P4}, $202\,\mathrm{MHz} / 3{,}090\,\mathrm{MHz}$, $76.41\,\mathrm{W}$, $82\,^\circ\mathrm{C}$, $12{,}766\,\mathrm{MiB}$ VRAM occupied), retaining \texttt{BLOCKED\_NO\_EXCLUSIVE\_UNTHROTTLED\_GPU} (\texttt{throttled\_gpu\_campaign\_repeated = false}) and redirecting compute to Zen~5 CPU SIMD, Rust, isolated experimental consensus, and Lean~4.19.0.
 
-\section{Native Post-Quantum BFT Disclosure Authority (\texttt{ML-DSA} vs.\ \texttt{SLH-DSA})}
-Re-probing our GPU hardware gate confirmed persistent $180\,\mathrm{MHz}$ P8 clamping ($19.0$--$19.5\,\mathrm{W}$, $13.38\,\mathrm{M/s} < 500\,\mathrm{M/s}$, \texttt{v14\_gpu\_hardware\_gate.json}, \texttt{throttled\_gpu\_campaign\_repeated = false}), redirecting compute to CPU and formal workstreams. In \texttt{pq\_sigs.py} and \texttt{pq\_bft\_disclosure.py}, we replaced Ed25519 in our multi-process loopback TCP clusters with zero-dependency pure-Python NIST FIPS~204 (\texttt{ML-DSA-44}) and FIPS~205 (\texttt{SLH-DSA-SHA2-128f/s}) implementations verified \textbf{100\% bit-exact} against official Rust crates \texttt{fips204~0.5.0} and \texttt{fips205~0.5.0} (Table~\ref{tab:pqbft}). Physical TPM/HSM probing confirms hardware unavailability in this sandbox, retaining explicitly labeled \texttt{SIMULATED\_MONOTONIC\_STORAGE\_NOT\_HARDWARE\_BACKED} (\texttt{provides\_physical\_hardware\_assurance = false}).
+\texttt{BatchedSettlement.lean} adds 15 checked theorems (total \textbf{125 audited theorems} across 17 modules, standard \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} only): exact $K$-trade value conservation (\texttt{batch\_conservation\_of\_value}), per-trade policy isolation under updates/disputes (\texttt{batch\_dispute\_on\_trade\_i\_preserves\_trade\_j\_conservation}), collision-free aggregate root binding (\texttt{single\_trade\_tamper\_invalidates\_aggregate\_root}), single-tx batch superiority over per-trade capacity pigeonhole starvation (\texttt{batch\_single\_tx\_beats\_per\_trade\_capacity\_starvation}), batch cumulative reorganization budgets (\texttt{batch\_cumulative\_reorg\_budget\_preserves\_all\_trades}), and stateful PQ signature counter invariants (\texttt{atomic\_reservation\_preserves\_invariant}, \texttt{stateful\_trace\_no\_leaf\_reuse}, \texttt{epoch\_handover\_preserves\_counter\_floor}, constructive rollback counterexample \texttt{rollback\_permits\_stateful\_leaf\_reuse}, and \texttt{exhaustion\_triggers\_stateless\_fallback\_without\_leaf\_reuse}).
+
+\section{Isolated Experimental Native PQ Consensus Prototype}
+Stock Bitcoin Core~31.1 (\texttt{-acceptnonstdtxn=0}, \texttt{experimental\_pq\_consensus\_audit.json}) rejects spending a funded SegWit~v2 P2MR output (\texttt{bad-txns-nonstandard-inputs}), establishing strict separation (\texttt{active\_in\_stock\_bitcoin\_core\_31\_1 = false}). Inside our standalone zero-ECC wire-format UTXO/block engine (\texttt{ExperimentalPQConsensusChain}, 43 experimental blocks mined), we validate:
+(i)~positive stateful SHRINCS ($324\,\mathrm{B}$ WOTS+C/XMSS) + BIP-119 \texttt{OP\_CTV} at \textbf{207\,vB} ($826\,\mathrm{wu}$);
+(ii)~\texttt{OP\_CTV} destination-tamper rejection (\texttt{ctv\_template\_hash\_mismatch});
+(iii)~dynamic CPFP fee-bumping via \texttt{OP\_TXHASH\_OUTPUTS\_VERIFY} at \textbf{249\,vB} ($62{,}000\,\mathrm{sat} = 249.0\,\mathrm{sat/vB}$) with locked outputs;
+(iv)~full 16-leaf stateful lifecycle ($4.68\,\mathrm{ms}$ median py sign) blocking rolled-back leaf reuse and 17th-leaf overspending;
+(v)~stateless \texttt{SLH-DSA-SHA2-128s} ($7{,}856\,\mathrm{B}$) fallback at \textbf{2,090\,vB} ($8{,}358\,\mathrm{wu}$); and
+(vi)~premature CSV rejection (\texttt{csv\_not\_mature:age=1<req=6}), \textbf{133\,vB} permissionless disprove (0 PQ sigs, 0 disclosure quorum), and \textbf{101\,vB} matured CSV payout.
+
+\section{WHIR Acceleration (4.26$\times$) and Rust \texttt{ML-DSA-44} BFT Quorum Service}
+Profiling EspressoVM-14's $1.986\,\mathrm{claims/min}$ bottleneck on \texttt{whir-bitvm@c2060240} ($3.3547\,\mathrm{GiB/claim}$, strictly off-chain) revealed that default x86-64 builds lacked \texttt{target\_feature=aes} (silently falling back to software AES in \texttt{hw.rs}) and incurred $109{,}928$ dynamic 256\,KiB chunk allocations across 16 threads. Compiling with \texttt{-C target-cpu=native} (\texttt{aesni}, \texttt{avx2}, \texttt{avx512f}, \texttt{vaes}) + thin-LTO + pre-allocated recycled 16\,MiB ring buffers (\texttt{whir\_acceleration\_v5.json}, Table~\ref{tab:whir5}) reaches \textbf{8.461\,claims/min} ($484.4\,\mathrm{MiB/s}$, \textbf{4.26$\times$} speedup, $-12.0\%$ peak RSS), while $W{=}4$ hits $7.10\,\mathrm{claims/min}$ ($33.69\,\mathrm{s}$ mean/claim, 0 fresh allocs). Producer-parallel \texttt{MultigarblingMode<4>} ($2{\times}4 = 4.17\,\mathrm{claims/min}$, $2.10\times$ vs.\ v14) preserves independent garbling domains (\texttt{indep=true}) yet trails independent AES-NI pipelines by $2.03\times$ due to single-core 4-lane wire serialization ($64\,\mathrm{B}$ vs.\ $16\,\mathrm{B}$).
+
+For PQ disclosure authority (\texttt{rust\_mldsa\_bft\_benchmark.json}), compiled Rust \texttt{fips204~0.5.0} multi-process clusters ($25$ commits, atomic pre-sign simulated monotonic counter, \texttt{provides\_physical\_hardware\_assurance = false}) reduce $N{=}4/Q{=}3$ commit latency $5.35\times$ ($162.25 \to 30.35\,\mathrm{ms}$, fsync-bound), $N{=}7/Q{=}5$ $4.68\times$ ($165.54 \to 35.40\,\mathrm{ms}$), and single-thread $Q{=}3/Q{=}5$ verification $44.22\times / 55.03\times$ ($0.631 / 0.845\,\mathrm{ms}$, \textbf{4,041.1\,certs/s} on 8 threads), with all Rust certificates cross-verified bit-exact by pure Python and \texttt{BitVMArena} v7.
 
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Post-quantum vs.\ classical BFT disclosure authority across live $N{=}4, Q{=}3$ ($f{=}1$) and $N{=}7, Q{=}5$ ($f{=}2$) multi-process clusters (\texttt{pq\_bft\_disclosure\_audit.json}; all PQ arms pass crash/exact-byte recovery, $f$-equivocation fraud proofs, rollback detection, and Epoch~1$\to$2 handover; \texttt{BitVMArena} v6 independently verifies all PQ signatures).}
-\label{tab:pqbft}
+\caption{Live off-chain Spartan-WHIR acceleration (\texttt{whir\_acceleration\_v5.json}, \texttt{whir-bitvm@c2060240}, $225{,}127{,}040$ ciphertexts $= 3.3547\,\mathrm{GiB/claim}$, independent garbling domains verified everywhere, \texttt{grants\_onchain\_custody\_certificate = false}).}
+\label{tab:whir5}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Scheme & Standard (Assumption) & \texttt{pk / sig} (B) & $N{=}4$ Cert (Ratio) & $N{=}7$ Cert (Ratio) & Native Sign & Native $Q{=}3 / Q{=}5$ Verify & Py Cluster $N{=}4 / N{=}7$ \\
+Configuration & Threads & Makespan & Throughput & Speedup vs.\ v14 & Bandwidth & Peak RSS & Ring Reused / Fresh \\
 \midrule
-\texttt{Ed25519} (Ctrl) & RFC~8032 (Classical ECDLP) & 32 / 64 & 1,989\,B ($1.00\times$) & 3,063\,B ($1.00\times$) & --- & --- & 33.9 / 45.0\,ms \\
-\textbf{\texttt{ML-DSA-44}} & FIPS~204 (MLWE/MSIS, Cat~2) & 1,312 / 2,420 & \textbf{16,137\,B} ($8.11\times$) & \textbf{26,644\,B} ($8.70\times$) & \textbf{0.388\,ms} & \textbf{0.343 / 0.572\,ms} & 162.2 / 165.5\,ms \\
-\texttt{SLH-DSA-128f} & FIPS~205 (SHA-256 only, Cat~1) & 32 / 17,088 & 104,188\,B ($52.38\times$) & 173,383\,B ($56.61\times$) & 16.786\,ms & 3.035 / 5.058\,ms & 339.3 / 619.9\,ms \\
-\textbf{\texttt{SLH-DSA-128s}} & FIPS~205 (SHA-256 only, Cat~1) & 32 / 7,856 & \textbf{48,800\,B} ($24.53\times$) & \textbf{81,074\,B} ($26.47\times$) & 322.618\,ms & \textbf{1.046 / 1.743\,ms} & 11,194 / 9,551\,ms \\
+v14 Baseline ($W{=}8$, software AES, 64\,MiB allocs) & 16 & 241.64\,s & 1.986\,c/m & $1.00\times$ & 113.7\,MiB/s & 3,265.5\,MiB & 0 / 109,928 \\
+v15 SIMD + Ring $W{=}2$ (16\,MiB/lane) & 4 & 59.92\,s & 2.003\,c/m & $1.01\times$ & 114.7\,MiB/s & 726.6\,MiB & 27,482 / 0 \\
+\textbf{v15 SIMD + Ring $W{=}4$ ($33.69\,\mathrm{s}$ mean/claim)} & \textbf{8} & \textbf{33.80\,s} & \textbf{7.101\,c/m} & \textbf{3.58$\times$} & \textbf{406.6\,MiB/s} & \textbf{1,435.3\,MiB} & \textbf{54,964 / 0} \\
+\textbf{v15 SIMD + Ring $W{=}8$ (Best)} & \textbf{16} & \textbf{56.73\,s} & \textbf{8.461\,c/m} & \textbf{4.26$\times$} & \textbf{484.4\,MiB/s} & \textbf{2,872.3\,MiB} & \textbf{109,920 / 8} \\
+v15 $1{\times}\mathrm{MultiGarble}\langle 4\rangle$ (\texttt{indep=true}) & 5 & 74.51\,s & 3.221\,c/m & $1.62\times$ & 184.4\,MiB/s & 2,872.3\,MiB & recycled \\
+v15 $2{\times}\mathrm{MultiGarble}\langle 4\rangle$ (\texttt{indep=true}) & 10 & 115.03\,s & 4.173\,c/m & $2.10\times$ & 238.9\,MiB/s & 2,872.3\,MiB & recycled \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Executable Isolated-Regtest Native PQ Comparator and WHIR $K{=}1..32$ Scaling}
-On isolated Bitcoin Core~31.1 (\texttt{-acceptnonstdtxn=0}, \texttt{native\_pq\_comparator\_regtest.json}), attempting to spend a funded SegWit~v2 P2MR output (\texttt{OP\_2 <32B>}) is rejected (\texttt{bad-txns-nonstandard-inputs}), directly demonstrating non-activation. Explicitly labeled \texttt{SIMULATED\_PROPOSED\_SOFTFORK\_CONSENSUS\_NOT\_ACTIVE\_IN\_CORE\_31\_1}, exact-weight Core~31.1 carriers plus real $324\,\mathrm{B}$ stateful SHRINCS (\texttt{WOTS+C/XMSS}), real $7{,}856\,\mathrm{B}$ stateless \texttt{SLH-DSA-128s}, and BIP-119 CTV verification measure \textbf{199\,vB} ($-73.1\%$ vs.\ $740\,\mathrm{vB}$ monolithic) for stateful payout, \textbf{2,082\,vB} ($2.81\times$) for stateless fallback, and \textbf{117\,vB} ($-84.2\%$, zero disclosure authority, $0\,\mathrm{ms}$ PQ signing) for permissionless CTV disprove while rejecting $260{,}000$-sat front-running destination tamper.
-
-For off-chain proof throughput (\texttt{whir\_throughput\_scaling\_v4.json}, \texttt{whir-bitvm@c2060240}, Table~\ref{tab:whir4}), 16 live 64\,MiB streaming runs ($53.67\,\mathrm{GiB}$ real ciphertexts) measure $W{=}1 \to 8$ parallel saturation ($0.77 \to 1.99\,\mathrm{claims/min}$, $2.58\times$ throughput speedup at $2.96\times$ contention and $3.19\,\mathrm{GiB}$ peak RSS). Combining $61.89\,\mathrm{ms}$ native pre-filtering ($-75\%$ traffic) with $W{=}8$ parallel workers reduces $K{=}32$ makespan $10.32\times$ ($2{,}493.7\,\mathrm{s} \to 241.7\,\mathrm{s}$, direct live wave). $O(1)$ shared setup saves $16.58\,\mathrm{ms}$, whereas half-gate ciphertext reuse across proofs remains forbidden.
+\section{Batch DLC Frontier (SatsHedgeZero \& Lightninger) and Remaining Assumptions}
+Modeling SatsHedgeZero (perpetual hedge DLCs, 24-block window, $28\%$ net flow) and Lightninger (Lightning liquidity DLCs, 12-block window, $18\%$ net flow) across $K \in \{32, 128, 512, 2048, 8192\}$ ($21{,}824$ synthetic trades passing conservation and Merkle tamper audits, Table~\ref{tab:batchdlc}) demonstrates why batching plus recursive proof verification is decisive at exchange scale: at $K{=}8{,}192$, individual stock EspressoVM consumes $35.12$ full Bitcoin blocks ($4{,}287\,\mathrm{vB/trade}$), single-tx native PQ aggregation shrinks direct payout footprints to $5.42 / 2.73\,\mathrm{vB/trade}$ ($6.79\times / 15.55\times$ capital compression) yet fails Lightninger's 12-block stress dispute margin under unfolded leaf verification ($5{,}831\,\mathrm{s}$ for 820 leaves), whereas recursive WHIR collapses disputed verification to $O(1)$ ($33.69\,\mathrm{s}$, $0.42\,\mathrm{MiB/trade}$) and pool-root L1 footprint to $0.0305\,\mathrm{vB/trade}$ ($140{,}476\times$ vs.\ stock; recursive folding prover modeled at $425.2\,\mathrm{s}$ on 8 cores).
 
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Multi-claim 64\,MiB streaming Spartan-WHIR throughput scaling across $K \in \{1,2,4,8,16,32\}$ synthetic claims ($25\%$ disputed, \texttt{whir\_throughput\_scaling\_v4.json}, strictly off-chain; \texttt{grants\_onchain\_custody\_certificate = false}).}
-\label{tab:whir4}
+\caption{Batch DLC settlement frontier across SatsHedgeZero and Lightninger (\texttt{batch\_dlc\_settlement.json}, $21{,}824$ verified synthetic trades; stock Core~31.1 strictly separated from experimental native PQ; recursive prover explicitly modeled).}
+\label{tab:batchdlc}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}rrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Batch $K$ (Disputed) & Native Prefilter & FIFO All-Garbled ($W{=}1$) & Prefilter-Gated FIFO & Parallel Ungated ($\le W{=}8$) & \textbf{Parallel + Prefilter (Live)} & $O(1)$ Setup Saved \\
+Workload ($K$, $M_{\mathrm{net}}$) & Stock $n{=}74$ (vB / Blk) & Ind.\ PQ (vB) & Agg.\ PQ (vB / Stress) & \textbf{Rec.\ WHIR (Pool / Net vB)} & $O(1)$ Garble (MiB/t) & Modeled Prover & Cap.\ Comp. \\
 \midrule
-1 (1) & 0.029\,ms & 77.93\,s (3.35\,GiB) & 77.93\,s (3.35\,GiB) & 83.98\,s ($W{=}1$, 373\,MiB) & 83.98\,s ($W{=}1$, 3.35\,GiB) & 0.00\,ms \\
-2 (1) & 1.506\,ms & 155.86\,s (6.71\,GiB) & 77.93\,s (3.35\,GiB) & 92.35\,s ($W{=}2$, 766\,MiB) & 83.98\,s ($W{=}1$, $1.86\times$) & 0.54\,ms \\
-4 (1) & 7.272\,ms & 311.72\,s (13.42\,GiB) & 77.94\,s (3.35\,GiB) & 142.16\,s ($W{=}4$, 1.39\,GiB) & 83.98\,s ($W{=}1$, $3.71\times$) & 1.60\,ms \\
-8 (2) & 13.027\,ms & 623.43\,s (26.84\,GiB) & 155.87\,s (6.71\,GiB) & 241.64\,s ($W{=}8$, 3.19\,GiB) & 92.36\,s ($W{=}2$, $6.75\times$) & 3.74\,ms \\
-16 (4) & 31.175\,ms & 1,246.86\,s (53.67\,GiB) & 311.75\,s (13.42\,GiB) & 483.28\,s ($2{\times}W8$, 3.19\,GiB) & \textbf{142.19\,s} ($W{=}4$, $8.77\times$) & 8.02\,ms \\
-\textbf{32 (8)} & \textbf{61.892\,ms} & \textbf{2,493.73\,s (107.35\,GiB)} & \textbf{623.49\,s (26.84\,GiB)} & 966.57\,s ($4{\times}W8$, $2.58\times$) & \textbf{241.70\,s ($W{=}8$, $10.32\times$)} & 16.58\,ms \\
+SatsHedgeZero (32, 4) & 4,287 (0.14) & 462 & 16.66 (14.2\,s, fits) & \textbf{7.81 / 16.66} & 33.7\,s (107.3) & 1.6\,s & $6.01\times$ \\
+SatsHedgeZero (512, 64) & 4,287 (2.19) & 462 & 6.08 (185.4\,s, fits) & \textbf{0.49 / 6.08} & 33.7\,s (6.71) & 26.5\,s & $6.74\times$ \\
+\textbf{SatsHedgeZero (8,192, 1,024)} & 4,287 (\textbf{35.12}) & 462 & 5.42 (2,923\,s, fits) & \textbf{0.0305 / 5.42} & 33.7\,s (\textbf{0.42}) & 425.2\,s & \textbf{6.79$\times$} \\
+Lightninger (32, 2) & 4,287 (0.14) & 462 & 13.97 (28.4\,s, fits) & \textbf{7.81 / 13.97} & 33.7\,s (107.3) & 1.6\,s & $11.07\times$ \\
+Lightninger (512, 32) & 4,287 (2.19) & 462 & 3.39 (369.7\,s, fits) & \textbf{0.49 / 3.39} & 33.7\,s (6.71) & 26.5\,s & $15.19\times$ \\
+\textbf{Lightninger (8,192, 512)} & 4,287 (\textbf{35.12}) & 462 & 2.73 (\textbf{5,831\,s, MISS}) & \textbf{0.0305 / 2.73 (FITS)} & 33.7\,s (\textbf{0.42}) & 425.2\,s & \textbf{15.55$\times$} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{End-to-End Settlement Frontier and Independent Qualification}
-Combining empirical WHIR $W{=}1..8$, PQ BFT, signing, and modeled shared-chain L1 inclusion/reorg sweeps (\texttt{end\_to\_end\_settlement\_sim.json}, 400 trials/cell) strictly separates conditional custody safety ($P_{\mathrm{safe}}$) from legitimate completion ($P_{\mathrm{comp}}$):
-(1)~under $B{=}1, M{=}16, \Delta_{\mathrm{CSV}}{=}12$, \emph{both} stock EspressoVM ($0.6325$) and proposed permissionless CTV ($0.5975$) suffer L1 capacity pigeonhole starvation;
-(2)~at $250\,\mathrm{sat/vB}$ on a $260{,}000$-sat claim, stock standalone $n{=}113$ ($78.8\%$ principal) and stateless \texttt{SLH-DSA-128s} ($200.2\%$) become economically unviable ($0.0000$) under a $50\%$ fee cap while stateful SHRINCS ($19.1\%$) and permissionless CTV ($11.3\%$) stay $1.0000$ viable;
-(3)~under shallow-reorg stress ($p{=}0.08$/block), $k{=}1 \to 2 \to 6$ reduces reorg evictions $90 \to 10\text{--}17 \to 0$;
-(4)~under $M{=}32, B{=}2, k{=}6, \Delta_{\mathrm{CSV}}{=}12$, $P_{\mathrm{safe}}$ diverges sharply from $P_{\mathrm{comp}}$ ($0.6100$ vs.\ $0.3675$ stock; $0.5675$ vs.\ $0.3200$ CTV), and at $\Delta_{\mathrm{CSV}}{=}72$ stock plateaus at $0.9950$ (disclosure quorum availability ceiling) while permissionless CTV reaches $1.0000 / 1.0000$. All six reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates) under \texttt{BitVMArena}'s independent v6 evaluator (24/24 negative controls).
+\textbf{Remaining Assumptions \& Qualification Verdict:} Even the proposed native PQ architecture retains five explicit obligations (\texttt{architecture\_comparison.json} v5): SHA-256/\texttt{SLH-DSA} QROM assumptions and $250\,\mathrm{sat/vB}$ stateless fallback fee exposure ($522.5\,\mathrm{k}$ sats); physical TPM~2.0/HSM monotonic counter integrity to prevent stateful SHRINCS leaf reuse; Module-LWE/SIS assumptions for off-chain \texttt{ML-DSA-44}; fixed-key AES-CCR, Poseidon2, 128-bit WHIR circuit scaling, and executed recursive IVC proving; and shared L1 soft-fork activation, cumulative reorg budgets ($\mathrm{spent} < k$), and anti-censorship inclusion. All six stock-consensus reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates) under \texttt{BitVMArena} v7 (28/28 negative controls).
 
 \end{document}

@@ -17,6 +17,7 @@ from espressovm.accounting import (
     wrapped_budget,
 )
 from espressovm.architectures import build_architecture_comparison
+from espressovm.batch_dlc import build_batch_dlc_settlement_report
 from espressovm.authorization import (
     compute_classical_bound,
     compute_quantum_estimate,
@@ -31,6 +32,7 @@ from espressovm.bft_disclosure import (
     verify_handover_certificate,
 )
 from espressovm.bundle import build_evidence_bundle, verify_evidence_bundle
+from espressovm.experimental_pq_consensus import run_experimental_pq_consensus_audit
 from espressovm.native_pq_comparator import (
     SIMULATED_CONSENSUS_TAG,
     SHRINCS_STATEFUL_SIG_BYTES,
@@ -639,8 +641,11 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
 
     def test_architecture_comparison_and_espressovm13_receipts(self) -> None:
         comp = build_architecture_comparison(watcher_count=3)
-        self.assertEqual(comp["schema"], "espressovm-architecture-comparison-v4")
+        self.assertEqual(comp["schema"], "espressovm-architecture-comparison-v5")
         self.assertEqual(len(comp["architectures"]), 6)
+        self.assertTrue(comp["stock_espressovm_vs_native_pq_bitvm_quantified_v15"]["stock_core_and_experimental_consensus_strictly_separate"])
+        self.assertEqual(len(comp["proposed_native_pq_remaining_cryptographic_assumptions"]["assumptions"]), 5)
+        self.assertFalse(comp["proposed_native_pq_remaining_cryptographic_assumptions"]["active_in_stock_bitcoin_core_31_1"])
         self.assertTrue(comp["scope_restriction_to_modeled_architectures"]["restricted_to_modeled_architectures_only"])
         self.assertTrue(comp["scope_restriction_to_modeled_architectures"]["avoids_universal_stock_consensus_impossibility_claims"])
         self.assertFalse(comp["stock_consensus_limits"]["taproot_keypath_quantum_safe"])
@@ -762,6 +767,115 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
             self.assertEqual(len(json.loads(out.read_text(encoding="utf-8"))["architectures"]), 6)
             self.assertEqual(cli_main(["replicated-disclosure", "--out", str(out)]), 0)
             self.assertTrue(json.loads(out.read_text(encoding="utf-8"))["separated_obligations"]["consistency_and_availability_are_distinct"])
+            self.assertEqual(cli_main(["batch-dlc", "--out", str(out)]), 0)
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["batch_sizes_K"], [32, 128, 512, 2048, 8192])
+
+    def test_espressovm15_lean125_consensus_rust_bft_whir_accel_and_batch_dlc(self) -> None:
+        # 1. Lean 125-theorem BatchedSettlement + Stateful PQ Signature audit
+        lean_rec = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 125)
+        self.assertEqual(lean_rec["sorry_tokens_found"], 0)
+        self.assertEqual(lean_rec["custom_axioms_found"], 0)
+        self.assertFalse(lean_rec["sorryAx_detected"])
+        axiom_blob = "\n".join(lean_rec["axiom_inventory"])
+        for thm in (
+            "EspressoVM.batch_conservation_of_value",
+            "EspressoVM.batch_net_payout_le_escrow",
+            "EspressoVM.batch_trade_isolation_under_update",
+            "EspressoVM.batch_dispute_on_trade_i_preserves_trade_j_conservation",
+            "EspressoVM.aggregate_proof_binds_every_trade",
+            "EspressoVM.single_trade_tamper_invalidates_aggregate_root",
+            "EspressoVM.batch_single_tx_beats_per_trade_capacity_starvation",
+            "EspressoVM.batch_cumulative_reorg_budget_preserves_all_trades",
+            "EspressoVM.batch_reorg_eviction_requires_one_reinclusion_slot",
+            "EspressoVM.atomic_reservation_preserves_invariant",
+            "EspressoVM.stateful_trace_no_leaf_reuse",
+            "EspressoVM.epoch_handover_preserves_counter_floor",
+            "EspressoVM.rollback_permits_stateful_leaf_reuse",
+            "EspressoVM.exhaustion_triggers_stateless_fallback_without_leaf_reuse",
+            "EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant",
+        ):
+            self.assertIn(f"'{thm}'", axiom_blob)
+
+        # 2. v15 GPU hardware gate (never repeats throttled GPU campaign)
+        gate15 = json.loads((RECEIPTS_DIR / "v15_gpu_hardware_gate.json").read_text(encoding="utf-8"))
+        self.assertEqual(gate15["verdict"], "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU")
+        self.assertFalse(gate15["throttled_gpu_campaign_repeated"])
+
+        # 3. Experimental isolated native PQ consensus prototype (offline replay + committed stock Core 31.1 control)
+        exp_live = run_experimental_pq_consensus_audit(run_stock_core_control=False)
+        exp_sc = exp_live["experimental_p2mr_ctv_txhash_shrincs_consensus"]["scenarios"]
+        self.assertTrue(exp_sc["1_positive_shrincs_stateful_ctv"]["accepted"])
+        self.assertEqual(exp_sc["1_positive_shrincs_stateful_ctv"]["vbytes"], 207)
+        self.assertTrue(exp_sc["2_negative_ctv_destination_tamper"]["tamper_rejected"])
+        self.assertTrue(exp_sc["3_positive_txhash_dynamic_cpfp_fee_bump"]["accepted"])
+        self.assertTrue(exp_sc["3_positive_txhash_dynamic_cpfp_fee_bump"]["outputs_locked_tamper_rejected"])
+        self.assertTrue(exp_sc["4_stateful_16_leaf_lifecycle_and_anti_reuse"]["all_16_leaves_executed_and_mined"])
+        self.assertTrue(exp_sc["4_stateful_16_leaf_lifecycle_and_anti_reuse"]["rolled_back_leaf_reuse_blocked"])
+        self.assertTrue(exp_sc["4_stateful_16_leaf_lifecycle_and_anti_reuse"]["exhausted_17th_stateful_blocked"])
+        self.assertTrue(exp_sc["5_stateless_slh_dsa_128s_recovery_after_exhaustion"]["accepted"])
+        self.assertTrue(exp_sc["6_permissionless_disprove_and_csv_enforcement"]["premature_csv_rejected"])
+        self.assertTrue(exp_sc["6_permissionless_disprove_and_csv_enforcement"]["permissionless_disprove_accepted"])
+        self.assertTrue(exp_sc["6_permissionless_disprove_and_csv_enforcement"]["matured_honest_csv_accepted"])
+
+        exp_disk = json.loads((RECEIPTS_DIR / "experimental_pq_consensus_audit.json").read_text(encoding="utf-8"))
+        self.assertFalse(exp_disk["evidence_separation"]["active_in_stock_bitcoin_core_31_1"])
+        self.assertTrue(exp_disk["evidence_separation"]["stock_core_and_experimental_evidence_kept_strictly_separate"])
+        self.assertFalse(exp_disk["evidence_separation"]["stateful_counter_provides_physical_hardware_assurance"])
+        self.assertFalse(exp_disk["stock_bitcoin_core_31_1_control"]["p2mr_v2_experimental_spend_accepted_by_core_31_1"])
+
+        # 4. Rust ML-DSA-44 BFT benchmark cross-verified in pure Python
+        rust_bft = json.loads((RECEIPTS_DIR / "rust_mldsa_bft_benchmark.json").read_text(encoding="utf-8"))
+        self.assertEqual(rust_bft["schema"], "espressovm-rust-mldsa-bft-benchmark-v1")
+        self.assertFalse(rust_bft["implementation"]["provides_physical_hardware_assurance"])
+        self.assertTrue(rust_bft["implementation"]["atomic_presign_counter_enforced"])
+        self.assertGreater(rust_bft["rust_vs_python_speedup"]["n4_commit_speedup_factor"], 3.0)
+        self.assertGreater(rust_bft["rust_vs_python_speedup"]["q3_verify_speedup_factor"], 20.0)
+        ok_r4, e_r4 = verify_pq_bft_certificate(
+            rust_bft["N4_Q3_f1"]["sample_verifiable_certificate"],
+            pubkeys_by_id=rust_bft["N4_Q3_f1"]["pubkeys_by_id"],
+            expected_scheme="ML-DSA-44",
+            expected_n=4,
+            expected_q=3,
+            expected_f=1,
+        )
+        self.assertTrue(ok_r4, e_r4)
+        ok_r7, e_r7 = verify_pq_bft_certificate(
+            rust_bft["N7_Q5_f2"]["sample_verifiable_certificate"],
+            pubkeys_by_id=rust_bft["N7_Q5_f2"]["pubkeys_by_id"],
+            expected_scheme="ML-DSA-44",
+            expected_n=7,
+            expected_q=5,
+            expected_f=2,
+        )
+        self.assertTrue(ok_r7, e_r7)
+        ok_rho, e_rho = verify_pq_handover_certificate(
+            rust_bft["epoch1_to_epoch2_handover"]["handover_certificate"],
+            old_pubkeys_by_id=rust_bft["N4_Q3_f1"]["pubkeys_by_id"],
+            expected_scheme="ML-DSA-44",
+            old_n=4,
+            old_q=3,
+        )
+        self.assertTrue(ok_rho, e_rho)
+
+        # 5. WHIR AES-NI + Zero-Alloc Ring + MultiGarble<4> acceleration v5 receipt
+        pv = PinnedSpartanWhirVerifier()
+        v5_ok, v5_errs, v5_rec = pv.load_and_audit_acceleration_v5_receipt()
+        self.assertTrue(v5_ok, v5_errs)
+        self.assertTrue(v5_rec["compiled_simd_features"]["aes_ni"])
+        self.assertGreater(v5_rec["acceleration_summary"]["best_accelerated_claims_per_min"], 8.0)
+        self.assertTrue(v5_rec["acceleration_summary"]["independent_garbling_domains_preserved_everywhere"])
+        self.assertFalse(v5_rec["scope_boundary"]["grants_onchain_custody_certificate"])
+
+        # 6. Deterministic Batch DLC settlement parity (SatsHedgeZero & Lightninger K=32..8192)
+        dlc_disk = json.loads((RECEIPTS_DIR / "batch_dlc_settlement.json").read_text(encoding="utf-8"))
+        dlc_replay = build_batch_dlc_settlement_report(receipts_dir=RECEIPTS_DIR)
+        self.assertEqual(dlc_disk, dlc_replay)
+        self.assertEqual(dlc_disk["batch_sizes_K"], [32, 128, 512, 2048, 8192])
+        self.assertTrue(dlc_disk["formal_invariant_replay_summary"]["all_batches_exact_value_conservation_holds"])
+        self.assertTrue(dlc_disk["formal_invariant_replay_summary"]["all_batches_single_trade_tamper_invalidates_root"])
+        self.assertTrue(dlc_disk["formal_invariant_replay_summary"]["all_batches_per_trade_isolation_preserved"])
+        self.assertEqual(dlc_disk["formal_invariant_replay_summary"]["total_synthetic_trades_verified"], 21824)
 
 
 if __name__ == "__main__":

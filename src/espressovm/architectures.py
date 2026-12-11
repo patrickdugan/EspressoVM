@@ -417,8 +417,8 @@ def build_architecture_comparison(watcher_count: int = 3) -> dict:
     ]
 
     return {
-        "schema": "espressovm-architecture-comparison-v4",
-        "tranche": "EspressoVM-13",
+        "schema": "espressovm-architecture-comparison-v5",
+        "tranche": "EspressoVM-15",
         "watcher_count_parameter": watcher_count,
         "scope_restriction_to_modeled_architectures": {
             "restricted_to_modeled_architectures_only": True,
@@ -428,9 +428,104 @@ def build_architecture_comparison(watcher_count: int = 3) -> dict:
                 "report apply strictly to the six explicitly modeled architectures (SegWit v0 P2WSH dual-pool "
                 "PQSB wrappers, decoupled bare hash-lock assertion, segregated standalone recovery custody, "
                 "in-script and segregated multi-watcher P2WSH vaults, and the separate P2MR + CTV/TXHASH + "
-                "native PQ-signature soft-fork comparator). We explicitly make NO universal impossibility "
-                "claim about every conceivable stock-consensus Bitcoin construction outside these modeled templates."
+                "native PQ-signature soft-fork comparator, evaluated both individually and in batched DLC "
+                "configurations K=32..8192). We explicitly make NO universal impossibility claim about every "
+                "conceivable stock-consensus Bitcoin construction outside these modeled templates."
             ),
+        },
+        "stock_espressovm_vs_native_pq_bitvm_quantified_v15": {
+            "stock_core_and_experimental_consensus_strictly_separate": True,
+            "fees_vbytes_and_satvb": {
+                "stock_espressovm_monolithic_n74_lifecycle_vbytes": mono_honest_vb,
+                "stock_espressovm_monolithic_n74_fee_10_50_100_250_sats": [
+                    mono_honest_vb * 10,
+                    mono_honest_vb * 50,
+                    mono_honest_vb * 100,
+                    mono_honest_vb * 250,
+                ],
+                "native_pq_individual_stateful_tx_vbytes": 207,
+                "native_pq_individual_lifecycle_vbytes": 462,
+                "native_pq_dynamic_cpfp_txhash_vbytes": 249,
+                "native_pq_stateless_slh_dsa_128s_fallback_vbytes": 2090,
+                "native_pq_permissionless_disprove_vbytes": 133,
+                "native_pq_matured_csv_payout_vbytes": 101,
+                "native_pq_batch_K8192_direct_net_vbytes_per_trade": {
+                    "satshedgezero": 5.4191,
+                    "lightninger": 2.7316,
+                },
+                "native_pq_batch_K8192_pool_root_vbytes_per_trade": 0.0305,
+            },
+            "throughput": {
+                "stock_espressovm_l1_trades_per_block": round(1_000_000 / mono_honest_vb, 1),
+                "native_pq_individual_l1_trades_per_block_lifecycle": round(1_000_000 / 462, 1),
+                "native_pq_batch_K8192_l1_trades_per_block_direct_net": {
+                    "satshedgezero": round(1_000_000 / 5.4191, 1),
+                    "lightninger": round(1_000_000 / 2.7316, 1),
+                },
+                "offchain_whir_garbled_claims_per_min_v14_baseline": 1.986,
+                "offchain_whir_garbled_claims_per_min_v15_aesni_ring_W8": 8.461,
+                "offchain_whir_speedup_factor": 4.26,
+                "offchain_rust_mldsa44_q3_verify_certs_per_sec_par8": 4041.1,
+            },
+            "recovery_availability": {
+                "stock_espressovm_model": "Permissioned recovery holder + N=4/Q=3 (f=1) or N=7/Q=5 (f=2) PQ BFT disclosure quorum (30.35 / 35.40 ms Rust ML-DSA-44 commit; requires hardware monotonic counter for rollback safety).",
+                "native_pq_bitvm_model": "Permissionless 1-of-N 133 vB CTV/TXHASH disprove (zero PQ signature, zero disclosure quorum) + 249 vB dynamic CPFP fee-bump without invalidating locked outputs + 2,090 vB stateless SLH-DSA-128s fallback upon stateful leaf exhaustion.",
+            },
+            "signing_latency": {
+                "stock_standalone_n113_cpu_median_s": 1.904,
+                "stock_monolithic_n74_gpu_status": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU (202 MHz P4 / 12,766 MiB VRAM occupied; throttled campaign not repeated)",
+                "rust_mldsa44_n4_commit_median_ms": 30.351,
+                "rust_mldsa44_q3_verify_median_ms": 0.631,
+                "rust_mldsa44_q5_verify_median_ms": 0.845,
+                "native_pq_stateful_shrincs_py_median_ms": 4.679,
+                "native_pq_stateless_slh_dsa_128s_rust_sign_ms": 322.618,
+                "native_pq_stateless_slh_dsa_128s_rust_verify_ms": 0.349,
+            },
+            "capital_efficiency": {
+                "stock_monolithic_individual_multiplier": 1.0,
+                "stock_segregated_multiwatcher_multiplier": float(watcher_count),
+                "native_pq_individual_multiplier": 1.0,
+                "native_pq_batch_K8192_capital_compression_vs_stock": {
+                    "satshedgezero": 6.79,
+                    "lightninger": 15.55,
+                },
+            },
+        },
+        "proposed_native_pq_remaining_cryptographic_assumptions": {
+            "active_in_stock_bitcoin_core_31_1": False,
+            "requires_consensus_soft_fork": True,
+            "assumptions": [
+                {
+                    "id": "NPQ-A1-hash-primitives-and-slh-dsa",
+                    "component": "P2MR Merkle commitments, BIP-119 CTV, BIP-346 TXHASH, WOTS+C/XMSS stateful SHRINCS, FIPS 205 SLH-DSA-SHA2-128s",
+                    "assumption": "Collision resistance (128-bit classical / ~85-bit BHT quantum), second-preimage resistance (256-bit classical / 128-bit Grover), and tweakable-hash PRF security of SHA-256 under QROM.",
+                    "residual_risk": "Stateless SLH-DSA-128s fallback spans 7,856 B (2,090 vB -> 522,500 sat fee at 250 sat/vB), creating economic griefing/fee-spike exposure on small-principal UTXOs.",
+                },
+                {
+                    "id": "NPQ-A2-stateful-monotonic-counter-anti-reuse",
+                    "component": "Compact 324 B stateful SHRINCS leaf lifecycle (OP_CHECKSIG_SHRINCS_STATEFUL)",
+                    "assumption": "Strict atomic pre-sign monotonic counter persistence across crashes, restarts, and storage rollbacks (BatchedSettlement.atomic_reservation_preserves_invariant) plus mandatory stateless fallback on exhaustion.",
+                    "residual_risk": "ANY storage rollback permitting leaf-index reuse breaks WOTS+C/XMSS one-time unforgeability immediately (proved in BatchedSettlement.rollback_permits_stateful_leaf_reuse). Software-only simulated monotonic storage provides ZERO physical hardware assurance; production deployment requires physical TPM 2.0 NV / FIPS HSM monotonic counters.",
+                },
+                {
+                    "id": "NPQ-A3-mldsa-lattice-assumptions",
+                    "component": "Off-chain Rust/Python ML-DSA-44 (FIPS 204) BFT quorum authentication",
+                    "assumption": "Hardness of Module-LWE and Module-SIS at NIST Category 2 against classical and quantum lattice reduction (BKZ/sieving).",
+                    "residual_risk": "Unlike hash-only SLH-DSA, ML-DSA introduces structured lattice assumptions; operators requiring pure hash-only security must absorb SLH-DSA-128s's 3.0x larger certs and slower signing.",
+                },
+                {
+                    "id": "NPQ-A4-whir-and-garbled-circuit-soundness",
+                    "component": "Off-chain Spartan-WHIR verifier (whir-bitvm@c2060240) + AES-NI half-gate garbling",
+                    "assumption": "Fixed-key AES-128 circular correlation robustness (AesCcrGateHasher), strict per-claim independent Delta/seed domains (no ciphertext sharing), Poseidon2 algebraic preimage/collision resistance, and WHIR capacity-bound proximity gap soundness.",
+                    "residual_risk": "Current pinned Spartan-WHIR fixture runs at 80-bit prototype security; production 128-bit security increases non-free gate counts and ciphertext traffic beyond 3.3546 GiB/proof, and recursive IVC batch folding prover time remains modeled rather than executed end-to-end.",
+                },
+                {
+                    "id": "NPQ-A5-shared-l1-consensus-finality-and-inclusion",
+                    "component": "Shared Bitcoin L1 block inclusion, cumulative reorg budget, and CSV dispute deadlines",
+                    "assumption": "Cumulative reorganization budget spent < k (BatchedSettlement.batch_cumulative_reorg_budget_preserves_all_trades, CumulativeFinality.lean), absence of sustained Delta_CSV-block miner censorship, and sufficient shared block capacity W*B.",
+                    "residual_risk": "Native PQ opcodes and covenants NEVER eliminate miner censorship, exact depth-k reorg eviction, or L1 capacity pigeonhole starvation when M > W*B.",
+                },
+            ],
         },
         "stock_consensus_limits": {
             "max_p2wsh_script_bytes": MAX_P2WSH_SCRIPT_BYTES,
@@ -502,6 +597,8 @@ def build_architecture_comparison(watcher_count: int = 3) -> dict:
         },
         "epistemic_provenance_classification": {
             "follows_from_checked_lean_proofs": [
+                "Batched settlement exact value conservation, per-trade policy isolation, aggregate Merkle/proof root binding, batch cumulative reorganization budgets, and stateful PQ signature counter anti-reuse / epoch handover / rollback counterexample / stateless fallback invariants (`BatchedSettlement.lean`, bringing total to 125 audited Lean 4.19.0 theorems across 17 modules, 0 sorry, 0 custom axioms).",
+                "Cumulative shallow-reorg counterexample, Bitcoin Backbone common-prefix finality from cumulative reorg budget `spent < k`, 7-premise audit completeness, and W-block correlated multi-claim capacity pigeonhole starvation (`CumulativeFinality.lean`).",
                 "Global shared-chain policy immutability, outpoint disjointness, parameterized `k`-confirmation finality under bounded reorgs (`depth < k`), exact depth-`k` eviction counterexample, and the shared-chain safety-vs-liveness isolation dichotomy (`GlobalChainSettlement.lean`).",
                 "BFT quorum intersection (`2Q > N+f` -> shared honest replica), availability (`Q <= N-f`), `N=4/Q=3` & `N=7/Q=5` instantiations, equivocation breaking `N=3/Q=2` (at `f=1`) and `N=4/Q=3` (at `2 > f`), and epoch-reconfiguration handover safety (`ByzantineDisclosure.lean`).",
                 "Single-claim small-step & independent multi-claim policy isolation (`SmallStepSettlement.lean`), consensus CSV maturity & UTXO mutual exclusion, tightness of inclusion/reorg/destination-binding/availability bounds (`ContestedInclusion.lean`), and the formalized 260,000-sat censorship trace.",
@@ -509,17 +606,18 @@ def build_architecture_comparison(watcher_count: int = 3) -> dict:
             ],
             "depends_on_architectural_or_empirical_model": [
                 "Static P2WSH byte/op accounting (`0/40` published wrappers fit; `6/6` reduced wrappers fit `<= 3,600 B / 201 ops`; modeled in-script 1-of-3 P2WSH overflows at `8,066 B / 609 ops`).",
-                "Quantified fee-vB, capital-lockup multiplier, settlement latency, authorization availability, and monthly OpEx comparisons across the 6 modeled architectures.",
-                "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`) and locally measured solver rates vs upstream hardware extrapolations.",
-                "Isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness`, `liveness-v2`, `liveness-v3`, and `liveness-v4` dedicated GPU gate + `n=72` CPU-verifiable published control with separated success-only vs KM cohort quantiles).",
-                "Live multi-process loopback TCP disclosure services (CFT `N=3/Q=2`, BFT `N=4/Q=3` & `N=7/Q=5` with Ed25519 certificates, fraud proofs, Epoch 1->2 handover, and explicitly labeled simulated monotonic storage) and external `whir-bitvm@c2060240` 64 MiB streaming + multi-claim scheduling benchmarks.",
+                "Quantified stock EspressoVM vs. native PQ BitVM comparison across fees, throughput, recovery availability, signing latency, and capital efficiency (individual and SatsHedgeZero / Lightninger batch DLCs K=32..8192).",
+                "Isolated experimental P2MR + CTV/TXHASH + SHRINCS consensus prototype (207 vB stateful, 249 vB dynamic CPFP at 249 sat/vB, 16-leaf stateful lifecycle + anti-reuse, 2,090 vB stateless SLH-DSA-128s, 133 vB permissionless disprove, 101 vB CSV payout) strictly separated from stock Bitcoin Core 31.1 regtest rejection (`bad-txns-nonstandard-inputs`).",
+                "Live optimized Rust `fips204 0.5.0` ML-DSA-44 multi-process BFT clusters (`30.35 / 35.40 ms` N=4/N=7 commits, `0.631 / 0.845 ms` Q=3/Q=5 verify = `44.2x-55.0x` vs Python, `4,041.1 certs/s` 8-thread batch) cross-verified bit-exact by pure Python.",
+                "Live `whir-bitvm@c2060240` AES-NI/AVX-512 SIMD + zero-alloc recycled ring + MultiGarble<4> acceleration (`1.986 -> 8.461 claims/min`, `4.26x` speedup, `484.4 MiB/s`, `2,872 MiB` peak RSS, strictly preserving independent garbling domains and off-chain-only scope).",
+                "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`), isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness` v1..v4 with `n=72` CPU control), and end-to-end settlement parameter sweeps.",
             ],
             "remains_conjectural_or_unproved": [
                 "Concrete fault-tolerant quantum security against reduced-pool PQSB wrappers under multi-block BitVM dispute windows and `OP_HASH160`'s 80-bit preimage ceiling (`6/6` remain `UNVERIFIED`).",
                 "Complete mechanization of Bitcoin Core's full C++ `EvalScript` interpreter and BIP-143 sighash serialization.",
-                "Physical hardware rollback immunity (real TPM 2.0 NV / FIPS HSM monotonic counters) and full asynchronous/partial-synchrony BFT view-change SMR liveness against adaptive network adversaries.",
-                "Dedicated uncontended GPU `n >= 72` reduced-wrapper `224/422 n=74` completion lower bounds (blocked by shared-host GPU throttling in hardware gate) and feasibility of unmodeled novel stock-consensus constructions.",
-                "Mainnet adversarial miner censorship economics, fee-market spike dynamics, and soft-fork activation feasibility for `P2MR + CTV/TXHASH + native PQ signatures`.",
+                "Physical hardware rollback immunity (real TPM 2.0 NV / FIPS HSM monotonic counters) for BOTH PQ BFT disclosure replicas and stateful SHRINCS leaf counters, and full partial-synchrony BFT SMR view-change liveness against adaptive WAN adversaries.",
+                "Dedicated uncontended GPU `n >= 72` reduced-wrapper `224/422 n=74` completion lower bounds (blocked by v15 GPU hardware gate at 202 MHz P4 / 12,766 MiB VRAM occupied) and end-to-end executed (non-modeled) recursive WHIR IVC folding prover at K=8,192.",
+                "Mainnet adversarial miner censorship economics, fee-market spike dynamics, 128-bit production WHIR circuit sizing, and soft-fork activation feasibility for `P2MR + CTV/TXHASH + SHRINCS`.",
             ],
         },
         "stock_consensus_frontier_matrix": {

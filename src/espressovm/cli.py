@@ -12,9 +12,11 @@ import sys
 from . import LEAN_DIR, RECEIPTS_DIR
 from .accounting import full_accounting_report
 from .architectures import build_architecture_comparison
+from .batch_dlc import build_batch_dlc_settlement_report
 from .bft_disclosure import run_bft_disclosure_service_audit
 from .bundle import build_evidence_bundle, verify_evidence_bundle
 from .disclosure import run_finite_disclosure_model, run_replicated_disclosure_audit
+from .experimental_pq_consensus import run_experimental_pq_consensus_audit
 from .native_pq_comparator import run_native_pq_regtest_comparator
 from .policy import synthetic_holding_policy_matrix
 from .pq_bft_disclosure import run_pq_bft_disclosure_audit
@@ -142,6 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     p_sim.add_argument("--trials", type=int, default=400)
     p_sim.add_argument("--out", type=Path)
 
+    p_exp = sub.add_parser("experimental-pq-consensus", help="Run EspressoVM-15 isolated experimental P2MR+CTV/TXHASH+SHRINCS consensus prototype")
+    p_exp.add_argument("--offline", action="store_true", help="Skip live Bitcoin Core 31.1 negative control")
+    p_exp.add_argument("--bitcoind-dir", type=Path, default=None)
+    p_exp.add_argument("--out", type=Path)
+
+    p_dlc = sub.add_parser("batch-dlc", help="Run EspressoVM-15 Batch DLC settlement model (SatsHedgeZero & Lightninger K=32..8192)")
+    p_dlc.add_argument("--out", type=Path)
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
     p_reg.add_argument(
         "suite",
@@ -185,6 +195,16 @@ def main(argv: list[str] | None = None) -> int:
         _emit(run_pq_bft_disclosure_audit(native_rust_bench_path=args.native_rust_bench), args.out)
     elif args.cmd == "settlement-sim":
         _emit(run_end_to_end_settlement_simulation(receipts_dir=RECEIPTS_DIR, trials_per_cell=args.trials), args.out)
+    elif args.cmd == "experimental-pq-consensus":
+        _emit(
+            run_experimental_pq_consensus_audit(
+                run_stock_core_control=not args.offline,
+                bitcoind_dir=args.bitcoind_dir,
+            ),
+            args.out,
+        )
+    elif args.cmd == "batch-dlc":
+        _emit(build_batch_dlc_settlement_report(receipts_dir=RECEIPTS_DIR), args.out)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":

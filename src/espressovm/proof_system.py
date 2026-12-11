@@ -38,6 +38,7 @@ DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT = RECEIPTS_DIR / "whir_multiround_streami
 DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT = RECEIPTS_DIR / "whir_streaming_perf_v2.json"
 DEFAULT_WHIR_SCHEDULING_V3_RECEIPT = RECEIPTS_DIR / "whir_operational_scheduling_v3.json"
 DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT = RECEIPTS_DIR / "whir_throughput_scaling_v4.json"
+DEFAULT_WHIR_ACCEL_V5_RECEIPT = RECEIPTS_DIR / "whir_acceleration_v5.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -201,12 +202,44 @@ class PinnedSpartanWhirVerifier:
         streaming_perf_v2_path: Path | None = None,
         operational_scheduling_v3_path: Path | None = None,
         throughput_scaling_v4_path: Path | None = None,
+        acceleration_v5_path: Path | None = None,
     ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
         self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
         self.streaming_perf_v2_path = streaming_perf_v2_path or DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT
         self.operational_scheduling_v3_path = operational_scheduling_v3_path or DEFAULT_WHIR_SCHEDULING_V3_RECEIPT
         self.throughput_scaling_v4_path = throughput_scaling_v4_path or DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT
+        self.acceleration_v5_path = acceleration_v5_path or DEFAULT_WHIR_ACCEL_V5_RECEIPT
+
+    def load_and_audit_acceleration_v5_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-15 SIMD + Zero-Alloc Ring + MultiGarble<4> receipt."""
+        errors: list[str] = []
+        if not self.acceleration_v5_path.is_file():
+            return False, ["missing_whir_acceleration_v5_receipt"], {}
+        rec = json.loads(self.acceleration_v5_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-acceleration-v5":
+            errors.append("unexpected_whir_accel_v5_schema")
+        if rec.get("pinned_verifier", {}).get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("whir_accel_v5_commit_mismatch")
+        simd = rec.get("compiled_simd_features", {})
+        if simd.get("aes_ni") is not True:
+            errors.append("whir_accel_v5_aes_ni_not_compiled")
+        s2 = rec.get("stage2_producer_parallel_multigarble", {})
+        if not (
+            s2.get("multigarble_1x4", {}).get("independent_garbling_domains_verified") is True
+            and s2.get("multigarble_2x4", {}).get("independent_garbling_domains_verified") is True
+        ):
+            errors.append("whir_accel_v5_multigarble_independent_domains_failed")
+        acc = rec.get("acceleration_summary", {})
+        if not (
+            float(acc.get("best_accelerated_claims_per_min", 0.0)) > 1.986
+            and acc.get("independent_garbling_domains_preserved_everywhere") is True
+        ):
+            errors.append("whir_accel_v5_speedup_or_domain_preservation_failed")
+        sb = rec.get("scope_boundary", {})
+        if not (sb.get("offchain_verifier_execution_only") is True and sb.get("grants_onchain_custody_certificate") is False):
+            errors.append("whir_accel_v5_scope_boundary_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_throughput_scaling_v4_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the EspressoVM-14 K=1..32 WHIR throughput scaling receipt."""
@@ -496,6 +529,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     scale_v4_ok, scale_v4_errors, scale_v4_rec = verifier.load_and_audit_throughput_scaling_v4_receipt()
     if verifier.throughput_scaling_v4_path.is_file() and not scale_v4_ok:
         raise RuntimeError(f"WHIR throughput scaling v4 receipt audit failed: {scale_v4_errors}")
+    accel_v5_ok, accel_v5_errors, accel_v5_rec = verifier.load_and_audit_acceleration_v5_receipt()
+    if verifier.acceleration_v5_path.is_file() and not accel_v5_ok:
+        raise RuntimeError(f"WHIR acceleration v5 receipt audit failed: {accel_v5_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -732,20 +768,22 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v6",
-        "tranche": "EspressoVM-14",
+        "schema": "espressovm-bitvm3-whir-study-v7",
+        "tranche": "EspressoVM-15",
         "scope": (
-            "EspressoVM-14 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
-            "64 MiB streaming GarbleMode + EvaluateMode, and multi-claim throughput scaling across K=1,2,4,8,16,32 "
-            "synthetic claims (FIFO vs. native-prefilter gating vs. live W=1..8 parallel verification vs. O(1) "
-            "shared setup amortization) against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), "
-            "strictly distinguishing off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
+            "EspressoVM-15 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
+            "64 MiB streaming GarbleMode + EvaluateMode, multi-claim throughput scaling across K=1..32, "
+            "and AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> producer acceleration "
+            "against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly preserving "
+            "independent per-claim garbling domains and separating off-chain proof verification from on-chain "
+            "Bitcoin Core 31.1 settlement enforcement."
         ),
         "real_whir_verifier_execution": real_rec,
         "multiround_streaming_garble_and_evaluate": mr_stream_rec if mr_stream_ok else None,
         "streaming_perf_v2_backpressure_and_stages": perf_v2_rec if perf_v2_ok else None,
         "operational_scheduling_v3": sched_v3_rec if sched_v3_ok else None,
         "throughput_scaling_v4": scale_v4_rec if scale_v4_ok else None,
+        "acceleration_v5": accel_v5_rec if accel_v5_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

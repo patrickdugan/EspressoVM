@@ -13,6 +13,7 @@ import EspressoVM.ByzantineDisclosure
 import EspressoVM.SmallStepSettlement
 import EspressoVM.GlobalChainSettlement
 import EspressoVM.CumulativeFinality
+import EspressoVM.BatchedSettlement
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -159,5 +160,22 @@ namespace EspressoVM
 #print axioms correlated_multi_claim_capacity_pigeonhole_starvation
 #print axioms correlated_reorg_plus_capacity_amplifies_exposure
 #print axioms audit_global_bounded_reorg_premises_complete
+
+-- BatchedSettlement (EspressoVM-15: batch conservation, per-trade isolation, aggregate binding, batch reorg & stateful PQ counters)
+#print axioms batch_conservation_of_value
+#print axioms batch_net_payout_le_escrow
+#print axioms batch_trade_isolation_under_update
+#print axioms batch_dispute_on_trade_i_preserves_trade_j_conservation
+#print axioms aggregate_proof_binds_every_trade
+#print axioms single_trade_tamper_invalidates_aggregate_root
+#print axioms batch_single_tx_beats_per_trade_capacity_starvation
+#print axioms batch_cumulative_reorg_budget_preserves_all_trades
+#print axioms batch_reorg_eviction_requires_one_reinclusion_slot
+#print axioms atomic_reservation_preserves_invariant
+#print axioms stateful_trace_no_leaf_reuse
+#print axioms epoch_handover_preserves_counter_floor
+#print axioms rollback_permits_stateful_leaf_reuse
+#print axioms exhaustion_triggers_stateless_fallback_without_leaf_reuse
+#print axioms rust_and_python_mldsa_quorum_bounds_invariant
 
 end EspressoVM

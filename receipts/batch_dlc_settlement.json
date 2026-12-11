@@ -1,0 +1,2093 @@
+{
+  "batch_sizes_K": [
+    32,
+    128,
+    512,
+    2048,
+    8192
+  ],
+  "bitcoin_block_vbytes_cap": 1000000,
+  "evidence_separation": {
+    "outer_whir_garbled_verification_anchored_in_live_measurement": true,
+    "recursive_folding_prover_is_modeled_not_executed_ivc": true,
+    "stock_core_31_1_and_experimental_consensus_strictly_separate": true,
+    "stock_espressovm_reduced_wrappers_remain_UNVERIFIED": true,
+    "synthetic_workloads_only_no_live_funds": true
+  },
+  "formal_invariant_replay_summary": {
+    "all_batches_exact_value_conservation_holds": true,
+    "all_batches_per_trade_isolation_preserved": true,
+    "all_batches_single_trade_tamper_invalidates_root": true,
+    "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean",
+    "total_batches_verified": 10,
+    "total_synthetic_trades_verified": 21824
+  },
+  "headline_frontier_K8192": {
+    "lightninger_K8192": {
+      "aggregated_native_pq_vbytes_per_trade": 2.7316,
+      "individual_native_pq_vbytes_per_trade": 462.0,
+      "individual_stock_n74_blocks_for_batch": 35.1191,
+      "individual_stock_n74_vbytes_per_trade": 4287.0,
+      "recursive_O1_outer_dispute_fits_12blk_window": true,
+      "recursive_whir_capital_compression_vs_stock": 15.55,
+      "recursive_whir_direct_net_vbytes_per_trade": 2.7316,
+      "recursive_whir_pool_root_vbytes_per_trade": 0.0305,
+      "recursive_whir_pool_vbyte_reduction_vs_stock": 140476.4,
+      "unfolded_stress_dispute_fits_12blk_window": false
+    },
+    "satshedgezero_K8192": {
+      "aggregated_native_pq_vbytes_per_trade": 5.4191,
+      "individual_native_pq_vbytes_per_trade": 462.0,
+      "individual_stock_n74_blocks_for_batch": 35.1191,
+      "individual_stock_n74_vbytes_per_trade": 4287.0,
+      "recursive_O1_outer_dispute_fits_24blk_window": true,
+      "recursive_whir_capital_compression_vs_stock": 6.79,
+      "recursive_whir_direct_net_vbytes_per_trade": 5.4191,
+      "recursive_whir_pool_root_vbytes_per_trade": 0.0305,
+      "recursive_whir_pool_vbyte_reduction_vs_stock": 140476.4,
+      "unfolded_stress_dispute_fits_24blk_window": true
+    }
+  },
+  "measured_anchors": {
+    "leaf_whir_prover_ms": 129.763,
+    "native_cpfp_tx_vb": 249,
+    "native_csv_tx_vb": 101,
+    "native_disprove_tx_vb": 133,
+    "native_honest_lifecycle_vb": 462,
+    "native_stateful_tx_vb": 207,
+    "native_stateless_tx_vb": 2090,
+    "op_return_32b_root_vbytes": 43,
+    "p2mr_output_vbytes": 43,
+    "rust_n4_commit_ms": 30.351,
+    "rust_n7_commit_ms": 35.396,
+    "rust_par8_certs_per_sec": 4041.1,
+    "rust_q3_verify_ms": 0.631,
+    "stock_mono_assert_tx_vb": 1458,
+    "stock_mono_dispute_graph_vb": 4507,
+    "stock_mono_honest_graph_vb": 4287,
+    "whir_accel_best_config": "W8_SIMD_ZeroAllocRing_16threads",
+    "whir_accel_claims_per_min": 8.461,
+    "whir_accel_w1_seconds": 33.691,
+    "whir_anchor_source": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+    "whir_ciphertext_gib_per_proof": 3.3546,
+    "whir_prefilter_ms": 1.9341,
+    "whir_v4_baseline_claims_per_min": 1.986,
+    "whir_v4_w1_seconds": 83.977
+  },
+  "schema": "espressovm-batch-dlc-settlement-v1",
+  "tranche": "EspressoVM-15",
+  "workloads": {
+    "lightninger": {
+      "batch_rows": [
+        {
+          "batch_size_K": 32,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "b8e5c0c8242f715f9a8df541e8d39817d8ef71d4d64c7c19e1176dc144df42e0",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 16,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 7977824,
+            "total_internal_fee_sats": 16000,
+            "total_long_payout_sats": 3466642,
+            "total_short_payout_sats": 4495182,
+            "trade_count_K": 32
+          },
+          "dispute_window_blocks": 12,
+          "dispute_window_seconds": 7200.0,
+          "gross_escrow_btc": 0.08,
+          "gross_escrow_sats": 8000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 13718400,
+                "fee_sats_10satvb": 1371840,
+                "fee_sats_250satvb": 34296000,
+                "fee_sats_50satvb": 6859200
+              },
+              "blocks_required_for_one_batch": 0.1372,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1.3453,
+                "capital_efficiency_vs_gross_ratio": 2.8028,
+                "locked_capital_btc": 0.224224,
+                "locked_capital_sats": 22422400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.971,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 13.418,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 28.37,
+                "leaf_prover_8core_seconds": 0.519,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 137184
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 1478400,
+                "fee_sats_10satvb": 147840,
+                "fee_sats_250satvb": 3696000,
+                "fee_sats_50satvb": 739200
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.0148,
+              "blocks_required_for_one_batch_single_tx": 0.0066,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 0.5197,
+                "capital_efficiency_vs_gross_ratio": 1.0828,
+                "locked_capital_btc": 0.086624,
+                "locked_capital_sats": 8662400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.971,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 13.418,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 28.37,
+                "leaf_prover_8core_seconds": 0.519,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 14784,
+              "total_single_settlement_tx_vbytes": 6624,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 1396.88,
+                "fee_sats_10satvb": 139.69,
+                "fee_sats_250satvb": 3492.19,
+                "fee_sats_50satvb": 698.44
+              },
+              "amortized_vbytes_per_trade": 13.9688,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 44700,
+                "fee_sats_10satvb": 4470,
+                "fee_sats_250satvb": 111750,
+                "fee_sats_50satvb": 22350
+              },
+              "batch_settlement_tx_vbytes": 293,
+              "blocks_required_for_one_batch": 0.00045,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 0.1221,
+                "capital_compression_vs_individual_stock": 11.01,
+                "capital_efficiency_vs_gross_ratio": 0.2545,
+                "locked_capital_btc": 0.020358,
+                "locked_capital_sats": 2035750
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 13.418,
+                "garbled_verify_steady_disputes_seconds": 7.15,
+                "garbled_verify_stress_disputes_seconds": 28.43,
+                "leaf_prover_8core_seconds": 0.519,
+                "native_prefilter_all_K_seconds": 0.0619,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 71588.4,
+                "l1_max_trades_per_hour": 429530.2,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 447,
+              "vbyte_reduction_vs_individual_native_pq": 33.1,
+              "vbyte_reduction_vs_stock_espressovm": 306.9
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 1396.88,
+                "fee_sats_10satvb": 139.69,
+                "fee_sats_250satvb": 3492.19,
+                "fee_sats_50satvb": 698.44
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 781.25,
+                "fee_sats_10satvb": 78.12,
+                "fee_sats_250satvb": 1953.12,
+                "fee_sats_50satvb": 390.62
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 13.9688,
+              "amortized_vbytes_per_trade_pool_root": 7.8125,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 0.1215,
+                "capital_compression_vs_individual_stock": 11.07,
+                "capital_efficiency_vs_gross_ratio": 0.2531,
+                "locked_capital_btc": 0.02025,
+                "locked_capital_sats": 2025000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 447,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 107.3472,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 1052.8438,
+                "recursive_prover_8core_modeled_seconds": 1.63,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 71588.4,
+                "l1_max_trades_per_block_pool_root": 128000.0,
+                "l1_max_trades_per_hour_direct_net": 429530.2,
+                "l1_max_trades_per_hour_pool_root": 768000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 16245.1
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 306.9,
+              "vbyte_reduction_pool_vs_stock_espressovm": 548.7
+            }
+          },
+          "net_bilateral_escrow_btc": 0.0144,
+          "net_bilateral_escrow_sats": 1440000,
+          "net_counterparty_outputs_M_net": 2,
+          "steady_disputed_trades": 1,
+          "stress_disputed_trades": 4
+        },
+        {
+          "batch_size_K": 128,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "3eee4b4c4499f6fa027a85c1beda9f203386b87045f13205f24606aaddae44ee",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 64,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 31965632,
+            "total_internal_fee_sats": 64000,
+            "total_long_payout_sats": 15528405,
+            "total_short_payout_sats": 16373227,
+            "trade_count_K": 128
+          },
+          "dispute_window_blocks": 12,
+          "dispute_window_seconds": 7200.0,
+          "gross_escrow_btc": 0.32,
+          "gross_escrow_sats": 32000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 54873600,
+                "fee_sats_10satvb": 5487360,
+                "fee_sats_250satvb": 137184000,
+                "fee_sats_50satvb": 27436800
+              },
+              "blocks_required_for_one_batch": 0.5487,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 5.3814,
+                "capital_efficiency_vs_gross_ratio": 2.8028,
+                "locked_capital_btc": 0.896896,
+                "locked_capital_sats": 89689600
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 3.885,
+                "garbled_ciphertext_gib_steady": 6.709,
+                "garbled_ciphertext_gib_stress": 43.61,
+                "garbled_verify_steady_disputes_seconds": 14.18,
+                "garbled_verify_stress_disputes_seconds": 92.19,
+                "leaf_prover_8core_seconds": 2.076,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 548736
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 5913600,
+                "fee_sats_10satvb": 591360,
+                "fee_sats_250satvb": 14784000,
+                "fee_sats_50satvb": 2956800
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.0591,
+              "blocks_required_for_one_batch_single_tx": 0.0265,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 2.079,
+                "capital_efficiency_vs_gross_ratio": 1.0828,
+                "locked_capital_btc": 0.346496,
+                "locked_capital_sats": 34649600
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 3.885,
+                "garbled_ciphertext_gib_steady": 6.709,
+                "garbled_ciphertext_gib_stress": 43.61,
+                "garbled_verify_steady_disputes_seconds": 14.18,
+                "garbled_verify_stress_disputes_seconds": 92.19,
+                "leaf_prover_8core_seconds": 2.076,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 59136,
+              "total_single_settlement_tx_vbytes": 26496,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 550.78,
+                "fee_sats_10satvb": 55.08,
+                "fee_sats_250satvb": 1376.95,
+                "fee_sats_50satvb": 275.39
+              },
+              "amortized_vbytes_per_trade": 5.5078,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 70500,
+                "fee_sats_10satvb": 7050,
+                "fee_sats_250satvb": 176250,
+                "fee_sats_50satvb": 35250
+              },
+              "batch_settlement_tx_vbytes": 551,
+              "blocks_required_for_one_batch": 0.00071,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 0.3852,
+                "capital_compression_vs_individual_stock": 13.97,
+                "capital_efficiency_vs_gross_ratio": 0.2006,
+                "locked_capital_btc": 0.064202,
+                "locked_capital_sats": 6420250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 6.709,
+                "garbled_ciphertext_gib_stress": 43.61,
+                "garbled_verify_steady_disputes_seconds": 14.43,
+                "garbled_verify_stress_disputes_seconds": 92.44,
+                "leaf_prover_8core_seconds": 2.076,
+                "native_prefilter_all_K_seconds": 0.2476,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 181560.3,
+                "l1_max_trades_per_hour": 1089361.7,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 705,
+              "vbyte_reduction_vs_individual_native_pq": 83.9,
+              "vbyte_reduction_vs_stock_espressovm": 778.3
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 550.78,
+                "fee_sats_10satvb": 55.08,
+                "fee_sats_250satvb": 1376.95,
+                "fee_sats_50satvb": 275.39
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 195.31,
+                "fee_sats_10satvb": 19.53,
+                "fee_sats_250satvb": 488.28,
+                "fee_sats_50satvb": 97.66
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 5.5078,
+              "amortized_vbytes_per_trade_pool_root": 1.9531,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 0.3807,
+                "capital_compression_vs_individual_stock": 14.14,
+                "capital_efficiency_vs_gross_ratio": 0.1983,
+                "locked_capital_btc": 0.06345,
+                "locked_capital_sats": 6345000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 705,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 26.8368,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 263.2109,
+                "recursive_prover_8core_modeled_seconds": 6.61,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 181560.3,
+                "l1_max_trades_per_block_pool_root": 512000.0,
+                "l1_max_trades_per_hour_direct_net": 1089361.7,
+                "l1_max_trades_per_hour_pool_root": 3072000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 64980.5
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 778.3,
+              "vbyte_reduction_pool_vs_stock_espressovm": 2194.9
+            }
+          },
+          "net_bilateral_escrow_btc": 0.0576,
+          "net_bilateral_escrow_sats": 5760000,
+          "net_counterparty_outputs_M_net": 8,
+          "steady_disputed_trades": 2,
+          "stress_disputed_trades": 13
+        },
+        {
+          "batch_size_K": 512,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "b4bda9be7d00a8663ec361bb01058612cb37a1512578bf2bba1dd71921a9e437",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 256,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 127981904,
+            "total_internal_fee_sats": 256000,
+            "total_long_payout_sats": 63489371,
+            "total_short_payout_sats": 64236533,
+            "trade_count_K": 512
+          },
+          "dispute_window_blocks": 12,
+          "dispute_window_seconds": 7200.0,
+          "gross_escrow_btc": 1.28,
+          "gross_escrow_sats": 128000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 219494400,
+                "fee_sats_10satvb": 21949440,
+                "fee_sats_250satvb": 548736000,
+                "fee_sats_50satvb": 109747200
+              },
+              "blocks_required_for_one_batch": 2.1949,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 21.5255,
+                "capital_efficiency_vs_gross_ratio": 2.8028,
+                "locked_capital_btc": 3.587584,
+                "locked_capital_sats": 358758400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 15.54,
+                "garbled_ciphertext_gib_steady": 20.128,
+                "garbled_ciphertext_gib_stress": 174.439,
+                "garbled_verify_steady_disputes_seconds": 42.55,
+                "garbled_verify_stress_disputes_seconds": 368.75,
+                "leaf_prover_8core_seconds": 8.305,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 2194944
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 23654400,
+                "fee_sats_10satvb": 2365440,
+                "fee_sats_250satvb": 59136000,
+                "fee_sats_50satvb": 11827200
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.2365,
+              "blocks_required_for_one_batch_single_tx": 0.106,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 8.3159,
+                "capital_efficiency_vs_gross_ratio": 1.0828,
+                "locked_capital_btc": 1.385984,
+                "locked_capital_sats": 138598400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 15.54,
+                "garbled_ciphertext_gib_steady": 20.128,
+                "garbled_ciphertext_gib_stress": 174.439,
+                "garbled_verify_steady_disputes_seconds": 42.55,
+                "garbled_verify_stress_disputes_seconds": 368.75,
+                "leaf_prover_8core_seconds": 8.305,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 236544,
+              "total_single_settlement_tx_vbytes": 105984,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 339.26,
+                "fee_sats_10satvb": 33.93,
+                "fee_sats_250satvb": 848.14,
+                "fee_sats_50satvb": 169.63
+              },
+              "amortized_vbytes_per_trade": 3.3926,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 173700,
+                "fee_sats_10satvb": 17370,
+                "fee_sats_250satvb": 434250,
+                "fee_sats_50satvb": 86850
+              },
+              "batch_settlement_tx_vbytes": 1583,
+              "blocks_required_for_one_batch": 0.00174,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1.4375,
+                "capital_compression_vs_individual_stock": 14.97,
+                "capital_efficiency_vs_gross_ratio": 0.1872,
+                "locked_capital_btc": 0.239583,
+                "locked_capital_sats": 23958250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 20.128,
+                "garbled_ciphertext_gib_stress": 174.439,
+                "garbled_verify_steady_disputes_seconds": 43.54,
+                "garbled_verify_stress_disputes_seconds": 369.74,
+                "leaf_prover_8core_seconds": 8.305,
+                "native_prefilter_all_K_seconds": 0.9903,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 294761.1,
+                "l1_max_trades_per_hour": 1768566.5,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 1737,
+              "vbyte_reduction_vs_individual_native_pq": 136.2,
+              "vbyte_reduction_vs_stock_espressovm": 1263.6
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 339.26,
+                "fee_sats_10satvb": 33.93,
+                "fee_sats_250satvb": 848.14,
+                "fee_sats_50satvb": 169.63
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 48.83,
+                "fee_sats_10satvb": 4.88,
+                "fee_sats_250satvb": 122.07,
+                "fee_sats_50satvb": 24.41
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 3.3926,
+              "amortized_vbytes_per_trade_pool_root": 0.4883,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1.4175,
+                "capital_compression_vs_individual_stock": 15.19,
+                "capital_efficiency_vs_gross_ratio": 0.1846,
+                "locked_capital_btc": 0.23625,
+                "locked_capital_sats": 23625000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 1737,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 6.7092,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 65.8027,
+                "recursive_prover_8core_modeled_seconds": 26.54,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 294761.1,
+                "l1_max_trades_per_block_pool_root": 2048000.0,
+                "l1_max_trades_per_hour_direct_net": 1768566.5,
+                "l1_max_trades_per_hour_pool_root": 12288000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 259921.9
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 1263.6,
+              "vbyte_reduction_pool_vs_stock_espressovm": 8779.8
+            }
+          },
+          "net_bilateral_escrow_btc": 0.2304,
+          "net_bilateral_escrow_sats": 23040000,
+          "net_counterparty_outputs_M_net": 32,
+          "steady_disputed_trades": 6,
+          "stress_disputed_trades": 52
+        },
+        {
+          "batch_size_K": 2048,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "ecf2490366a92801b29159db9b28fcfe12f1d74b28f8aa544611435feb3e5fb2",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 1024,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 511937632,
+            "total_internal_fee_sats": 1024000,
+            "total_long_payout_sats": 254852982,
+            "total_short_payout_sats": 256060650,
+            "trade_count_K": 2048
+          },
+          "dispute_window_blocks": 12,
+          "dispute_window_seconds": 7200.0,
+          "gross_escrow_btc": 5.12,
+          "gross_escrow_sats": 512000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 877977600,
+                "fee_sats_10satvb": 87797760,
+                "fee_sats_250satvb": 2194944000,
+                "fee_sats_50satvb": 438988800
+              },
+              "blocks_required_for_one_batch": 8.7798,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 86.102,
+                "capital_efficiency_vs_gross_ratio": 2.8028,
+                "locked_capital_btc": 14.350336,
+                "locked_capital_sats": 1435033600
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 62.159,
+                "garbled_ciphertext_gib_steady": 70.447,
+                "garbled_ciphertext_gib_stress": 687.693,
+                "garbled_verify_steady_disputes_seconds": 148.92,
+                "garbled_verify_stress_disputes_seconds": 1453.73,
+                "leaf_prover_8core_seconds": 33.219,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 8779776
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 94617600,
+                "fee_sats_10satvb": 9461760,
+                "fee_sats_250satvb": 236544000,
+                "fee_sats_50satvb": 47308800
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.9462,
+              "blocks_required_for_one_batch_single_tx": 0.4239,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 33.2636,
+                "capital_efficiency_vs_gross_ratio": 1.0828,
+                "locked_capital_btc": 5.543936,
+                "locked_capital_sats": 554393600
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 62.159,
+                "garbled_ciphertext_gib_steady": 70.447,
+                "garbled_ciphertext_gib_stress": 687.693,
+                "garbled_verify_steady_disputes_seconds": 148.92,
+                "garbled_verify_stress_disputes_seconds": 1453.73,
+                "leaf_prover_8core_seconds": 33.219,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 946176,
+              "total_single_settlement_tx_vbytes": 423936,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 286.38,
+                "fee_sats_10satvb": 28.64,
+                "fee_sats_250satvb": 715.94,
+                "fee_sats_50satvb": 143.19
+              },
+              "amortized_vbytes_per_trade": 2.8638,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 586500,
+                "fee_sats_10satvb": 58650,
+                "fee_sats_250satvb": 1466250,
+                "fee_sats_50satvb": 293250
+              },
+              "batch_settlement_tx_vbytes": 5711,
+              "blocks_required_for_one_batch": 0.00587,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 5.6466,
+                "capital_compression_vs_individual_stock": 15.25,
+                "capital_efficiency_vs_gross_ratio": 0.1838,
+                "locked_capital_btc": 0.941102,
+                "locked_capital_sats": 94110250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 70.447,
+                "garbled_ciphertext_gib_stress": 687.693,
+                "garbled_verify_steady_disputes_seconds": 152.88,
+                "garbled_verify_stress_disputes_seconds": 1457.69,
+                "leaf_prover_8core_seconds": 33.219,
+                "native_prefilter_all_K_seconds": 3.961,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 349190.1,
+                "l1_max_trades_per_hour": 2095140.7,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 5865,
+              "vbyte_reduction_vs_individual_native_pq": 161.3,
+              "vbyte_reduction_vs_stock_espressovm": 1497.0
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 286.38,
+                "fee_sats_10satvb": 28.64,
+                "fee_sats_250satvb": 715.94,
+                "fee_sats_50satvb": 143.19
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 12.21,
+                "fee_sats_10satvb": 1.22,
+                "fee_sats_250satvb": 30.52,
+                "fee_sats_50satvb": 6.1
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 2.8638,
+              "amortized_vbytes_per_trade_pool_root": 0.1221,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 5.5647,
+                "capital_compression_vs_individual_stock": 15.47,
+                "capital_efficiency_vs_gross_ratio": 0.1811,
+                "locked_capital_btc": 0.92745,
+                "locked_capital_sats": 92745000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 5865,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 1.6773,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 16.4507,
+                "recursive_prover_8core_modeled_seconds": 106.27,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 349190.1,
+                "l1_max_trades_per_block_pool_root": 8192000.0,
+                "l1_max_trades_per_hour_direct_net": 2095140.7,
+                "l1_max_trades_per_hour_pool_root": 49152000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 1039687.7
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 1497.0,
+              "vbyte_reduction_pool_vs_stock_espressovm": 35119.1
+            }
+          },
+          "net_bilateral_escrow_btc": 0.9216,
+          "net_bilateral_escrow_sats": 92160000,
+          "net_counterparty_outputs_M_net": 128,
+          "steady_disputed_trades": 21,
+          "stress_disputed_trades": 205
+        },
+        {
+          "batch_size_K": 8192,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "78fce7d45cb82658a5b8f08e9f1e156bbba7d9abbfd299a4c8fdb761db7cb2b9",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 4096,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 2047910784,
+            "total_internal_fee_sats": 4096000,
+            "total_long_payout_sats": 1021699602,
+            "total_short_payout_sats": 1022115182,
+            "trade_count_K": 8192
+          },
+          "dispute_window_blocks": 12,
+          "dispute_window_seconds": 7200.0,
+          "gross_escrow_btc": 20.48,
+          "gross_escrow_sats": 2048000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 3511910400,
+                "fee_sats_10satvb": 351191040,
+                "fee_sats_250satvb": 8779776000,
+                "fee_sats_50satvb": 1755955200
+              },
+              "blocks_required_for_one_batch": 35.1191,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 344.4081,
+                "capital_efficiency_vs_gross_ratio": 2.8028,
+                "locked_capital_btc": 57.401344,
+                "locked_capital_sats": 5740134400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 248.635,
+                "garbled_ciphertext_gib_steady": 275.077,
+                "garbled_ciphertext_gib_stress": 2750.772,
+                "garbled_verify_steady_disputes_seconds": 581.49,
+                "garbled_verify_stress_disputes_seconds": 5814.92,
+                "leaf_prover_8core_seconds": 132.877,
+                "stress_disputes_fit_in_csv_window": false
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 35119104
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 378470400,
+                "fee_sats_10satvb": 37847040,
+                "fee_sats_250satvb": 946176000,
+                "fee_sats_50satvb": 189235200
+              },
+              "blocks_required_for_one_batch_lifecycle": 3.7847,
+              "blocks_required_for_one_batch_single_tx": 1.6957,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 133.0545,
+                "capital_efficiency_vs_gross_ratio": 1.0828,
+                "locked_capital_btc": 22.175744,
+                "locked_capital_sats": 2217574400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 248.635,
+                "garbled_ciphertext_gib_steady": 275.077,
+                "garbled_ciphertext_gib_stress": 2750.772,
+                "garbled_verify_steady_disputes_seconds": 581.49,
+                "garbled_verify_stress_disputes_seconds": 5814.92,
+                "leaf_prover_8core_seconds": 132.877,
+                "stress_disputes_fit_in_csv_window": false
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 3784704,
+              "total_single_settlement_tx_vbytes": 1695744,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 273.16,
+                "fee_sats_10satvb": 27.32,
+                "fee_sats_250satvb": 682.89,
+                "fee_sats_50satvb": 136.58
+              },
+              "amortized_vbytes_per_trade": 2.7316,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 2237700,
+                "fee_sats_10satvb": 223770,
+                "fee_sats_250satvb": 5594250,
+                "fee_sats_50satvb": 1118850
+              },
+              "batch_settlement_tx_vbytes": 22223,
+              "blocks_required_for_one_batch": 0.02238,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 22.4831,
+                "capital_compression_vs_individual_stock": 15.32,
+                "capital_efficiency_vs_gross_ratio": 0.183,
+                "locked_capital_btc": 3.747183,
+                "locked_capital_sats": 374718250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 275.077,
+                "garbled_ciphertext_gib_stress": 2750.772,
+                "garbled_verify_steady_disputes_seconds": 597.34,
+                "garbled_verify_stress_disputes_seconds": 5830.76,
+                "leaf_prover_8core_seconds": 132.877,
+                "native_prefilter_all_K_seconds": 15.8441,
+                "stress_disputes_fit_in_csv_window": false
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 366090.2,
+                "l1_max_trades_per_hour": 2196541.1,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 22377,
+              "vbyte_reduction_vs_individual_native_pq": 169.1,
+              "vbyte_reduction_vs_stock_espressovm": 1569.4
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 273.16,
+                "fee_sats_10satvb": 27.32,
+                "fee_sats_250satvb": 682.89,
+                "fee_sats_50satvb": 136.58
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 3.05,
+                "fee_sats_10satvb": 0.31,
+                "fee_sats_250satvb": 7.63,
+                "fee_sats_50satvb": 1.53
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 2.7316,
+              "amortized_vbytes_per_trade_pool_root": 0.0305,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 22.1535,
+                "capital_compression_vs_individual_stock": 15.55,
+                "capital_efficiency_vs_gross_ratio": 0.1803,
+                "locked_capital_btc": 3.69225,
+                "locked_capital_sats": 369225000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 22377,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 0.4193,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 4.1127,
+                "recursive_prover_8core_modeled_seconds": 425.17,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 366090.2,
+                "l1_max_trades_per_block_pool_root": 32768000.0,
+                "l1_max_trades_per_hour_direct_net": 2196541.1,
+                "l1_max_trades_per_hour_pool_root": 196608000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 4158750.7
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 1569.4,
+              "vbyte_reduction_pool_vs_stock_espressovm": 140476.4
+            }
+          },
+          "net_bilateral_escrow_btc": 3.6864,
+          "net_bilateral_escrow_sats": 368640000,
+          "net_counterparty_outputs_M_net": 512,
+          "steady_disputed_trades": 82,
+          "stress_disputed_trades": 820
+        }
+      ],
+      "profile": {
+        "bilateral_netting_ratio": 0.18,
+        "description": "Synthetic high-turnover Lightning-channel hedged liquidity DLC tranches with tighter 12-block dispute deadlines, frequent 4-hour settlement cycles, and high reciprocal netting.",
+        "dispute_window_blocks": 12,
+        "mean_escrow_sats_per_trade": 250000,
+        "rebalance_cadence_hours": 4.0,
+        "steady_dispute_rate": 0.01,
+        "stress_dispute_rate": 0.1,
+        "title": "Lightninger (Lightning-Channel Hedged Liquidity DLCs)",
+        "unique_counterparty_fraction": 0.0625,
+        "workload_id": "lightninger"
+      }
+    },
+    "satshedgezero": {
+      "batch_rows": [
+        {
+          "batch_size_K": 32,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "04712f1867d60ec89ee51b802e4c47985f0b5791bd0d0b62dfcacb2cf580cd9d",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 16,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 15977824,
+            "total_internal_fee_sats": 16000,
+            "total_long_payout_sats": 6947042,
+            "total_short_payout_sats": 9014782,
+            "trade_count_K": 32
+          },
+          "dispute_window_blocks": 24,
+          "dispute_window_seconds": 14400.0,
+          "gross_escrow_btc": 0.16,
+          "gross_escrow_sats": 16000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 13718400,
+                "fee_sats_10satvb": 1371840,
+                "fee_sats_250satvb": 34296000,
+                "fee_sats_50satvb": 6859200
+              },
+              "blocks_required_for_one_batch": 0.1372,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 8.5183,
+                "capital_efficiency_vs_gross_ratio": 1.9014,
+                "locked_capital_btc": 0.304224,
+                "locked_capital_sats": 30422400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.971,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 6.709,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 14.18,
+                "leaf_prover_8core_seconds": 0.519,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 137184
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 1478400,
+                "fee_sats_10satvb": 147840,
+                "fee_sats_250satvb": 3696000,
+                "fee_sats_50satvb": 739200
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.0148,
+              "blocks_required_for_one_batch_single_tx": 0.0066,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 4.6655,
+                "capital_efficiency_vs_gross_ratio": 1.0414,
+                "locked_capital_btc": 0.166624,
+                "locked_capital_sats": 16662400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.971,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 6.709,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 14.18,
+                "leaf_prover_8core_seconds": 0.519,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 14784,
+              "total_single_settlement_tx_vbytes": 6624,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 1665.62,
+                "fee_sats_10satvb": 166.56,
+                "fee_sats_250satvb": 4164.06,
+                "fee_sats_50satvb": 832.81
+              },
+              "amortized_vbytes_per_trade": 16.6562,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 53300,
+                "fee_sats_10satvb": 5330,
+                "fee_sats_250satvb": 133250,
+                "fee_sats_50satvb": 26650
+              },
+              "batch_settlement_tx_vbytes": 379,
+              "blocks_required_for_one_batch": 0.00053,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1.4272,
+                "capital_compression_vs_individual_stock": 5.97,
+                "capital_efficiency_vs_gross_ratio": 0.3186,
+                "locked_capital_btc": 0.050972,
+                "locked_capital_sats": 5097250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 6.709,
+                "garbled_verify_steady_disputes_seconds": 7.15,
+                "garbled_verify_stress_disputes_seconds": 14.24,
+                "leaf_prover_8core_seconds": 0.519,
+                "native_prefilter_all_K_seconds": 0.0619,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 60037.5,
+                "l1_max_trades_per_hour": 360225.1,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 533,
+              "vbyte_reduction_vs_individual_native_pq": 27.7,
+              "vbyte_reduction_vs_stock_espressovm": 257.4
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 1665.62,
+                "fee_sats_10satvb": 166.56,
+                "fee_sats_250satvb": 4164.06,
+                "fee_sats_50satvb": 832.81
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 781.25,
+                "fee_sats_10satvb": 78.12,
+                "fee_sats_250satvb": 1953.12,
+                "fee_sats_50satvb": 390.62
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 16.6562,
+              "amortized_vbytes_per_trade_pool_root": 7.8125,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1.4182,
+                "capital_compression_vs_individual_stock": 6.01,
+                "capital_efficiency_vs_gross_ratio": 0.3166,
+                "locked_capital_btc": 0.05065,
+                "locked_capital_sats": 5065000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 533,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 107.3472,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 1052.8438,
+                "recursive_prover_8core_modeled_seconds": 1.63,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 60037.5,
+                "l1_max_trades_per_block_pool_root": 128000.0,
+                "l1_max_trades_per_hour_direct_net": 360225.1,
+                "l1_max_trades_per_hour_pool_root": 768000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 16245.1
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 257.4,
+              "vbyte_reduction_pool_vs_stock_espressovm": 548.7
+            }
+          },
+          "net_bilateral_escrow_btc": 0.0448,
+          "net_bilateral_escrow_sats": 4480000,
+          "net_counterparty_outputs_M_net": 4,
+          "steady_disputed_trades": 1,
+          "stress_disputed_trades": 2
+        },
+        {
+          "batch_size_K": 128,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "b2daf2ff318299d48f3a79418b096d233e2909bcba86b33ddf8544e8ff0441ce",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 64,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 63965632,
+            "total_internal_fee_sats": 64000,
+            "total_long_payout_sats": 31080605,
+            "total_short_payout_sats": 32821027,
+            "trade_count_K": 128
+          },
+          "dispute_window_blocks": 24,
+          "dispute_window_seconds": 14400.0,
+          "gross_escrow_btc": 0.64,
+          "gross_escrow_sats": 64000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 54873600,
+                "fee_sats_10satvb": 5487360,
+                "fee_sats_250satvb": 137184000,
+                "fee_sats_50satvb": 27436800
+              },
+              "blocks_required_for_one_batch": 0.5487,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 34.0731,
+                "capital_efficiency_vs_gross_ratio": 1.9014,
+                "locked_capital_btc": 1.216896,
+                "locked_capital_sats": 121689600
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 3.885,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 23.482,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 49.64,
+                "leaf_prover_8core_seconds": 2.076,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 548736
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 5913600,
+                "fee_sats_10satvb": 591360,
+                "fee_sats_250satvb": 14784000,
+                "fee_sats_50satvb": 2956800
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.0591,
+              "blocks_required_for_one_batch_single_tx": 0.0265,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 18.6619,
+                "capital_efficiency_vs_gross_ratio": 1.0414,
+                "locked_capital_btc": 0.666496,
+                "locked_capital_sats": 66649600
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 3.885,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 23.482,
+                "garbled_verify_steady_disputes_seconds": 7.09,
+                "garbled_verify_stress_disputes_seconds": 49.64,
+                "leaf_prover_8core_seconds": 2.076,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 59136,
+              "total_single_settlement_tx_vbytes": 26496,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 819.53,
+                "fee_sats_10satvb": 81.95,
+                "fee_sats_250satvb": 2048.83,
+                "fee_sats_50satvb": 409.77
+              },
+              "amortized_vbytes_per_trade": 8.1953,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 104900,
+                "fee_sats_10satvb": 10490,
+                "fee_sats_250satvb": 262250,
+                "fee_sats_50satvb": 52450
+              },
+              "batch_settlement_tx_vbytes": 895,
+              "blocks_required_for_one_batch": 0.00105,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 5.2266,
+                "capital_compression_vs_individual_stock": 6.52,
+                "capital_efficiency_vs_gross_ratio": 0.2917,
+                "locked_capital_btc": 0.186663,
+                "locked_capital_sats": 18666250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 3.355,
+                "garbled_ciphertext_gib_stress": 23.482,
+                "garbled_verify_steady_disputes_seconds": 7.34,
+                "garbled_verify_stress_disputes_seconds": 49.89,
+                "leaf_prover_8core_seconds": 2.076,
+                "native_prefilter_all_K_seconds": 0.2476,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 122021.0,
+                "l1_max_trades_per_hour": 732125.8,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 1049,
+              "vbyte_reduction_vs_individual_native_pq": 56.4,
+              "vbyte_reduction_vs_stock_espressovm": 523.1
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 819.53,
+                "fee_sats_10satvb": 81.95,
+                "fee_sats_250satvb": 2048.83,
+                "fee_sats_50satvb": 409.77
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 195.31,
+                "fee_sats_10satvb": 19.53,
+                "fee_sats_250satvb": 488.28,
+                "fee_sats_50satvb": 97.66
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 8.1953,
+              "amortized_vbytes_per_trade_pool_root": 1.9531,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 5.1814,
+                "capital_compression_vs_individual_stock": 6.58,
+                "capital_efficiency_vs_gross_ratio": 0.2891,
+                "locked_capital_btc": 0.18505,
+                "locked_capital_sats": 18505000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 1049,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 26.8368,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 263.2109,
+                "recursive_prover_8core_modeled_seconds": 6.61,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 122021.0,
+                "l1_max_trades_per_block_pool_root": 512000.0,
+                "l1_max_trades_per_hour_direct_net": 732125.8,
+                "l1_max_trades_per_hour_pool_root": 3072000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 64980.5
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 523.1,
+              "vbyte_reduction_pool_vs_stock_espressovm": 2194.9
+            }
+          },
+          "net_bilateral_escrow_btc": 0.1792,
+          "net_bilateral_escrow_sats": 17920000,
+          "net_counterparty_outputs_M_net": 16,
+          "steady_disputed_trades": 1,
+          "stress_disputed_trades": 7
+        },
+        {
+          "batch_size_K": 512,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "cf9a1a0ec95d26e56fde0d90e468d8d26d3cd06837f55dc3920a6a95ca20f4df",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 256,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 255981904,
+            "total_internal_fee_sats": 256000,
+            "total_long_payout_sats": 127112771,
+            "total_short_payout_sats": 128613133,
+            "trade_count_K": 512
+          },
+          "dispute_window_blocks": 24,
+          "dispute_window_seconds": 14400.0,
+          "gross_escrow_btc": 2.56,
+          "gross_escrow_sats": 256000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 219494400,
+                "fee_sats_10satvb": 21949440,
+                "fee_sats_250satvb": 548736000,
+                "fee_sats_50satvb": 109747200
+              },
+              "blocks_required_for_one_batch": 2.1949,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 136.2924,
+                "capital_efficiency_vs_gross_ratio": 1.9014,
+                "locked_capital_btc": 4.867584,
+                "locked_capital_sats": 486758400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 15.54,
+                "garbled_ciphertext_gib_steady": 10.064,
+                "garbled_ciphertext_gib_stress": 87.22,
+                "garbled_verify_steady_disputes_seconds": 21.27,
+                "garbled_verify_stress_disputes_seconds": 184.38,
+                "leaf_prover_8core_seconds": 8.305,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 2194944
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 23654400,
+                "fee_sats_10satvb": 2365440,
+                "fee_sats_250satvb": 59136000,
+                "fee_sats_50satvb": 11827200
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.2365,
+              "blocks_required_for_one_batch_single_tx": 0.106,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 74.6476,
+                "capital_efficiency_vs_gross_ratio": 1.0414,
+                "locked_capital_btc": 2.665984,
+                "locked_capital_sats": 266598400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 15.54,
+                "garbled_ciphertext_gib_steady": 10.064,
+                "garbled_ciphertext_gib_stress": 87.22,
+                "garbled_verify_steady_disputes_seconds": 21.27,
+                "garbled_verify_stress_disputes_seconds": 184.38,
+                "leaf_prover_8core_seconds": 8.305,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 236544,
+              "total_single_settlement_tx_vbytes": 105984,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 608.01,
+                "fee_sats_10satvb": 60.8,
+                "fee_sats_250satvb": 1520.02,
+                "fee_sats_50satvb": 304.0
+              },
+              "amortized_vbytes_per_trade": 6.0801,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 311300,
+                "fee_sats_10satvb": 31130,
+                "fee_sats_250satvb": 778250,
+                "fee_sats_50satvb": 155650
+              },
+              "batch_settlement_tx_vbytes": 2959,
+              "blocks_required_for_one_batch": 0.00311,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 20.4238,
+                "capital_compression_vs_individual_stock": 6.67,
+                "capital_efficiency_vs_gross_ratio": 0.2849,
+                "locked_capital_btc": 0.729422,
+                "locked_capital_sats": 72942250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 10.064,
+                "garbled_ciphertext_gib_stress": 87.22,
+                "garbled_verify_steady_disputes_seconds": 22.26,
+                "garbled_verify_stress_disputes_seconds": 185.37,
+                "leaf_prover_8core_seconds": 8.305,
+                "native_prefilter_all_K_seconds": 0.9903,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 164471.6,
+                "l1_max_trades_per_hour": 986829.4,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 3113,
+              "vbyte_reduction_vs_individual_native_pq": 76.0,
+              "vbyte_reduction_vs_stock_espressovm": 705.1
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 608.01,
+                "fee_sats_10satvb": 60.8,
+                "fee_sats_250satvb": 1520.02,
+                "fee_sats_50satvb": 304.0
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 48.83,
+                "fee_sats_10satvb": 4.88,
+                "fee_sats_250satvb": 122.07,
+                "fee_sats_50satvb": 24.41
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 6.0801,
+              "amortized_vbytes_per_trade_pool_root": 0.4883,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 20.2342,
+                "capital_compression_vs_individual_stock": 6.74,
+                "capital_efficiency_vs_gross_ratio": 0.2823,
+                "locked_capital_btc": 0.72265,
+                "locked_capital_sats": 72265000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 3113,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 6.7092,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 65.8027,
+                "recursive_prover_8core_modeled_seconds": 26.54,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 164471.6,
+                "l1_max_trades_per_block_pool_root": 2048000.0,
+                "l1_max_trades_per_hour_direct_net": 986829.4,
+                "l1_max_trades_per_hour_pool_root": 12288000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 259921.9
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 705.1,
+              "vbyte_reduction_pool_vs_stock_espressovm": 8779.8
+            }
+          },
+          "net_bilateral_escrow_btc": 0.7168,
+          "net_bilateral_escrow_sats": 71680000,
+          "net_counterparty_outputs_M_net": 64,
+          "steady_disputed_trades": 3,
+          "stress_disputed_trades": 26
+        },
+        {
+          "batch_size_K": 2048,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "28b65d81154a443f63568a99f3431df792fdf1eb443c1511ce4435b3609d452d",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 1024,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 1023937632,
+            "total_internal_fee_sats": 1024000,
+            "total_long_payout_sats": 510280182,
+            "total_short_payout_sats": 512633450,
+            "trade_count_K": 2048
+          },
+          "dispute_window_blocks": 24,
+          "dispute_window_seconds": 14400.0,
+          "gross_escrow_btc": 10.24,
+          "gross_escrow_sats": 1024000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 877977600,
+                "fee_sats_10satvb": 87797760,
+                "fee_sats_250satvb": 2194944000,
+                "fee_sats_50satvb": 438988800
+              },
+              "blocks_required_for_one_batch": 8.7798,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 545.1694,
+                "capital_efficiency_vs_gross_ratio": 1.9014,
+                "locked_capital_btc": 19.470336,
+                "locked_capital_sats": 1947033600
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 62.159,
+                "garbled_ciphertext_gib_steady": 36.901,
+                "garbled_ciphertext_gib_stress": 345.524,
+                "garbled_verify_steady_disputes_seconds": 78.0,
+                "garbled_verify_stress_disputes_seconds": 730.41,
+                "leaf_prover_8core_seconds": 33.219,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 8779776
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 94617600,
+                "fee_sats_10satvb": 9461760,
+                "fee_sats_250satvb": 236544000,
+                "fee_sats_50satvb": 47308800
+              },
+              "blocks_required_for_one_batch_lifecycle": 0.9462,
+              "blocks_required_for_one_batch_single_tx": 0.4239,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 298.5902,
+                "capital_efficiency_vs_gross_ratio": 1.0414,
+                "locked_capital_btc": 10.663936,
+                "locked_capital_sats": 1066393600
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 62.159,
+                "garbled_ciphertext_gib_steady": 36.901,
+                "garbled_ciphertext_gib_stress": 345.524,
+                "garbled_verify_steady_disputes_seconds": 78.0,
+                "garbled_verify_stress_disputes_seconds": 730.41,
+                "leaf_prover_8core_seconds": 33.219,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 946176,
+              "total_single_settlement_tx_vbytes": 423936,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 555.13,
+                "fee_sats_10satvb": 55.51,
+                "fee_sats_250satvb": 1387.82,
+                "fee_sats_50satvb": 277.56
+              },
+              "amortized_vbytes_per_trade": 5.5513,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 1136900,
+                "fee_sats_10satvb": 113690,
+                "fee_sats_250satvb": 2842250,
+                "fee_sats_50satvb": 568450
+              },
+              "batch_settlement_tx_vbytes": 11215,
+              "blocks_required_for_one_batch": 0.01137,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 81.213,
+                "capital_compression_vs_individual_stock": 6.71,
+                "capital_efficiency_vs_gross_ratio": 0.2832,
+                "locked_capital_btc": 2.900463,
+                "locked_capital_sats": 290046250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 36.901,
+                "garbled_ciphertext_gib_stress": 345.524,
+                "garbled_verify_steady_disputes_seconds": 81.97,
+                "garbled_verify_stress_disputes_seconds": 734.37,
+                "leaf_prover_8core_seconds": 33.219,
+                "native_prefilter_all_K_seconds": 3.961,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 180139.0,
+                "l1_max_trades_per_hour": 1080833.8,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 11369,
+              "vbyte_reduction_vs_individual_native_pq": 83.2,
+              "vbyte_reduction_vs_stock_espressovm": 772.3
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 555.13,
+                "fee_sats_10satvb": 55.51,
+                "fee_sats_250satvb": 1387.82,
+                "fee_sats_50satvb": 277.56
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 12.21,
+                "fee_sats_10satvb": 1.22,
+                "fee_sats_250satvb": 30.52,
+                "fee_sats_50satvb": 6.1
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 5.5513,
+              "amortized_vbytes_per_trade_pool_root": 0.1221,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 80.4454,
+                "capital_compression_vs_individual_stock": 6.78,
+                "capital_efficiency_vs_gross_ratio": 0.2806,
+                "locked_capital_btc": 2.87305,
+                "locked_capital_sats": 287305000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 11369,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 1.6773,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 16.4507,
+                "recursive_prover_8core_modeled_seconds": 106.27,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 180139.0,
+                "l1_max_trades_per_block_pool_root": 8192000.0,
+                "l1_max_trades_per_hour_direct_net": 1080833.8,
+                "l1_max_trades_per_hour_pool_root": 49152000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 1039687.7
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 772.3,
+              "vbyte_reduction_pool_vs_stock_espressovm": 35119.1
+            }
+          },
+          "net_bilateral_escrow_btc": 2.8672,
+          "net_bilateral_escrow_sats": 286720000,
+          "net_counterparty_outputs_M_net": 256,
+          "steady_disputed_trades": 11,
+          "stress_disputed_trades": 103
+        },
+        {
+          "batch_size_K": 8192,
+          "conservation_and_binding_audit": {
+            "aggregate_merkle_root_sha256": "446df8f6e0982ad4035963b71a54f7fadc6e1337bc559bcef8d3e17259fe1669",
+            "exact_value_conservation_holds": true,
+            "per_trade_isolation_other_k_minus_1_preserved": true,
+            "single_trade_tamper_index": 4096,
+            "single_trade_tamper_invalidates_root": true,
+            "total_escrow_sats": 4095910784,
+            "total_internal_fee_sats": 4096000,
+            "total_long_payout_sats": 2045396002,
+            "total_short_payout_sats": 2046418782,
+            "trade_count_K": 8192
+          },
+          "dispute_window_blocks": 24,
+          "dispute_window_seconds": 14400.0,
+          "gross_escrow_btc": 40.96,
+          "gross_escrow_sats": 4096000000,
+          "modes": {
+            "1_individual_stock_espressovm_n74": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 428700.0,
+                "fee_sats_10satvb": 42870.0,
+                "fee_sats_250satvb": 1071750.0,
+                "fee_sats_50satvb": 214350.0
+              },
+              "amortized_vbytes_per_trade": 4287.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 3511910400,
+                "fee_sats_10satvb": 351191040,
+                "fee_sats_250satvb": 8779776000,
+                "fee_sats_50satvb": 1755955200
+              },
+              "blocks_required_for_one_batch": 35.1191,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 2180.6776,
+                "capital_efficiency_vs_gross_ratio": 1.9014,
+                "locked_capital_btc": 77.881344,
+                "locked_capital_sats": 7788134400
+              },
+              "consensus_status": "STOCK_CORE_31_1_UNVERIFIED_REDUCED_WRAPPER",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 248.635,
+                "garbled_ciphertext_gib_steady": 137.539,
+                "garbled_ciphertext_gib_stress": 1375.386,
+                "garbled_verify_steady_disputes_seconds": 290.75,
+                "garbled_verify_stress_disputes_seconds": 2907.46,
+                "leaf_prover_8core_seconds": 132.877,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 233.3,
+                "l1_max_trades_per_hour": 1399.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7,
+                "offchain_dispute_trades_per_hour_v4_baseline": 119.2
+              },
+              "total_honest_vbytes": 35119104
+            },
+            "2_individual_native_pq_p2mr_shrincs": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 46200.0,
+                "fee_sats_10satvb": 4620.0,
+                "fee_sats_250satvb": 115500.0,
+                "fee_sats_50satvb": 23100.0
+              },
+              "amortized_single_tx_vbytes_per_trade": 207.0,
+              "amortized_vbytes_per_trade": 462.0,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 378470400,
+                "fee_sats_10satvb": 37847040,
+                "fee_sats_250satvb": 946176000,
+                "fee_sats_50satvb": 189235200
+              },
+              "blocks_required_for_one_batch_lifecycle": 3.7847,
+              "blocks_required_for_one_batch_single_tx": 1.6957,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 1194.3608,
+                "capital_efficiency_vs_gross_ratio": 1.0414,
+                "locked_capital_btc": 42.655744,
+                "locked_capital_sats": 4265574400
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 248.635,
+                "garbled_ciphertext_gib_steady": 137.539,
+                "garbled_ciphertext_gib_stress": 1375.386,
+                "garbled_verify_steady_disputes_seconds": 290.75,
+                "garbled_verify_stress_disputes_seconds": 2907.46,
+                "leaf_prover_8core_seconds": 132.877,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 2164.5,
+                "l1_max_trades_per_hour": 12987.0,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 3784704,
+              "total_single_settlement_tx_vbytes": 1695744,
+              "vbyte_reduction_vs_stock_espressovm": 9.28
+            },
+            "3_aggregated_native_pq_tx_batch": {
+              "amortized_fees_per_trade": {
+                "fee_sats_100satvb": 541.91,
+                "fee_sats_10satvb": 54.19,
+                "fee_sats_250satvb": 1354.77,
+                "fee_sats_50satvb": 270.95
+              },
+              "amortized_vbytes_per_trade": 5.4191,
+              "batch_fees_total": {
+                "fee_sats_100satvb": 4439300,
+                "fee_sats_10satvb": 443930,
+                "fee_sats_250satvb": 11098250,
+                "fee_sats_50satvb": 2219650
+              },
+              "batch_settlement_tx_vbytes": 44239,
+              "blocks_required_for_one_batch": 0.04439,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 324.3694,
+                "capital_compression_vs_individual_stock": 6.72,
+                "capital_efficiency_vs_gross_ratio": 0.2828,
+                "locked_capital_btc": 11.584623,
+                "locked_capital_sats": 1158462250
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "garbled_ciphertext_gib_steady": 137.539,
+                "garbled_ciphertext_gib_stress": 1375.386,
+                "garbled_verify_steady_disputes_seconds": 306.59,
+                "garbled_verify_stress_disputes_seconds": 2923.3,
+                "leaf_prover_8core_seconds": 132.877,
+                "native_prefilter_all_K_seconds": 15.8441,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "throughput": {
+                "l1_max_trades_per_block": 184533.6,
+                "l1_max_trades_per_hour": 1107201.6,
+                "offchain_dispute_trades_per_hour_accel": 507.7
+              },
+              "total_honest_vbytes": 44393,
+              "vbyte_reduction_vs_individual_native_pq": 85.3,
+              "vbyte_reduction_vs_stock_espressovm": 791.1
+            },
+            "4_recursive_whir_native_pq_batch": {
+              "amortized_fees_per_trade_direct_net_payout": {
+                "fee_sats_100satvb": 541.91,
+                "fee_sats_10satvb": 54.19,
+                "fee_sats_250satvb": 1354.77,
+                "fee_sats_50satvb": 270.95
+              },
+              "amortized_fees_per_trade_pool_root": {
+                "fee_sats_100satvb": 3.05,
+                "fee_sats_10satvb": 0.31,
+                "fee_sats_250satvb": 7.63,
+                "fee_sats_50satvb": 1.53
+              },
+              "amortized_vbytes_per_trade_direct_net_payout": 5.4191,
+              "amortized_vbytes_per_trade_pool_root": 0.0305,
+              "blocks_required_for_one_batch_pool_root": 0.00025,
+              "capital_lockup": {
+                "btc_hours_locked_per_cycle": 321.2902,
+                "capital_compression_vs_individual_stock": 6.79,
+                "capital_efficiency_vs_gross_ratio": 0.2801,
+                "locked_capital_btc": 11.47465,
+                "locked_capital_sats": 1147465000
+              },
+              "consensus_status": "EXPERIMENTAL_PROPOSED_P2MR_CTV_TXHASH_SHRINCS_NOT_ACTIVE_IN_CORE_31_1",
+              "direct_net_payout_vbytes": 44393,
+              "offchain_proof_costs": {
+                "disclosure_auth_rust_mldsa44_seconds": 0.0304,
+                "outer_garbled_ciphertext_O1_gib": 3.3546,
+                "outer_garbled_ciphertext_mib_per_trade": 0.4193,
+                "outer_garbled_verify_O1_seconds": 33.691,
+                "outer_garbled_verify_ms_per_trade": 4.1127,
+                "recursive_prover_8core_modeled_seconds": 425.17,
+                "stress_disputes_fit_in_csv_window": true
+              },
+              "outer_verifier_provenance": "whir_acceleration_v5.json (EspressoVM-15 AES-NI + ZeroAllocRing + MultiGarble<4>)",
+              "pool_root_lifecycle_vbytes": 404,
+              "pool_root_steady_tx_vbytes": 250,
+              "recursive_prover_provenance": "MODEL_DERIVED_FROM_MEASURED_LEAF_WHIR_PROVER",
+              "throughput": {
+                "l1_max_trades_per_block_direct_net": 184533.6,
+                "l1_max_trades_per_block_pool_root": 32768000.0,
+                "l1_max_trades_per_hour_direct_net": 1107201.6,
+                "l1_max_trades_per_hour_pool_root": 196608000.0,
+                "offchain_dispute_trades_per_hour_O1_outer": 4158750.7
+              },
+              "vbyte_reduction_direct_net_vs_stock_espressovm": 791.1,
+              "vbyte_reduction_pool_vs_stock_espressovm": 140476.4
+            }
+          },
+          "net_bilateral_escrow_btc": 11.4688,
+          "net_bilateral_escrow_sats": 1146880000,
+          "net_counterparty_outputs_M_net": 1024,
+          "steady_disputed_trades": 41,
+          "stress_disputed_trades": 410
+        }
+      ],
+      "profile": {
+        "bilateral_netting_ratio": 0.28,
+        "description": "Synthetic delta-neutral BTC-USD perpetual hedge DLC tranches settled across funding/rebalance epochs with 24-block dispute windows and bilateral position netting.",
+        "dispute_window_blocks": 24,
+        "mean_escrow_sats_per_trade": 500000,
+        "rebalance_cadence_hours": 24.0,
+        "steady_dispute_rate": 0.005,
+        "stress_dispute_rate": 0.05,
+        "title": "SatsHedgeZero (Delta-Neutral BTC-USD Perpetual Hedge DLCs)",
+        "unique_counterparty_fraction": 0.125,
+        "workload_id": "satshedgezero"
+      }
+    }
+  }
+}
