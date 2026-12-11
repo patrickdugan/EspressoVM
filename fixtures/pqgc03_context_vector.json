@@ -1,0 +1,13 @@
+{
+  "context_sha256": "547ecfef739430994975b4662b9046c989fda290fb16ac58f54e54de9bb74a95",
+  "network": "regtest",
+  "schema": "espressovm-pqgc-context-vector/v1",
+  "scope": "deterministic synthetic context encoding only",
+  "statement": {
+    "claimed_state_root_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "expected_state_root_hex": "3333333333333333333333333333333333333333333333333333333333333333",
+    "payout_amount_sats": 10000,
+    "policy_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "statement_id": "owned-claim-1"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "core_commit": "876f6df5a400c0600bded5123a3c4bb62bfe29bd",
+  "espresso_base_commit": "07cb0048101ba7749f17a1217bd5df0972eab818",
+  "files": [
+    {
+      "bytes": 10033,
+      "path": ".github/workflows/ci.yml",
+      "sha256": "801ee4ec713d1577dd676b7a8cedf55402cf1489b4d86f37a0ff34c740ad52a2"
+    },
+    {
+      "bytes": 7448,
+      "path": "README.md",
+      "sha256": "324d454dcec9972c8e604f342d62d9d6e4341718218b2f5523c741b8d5ae75c0"
+    },
+    {
+      "bytes": 6648,
+      "path": "docs/PQGC03_ARTIFACT_ADMISSION.md",
+      "sha256": "5dc516ab1a6528cc5d500449b18c09e35efae0942877fa1f8b11027de94dc2f8"
+    },
+    {
+      "bytes": 601,
+      "path": "fixtures/pqgc03_context_vector.json",
+      "sha256": "fbf410092e0378a195c145964963e8c228731f1832c23b05757f90e55763ce99"
+    },
+    {
+      "bytes": 18207,
+      "path": "src/espressovm/artifact_admission.py",
+      "sha256": "e0290f7d7bcccfb8b623f3479de20f000017b1598c3a041075d1230c44345dd2"
+    },
+    {
+      "bytes": 12560,
+      "path": "tests/test_artifact_admission.py",
+      "sha256": "47746f96873fb8556eb2f85a97dacda59a1ffca1d4cac350303a57064050a15f"
+    },
+    {
+      "bytes": 1225,
+      "path": "receipts/pqgc03_admission_checks.json",
+      "sha256": "e18acb93bf896075d1828a04ed460da2115bf08709d0c17513309ac95d7ad088"
+    },
+    {
+      "bytes": 5943,
+      "path": "receipts/pqgc03_admission_tests.txt",
+      "sha256": "b4915eee2f9832ded8e08c01855074f262331f3928ce294e88bf8822e1a43124"
+    }
+  ],
+  "schema": "espressovm-pqgc03-admission-bundle/v1"
+}

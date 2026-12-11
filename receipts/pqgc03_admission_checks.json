@@ -1,0 +1,31 @@
+{
+  "actual_bitcoin_settlement": false,
+  "actual_full_f6_evaluation": false,
+  "commands": [
+    "PYTHONPATH=src PQGC03_CORE_SCRIPT=<pinned-core-source> python3 -m unittest discover -s tests -v",
+    "git diff --check"
+  ],
+  "core_commit": "876f6df5a400c0600bded5123a3c4bb62bfe29bd",
+  "core_source_sha256": "1ff592b5bc6b6a5acf0b3868e8c0eac4392528bec2ee2be4edcd8185a79b99e8",
+  "espresso_base_commit": "07cb0048101ba7749f17a1217bd5df0972eab818",
+  "positive_adapter_controls": "mocked subprocess tools with explicit in-test source pin patches",
+  "real_external_process_control": "pinned core rejects forged tiny F6 manifest",
+  "runtime": "Python 3.12.16",
+  "schema": "espressovm-pqgc03-admission-checks/v1",
+  "scope": "transport adapter tests with owned synthetic controls; no cryptographic qualification",
+  "security_flags": {
+    "evaluator_label_acquisition": false,
+    "malicious_garbling": false,
+    "post_quantum": false,
+    "production": false
+  },
+  "settlement_authorized": false,
+  "test_log_sha256": "b4915eee2f9832ded8e08c01855074f262331f3928ce294e88bf8822e1a43124",
+  "test_results": {
+    "failed": 0,
+    "full_python_suite": 41,
+    "new_adapter_tests": 16,
+    "passed": 41,
+    "skipped": 0
+  }
+}

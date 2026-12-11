@@ -32,3 +32,12 @@ PYTHONPATH=src python3 -m espressovm verify-lean --out receipts/lean_audit_recei
 ```
 
 See [`AGENTS.md`](AGENTS.md), [`HANDOFF.md`](HANDOFF.md), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for safety boundaries, attribution, and open proof obligations.
+
+## PQGC-03 staging artifact admission
+
+The [artifact admission client](docs/PQGC03_ARTIFACT_ADMISSION.md) connects the
+pinned F6/F2 session transport through a bounded subprocess. It binds all
+`ProofStatement` fields into the external application context and returns a
+distinct `ArtifactAdmission` result. Ciphertext readiness carries no verifier
+acceptance or settlement authorization. The focused tests include the actual
+pinned transport rejecting a forged small artifact.
