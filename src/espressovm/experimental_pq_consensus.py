@@ -570,6 +570,7 @@ class DurableStatefulShrincsSigner:
 def run_experimental_pq_consensus_audit(
     *,
     pqsb_dir: Path | None = None,
+    bitcoind_dir: Path | None = None,
     run_stock_core_control: bool = True,
 ) -> dict[str, Any]:
     """Run all experimental native PQ consensus scenarios + separate stock Core 31.1 control."""
@@ -718,8 +719,12 @@ def run_experimental_pq_consensus_audit(
         "executed": False,
     }
     if run_stock_core_control:
+        import os
+
         if pqsb_dir is not None:
             verify_pinned_pqsb(pqsb_dir)
+        if bitcoind_dir is not None:
+            os.environ["BITCOIN_BIN"] = str(bitcoind_dir)
         node = IsolatedRegtestNode()
         try:
             utxo = next(u for u in node.call("listunspent") if u["spendable"] and int(round(u["amount"] * 1e8)) > 500_000)
