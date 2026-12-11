@@ -14,4 +14,5 @@ import EspressoVM.SmallStepSettlement
 import EspressoVM.GlobalChainSettlement
 import EspressoVM.CumulativeFinality
 import EspressoVM.BatchedSettlement
+import EspressoVM.CorrelatedThermalBatch
 import EspressoVM.AxiomAudit

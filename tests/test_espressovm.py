@@ -18,6 +18,7 @@ from espressovm.accounting import (
 )
 from espressovm.architectures import build_architecture_comparison
 from espressovm.batch_dlc import build_batch_dlc_settlement_report
+from espressovm.thermal_scheduling import build_thermal_reliability_audit
 from espressovm.authorization import (
     compute_classical_bound,
     compute_quantum_estimate,
@@ -945,6 +946,78 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertEqual(confirmed_seen, 124)
         self.assertEqual(p8_censored_by_cohort["reduced_224_n74_L79eq_gpu_80w_n72"], 1)
         self.assertEqual(p8_censored_by_cohort["reduced_422_n74_L80eq_gpu_80w_n72"], 29)
+
+    def test_espressovm16_thermal_recursive_whir_batched_consensus_and_lean140(self) -> None:
+        # 1. Lean 4.19.0 140-theorem audit including CorrelatedThermalBatch.lean
+        lean = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
+        self.assertTrue(lean["lake_build_ok"])
+        self.assertGreaterEqual(lean["audited_theorem_count"], 140)
+        self.assertEqual(lean["sorry_tokens_found"], 0)
+        self.assertEqual(lean["custom_axioms_found"], 0)
+        self.assertFalse(lean["sorryAx_detected"])
+        inv_text = "\n".join(lean["axiom_inventory"])
+        for thm in (
+            "thermal_budget_below_trip_prevents_latch",
+            "latch_induces_correlated_failure_run",
+            "correlated_run_failure_exceeds_iid_product",
+            "campaign_reliability_strictly_bounded_by_per_claim",
+            "batch_bilateral_netting_preserves_total_value",
+            "recursive_binary_tree_leaf_tamper_invalidates_root",
+            "independent_claim_root_prevents_cross_batch_replay",
+            "concurrent_batch_isolation_under_correlated_outage",
+            "persistent_counter_crash_recovery_prevents_reuse",
+            "volatile_crash_rollback_permits_leaf_reuse",
+            "stateless_auth_immune_to_storage_rollback",
+        ):
+            self.assertIn(thm, inv_text)
+
+        # 2. v16 GPU prerequisite gate & deterministic thermal reliability audit
+        gate16 = json.loads((RECEIPTS_DIR / "v16_gpu_thermal_gate.json").read_text(encoding="utf-8"))
+        self.assertEqual(gate16["schema"], "espressovm-v16-gpu-thermal-gate-v1")
+        self.assertFalse(gate16["gate_passed_exclusive_unthrottled_gpu"])
+        self.assertFalse(gate16["throttled_gpu_campaign_repeated"])
+        self.assertTrue(gate16["firmware_thermal_protections_preserved"])
+        self.assertFalse(gate16["privileged_escalation_attempted"])
+
+        th_disk = json.loads((RECEIPTS_DIR / "thermal_reliability_audit.json").read_text(encoding="utf-8"))
+        th_replay = build_thermal_reliability_audit(receipts_dir=RECEIPTS_DIR)
+        self.assertEqual(th_disk, th_replay)
+        self.assertTrue(th_disk["measured_80w_correlated_reliability_qualification"]["all_30_right_censored_trials_retained"])
+        self.assertEqual(th_disk["reliability_verdict_summary"]["cryptographic_qualification_unchanged"], "UNVERIFIED")
+        self.assertFalse(th_disk["reliability_verdict_summary"]["grants_security_certificate"])
+        c422 = th_disk["measured_80w_correlated_reliability_qualification"]["cohorts"]["reduced_422_n74_L80eq_gpu_80w_n72"]
+        self.assertGreater(c422["autocorrelation_censored"]["lag_1"], 0.65)
+        self.assertLess(c422["effective_sample_size_n_eff"], 25.0)
+        self.assertTrue(c422["randomized_order_permutation_test"]["statistically_clustered_alpha_0_01"])
+
+        # 3. Executed Rust recursive WHIR K=32..8,192 receipt (80/100/120-bit measured vs 128-bit projected)
+        pv = PinnedSpartanWhirVerifier()
+        v6_ok, v6_errs, v6_rec = pv.load_and_audit_recursive_batch_v6_receipt()
+        self.assertTrue(v6_ok, v6_errs)
+        self.assertTrue(v6_rec["security_parameter_distinction"]["requested_128bit_rejected_with_security_above_maximum"])
+        self.assertEqual(v6_rec["security_parameter_distinction"]["measured_security_bits_executed"], [80, 100, 120])
+        self.assertEqual(v6_rec["security_parameter_distinction"]["projected_security_bits_not_yet_executable"], [128])
+        self.assertFalse(v6_rec["recursion_architecture_honesty_boundary"]["in_circuit_recursive_whir_verifier_arithmetized_inside_fold_nodes"])
+        self.assertFalse(v6_rec["scope_boundary"]["grants_onchain_custody_certificate"])
+
+        # 4. Extended experimental PQ consensus Scenarios 7 & 8 (offline replay + committed Core 31.1 control)
+        exp_disk = json.loads((RECEIPTS_DIR / "experimental_pq_consensus_audit.json").read_text(encoding="utf-8"))
+        sc7 = exp_disk["experimental_p2mr_ctv_txhash_shrincs_consensus"]["scenarios"]["7_batched_settlement_stateful_vs_stateless_K32_to_K8192"]
+        sc8 = exp_disk["experimental_p2mr_ctv_txhash_shrincs_consensus"]["scenarios"]["8_persistent_signing_state_crash_recovery_and_concurrent_recovery"]
+        self.assertTrue(sc7["pool_root_stateful_shrincs"]["accepted"])
+        self.assertTrue(sc7["pool_root_stateless_slh_dsa_128s"]["accepted"])
+        self.assertTrue(sc7["pool_root_op_return_tamper_rejected_by_ctv"])
+        self.assertTrue(sc8["sqlite_wal_fsync_crash_recovery_prevents_leaf_reuse"])
+        self.assertFalse(sc8["provides_physical_hardware_tpm_hsm_assurance"])
+        self.assertTrue(sc8["concurrent_4_batch_recovery"]["all_4_concurrent_recoveries_mined"])
+        self.assertFalse(exp_disk["stock_bitcoin_core_31_1_control"]["p2mr_v2_experimental_spend_accepted_by_core_31_1"])
+
+        # 5. Batch DLC v16 concurrent recovery & recursive v6 anchor
+        dlc_disk = json.loads((RECEIPTS_DIR / "batch_dlc_settlement.json").read_text(encoding="utf-8"))
+        self.assertTrue(dlc_disk["executed_recursive_whir_v6_anchor"]["executed_v6_present"])
+        self.assertEqual(len(dlc_disk["concurrent_recovery_requirements_K8192"]["satshedgezero"]), 4)
+        self.assertTrue(dlc_disk["concurrent_recovery_requirements_K8192"]["lightninger"][-1]["recursive_O1_120bit_fits_50pct_csv_margin"])
+        self.assertFalse(dlc_disk["concurrent_recovery_requirements_K8192"]["lightninger"][-1]["unfolded_native_pq_fits_50pct_csv_margin"])
 
 
 if __name__ == "__main__":

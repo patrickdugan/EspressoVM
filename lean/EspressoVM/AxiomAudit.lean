@@ -14,6 +14,7 @@ import EspressoVM.SmallStepSettlement
 import EspressoVM.GlobalChainSettlement
 import EspressoVM.CumulativeFinality
 import EspressoVM.BatchedSettlement
+import EspressoVM.CorrelatedThermalBatch
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -177,5 +178,22 @@ namespace EspressoVM
 #print axioms rollback_permits_stateful_leaf_reuse
 #print axioms exhaustion_triggers_stateless_fallback_without_leaf_reuse
 #print axioms rust_and_python_mldsa_quorum_bounds_invariant
+
+-- CorrelatedThermalBatch (EspressoVM-16: thermal hysteresis, correlated outages, recursive batch folding, claim binding & persistent vs stateless PQ auth)
+#print axioms thermal_budget_below_trip_prevents_latch
+#print axioms thermal_trip_induces_hysteretic_latch
+#print axioms latch_persists_above_recovery_threshold
+#print axioms latch_induces_correlated_failure_run
+#print axioms correlated_run_failure_exceeds_iid_product
+#print axioms campaign_reliability_strictly_bounded_by_per_claim
+#print axioms batch_bilateral_netting_preserves_total_value
+#print axioms multi_batch_epoch_conservation
+#print axioms recursive_binary_tree_preserves_batch_conservation
+#print axioms recursive_binary_tree_leaf_tamper_invalidates_root
+#print axioms independent_claim_root_prevents_cross_batch_replay
+#print axioms concurrent_batch_isolation_under_correlated_outage
+#print axioms persistent_counter_crash_recovery_prevents_reuse
+#print axioms volatile_crash_rollback_permits_leaf_reuse
+#print axioms stateless_auth_immune_to_storage_rollback
 
 end EspressoVM

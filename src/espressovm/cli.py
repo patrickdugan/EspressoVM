@@ -35,6 +35,7 @@ from .regtest import (
 from .replicated_service import run_multiprocess_disclosure_service_audit
 from .semantics import audit_numeric_encodings
 from .settlement_sim import run_end_to_end_settlement_simulation
+from .thermal_scheduling import build_thermal_reliability_audit
 
 
 def _emit(obj: dict, out_path: Path | None) -> None:
@@ -150,8 +151,11 @@ def main(argv: list[str] | None = None) -> int:
     p_exp.add_argument("--bitcoind-dir", type=Path, default=None)
     p_exp.add_argument("--out", type=Path)
 
-    p_dlc = sub.add_parser("batch-dlc", help="Run EspressoVM-15 Batch DLC settlement model (SatsHedgeZero & Lightninger K=32..8192)")
+    p_dlc = sub.add_parser("batch-dlc", help="Run EspressoVM-16 Batch DLC settlement model (SatsHedgeZero & Lightninger K=32..8192)")
     p_dlc.add_argument("--out", type=Path)
+
+    p_th = sub.add_parser("thermal-reliability", help="Run EspressoVM-16 thermal-aware GPU scheduling & correlated-failure reliability audit")
+    p_th.add_argument("--out", type=Path)
 
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
     p_reg.add_argument(
@@ -206,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     elif args.cmd == "batch-dlc":
         _emit(build_batch_dlc_settlement_report(receipts_dir=RECEIPTS_DIR), args.out)
+    elif args.cmd == "thermal-reliability":
+        _emit(build_thermal_reliability_audit(receipts_dir=RECEIPTS_DIR), args.out)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":

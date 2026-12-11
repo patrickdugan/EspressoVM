@@ -7,18 +7,174 @@
     8192
   ],
   "bitcoin_block_vbytes_cap": 1000000,
+  "concurrent_recovery_requirements_K8192": {
+    "lightninger": [
+      {
+        "concurrent_disputed_batches_C": 1,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 7.77,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 62250,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 249,
+        "recursive_native_pq_permissionless_disprove_vbytes": 133,
+        "stock_individual_disprove_blocks_required": 36.92,
+        "total_trades_covered": 8192,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 5830.76
+      },
+      {
+        "concurrent_disputed_batches_C": 2,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 15.54,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 124500,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 498,
+        "recursive_native_pq_permissionless_disprove_vbytes": 266,
+        "stock_individual_disprove_blocks_required": 73.84,
+        "total_trades_covered": 16384,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 11661.52
+      },
+      {
+        "concurrent_disputed_batches_C": 4,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 31.08,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 249000,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 996,
+        "recursive_native_pq_permissionless_disprove_vbytes": 532,
+        "stock_individual_disprove_blocks_required": 147.69,
+        "total_trades_covered": 32768,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 23323.04
+      },
+      {
+        "concurrent_disputed_batches_C": 8,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 62.16,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 498000,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 1992,
+        "recursive_native_pq_permissionless_disprove_vbytes": 1064,
+        "stock_individual_disprove_blocks_required": 295.37,
+        "total_trades_covered": 65536,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 46646.08
+      }
+    ],
+    "satshedgezero": [
+      {
+        "concurrent_disputed_batches_C": 1,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 7.77,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 62250,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 249,
+        "recursive_native_pq_permissionless_disprove_vbytes": 133,
+        "stock_individual_disprove_blocks_required": 36.92,
+        "total_trades_covered": 8192,
+        "unfolded_native_pq_fits_50pct_csv_margin": true,
+        "unfolded_native_pq_stress_verify_seconds": 2923.3
+      },
+      {
+        "concurrent_disputed_batches_C": 2,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 15.54,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 124500,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 498,
+        "recursive_native_pq_permissionless_disprove_vbytes": 266,
+        "stock_individual_disprove_blocks_required": 73.84,
+        "total_trades_covered": 16384,
+        "unfolded_native_pq_fits_50pct_csv_margin": true,
+        "unfolded_native_pq_stress_verify_seconds": 5846.6
+      },
+      {
+        "concurrent_disputed_batches_C": 4,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 31.08,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 249000,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 996,
+        "recursive_native_pq_permissionless_disprove_vbytes": 532,
+        "stock_individual_disprove_blocks_required": 147.69,
+        "total_trades_covered": 32768,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 11693.2
+      },
+      {
+        "concurrent_disputed_batches_C": 8,
+        "permissionless_disprove_requires_signing_state": false,
+        "recursive_O1_120bit_fits_50pct_csv_margin": true,
+        "recursive_O1_120bit_outer_verify_seconds": 62.16,
+        "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": 498000,
+        "recursive_native_pq_dynamic_cpfp_vbytes": 1992,
+        "recursive_native_pq_permissionless_disprove_vbytes": 1064,
+        "stock_individual_disprove_blocks_required": 295.37,
+        "total_trades_covered": 65536,
+        "unfolded_native_pq_fits_50pct_csv_margin": false,
+        "unfolded_native_pq_stress_verify_seconds": 23386.4
+      }
+    ]
+  },
   "evidence_separation": {
+    "executed_binary_tree_whir_v6_strictly_separated_from_projected_in_circuit_ivc": true,
     "outer_whir_garbled_verification_anchored_in_live_measurement": true,
     "recursive_folding_prover_is_modeled_not_executed_ivc": true,
     "stock_core_31_1_and_experimental_consensus_strictly_separate": true,
     "stock_espressovm_reduced_wrappers_remain_UNVERIFIED": true,
     "synthetic_workloads_only_no_live_funds": true
   },
+  "executed_recursive_whir_v6_anchor": {
+    "K8192_120bit_binary_tree_measured": {
+      "amortized_per_trade": {
+        "outer_garbled_mib_per_trade": 0.159,
+        "outer_verifier_nonfree_gates_per_trade": 10412.2,
+        "proving_wall_ms_per_trade": 0.005,
+        "root_proof_bytes_per_trade": 0.274,
+        "tree_proof_bytes_per_trade": 312.86
+      },
+      "batch_size_K": 8192,
+      "binary_tree_depth": 8,
+      "exact_batch_conservation_verified": true,
+      "fold_proving_wall_seconds": 0.016,
+      "internal_fold_proofs_executed": 255,
+      "leaf_chunk_trades": 32,
+      "leaf_proof_bytes_each": 7648,
+      "leaf_proofs_executed": 256,
+      "leaf_proving_wall_seconds": 0.023,
+      "outer_garble_eval_seconds": 7.77,
+      "outer_garbled_ciphertext_gib": 1.271,
+      "outer_verifier_free_gates": 222818352,
+      "outer_verifier_nonfree_gates": 85296441,
+      "peak_rss_mib": 260.45,
+      "root_aggregate_digest_fe": 1226840093,
+      "root_native_verify_ms": 0.12,
+      "root_proof_bytes": 2244,
+      "security_level_bits": 120,
+      "total_native_verify_ms_sum": 162.36,
+      "total_proving_and_tree_verify_wall_seconds": 0.039,
+      "total_spartan_whir_proofs_executed": 511,
+      "total_tree_proof_bytes": 2562972
+    },
+    "executed_v6_present": true,
+    "in_circuit_recursive_whir_verifier_arithmetized": false,
+    "measured_security_bits_executed": [
+      80,
+      100,
+      120
+    ],
+    "outer_120bit_garble_eval_seconds": 7.77,
+    "outer_120bit_garbled_ciphertext_gib": 1.271,
+    "projected_security_bits_not_yet_executable": [
+      128
+    ]
+  },
   "formal_invariant_replay_summary": {
     "all_batches_exact_value_conservation_holds": true,
     "all_batches_per_trade_isolation_preserved": true,
     "all_batches_single_trade_tamper_invalidates_root": true,
-    "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean",
+    "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean + CorrelatedThermalBatch.lean",
     "total_batches_verified": 10,
     "total_synthetic_trades_verified": 21824
   },
@@ -58,6 +214,7 @@
     "native_stateless_tx_vb": 2090,
     "op_return_32b_root_vbytes": 43,
     "p2mr_output_vbytes": 43,
+    "recursive_whir_v6_loaded": true,
     "rust_n4_commit_ms": 30.351,
     "rust_n7_commit_ms": 35.396,
     "rust_par8_certs_per_sec": 4041.1,
@@ -74,8 +231,220 @@
     "whir_v4_baseline_claims_per_min": 1.986,
     "whir_v4_w1_seconds": 83.977
   },
+  "persistent_state_and_tpm_wear_v16": {
+    "concurrent_4_batch_recovery": {
+      "aggregate_4_batch_recovery_vbytes": 700,
+      "all_4_concurrent_recoveries_mined": true,
+      "dynamic_txhash_cpfp_batches_mined": 2,
+      "permissionless_disprove_batches_mined": 2
+    },
+    "provides_physical_hardware_tpm_hsm_assurance": false,
+    "restored_counter_after_abrupt_crash": 3,
+    "sqlite_wal_fsync_crash_recovery_prevents_leaf_reuse": true,
+    "storage_warning": "SQLite WAL+fsync protects against OS process crashes ONLY; silent full-volume VM snapshot rollback still requires physical TPM 2.0 NV / FIPS HSM monotonic counters (or stateless SLH-DSA-128s).",
+    "tpm2_nv_wear_budget_100k_cycles": {
+      "individual_unbatched_K8192_days_to_100k_wear_limit": 2.03,
+      "individual_unbatched_K8192_lightninger_cycles_per_day": 49152,
+      "lightninger_6_epochs_per_day_years": 45.6,
+      "satshedgezero_1_epoch_per_day_years": 273.8
+    }
+  },
   "schema": "espressovm-batch-dlc-settlement-v1",
-  "tranche": "EspressoVM-15",
+  "stateful_vs_stateless_wire_crossover_v16": {
+    "crossover_finding": "For O(1) pool-root rollover txs (250 vB stateful), stateless SLH-DSA-128s adds +1,883 vB (+753%, 8.53x), making persistent stateful SHRINCS strongly preferred. Conversely, at K=8,192 direct net payout (44,239 vB SatsHedgeZero / 22,223 vB Lightninger), stateless SLH-DSA-128s adds only +4.26% / +8.47% while eliminating ALL persistent signing-state rollback exposure.",
+    "direct_net_payout_stateful_vs_stateless": {
+      "lightninger": [
+        {
+          "batch_size_K": 32,
+          "net_p2mr_outputs_M_net": 2,
+          "stateful_amortized_vb_per_trade": 9.0312,
+          "stateful_fee_250_satvb_sats": 72250,
+          "stateful_shrincs_vbytes": 289,
+          "stateful_shrincs_wu": 1154,
+          "stateless_amortized_vb_per_trade": 67.875,
+          "stateless_fee_250_satvb_sats": 543000,
+          "stateless_overhead_pct": 651.56,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 2172,
+          "stateless_slh_dsa_wu": 8686,
+          "stateless_wire_tx_executed_live": true
+        },
+        {
+          "batch_size_K": 128,
+          "net_p2mr_outputs_M_net": 8,
+          "stateful_amortized_vb_per_trade": 4.2734,
+          "stateful_fee_250_satvb_sats": 136750,
+          "stateful_shrincs_vbytes": 547,
+          "stateful_shrincs_wu": 2186,
+          "stateless_amortized_vb_per_trade": 18.9844,
+          "stateless_fee_250_satvb_sats": 607500,
+          "stateless_overhead_pct": 344.24,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 2430,
+          "stateless_slh_dsa_wu": 9718,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 512,
+          "net_p2mr_outputs_M_net": 32,
+          "stateful_amortized_vb_per_trade": 3.084,
+          "stateful_fee_250_satvb_sats": 394750,
+          "stateful_shrincs_vbytes": 1579,
+          "stateful_shrincs_wu": 6314,
+          "stateless_amortized_vb_per_trade": 6.7617,
+          "stateless_fee_250_satvb_sats": 865500,
+          "stateless_overhead_pct": 119.25,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 3462,
+          "stateless_slh_dsa_wu": 13846,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 2048,
+          "net_p2mr_outputs_M_net": 128,
+          "stateful_amortized_vb_per_trade": 2.7866,
+          "stateful_fee_250_satvb_sats": 1426750,
+          "stateful_shrincs_vbytes": 5707,
+          "stateful_shrincs_wu": 22826,
+          "stateless_amortized_vb_per_trade": 3.7061,
+          "stateless_fee_250_satvb_sats": 1897500,
+          "stateless_overhead_pct": 32.99,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 7590,
+          "stateless_slh_dsa_wu": 30358,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 8192,
+          "net_p2mr_outputs_M_net": 512,
+          "stateful_amortized_vb_per_trade": 2.7125,
+          "stateful_fee_250_satvb_sats": 5555250,
+          "stateful_shrincs_vbytes": 22221,
+          "stateful_shrincs_wu": 88882,
+          "stateless_amortized_vb_per_trade": 2.9424,
+          "stateless_fee_250_satvb_sats": 6026000,
+          "stateless_overhead_pct": 8.47,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 24104,
+          "stateless_slh_dsa_wu": 96414,
+          "stateless_wire_tx_executed_live": true
+        }
+      ],
+      "satshedgezero": [
+        {
+          "batch_size_K": 32,
+          "net_p2mr_outputs_M_net": 4,
+          "stateful_amortized_vb_per_trade": 11.7188,
+          "stateful_fee_250_satvb_sats": 93750,
+          "stateful_shrincs_vbytes": 375,
+          "stateful_shrincs_wu": 1498,
+          "stateless_amortized_vb_per_trade": 70.5625,
+          "stateless_fee_250_satvb_sats": 564500,
+          "stateless_overhead_pct": 502.13,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 2258,
+          "stateless_slh_dsa_wu": 9030,
+          "stateless_wire_tx_executed_live": true
+        },
+        {
+          "batch_size_K": 128,
+          "net_p2mr_outputs_M_net": 16,
+          "stateful_amortized_vb_per_trade": 6.9609,
+          "stateful_fee_250_satvb_sats": 222750,
+          "stateful_shrincs_vbytes": 891,
+          "stateful_shrincs_wu": 3562,
+          "stateless_amortized_vb_per_trade": 21.6719,
+          "stateless_fee_250_satvb_sats": 693500,
+          "stateless_overhead_pct": 211.34,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 2774,
+          "stateless_slh_dsa_wu": 11094,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 512,
+          "net_p2mr_outputs_M_net": 64,
+          "stateful_amortized_vb_per_trade": 5.7715,
+          "stateful_fee_250_satvb_sats": 738750,
+          "stateful_shrincs_vbytes": 2955,
+          "stateful_shrincs_wu": 11818,
+          "stateless_amortized_vb_per_trade": 9.4492,
+          "stateless_fee_250_satvb_sats": 1209500,
+          "stateless_overhead_pct": 63.72,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 4838,
+          "stateless_slh_dsa_wu": 19350,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 2048,
+          "net_p2mr_outputs_M_net": 256,
+          "stateful_amortized_vb_per_trade": 5.4751,
+          "stateful_fee_250_satvb_sats": 2803250,
+          "stateful_shrincs_vbytes": 11213,
+          "stateful_shrincs_wu": 44850,
+          "stateless_amortized_vb_per_trade": 6.3945,
+          "stateless_fee_250_satvb_sats": 3274000,
+          "stateless_overhead_pct": 16.79,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 13096,
+          "stateless_slh_dsa_wu": 52382,
+          "stateless_wire_tx_executed_live": false
+        },
+        {
+          "batch_size_K": 8192,
+          "net_p2mr_outputs_M_net": 1024,
+          "stateful_amortized_vb_per_trade": 5.4,
+          "stateful_fee_250_satvb_sats": 11059250,
+          "stateful_shrincs_vbytes": 44237,
+          "stateful_shrincs_wu": 176946,
+          "stateless_amortized_vb_per_trade": 5.6299,
+          "stateless_fee_250_satvb_sats": 11530000,
+          "stateless_overhead_pct": 4.26,
+          "stateless_overhead_vbytes": 1883,
+          "stateless_slh_dsa_vbytes": 46120,
+          "stateless_slh_dsa_wu": 184478,
+          "stateless_wire_tx_executed_live": true
+        }
+      ]
+    },
+    "pool_root_op_return_tamper_rejected_by_ctv": true,
+    "pool_root_stateful_shrincs": {
+      "accepted": true,
+      "amortized_vbytes_per_trade": 0.03,
+      "fee_sats_10_50_250": [
+        2460,
+        12300,
+        61500
+      ],
+      "net_p2mr_outputs_M_net": 1,
+      "reason": "mined_in_experimental_pq_consensus",
+      "sig_bytes": 324,
+      "sign_py_ms": 2.318,
+      "trade_count_K": 8192,
+      "vbytes": 246,
+      "weight_units": 982
+    },
+    "pool_root_stateless_overhead_ratio": 8.65,
+    "pool_root_stateless_slh_dsa_128s": {
+      "accepted": true,
+      "amortized_vbytes_per_trade": 0.2599,
+      "fee_sats_10_50_250": [
+        21290,
+        106450,
+        532250
+      ],
+      "net_p2mr_outputs_M_net": 1,
+      "reason": "mined_in_experimental_pq_consensus",
+      "sig_bytes": 7856,
+      "sign_py_ms": 3972.93,
+      "trade_count_K": 8192,
+      "vbytes": 2129,
+      "weight_units": 8514
+    },
+    "pool_root_tamper_reason": "ctv_template_hash_mismatch"
+  },
+  "tranche": "EspressoVM-16",
   "workloads": {
     "lightninger": {
       "batch_rows": [

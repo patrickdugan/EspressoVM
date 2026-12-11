@@ -39,6 +39,7 @@ DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT = RECEIPTS_DIR / "whir_streaming_perf_v2.
 DEFAULT_WHIR_SCHEDULING_V3_RECEIPT = RECEIPTS_DIR / "whir_operational_scheduling_v3.json"
 DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT = RECEIPTS_DIR / "whir_throughput_scaling_v4.json"
 DEFAULT_WHIR_ACCEL_V5_RECEIPT = RECEIPTS_DIR / "whir_acceleration_v5.json"
+DEFAULT_WHIR_RECURSIVE_V6_RECEIPT = RECEIPTS_DIR / "recursive_whir_batch_v6.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -203,6 +204,7 @@ class PinnedSpartanWhirVerifier:
         operational_scheduling_v3_path: Path | None = None,
         throughput_scaling_v4_path: Path | None = None,
         acceleration_v5_path: Path | None = None,
+        recursive_batch_v6_path: Path | None = None,
     ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
         self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
@@ -210,6 +212,42 @@ class PinnedSpartanWhirVerifier:
         self.operational_scheduling_v3_path = operational_scheduling_v3_path or DEFAULT_WHIR_SCHEDULING_V3_RECEIPT
         self.throughput_scaling_v4_path = throughput_scaling_v4_path or DEFAULT_WHIR_THROUGHPUT_V4_RECEIPT
         self.acceleration_v5_path = acceleration_v5_path or DEFAULT_WHIR_ACCEL_V5_RECEIPT
+        self.recursive_batch_v6_path = recursive_batch_v6_path or DEFAULT_WHIR_RECURSIVE_V6_RECEIPT
+
+    def load_and_audit_recursive_batch_v6_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-16 executed recursive WHIR K=32..8,192 receipt."""
+        errors: list[str] = []
+        if not self.recursive_batch_v6_path.is_file():
+            return False, ["missing_recursive_whir_batch_v6_receipt"], {}
+        rec = json.loads(self.recursive_batch_v6_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-recursive-whir-batch-v6":
+            errors.append("unexpected_recursive_whir_v6_schema")
+        if rec.get("pinned_verifier", {}).get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("recursive_whir_v6_commit_mismatch")
+        spd = rec.get("security_parameter_distinction", {})
+        if not (
+            spd.get("spartan_whir_max_security_bits") == 123
+            and spd.get("requested_128bit_rejected_with_security_above_maximum") is True
+            and spd.get("measured_security_bits_executed") == [80, 100, 120]
+            and spd.get("projected_security_bits_not_yet_executable") == [128]
+        ):
+            errors.append("recursive_whir_v6_security_parameter_distinction_invalid")
+        hb = rec.get("recursion_architecture_honesty_boundary", {})
+        if not (
+            hb.get("executed_real_spartan_whir_proofs_for_every_leaf_and_tree_node") is True
+            and hb.get("executed_real_whir_bitvm_outer_boolean_and_garbled_verifier") is True
+            and hb.get("in_circuit_recursive_whir_verifier_arithmetized_inside_fold_nodes") is False
+        ):
+            errors.append("recursive_whir_v6_honesty_boundary_invalid")
+        trees = rec.get("binary_tree_recursive_whir_measured_K32_to_K8192", [])
+        ks_100 = [r.get("batch_size_K") for r in trees if r.get("security_level_bits") == 100]
+        ks_120 = [r.get("batch_size_K") for r in trees if r.get("security_level_bits") == 120]
+        if ks_100 != [32, 128, 512, 2048, 8192] or ks_120 != [32, 128, 512, 2048, 8192]:
+            errors.append(f"recursive_whir_v6_missing_batch_sizes:{ks_100}/{ks_120}")
+        sb = rec.get("scope_boundary", {})
+        if not (sb.get("offchain_proof_verification_only") is True and sb.get("grants_onchain_custody_certificate") is False):
+            errors.append("recursive_whir_v6_scope_boundary_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_acceleration_v5_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the EspressoVM-15 SIMD + Zero-Alloc Ring + MultiGarble<4> receipt."""
@@ -532,6 +570,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     accel_v5_ok, accel_v5_errors, accel_v5_rec = verifier.load_and_audit_acceleration_v5_receipt()
     if verifier.acceleration_v5_path.is_file() and not accel_v5_ok:
         raise RuntimeError(f"WHIR acceleration v5 receipt audit failed: {accel_v5_errors}")
+    rec_v6_ok, rec_v6_errors, rec_v6_rec = verifier.load_and_audit_recursive_batch_v6_receipt()
+    if verifier.recursive_batch_v6_path.is_file() and not rec_v6_ok:
+        raise RuntimeError(f"WHIR recursive batch v6 receipt audit failed: {rec_v6_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -769,11 +810,13 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
 
     return {
         "schema": "espressovm-bitvm3-whir-study-v7",
-        "tranche": "EspressoVM-15",
+        "tranche": "EspressoVM-16",
         "scope": (
-            "EspressoVM-15 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
+            "EspressoVM-16 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
             "64 MiB streaming GarbleMode + EvaluateMode, multi-claim throughput scaling across K=1..32, "
-            "and AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> producer acceleration "
+            "AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> acceleration, and "
+            "executed binary-tree + monolithic batched Spartan-WHIR across K=32..8,192 at measured 80/100/120-bit "
+            "security (explicitly separated from projected 128-bit widened-digest and in-circuit IVC bounds) "
             "against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly preserving "
             "independent per-claim garbling domains and separating off-chain proof verification from on-chain "
             "Bitcoin Core 31.1 settlement enforcement."
@@ -784,6 +827,7 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
         "operational_scheduling_v3": sched_v3_rec if sched_v3_ok else None,
         "throughput_scaling_v4": scale_v4_rec if scale_v4_ok else None,
         "acceleration_v5": accel_v5_rec if accel_v5_ok else None,
+        "recursive_batch_v6": rec_v6_rec if rec_v6_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

@@ -71,6 +71,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
     core_liveness_v5_receipt = _load_optional_json(RECEIPTS_DIR / "core31_liveness_v5_80w_gpu.json")
     v14_gpu_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v14_gpu_hardware_gate.json")
     v15_gpu_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v15_gpu_hardware_gate.json")
+    v16_gpu_thermal_gate_receipt = _load_optional_json(RECEIPTS_DIR / "v16_gpu_thermal_gate.json")
+    thermal_reliability_receipt = _load_optional_json(RECEIPTS_DIR / "thermal_reliability_audit.json")
     native_pq_comparator_receipt = _load_optional_json(RECEIPTS_DIR / "native_pq_comparator_regtest.json")
     experimental_pq_consensus_receipt = _load_optional_json(RECEIPTS_DIR / "experimental_pq_consensus_audit.json")
     replay_baseline_receipt = _load_optional_json(RECEIPTS_DIR / "replay_baseline_receipt.json")
@@ -80,7 +82,7 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
 
     bundle_body = {
         "schema": "espressovm-evidence-bundle-v1",
-        "tranche": "EspressoVM-15",
+        "tranche": "EspressoVM-16",
         "producer_repository": "https://github.com/patrickdugan/EspressoVM",
         "producer_commit": producer_commit or _git_head(REPO_ROOT),
         "upstream_pqsb_commit": deps["upstream_pqsb"]["commit"],
@@ -135,6 +137,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
                 "core31_liveness_v5_80w_gpu": core_liveness_v5_receipt,
                 "v14_gpu_hardware_gate": v14_gpu_gate_receipt,
                 "v15_gpu_hardware_gate": v15_gpu_gate_receipt,
+                "v16_gpu_thermal_gate": v16_gpu_thermal_gate_receipt,
+                "thermal_reliability_audit": thermal_reliability_receipt,
                 "native_pq_comparator_regtest": native_pq_comparator_receipt,
                 "experimental_pq_consensus_audit": experimental_pq_consensus_receipt,
                 "historical_hosted_l72_l80_note": (

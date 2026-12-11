@@ -4,7 +4,7 @@
     "Quot.sound",
     "Classical.choice"
   ],
-  "audited_theorem_count": 125,
+  "audited_theorem_count": 140,
   "axiom_inventory": [
     "'EspressoVM.conforms_implies_zero_diversion' depends on axioms: [propext]",
     "'EspressoVM.conforms_implies_conservation' depends on axioms: [propext]",
@@ -130,7 +130,22 @@
     "'EspressoVM.epoch_handover_preserves_counter_floor' depends on axioms: [propext, Quot.sound]",
     "'EspressoVM.rollback_permits_stateful_leaf_reuse' depends on axioms: [propext]",
     "'EspressoVM.exhaustion_triggers_stateless_fallback_without_leaf_reuse' depends on axioms: [propext, Quot.sound]",
-    "'EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant' does not depend on any axioms"
+    "'EspressoVM.rust_and_python_mldsa_quorum_bounds_invariant' does not depend on any axioms",
+    "'EspressoVM.thermal_budget_below_trip_prevents_latch' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.thermal_trip_induces_hysteretic_latch' depends on axioms: [propext]",
+    "'EspressoVM.latch_persists_above_recovery_threshold' depends on axioms: [propext]",
+    "'EspressoVM.latch_induces_correlated_failure_run' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.correlated_run_failure_exceeds_iid_product' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.campaign_reliability_strictly_bounded_by_per_claim' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.batch_bilateral_netting_preserves_total_value' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.multi_batch_epoch_conservation' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.recursive_binary_tree_preserves_batch_conservation' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.recursive_binary_tree_leaf_tamper_invalidates_root' does not depend on any axioms",
+    "'EspressoVM.independent_claim_root_prevents_cross_batch_replay' does not depend on any axioms",
+    "'EspressoVM.concurrent_batch_isolation_under_correlated_outage' depends on axioms: [propext]",
+    "'EspressoVM.persistent_counter_crash_recovery_prevents_reuse' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.volatile_crash_rollback_permits_leaf_reuse' depends on axioms: [propext, Quot.sound]",
+    "'EspressoVM.stateless_auth_immune_to_storage_rollback' does not depend on any axioms"
   ],
   "custom_axioms_found": 0,
   "lake_build_ok": true,

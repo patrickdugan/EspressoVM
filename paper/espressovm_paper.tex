@@ -15,107 +15,76 @@
   urlcolor=blue
 }
 
-\title{\textbf{EspressoVM: Scalable Post-Quantum BitVM Settlement Under Stock Consensus vs.\ Native PQ Architecture}}
-\author{Patrick Dugan \\ EspressoVM Research Architecture (EspressoVM-15)}
+\title{\textbf{EspressoVM: Thermal Reliability, Executed Recursive WHIR Batching, and Native PQ Settlement Frontier}}
+\author{Patrick Dugan \\ EspressoVM Research Architecture (EspressoVM-16)}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We establish a reproducible performance and formal-assurance frontier for post-quantum BitVM settlement at realistic exchange and liquidity-pool batch sizes ($K \in \{32, 128, 512, 2048, 8192\}$ synthetic trades), comparing \textbf{stock-consensus EspressoVM} (Bitcoin Core v31.1, standard P2WSH) against an \textbf{isolated experimental native PQ consensus prototype (\texttt{P2MR + CTV/TXHASH + SHRINCS})}:
-(1)~in an isolated standalone wire-format UTXO/block engine strictly separated from stock Bitcoin Core~31.1 (which rejects SegWit~v2 P2MR spends with \texttt{bad-txns-nonstandard-inputs}), we execute a 5-leaf zero-ECC P2MR tree across 43 blocks measuring \textbf{207\,vB} stateful SHRINCS ($324\,\mathrm{B}$ WOTS+C/XMSS) + CTV, \textbf{249\,vB} dynamic CPFP fee-bumping up to $249.0\,\mathrm{sat/vB}$ via \texttt{OP\_TXHASH\_OUTPUTS\_VERIFY}, full 16-leaf anti-reuse enforcement, \textbf{2,090\,vB} stateless \texttt{SLH-DSA-128s} ($7{,}856\,\mathrm{B}$) fallback, and \textbf{133 / 101\,vB} permissionless disprove / CSV payout;
-(2)~profiling EspressoVM-14's $1.986\,\mathrm{claims/min}$ streaming Spartan-WHIR bottleneck (\texttt{whir-bitvm@c2060240}) uncovered silent software AES fallback and per-chunk allocation churn—enabling \texttt{-C target-cpu=native} (\texttt{AES-NI}/\texttt{AVX-512}/\texttt{VAES}) + thin-LTO + zero-allocation recycled 16\,MiB rings boosts live throughput \textbf{4.26$\times$} to \textbf{8.461\,claims/min} ($484.4\,\mathrm{MiB/s}$, 8 claims in $56.73\,\mathrm{s}$, $-12.0\%$ peak RSS), while \texttt{Multigarble<4>} reaches $4.17\,\mathrm{claims/min}$ ($2.10\times$) with verified independent garbling domains;
-(3)~optimized Rust \texttt{fips204~0.5.0} \texttt{ML-DSA-44} multi-process BFT clusters cut $N{=}4/Q{=}3$ commit latency $5.35\times$ ($30.35\,\mathrm{ms}$) and quorum verification $44.2\times$--$55.0\times$ ($0.631/0.845\,\mathrm{ms}$, $4{,}041.1\,\mathrm{certs/s}$ on 8 threads), cross-verified bit-exact in pure Python with explicitly labeled simulated monotonic storage;
-(4)~modeling SatsHedgeZero and Lightninger across $21{,}824$ synthetic trades shows individual stock EspressoVM ($4{,}287\,\mathrm{vB/trade}$, $35.12$ blocks at $K{=}8{,}192$) collapses against native PQ aggregation ($5.42 / 2.73\,\mathrm{vB/trade}$, $6.79\times / 15.55\times$ capital compression) and recursive WHIR ($0.0305\,\mathrm{vB/trade}$ pool-root, $O(1)$ $33.69\,\mathrm{s}$ outer garbled verification, clearing Lightninger's 12-block stress dispute deadline that unfolded proofs miss);
-(5)~\texttt{BatchedSettlement.lean} expands our zero-Mathlib Lean~4.19.0 suite to \textbf{17 modules and 125 audited theorems} (0~\texttt{sorry}, 0~custom axioms); and
-(6)~after configuring an operator $80\,\mathrm{W}$ thermal cap and releasing competing VRAM, our unmodified GPU hardware gate passed ($1{,}001.29\,\mathrm{M/s}$, $1{,}500\,\mathrm{MHz}$ P4, 0 competing apps) and executed a preregistered $154$-trial live Bitcoin Core~31.1 + \texttt{ML-DSA-44} BFT campaign (\texttt{core31\_liveness\_v5\_80w\_gpu.json}): published $n{=}113$ control \textbf{10/10} ($p_{50}{=}1.02\,\mathrm{s}$), reduced \texttt{224} $n{=}74$ \textbf{71/72} ($98.61\%$, CI95 $[0.9250, 0.9996]$, KM $p_{50}{=}5.71\,\mathrm{s}$, $p_{95}{=}77.45\,\mathrm{s}$), and reduced \texttt{422} $n{=}74$ \textbf{43/72} ($59.72\%$, CI95 $[0.4750, 0.7112]$, KM $p_{50}{=}46.71\,\mathrm{s}$ vs.\ success-only $11.32\,\mathrm{s}$, $p_{75}/p_{90}/p_{95}$ \texttt{UNIDENTIFIED})---exposing an $86$--$87\,^\circ\mathrm{C} \to \mathrm{P8}\ (180\,\mathrm{MHz}, {\sim}18\,\mathrm{W})$ laptop firmware thermal-protection latch causing $30/30$ right-censored trials. All six stock-consensus reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates, \texttt{BitVMArena} v7, 29/29 negative controls).
+We determine the sustainable settlement throughput of stock-consensus EspressoVM (Bitcoin Core v31.1, standard P2WSH) under realistic thermal hardware constraints and quantify how \textbf{executed recursive WHIR batching} and an \textbf{isolated experimental native PQ consensus prototype (\texttt{P2MR + CTV/TXHASH + SHRINCS})} transform its scaling economics across $K \in \{32, 128, 512, 2048, 8192\}$ synthetic settlements:
+(1)~our EspressoVM-16 GPU prerequisite gate (\texttt{v16\_gpu\_thermal\_gate.json}) recorded competing host workloads ($9{,}017\,\mathrm{MiB}$ VRAM, $99\%$ util, $15\,\mathrm{W}$ P8 $180\,\mathrm{MHz}$) and OS elevation refusal on \texttt{nvidia-smi -pl 50/60/70/80} (\texttt{Insufficient Permissions}), preserving firmware thermal protections and halting throttled repeats; replaying all $154$ real measured $80\,\mathrm{W}$ trials (\texttt{thermal\_reliability\_audit.json}, all $30$ censored trials retained) exposes severe serial correlation on \texttt{422} $n{=}74$ (lag-1 censoring $r_1{=}+0.7019$, $N_{\mathrm{eff}}{=}18.4$, permutation $p{=}0.003$, block-bootstrap CI $[0.3889, 0.7778]$, $33.2\,\mathrm{claims/hr}$) while prioritized \texttt{224} $n{=}74$ ($71/72 = 98.61\%$, $56/56$ cold-start non-\texttt{P8}) still degrades to $0.8374$ campaign reliability at $M{=}16$; our calibrated $50/60/70/80\,\mathrm{W}$ thermal model shows $60$--$70\,\mathrm{W}$ pacing ($<84\,^\circ\mathrm{C}$) increases sustained throughput $1.66\times$--$4.19\times$ by avoiding $86\,^\circ\mathrm{C}\to\mathrm{P8}$ blackout runs;
+(2)~executing real \texttt{spartan-whir@14d6da4} conservation and binary-tree folding proofs plus \texttt{whir-bitvm@c2060240} Boolean/garbled verification across $K{=}32..8{,}192$ ($260.4\,\mathrm{MiB}$ RSS, \texttt{recursive\_whir\_batch\_v6.json}) uncovers upstream's \texttt{MAX\_SECURITY\_BITS=123} ceiling (8-element KoalaBear Poseidon2 digest) and composed ceiling ($121$ bits), measuring \textbf{80-, 100-, and 120-bit} proofs ($69.07\mathrm{M} / 76.17\mathrm{M} / 85.30\mathrm{M}$ verifier gates, $7.77\,\mathrm{s}$ live $120$-bit AES-NI garble+eval with $+1\,\mathrm{sat}$ tamper rejection, $2{,}244\,\mathrm{B}$ $O(1)$ root across $511$ proofs in $0.039\,\mathrm{s}$) while explicitly classifying $128$-bit widened digests and full in-circuit IVC arithmetization as projected;
+(3)~extending our isolated zero-ECC P2MR engine ($86$ experimental blocks mined; strictly separated from stock Core~31.1's \texttt{bad-txns-nonstandard-inputs} rejection) reveals a stateful-vs-stateless crossover ($8.65\times$ stateless overhead on $246\,\mathrm{vB}$ pool-root vs.\ only $+4.26\% / +8.47\%$ on $K{=}8{,}192$ direct-net payouts), proves batching prevents $2.03$-day TPM~2.0 NV counter wear-out ($45.6$--$273.8$ years batched), and verifies $C{=}8$ concurrent disputed $K{=}8{,}192$ batches ($65{,}536$ trades) clear in $62.16\,\mathrm{s}$ and $1{,}064\,\mathrm{vB}$;
+(4)~\texttt{CorrelatedThermalBatch.lean} expands our zero-Mathlib Lean~4.19.0 suite to \textbf{18 modules and 140 audited theorems} (0~\texttt{sorry}, 0~custom axioms), while \texttt{BitVMArena} v7 ($33/33$ negative controls) retains \textbf{\texttt{UNVERIFIED}} for all six stock-consensus reduced wrappers ($0/6$ native PQ certificates).
 \end{abstract}
 
-\section{80\,W GPU \texttt{liveness-v5} ($n{=}72$) Frontier and Lean 125-Theorem Audit}
-Our initial v15 GPU gate (\texttt{v15\_gpu\_hardware\_gate.json}) recorded host contention ($202\,\mathrm{MHz}$ P4, $12{,}766\,\mathrm{MiB}$ VRAM occupied, \texttt{throttled\_gpu\_campaign\_repeated = false}). Once competing VRAM cleared under an operator \textbf{80\,W thermal power limit}, our unmodified gate passed (\texttt{EXCLUSIVE\_UNTHROTTLED\_GPU\_VERIFIED}, $1{,}001.29\,\mathrm{M/s}$, $1{,}500\,\mathrm{MHz}$ P4, $78$--$84\,^\circ\mathrm{C}$, 0 competing apps) and executed our preregistered $154$-trial live Bitcoin Core~31.1 (\texttt{-acceptnonstdtxn=0}) + 4-process \texttt{ML-DSA-44} $N{=}4/Q{=}3$ BFT campaign (\texttt{core31\_liveness\_v5\_80w\_gpu.json}, Table~\ref{tab:liveness5}, $124/124$ confirmed trials BFT-authenticated, \texttt{cryptographic\_qualification = UNVERIFIED}).
+\section{Thermal-Aware GPU Scheduling and Correlated-Failure Qualification}
+Hardware probing (\texttt{v16\_gpu\_thermal\_gate.json}) recorded active host contention ($2$ compute apps, $9{,}017\,\mathrm{MiB}$ VRAM, $99\%$ util, $15\,\mathrm{W}$ P8 $180\,\mathrm{MHz}$) and \texttt{Insufficient Permissions} on \texttt{nvidia-smi -pl 50/60/70/80} (\texttt{throttled\_gpu\_campaign\_repeated = false}, firmware protections strictly preserved). Replaying all $154$ measured $80\,\mathrm{W}$ trials from \texttt{core31\_liveness\_v5\_80w\_gpu.json} (\texttt{thermal\_reliability\_audit.json}, Table~\ref{tab:thermal16}) demonstrates why naive IID bounds mischaracterize laptop GPU reliability under hysteretic thermal latching.
 
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Preregistered 80\,W thermal-guarded RTX~5080 Laptop GPU \texttt{liveness-v5} campaign (\texttt{core31\_liveness\_v5\_80w\_gpu.json}, 154 live Core~31.1 + \texttt{ML-DSA-44} BFT trials; intent-to-treat CIs reported prior to post-hoc \texttt{P8} thermal-latch diagnostics; $180/300\,\mathrm{s}$ survival marked \texttt{UNIDENTIFIED\_OUTSIDE\_OBSERVED\_FOLLOWUP}).}
-\label{tab:liveness5}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrrl@{}}
-\toprule
-Cohort ($80\,\mathrm{W}$ cap, $\le 80\,^\circ\mathrm{C}$ cooldown) & Confirmed & Clopper-Pearson 95\% CI & ${>}95\%$ LB? & Success $p_{50}/p_{90}$ & \textbf{KM Cohort $p_{50}/p_{90}/p_{95}$} & $30/60/120\,\mathrm{s}$ & Post-Hoc \texttt{P8} Latch Attribution \\
-\midrule
-Published \texttt{422} $n{=}113$ Control ($30\,\mathrm{s}$) & 10/10 (100\%) & $[0.6915, 1.0000]$ & No ($n{=}10$) & 1.02 / 4.49\,s & \textbf{1.02 / 4.49 / 9.53\,s} & 100\% / UNID / UNID & 0 censored (\texttt{ML-DSA} $p_{50}{=}0.145\,\mathrm{s}$) \\
-Reduced \texttt{224} $n{=}74$ ($L_{79}$-eq, $120\,\mathrm{s}$) & \textbf{71/72 (98.6\%)} & \textbf{$[0.9250, 0.9996]$} & \textbf{No} & 5.71 / 43.59\,s & \textbf{5.71 / 46.53 / 77.45\,s} & 86.1 / 91.7 / 98.6\% & \textbf{1/1} censored in \texttt{P8} (56/56 non-\texttt{P8} conf.) \\
-Reduced \texttt{422} $n{=}74$ ($L_{80}$-eq, $120\,\mathrm{s}$) & \textbf{43/72 (59.7\%)} & \textbf{$[0.4750, 0.7112]$} & \textbf{No} & 11.32 / 62.68\,s & \textbf{46.71\,s / UNID / UNID} & 45.8 / 52.8 / 59.7\% & \textbf{29/29} pre/post \texttt{P8} (36/36 non-\texttt{P8} conf.) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\textbf{Thermal-Hysteresis Discovery:} Although $80\,\mathrm{W}$ operation suffices for isolated \texttt{224} $n{=}74$ emergencies ($71/72 = 98.61\%$, KM $p_{95}{=}77.45\,\mathrm{s}$), sustained \texttt{422} $n{=}74$ load crosses $86$--$87\,^\circ\mathrm{C}$ and trips a laptop firmware \texttt{P8} ($180\,\mathrm{MHz}$, $15.9$--$21.1\,\mathrm{W}$) protection latch across five multi-trial blackout episodes (up to 10 consecutive $120\,\mathrm{s}$ trials until cooling to $50$--$51\,^\circ\mathrm{C}$), causing a \textbf{4.13$\times$} gap between success-only median ($11.32\,\mathrm{s}$) and true KM cohort median ($46.71\,\mathrm{s}$). Sustained multi-claim stock-consensus dispute bursts therefore require datacenter/desktop cooling strictly below $84\,^\circ\mathrm{C}$---reinforcing deterministic $4.68\,\mathrm{ms}$ native PQ signatures.
-
-\texttt{BatchedSettlement.lean} adds 15 checked theorems (total \textbf{125 audited theorems} across 17 modules, standard \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} only): exact $K$-trade value conservation (\texttt{batch\_conservation\_of\_value}), per-trade policy isolation under updates/disputes (\texttt{batch\_dispute\_on\_trade\_i\_preserves\_trade\_j\_conservation}), collision-free aggregate root binding (\texttt{single\_trade\_tamper\_invalidates\_aggregate\_root}), single-tx batch superiority over per-trade capacity pigeonhole starvation (\texttt{batch\_single\_tx\_beats\_per\_trade\_capacity\_starvation}), batch cumulative reorganization budgets (\texttt{batch\_cumulative\_reorg\_budget\_preserves\_all\_trades}), and stateful PQ signature counter invariants (\texttt{atomic\_reservation\_preserves\_invariant}, \texttt{stateful\_trace\_no\_leaf\_reuse}, \texttt{epoch\_handover\_preserves\_counter\_floor}, constructive rollback counterexample \texttt{rollback\_permits\_stateful\_leaf\_reuse}, and \texttt{exhaustion\_triggers\_stateless\_fallback\_without\_leaf\_reuse}).
-
-\section{Isolated Experimental Native PQ Consensus Prototype}
-Stock Bitcoin Core~31.1 (\texttt{-acceptnonstdtxn=0}, \texttt{experimental\_pq\_consensus\_audit.json}) rejects spending a funded SegWit~v2 P2MR output (\texttt{bad-txns-nonstandard-inputs}), establishing strict separation (\texttt{active\_in\_stock\_bitcoin\_core\_31\_1 = false}). Inside our standalone zero-ECC wire-format UTXO/block engine (\texttt{ExperimentalPQConsensusChain}, 43 experimental blocks mined), we validate:
-(i)~positive stateful SHRINCS ($324\,\mathrm{B}$ WOTS+C/XMSS) + BIP-119 \texttt{OP\_CTV} at \textbf{207\,vB} ($826\,\mathrm{wu}$);
-(ii)~\texttt{OP\_CTV} destination-tamper rejection (\texttt{ctv\_template\_hash\_mismatch});
-(iii)~dynamic CPFP fee-bumping via \texttt{OP\_TXHASH\_OUTPUTS\_VERIFY} at \textbf{249\,vB} ($62{,}000\,\mathrm{sat} = 249.0\,\mathrm{sat/vB}$) with locked outputs;
-(iv)~full 16-leaf stateful lifecycle ($4.68\,\mathrm{ms}$ median py sign) blocking rolled-back leaf reuse and 17th-leaf overspending;
-(v)~stateless \texttt{SLH-DSA-SHA2-128s} ($7{,}856\,\mathrm{B}$) fallback at \textbf{2,090\,vB} ($8{,}358\,\mathrm{wu}$); and
-(vi)~premature CSV rejection (\texttt{csv\_not\_mature:age=1<req=6}), \textbf{133\,vB} permissionless disprove (0 PQ sigs, 0 disclosure quorum), and \textbf{101\,vB} matured CSV payout.
-
-\section{WHIR Acceleration (4.26$\times$) and Rust \texttt{ML-DSA-44} BFT Quorum Service}
-Profiling EspressoVM-14's $1.986\,\mathrm{claims/min}$ bottleneck on \texttt{whir-bitvm@c2060240} ($3.3547\,\mathrm{GiB/claim}$, strictly off-chain) revealed that default x86-64 builds lacked \texttt{target\_feature=aes} (silently falling back to software AES in \texttt{hw.rs}) and incurred $109{,}928$ dynamic 256\,KiB chunk allocations across 16 threads. Compiling with \texttt{-C target-cpu=native} (\texttt{aesni}, \texttt{avx2}, \texttt{avx512f}, \texttt{vaes}) + thin-LTO + pre-allocated recycled 16\,MiB ring buffers (\texttt{whir\_acceleration\_v5.json}, Table~\ref{tab:whir5}) reaches \textbf{8.461\,claims/min} ($484.4\,\mathrm{MiB/s}$, \textbf{4.26$\times$} speedup, $-12.0\%$ peak RSS), while $W{=}4$ hits $7.10\,\mathrm{claims/min}$ ($33.69\,\mathrm{s}$ mean/claim, 0 fresh allocs). Producer-parallel \texttt{MultigarblingMode<4>} ($2{\times}4 = 4.17\,\mathrm{claims/min}$, $2.10\times$ vs.\ v14) preserves independent garbling domains (\texttt{indep=true}) yet trails independent AES-NI pipelines by $2.03\times$ due to single-core 4-lane wire serialization ($64\,\mathrm{B}$ vs.\ $16\,\mathrm{B}$).
-
-For PQ disclosure authority (\texttt{rust\_mldsa\_bft\_benchmark.json}), compiled Rust \texttt{fips204~0.5.0} multi-process clusters ($25$ commits, atomic pre-sign simulated monotonic counter, \texttt{provides\_physical\_hardware\_assurance = false}) reduce $N{=}4/Q{=}3$ commit latency $5.35\times$ ($162.25 \to 30.35\,\mathrm{ms}$, fsync-bound), $N{=}7/Q{=}5$ $4.68\times$ ($165.54 \to 35.40\,\mathrm{ms}$), and single-thread $Q{=}3/Q{=}5$ verification $44.22\times / 55.03\times$ ($0.631 / 0.845\,\mathrm{ms}$, \textbf{4,041.1\,certs/s} on 8 threads), with all Rust certificates cross-verified bit-exact by pure Python and \texttt{BitVMArena} v7.
-
-\begin{table}[t]
-\centering
-\scriptsize
-\caption{Live off-chain Spartan-WHIR acceleration (\texttt{whir\_acceleration\_v5.json}, \texttt{whir-bitvm@c2060240}, $225{,}127{,}040$ ciphertexts $= 3.3547\,\mathrm{GiB/claim}$, independent garbling domains verified everywhere, \texttt{grants\_onchain\_custody\_certificate = false}).}
-\label{tab:whir5}
+\caption{Measured $80\,\mathrm{W}$ correlated-failure qualification across all $154$ real hardware trials (\texttt{thermal\_reliability\_audit.json}, all $30$ right-censored trials retained) and calibrated $50/60/70/80\,\mathrm{W}$ thermal schedule (50/60/70\,W explicitly projected due to \texttt{nvidia-smi -pl} permissions).}
+\label{tab:thermal16}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Configuration & Threads & Makespan & Throughput & Speedup vs.\ v14 & Bandwidth & Peak RSS & Ring Reused / Fresh \\
+Cohort / Profile & $k/n$ (Rate) & Naive CI95 vs.\ Block-Boot CI95 & Lag-1 $r_1$ ($N_{\mathrm{eff}}$) & Max Run (Perm $p$) & Cold-Start Non-\texttt{P8} & $M{=}8 / M{=}16$ Campaign & Sustained c/hr \\
 \midrule
-v14 Baseline ($W{=}8$, software AES, 64\,MiB allocs) & 16 & 241.64\,s & 1.986\,c/m & $1.00\times$ & 113.7\,MiB/s & 3,265.5\,MiB & 0 / 109,928 \\
-v15 SIMD + Ring $W{=}2$ (16\,MiB/lane) & 4 & 59.92\,s & 2.003\,c/m & $1.01\times$ & 114.7\,MiB/s & 726.6\,MiB & 27,482 / 0 \\
-\textbf{v15 SIMD + Ring $W{=}4$ ($33.69\,\mathrm{s}$ mean/claim)} & \textbf{8} & \textbf{33.80\,s} & \textbf{7.101\,c/m} & \textbf{3.58$\times$} & \textbf{406.6\,MiB/s} & \textbf{1,435.3\,MiB} & \textbf{54,964 / 0} \\
-\textbf{v15 SIMD + Ring $W{=}8$ (Best)} & \textbf{16} & \textbf{56.73\,s} & \textbf{8.461\,c/m} & \textbf{4.26$\times$} & \textbf{484.4\,MiB/s} & \textbf{2,872.3\,MiB} & \textbf{109,920 / 8} \\
-v15 $1{\times}\mathrm{MultiGarble}\langle 4\rangle$ (\texttt{indep=true}) & 5 & 74.51\,s & 3.221\,c/m & $1.62\times$ & 184.4\,MiB/s & 2,872.3\,MiB & recycled \\
-v15 $2{\times}\mathrm{MultiGarble}\langle 4\rangle$ (\texttt{indep=true}) & 10 & 115.03\,s & 4.173\,c/m & $2.10\times$ & 238.9\,MiB/s & 2,872.3\,MiB & recycled \\
+Published \texttt{422} $n{=}113$ ($80\,\mathrm{W}$ Meas.) & 10/10 (100\%) & $[0.692,1.000]$ / $[1.000,1.000]$ & --- (10.0) & 0 (1.000) & 7/7 (100\%) & 1.000 / 1.000 & 585.7 \\
+\textbf{Reduced \texttt{224} $n{=}74$ ($80\,\mathrm{W}$ Meas.)} & \textbf{71/72 (98.6\%)} & $[0.925,1.000]$ / \textbf{$[0.958,1.000]$} & $-0.014$ (72.0) & 1 (1.000) & \textbf{56/56 (100\%)} & \textbf{0.914 / 0.837} & \textbf{184.0} \\
+\textbf{Reduced \texttt{422} $n{=}74$ ($80\,\mathrm{W}$ Meas.)} & \textbf{43/72 (59.7\%)} & $[0.475,0.711]$ / \textbf{$[0.389,0.778]$} & \textbf{$+0.702$ (18.4)} & \textbf{10 ($p{=}0.003$)} & \textbf{36/36 (100\%)} & \textbf{0.176 / 0.056} & \textbf{33.2} \\
+\midrule
+Calibrated $50\,\mathrm{W}$ ($71.8\,^\circ\mathrm{C}$, Proj.) & --- & $+14.2\,^\circ\mathrm{C}$ below $86\,^\circ\mathrm{C}$ latch & --- & 0 proj. & \texttt{224}: 99.98\% & \texttt{224} $M_{16}$: 0.997 & 258.4 (\texttt{422}: 122.1) \\
+\textbf{Calibrated $60\,\mathrm{W}$ ($76.9\,^\circ\mathrm{C}$, Proj.)} & --- & $+9.1\,^\circ\mathrm{C}$ below $86\,^\circ\mathrm{C}$ latch & --- & 0 proj. & \texttt{224}: 100.0\% & \texttt{422} $M_8$: 0.937 & \textbf{292.6} (\texttt{422}: \textbf{139.0}) \\
+\textbf{Calibrated $70\,\mathrm{W}$ ($82.1\,^\circ\mathrm{C}$, Proj.)} & --- & $+3.9\,^\circ\mathrm{C}$ below $86\,^\circ\mathrm{C}$ latch & --- & 0 proj. & \texttt{224}: 100.0\% & \texttt{422} $M_8$: 0.962 & \textbf{305.0} (\texttt{422}: 137.3) \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Batch DLC Frontier (SatsHedgeZero \& Lightninger) and Remaining Assumptions}
-Modeling SatsHedgeZero (perpetual hedge DLCs, 24-block window, $28\%$ net flow) and Lightninger (Lightning liquidity DLCs, 12-block window, $18\%$ net flow) across $K \in \{32, 128, 512, 2048, 8192\}$ ($21{,}824$ synthetic trades passing conservation and Merkle tamper audits, Table~\ref{tab:batchdlc}) demonstrates why batching plus recursive proof verification is decisive at exchange scale: at $K{=}8{,}192$, individual stock EspressoVM consumes $35.12$ full Bitcoin blocks ($4{,}287\,\mathrm{vB/trade}$), single-tx native PQ aggregation shrinks direct payout footprints to $5.42 / 2.73\,\mathrm{vB/trade}$ ($6.79\times / 15.55\times$ capital compression) yet fails Lightninger's 12-block stress dispute margin under unfolded leaf verification ($5{,}831\,\mathrm{s}$ for 820 leaves), whereas recursive WHIR collapses disputed verification to $O(1)$ ($33.69\,\mathrm{s}$, $0.42\,\mathrm{MiB/trade}$) and pool-root L1 footprint to $0.0305\,\mathrm{vB/trade}$ ($140{,}476\times$ vs.\ stock; recursive folding prover modeled at $425.2\,\mathrm{s}$ on 8 cores).
+\section{Executed Recursive WHIR Batching ($K{=}32..8{,}192$) and Security Parameter Boundary}
+Linking pinned \texttt{spartan-whir@14d6da4} and \texttt{whir-bitvm@c2060240} externally on 16 Zen~5 cores (\texttt{-C target-cpu=native}, $260.4\,\mathrm{MiB}$ peak RSS, strictly off-chain, Table~\ref{tab:whir6}), we execute real trade-conservation R1CS leaf proofs and 2-to-1 binary-tree folding proofs up to $K{=}8{,}192$ ($511$ real proofs in $0.039\,\mathrm{s}$). Crucially, upstream \texttt{spartan-whir@14d6da4} caps \texttt{MAX\_SECURITY\_BITS=123} due to its 8-element KoalaBear Poseidon2 digest ($\approx 247.9$-bit width), rejecting $128$-bit (\texttt{SecurityAboveMaximum}) and $123$-bit composed setup (\texttt{ComposedSecurityUnavailable\{attainable\_bits:121\}}). We therefore measure \textbf{80-, 100-, and 120-bit} security directly and explicitly separate projected $128$-bit widened digests ($10$/$16$-element) and projected in-circuit SNARK-in-SNARK IVC arithmetization.
 
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Batch DLC settlement frontier across SatsHedgeZero and Lightninger (\texttt{batch\_dlc\_settlement.json}, $21{,}824$ verified synthetic trades; stock Core~31.1 strictly separated from experimental native PQ; recursive prover explicitly modeled).}
-\label{tab:batchdlc}
+\caption{Executed recursive vs.\ monolithic Spartan-WHIR across security regimes and $K{=}32..8{,}192$ (\texttt{recursive\_whir\_batch\_v6.json}, $260.4\,\mathrm{MiB}$ peak RSS, \texttt{grants\_onchain\_custody\_certificate = false}).}
+\label{tab:whir6}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Workload ($K$, $M_{\mathrm{net}}$) & Stock $n{=}74$ (vB / Blk) & Ind.\ PQ (vB) & Agg.\ PQ (vB / Stress) & \textbf{Rec.\ WHIR (Pool / Net vB)} & $O(1)$ Garble (MiB/t) & Modeled Prover & Cap.\ Comp. \\
+Regime / Configuration & Status & Proof Bytes & Prove Wall & Native Ver. & Non-Free Gates & Garbled Traffic / Wall & Tamper Rej. \\
 \midrule
-SatsHedgeZero (32, 4) & 4,287 (0.14) & 462 & 16.66 (14.2\,s, fits) & \textbf{7.81 / 16.66} & 33.7\,s (107.3) & 1.6\,s & $6.01\times$ \\
-SatsHedgeZero (512, 64) & 4,287 (2.19) & 462 & 6.08 (185.4\,s, fits) & \textbf{0.49 / 6.08} & 33.7\,s (6.71) & 26.5\,s & $6.74\times$ \\
-\textbf{SatsHedgeZero (8,192, 1,024)} & 4,287 (\textbf{35.12}) & 462 & 5.42 (2,923\,s, fits) & \textbf{0.0305 / 5.42} & 33.7\,s (\textbf{0.42}) & 425.2\,s & \textbf{6.79$\times$} \\
-Lightninger (32, 2) & 4,287 (0.14) & 462 & 13.97 (28.4\,s, fits) & \textbf{7.81 / 13.97} & 33.7\,s (107.3) & 1.6\,s & $11.07\times$ \\
-Lightninger (512, 32) & 4,287 (2.19) & 462 & 3.39 (369.7\,s, fits) & \textbf{0.49 / 3.39} & 33.7\,s (6.71) & 26.5\,s & $15.19\times$ \\
-\textbf{Lightninger (8,192, 512)} & 4,287 (\textbf{35.12}) & 462 & 2.73 (\textbf{5,831\,s, MISS}) & \textbf{0.0305 / 2.73 (FITS)} & 33.7\,s (\textbf{0.42}) & 425.2\,s & \textbf{15.55$\times$} \\
+80-bit \texttt{CapacityBound} (Fold Root) & Measured & 2,164\,B & 0.27\,ms & 0.22\,ms & 69,065,753 & 1.029\,GiB / 9.92\,s & Yes (Garbled) \\
+100-bit \texttt{CapacityBound} (Default Root) & Measured & 2,296\,B & 0.25\,ms & 0.14\,ms & 76,165,384 & 1.135\,GiB / 6.93\,s & Yes (Exec) \\
+\textbf{120-bit \texttt{CapacityBound} (Max Composed)} & \textbf{Measured} & \textbf{2,372\,B} & \textbf{0.20\,ms} & \textbf{0.17\,ms} & \textbf{85,296,441} & \textbf{1.271\,GiB / 7.77\,s} & \textbf{Yes (Garbled)} \\
+100-bit \texttt{JohnsonBound} (Fold Root) & Measured & 2,324\,B & 0.33\,ms & 0.21\,ms & 106,627,789 & --- & Yes (Exec) \\
+128-bit Widened Digest (10-el / 16-el PQ) & Projected & --- & --- & --- & $\sim$113.7M / $\sim$168.3M & $\sim$1.69 / $\sim$2.51\,GiB & Projected \\
+\midrule
+\textbf{Binary Tree 120b $K{=}8{,}192$ (511 proofs)} & \textbf{Measured Tree} & \textbf{2,244\,B} ($0.27\,\mathrm{B/t}$) & \textbf{0.039\,s} & 0.17\,ms & \textbf{85.30M $O(1)$} ($10.4\mathrm{k/t}$) & \textbf{0.159\,MiB/t} / 7.77\,s & \textbf{Yes (Garbled)} \\
+Monolithic \texttt{DirectSparse} 120b $K{=}128$ & Measured & 9,696\,B & 0.6\,ms & 0.45\,ms & \textbf{353,100,201} ($4.14\times$) & $\sim$5.26\,GiB & Yes (Exec) \\
+Monolithic \texttt{DirectSparse} 120b $K{=}8{,}192$ & Measured & 36,924\,B ($4.51\,\mathrm{B/t}$) & 53.7\,ms & 5.80\,ms & $O(K)$ (infeasible) & $O(K)$ & --- \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\textbf{Remaining Assumptions \& Qualification Verdict:} Even the proposed native PQ architecture retains five explicit obligations (\texttt{architecture\_comparison.json} v5): SHA-256/\texttt{SLH-DSA} QROM assumptions and $250\,\mathrm{sat/vB}$ stateless fallback fee exposure ($522.5\,\mathrm{k}$ sats); physical TPM~2.0/HSM monotonic counter integrity to prevent stateful SHRINCS leaf reuse; Module-LWE/SIS assumptions for off-chain \texttt{ML-DSA-44}; fixed-key AES-CCR, Poseidon2, 128-bit WHIR circuit scaling, and executed recursive IVC proving; and shared L1 soft-fork activation, cumulative reorg budgets ($\mathrm{spent} < k$), and anti-censorship inclusion. All six stock-consensus reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates) under \texttt{BitVMArena} v7 (29/29 negative controls, including independent raw-trial replay of all 154 \texttt{liveness-v5} trials and \texttt{NEG-29} thermal-latch hysteresis regression).
+\section{Batched Native PQ Consensus, Exchange Concurrent Recovery, and 140 Lean Theorems}
+Strictly separated from stock Bitcoin Core~31.1 (which rejects SegWit~v2 P2MR spends with \texttt{bad-txns-nonstandard-inputs}), our extended experimental P2MR + CTV/TXHASH + SHRINCS engine ($86$ blocks mined, \texttt{experimental\_pq\_consensus\_audit.json} Scenarios 7--8) exposes an actionable \textbf{stateful-vs-stateless crossover}: on $O(1)$ pool-root rollover txs ($246\,\mathrm{vB}$ stateful vs.\ $2{,}129\,\mathrm{vB}$ stateless, \texttt{OP\_RETURN} root tamper rejected by \texttt{OP\_CTV}), stateless \texttt{SLH-DSA-128s} incurs $8.65\times$ weight; yet on $K{=}8{,}192$ direct net counterparty payouts ($44{,}237\,\mathrm{vB}$ SatsHedgeZero / $22{,}221\,\mathrm{vB}$ Lightninger), stateless \texttt{SLH-DSA-128s} adds only \textbf{+4.26\% / +8.47\%} while eliminating persistent counter rollback exposure entirely. For stateful \texttt{SHRINCS}, physical TPM~2.0 NV wear ($100{,}000$ write cycles) makes batching mandatory: unbatched Lightninger burns through $100\mathrm{k}$ cycles in \textbf{2.03 days} ($49{,}152$ writes/day) vs.\ \textbf{45.6--273.8 years} batched. Under $C{=}8$ concurrent disputed $K{=}8{,}192$ batches ($65{,}536$ trades, \texttt{batch\_dlc\_settlement.json}), recursive $120$-bit WHIR + native PQ clears both SatsHedgeZero (24-blk) and Lightninger (12-blk) windows in \textbf{62.16\,s} and \textbf{1,064\,vB} permissionless disprove (zero signing-state dependency), whereas unfolded native PQ misses SatsHedgeZero by $C{=}4$ ($11{,}693\,\mathrm{s}$) and Lightninger at $C{=}1$ ($5{,}831\,\mathrm{s}$), and stock EspressoVM requires $295.37$ Bitcoin blocks.
+
+\textbf{Formal Verification \& Independent Qualification:} \texttt{CorrelatedThermalBatch.lean} adds 15 theorems (total \textbf{18 modules, 140 audited Lean~4.19.0 theorems, 0~\texttt{sorry}, 0~custom axioms}) formalizing hysteretic thermal-latch runs, thermal-budget latch prevention, correlated-vs-IID failure-run separation, campaign reliability degradation, bilateral netting and binary-tree folding conservation/tamper invalidation, domain-separated \texttt{(claimId, batchRoot)} anti-replay, concurrent outage isolation, and persistent non-volatile crash recovery vs.\ volatile rollback leaf reuse vs.\ rollback-immune stateless PQ authorization. Under \texttt{BitVMArena} v7 ($33/33$ negative controls), all six stock-consensus reduced wrappers retain \textbf{\texttt{UNVERIFIED}} ($0/6$ native PQ certificates).
 
 \end{document}

@@ -172,6 +172,8 @@ def _load_measured_anchors(receipts_dir: Path) -> dict[str, Any]:
 
     whir_v5_path = receipts_dir / "whir_acceleration_v5.json"
     whir_v5 = json.loads(whir_v5_path.read_text(encoding="utf-8")) if whir_v5_path.is_file() else None
+    rec_v6_path = receipts_dir / "recursive_whir_batch_v6.json"
+    rec_v6 = json.loads(rec_v6_path.read_text(encoding="utf-8")) if rec_v6_path.is_file() else None
 
     # Exact stock EspressoVM monolithic n=74 P2WSH vBytes (same formula as architectures.py)
     l80_standalone_vb = estimate_spend_vsize(2686, 8, 3, (56,) + (59,) * 7)
@@ -249,6 +251,9 @@ def _load_measured_anchors(receipts_dir: Path) -> dict[str, Any]:
         "whir_accel_w1_seconds": accel_w1_s,
         "whir_accel_best_config": accel_label,
         "whir_anchor_source": whir_anchor_source,
+        "exp_pq_scenarios_v16": sc,
+        "recursive_whir_v6_loaded": rec_v6 is not None,
+        "recursive_whir_v6_data": rec_v6,
     }
 
 
@@ -531,21 +536,83 @@ def build_batch_dlc_settlement_report(receipts_dir: Path | None = None) -> dict[
     shz_8192 = workloads_out["satshedgezero"]["batch_rows"][-1]["modes"]
     ltn_8192 = workloads_out["lightninger"]["batch_rows"][-1]["modes"]
 
+    # EspressoVM-16 Objective 5: Concurrent recovery requirements & executed recursive WHIR v6 anchoring
+    rec_v6 = anchors.get("recursive_whir_v6_data")
+    exp_sc = anchors.get("exp_pq_scenarios_v16", {})
+    outer_120b_s = anchors["whir_accel_w1_seconds"]
+    outer_120b_gib = anchors["whir_ciphertext_gib_per_proof"]
+    executed_rec_summary: dict[str, Any] = {"executed_v6_present": False}
+    if rec_v6 is not None:
+        sec_front = {r["regime_id"]: r for r in rec_v6.get("security_parameter_frontier_measured", [])}
+        m120 = sec_front.get("120bit_CapacityBound_max_composed")
+        if m120 and m120.get("garbled_streaming_seconds") is not None:
+            outer_120b_s = float(m120["garbled_streaming_seconds"])
+            outer_120b_gib = float(m120["garbled_ciphertext_gib"])
+        tree_120_k8192 = next(
+            (r for r in rec_v6.get("binary_tree_recursive_whir_measured_K32_to_K8192", [])
+             if r["security_level_bits"] == 120 and r["batch_size_K"] == 8192),
+            None,
+        )
+        executed_rec_summary = {
+            "executed_v6_present": True,
+            "measured_security_bits_executed": rec_v6["security_parameter_distinction"]["measured_security_bits_executed"],
+            "projected_security_bits_not_yet_executable": rec_v6["security_parameter_distinction"]["projected_security_bits_not_yet_executable"],
+            "in_circuit_recursive_whir_verifier_arithmetized": rec_v6["recursion_architecture_honesty_boundary"]["in_circuit_recursive_whir_verifier_arithmetized_inside_fold_nodes"],
+            "outer_120bit_garble_eval_seconds": outer_120b_s,
+            "outer_120bit_garbled_ciphertext_gib": outer_120b_gib,
+            "K8192_120bit_binary_tree_measured": tree_120_k8192,
+        }
+
+    concurrent_recovery_matrix: dict[str, list[dict[str, Any]]] = {}
+    for wl in WORKLOADS:
+        win_half_s = (wl.dispute_window_blocks * 600.0) * 0.5
+        rows_c: list[dict[str, Any]] = []
+        wl_k8192 = workloads_out[wl.workload_id]["batch_rows"][-1]["modes"]
+        unfolded_s = wl_k8192["3_aggregated_native_pq_tx_batch"]["offchain_proof_costs"]["garbled_verify_stress_disputes_seconds"]
+        for c_conc in (1, 2, 4, 8):
+            rec_disprove_vb = c_conc * anchors["native_disprove_tx_vb"]
+            rec_cpfp_vb = c_conc * anchors["native_cpfp_tx_vb"]
+            rec_verify_s = round(c_conc * outer_120b_s, 2)
+            unfolded_verify_s = round(c_conc * unfolded_s, 2)
+            stock_disprove_vb = c_conc * 8192 * anchors["stock_mono_dispute_graph_vb"]
+            rows_c.append({
+                "concurrent_disputed_batches_C": c_conc,
+                "total_trades_covered": c_conc * 8192,
+                "recursive_native_pq_permissionless_disprove_vbytes": rec_disprove_vb,
+                "recursive_native_pq_dynamic_cpfp_vbytes": rec_cpfp_vb,
+                "recursive_native_pq_cpfp_fee_reserve_250satvb_sats": rec_cpfp_vb * 250,
+                "recursive_O1_120bit_outer_verify_seconds": rec_verify_s,
+                "recursive_O1_120bit_fits_50pct_csv_margin": rec_verify_s < win_half_s,
+                "unfolded_native_pq_stress_verify_seconds": unfolded_verify_s,
+                "unfolded_native_pq_fits_50pct_csv_margin": unfolded_verify_s < win_half_s,
+                "stock_individual_disprove_blocks_required": round(stock_disprove_vb / BITCOIN_MAX_BLOCK_VBYTES, 2),
+                "permissionless_disprove_requires_signing_state": False,
+            })
+        concurrent_recovery_matrix[wl.workload_id] = rows_c
+
+    # Exclude large nested raw dicts from exported measured_anchors to keep receipt concise & deterministic
+    clean_anchors = {k: v for k, v in anchors.items() if k not in ("exp_pq_scenarios_v16", "recursive_whir_v6_data")}
+
     return {
         "schema": "espressovm-batch-dlc-settlement-v1",
-        "tranche": "EspressoVM-15",
+        "tranche": "EspressoVM-16",
         "batch_sizes_K": list(BATCH_SIZES),
         "bitcoin_block_vbytes_cap": BITCOIN_MAX_BLOCK_VBYTES,
-        "measured_anchors": anchors,
+        "measured_anchors": clean_anchors,
         "evidence_separation": {
             "stock_core_31_1_and_experimental_consensus_strictly_separate": True,
             "stock_espressovm_reduced_wrappers_remain_UNVERIFIED": True,
             "recursive_folding_prover_is_modeled_not_executed_ivc": True,
+            "executed_binary_tree_whir_v6_strictly_separated_from_projected_in_circuit_ivc": True,
             "outer_whir_garbled_verification_anchored_in_live_measurement": True,
             "synthetic_workloads_only_no_live_funds": True,
         },
+        "executed_recursive_whir_v6_anchor": executed_rec_summary,
+        "stateful_vs_stateless_wire_crossover_v16": exp_sc.get("7_batched_settlement_stateful_vs_stateless_K32_to_K8192"),
+        "persistent_state_and_tpm_wear_v16": exp_sc.get("8_persistent_signing_state_crash_recovery_and_concurrent_recovery"),
+        "concurrent_recovery_requirements_K8192": concurrent_recovery_matrix,
         "formal_invariant_replay_summary": {
-            "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean",
+            "lean_module_anchor": "lean/EspressoVM/BatchedSettlement.lean + CorrelatedThermalBatch.lean",
             "total_batches_verified": len(WORKLOADS) * len(BATCH_SIZES),
             "total_synthetic_trades_verified": len(WORKLOADS) * sum(BATCH_SIZES),
             "all_batches_exact_value_conservation_holds": all_conservation_ok,

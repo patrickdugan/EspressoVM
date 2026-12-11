@@ -1,0 +1,152 @@
+{
+  "action_taken": "Skipped new hardware-dependent 50/60/70/80W live GPU trials per prerequisite gate (competing host workloads occupying VRAM/99% GPU util at 15W P8 180MHz, plus nvidia-smi -pl requires OS elevation). Redirected GPU reliability work to rigorous empirical correlated-failure and thermal-hysteresis qualification directly over the 154 real hardware trials in core31_liveness_v5_80w_gpu.json, and redirected compute to executed Rust recursive WHIR batching, batched experimental PQ consensus, Batch DLC integration, and Lean 4.19.0.",
+  "default_power_limit_w": 80.0,
+  "failure_reasons": [
+    "competing_compute_apps_detected_max=2",
+    "gpu_clock_throttled_max_180MHz_lt_1200MHz",
+    "enforced_power_limit_clamped_15.0W_P8",
+    "nvidia_smi_pl_50_60_70_80W_insufficient_permissions"
+  ],
+  "firmware_thermal_protections_preserved": true,
+  "gate_passed_exclusive_unthrottled_gpu": false,
+  "gpu_model": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "hardware_supported_power_range_w": [
+    5.0,
+    150.0
+  ],
+  "power_limit_control_probes": {
+    "50W": {
+      "exit_code": 4,
+      "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+      "supported_in_current_privilege_context": false
+    },
+    "60W": {
+      "exit_code": 4,
+      "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+      "supported_in_current_privilege_context": false
+    },
+    "70W": {
+      "exit_code": 4,
+      "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+      "supported_in_current_privilege_context": false
+    },
+    "80W": {
+      "exit_code": 4,
+      "reason": "INSUFFICIENT_PERMISSIONS_REQUIRES_OS_ELEVATION",
+      "supported_in_current_privilege_context": false
+    }
+  },
+  "privileged_escalation_attempted": false,
+  "schema": "espressovm-v16-gpu-thermal-gate-v1",
+  "telemetry_sample_count": 5,
+  "telemetry_samples": [
+    {
+      "competing_compute_app_count": 2,
+      "competing_compute_apps": [
+        {
+          "pid_present": true,
+          "process_basename": "python.exe"
+        },
+        {
+          "pid_present": true,
+          "process_basename": "llama-server.exe"
+        }
+      ],
+      "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.49 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+      "sample_index": 0
+    },
+    {
+      "competing_compute_app_count": 2,
+      "competing_compute_apps": [
+        {
+          "pid_present": true,
+          "process_basename": "python.exe"
+        },
+        {
+          "pid_present": true,
+          "process_basename": "llama-server.exe"
+        }
+      ],
+      "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.42 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+      "sample_index": 1
+    },
+    {
+      "competing_compute_app_count": 2,
+      "competing_compute_apps": [
+        {
+          "pid_present": true,
+          "process_basename": "python.exe"
+        },
+        {
+          "pid_present": true,
+          "process_basename": "llama-server.exe"
+        }
+      ],
+      "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.43 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+      "sample_index": 2
+    },
+    {
+      "competing_compute_app_count": 2,
+      "competing_compute_apps": [
+        {
+          "pid_present": true,
+          "process_basename": "python.exe"
+        },
+        {
+          "pid_present": true,
+          "process_basename": "llama-server.exe"
+        }
+      ],
+      "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.32 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+      "sample_index": 3
+    },
+    {
+      "competing_compute_app_count": 2,
+      "competing_compute_apps": [
+        {
+          "pid_present": true,
+          "process_basename": "python.exe"
+        },
+        {
+          "pid_present": true,
+          "process_basename": "llama-server.exe"
+        }
+      ],
+      "gpu_csv": "NVIDIA GeForce RTX 5080 Laptop GPU, 18.41 W, 15.00 W, 80.00 W, 5.00 W, 150.00 W, 52, P8, 180 MHz, 3090 MHz, 100 %, 9137 MiB, 16303 MiB",
+      "sample_index": 4
+    }
+  ],
+  "telemetry_summary": {
+    "clock_mhz_range": [
+      180.0,
+      180.0
+    ],
+    "competing_compute_app_count_range": [
+      2,
+      2
+    ],
+    "enforced_power_limit_w_range": [
+      15.0,
+      15.0
+    ],
+    "gpu_util_pct_range": [
+      100.0,
+      100.0
+    ],
+    "power_draw_w_range": [
+      18.32,
+      18.49
+    ],
+    "temp_c_range": [
+      52.0,
+      52.0
+    ],
+    "vram_used_mib_range": [
+      9137.0,
+      9137.0
+    ]
+  },
+  "throttled_gpu_campaign_repeated": false,
+  "tranche": "EspressoVM-16",
+  "verdict": "BLOCKED_HARDWARE_PREREQUISITES_FAILED_COMPETING_WORKLOAD_AND_TDP_PERMISSIONS"
+}
