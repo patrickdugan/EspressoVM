@@ -36,6 +36,7 @@ PINNED_WHIR_LICENSE = "GPL-3.0-only"
 DEFAULT_WHIR_REAL_RECEIPT = RECEIPTS_DIR / "whir_real_verifier_receipt.json"
 DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT = RECEIPTS_DIR / "whir_multiround_streaming_receipt.json"
 DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT = RECEIPTS_DIR / "whir_streaming_perf_v2.json"
+DEFAULT_WHIR_SCHEDULING_V3_RECEIPT = RECEIPTS_DIR / "whir_operational_scheduling_v3.json"
 
 
 def _h(tag: bytes, *parts: bytes) -> bytes:
@@ -197,10 +198,50 @@ class PinnedSpartanWhirVerifier:
         receipt_path: Path | None = None,
         multiround_streaming_path: Path | None = None,
         streaming_perf_v2_path: Path | None = None,
+        operational_scheduling_v3_path: Path | None = None,
     ) -> None:
         self.receipt_path = receipt_path or DEFAULT_WHIR_REAL_RECEIPT
         self.multiround_streaming_path = multiround_streaming_path or DEFAULT_WHIR_MULTIROUND_STREAM_RECEIPT
         self.streaming_perf_v2_path = streaming_perf_v2_path or DEFAULT_WHIR_STREAMING_PERF_V2_RECEIPT
+        self.operational_scheduling_v3_path = operational_scheduling_v3_path or DEFAULT_WHIR_SCHEDULING_V3_RECEIPT
+
+    def load_and_audit_operational_scheduling_v3_receipt(self) -> tuple[bool, list[str], dict]:
+        """Fail-closed audit of the EspressoVM-13 64 MiB streaming + multi-claim scheduling receipt."""
+        errors: list[str] = []
+        if not self.operational_scheduling_v3_path.is_file():
+            return False, ["missing_whir_operational_scheduling_v3_receipt"], {}
+        rec = json.loads(self.operational_scheduling_v3_path.read_text(encoding="utf-8"))
+        if rec.get("schema") != "espressovm-whir-operational-scheduling-v3":
+            errors.append("unexpected_whir_scheduling_v3_schema")
+        if rec.get("pinned_verifier", {}).get("commit") != PINNED_WHIR_COMMIT:
+            errors.append("whir_scheduling_v3_commit_mismatch")
+        m64 = rec.get("matched_64mib_streaming_runs", {})
+        if not (
+            m64.get("channel_buffer_mib") == 64.0
+            and m64.get("claim0_honest", {}).get("accepted") is True
+            and m64.get("claim1_wrong_statement_digest", {}).get("rejected_with_garbled_reject_label") is True
+            and m64.get("claim2_mutated_round0_opening", {}).get("rejected_with_garbled_reject_label") is True
+            and m64.get("data_oblivious_ciphertext_parity") is True
+        ):
+            errors.append("whir_scheduling_v3_matched_64mib_invalid")
+        sched = rec.get("multi_claim_resource_scheduling", {})
+        p1 = sched.get("policy_1_fifo_all3_no_prefilter", {})
+        p2 = sched.get("policy_2_native_prefilter_gated_fifo", {})
+        p3 = sched.get("policy_3_concurrent_parallel_k2_disputes", {})
+        if not (
+            p1.get("claims_garbled") == 3
+            and len(p1.get("queue_waits_seconds", [])) == 3
+            and p2.get("claims_garbled") == 2
+            and p2.get("honest_claim_skipped_via_native_prefilter") is True
+            and p3.get("concurrent_workers") == 2
+            and p3.get("claim1_parallel_run", {}).get("rejected_with_garbled_reject_label") is True
+            and p3.get("claim2_parallel_run", {}).get("rejected_with_garbled_reject_label") is True
+        ):
+            errors.append("whir_scheduling_v3_multi_claim_policies_invalid")
+        sep = rec.get("scope_separation", {})
+        if not (sep.get("offchain_execution") and sep.get("onchain_enforcement") and sep.get("grants_onchain_custody_certificate") is False):
+            errors.append("whir_scheduling_v3_scope_separation_invalid")
+        return (len(errors) == 0), errors, rec
 
     def load_and_audit_streaming_perf_v2_receipt(self) -> tuple[bool, list[str], dict]:
         """Fail-closed audit of the EspressoVM-12 matched honest/rejected + backpressure + stage receipt."""
@@ -419,6 +460,9 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     perf_v2_ok, perf_v2_errors, perf_v2_rec = verifier.load_and_audit_streaming_perf_v2_receipt()
     if verifier.streaming_perf_v2_path.is_file() and not perf_v2_ok:
         raise RuntimeError(f"WHIR streaming perf v2 receipt audit failed: {perf_v2_errors}")
+    sched_v3_ok, sched_v3_errors, sched_v3_rec = verifier.load_and_audit_operational_scheduling_v3_receipt()
+    if verifier.operational_scheduling_v3_path.is_file() and not sched_v3_ok:
+        raise RuntimeError(f"WHIR operational scheduling v3 receipt audit failed: {sched_v3_errors}")
 
     ctrl_dyn = real_rec["control_direct_sparse"]["dynamic_input_statement_digest"]
     mr_exec = real_rec["multiround_with_pow"]["execute_mode"]
@@ -655,17 +699,19 @@ def build_bitvm3_whir_resource_study(fee_rates_sat_vb: tuple[int, int] = (10, 50
     }
 
     return {
-        "schema": "espressovm-bitvm3-whir-study-v4",
-        "tranche": "EspressoVM-12",
+        "schema": "espressovm-bitvm3-whir-study-v5",
+        "tranche": "EspressoVM-13",
         "scope": (
-            "EspressoVM-12 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
-            "multi-round streaming GarbleMode + EvaluateMode, and matched honest/rejected backpressure & verifier-stage "
-            "benchmarks against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing "
-            "off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
+            "EspressoVM-13 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, "
+            "64 MiB streaming GarbleMode + EvaluateMode, matched honest/rejected runs, and multi-claim resource "
+            "scheduling (FIFO queueing vs. native pre-filter gating vs. parallel shared-host contention) against "
+            "pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly distinguishing off-chain "
+            "proof verification from on-chain Bitcoin Core 31.1 settlement enforcement."
         ),
         "real_whir_verifier_execution": real_rec,
         "multiround_streaming_garble_and_evaluate": mr_stream_rec if mr_stream_ok else None,
         "streaming_perf_v2_backpressure_and_stages": perf_v2_rec if perf_v2_ok else None,
+        "operational_scheduling_v3": sched_v3_rec if sched_v3_ok else None,
         "offchain_vs_onchain_boundary": real_rec["scope_separation"],
         "verifier_zoo_historical_comparator": VERIFIER_ZOO_EMPIRICAL_PRIMITIVES,
         "architectures": [asdict(a) for a in architectures],

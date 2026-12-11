@@ -12,6 +12,7 @@ import sys
 from . import LEAN_DIR, RECEIPTS_DIR
 from .accounting import full_accounting_report
 from .architectures import build_architecture_comparison
+from .bft_disclosure import run_bft_disclosure_service_audit
 from .bundle import build_evidence_bundle, verify_evidence_bundle
 from .disclosure import run_finite_disclosure_model, run_replicated_disclosure_audit
 from .policy import synthetic_holding_policy_matrix
@@ -23,6 +24,7 @@ from .regtest import (
     run_core31_liveness_campaign,
     run_core31_liveness_v2_campaign,
     run_core31_liveness_v3_campaign,
+    run_core31_liveness_v4_hardware_gate_campaign,
     run_core31_wrapper_refinement,
 )
 from .replicated_service import run_multiprocess_disclosure_service_audit
@@ -126,8 +128,11 @@ def main(argv: list[str] | None = None) -> int:
     p_repsvc = sub.add_parser("replicated-service", help="Run isolated multi-process replicated disclosure authority service audit")
     p_repsvc.add_argument("--out", type=Path)
 
+    p_bft = sub.add_parser("bft-disclosure", help="Run isolated multi-process BFT disclosure authority audit (N=4/Q=3 & N=7/Q=5)")
+    p_bft.add_argument("--out", type=Path)
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
-    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2", "liveness-v3"))
+    p_reg.add_argument("suite", choices=("boundaries", "bitvm3-whir", "wrapper-refinement", "liveness", "liveness-v2", "liveness-v3", "liveness-v4"))
     p_reg.add_argument("--pqsb", type=Path, required=True, help="Path to clean EspressoSystems/PQSB checkout at 3580b122...")
     p_reg.add_argument("--binary-sha256", type=str, default=None)
     p_reg.add_argument("--out", type=Path)
@@ -160,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         _emit(run_replicated_disclosure_audit(), args.out)
     elif args.cmd == "replicated-service":
         _emit(run_multiprocess_disclosure_service_audit(), args.out)
+    elif args.cmd == "bft-disclosure":
+        _emit(run_bft_disclosure_service_audit(), args.out)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":
@@ -173,8 +180,10 @@ def main(argv: list[str] | None = None) -> int:
             res = run_core31_liveness_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         elif args.suite == "liveness-v2":
             res = run_core31_liveness_v2_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
-        else:
+        elif args.suite == "liveness-v3":
             res = run_core31_liveness_v3_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
+        else:
+            res = run_core31_liveness_v4_hardware_gate_campaign(args.pqsb.resolve(), expected_binary_sha256=args.binary_sha256)
         _emit(res, args.out)
     elif args.cmd == "bundle":
         bundle = build_evidence_bundle(producer_commit=args.producer_commit)

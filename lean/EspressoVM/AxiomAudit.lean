@@ -9,7 +9,9 @@ import EspressoVM.ArrangementBounds
 import EspressoVM.ScriptRefinement
 import EspressoVM.ContestedInclusion
 import EspressoVM.ReplicatedDisclosure
+import EspressoVM.ByzantineDisclosure
 import EspressoVM.SmallStepSettlement
+import EspressoVM.GlobalChainSettlement
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -122,5 +124,26 @@ namespace EspressoVM
 #print axioms multi_reach_projects_to_single_claim
 #print axioms multi_reach_preserves_disjoint_outpoints
 #print axioms multi_claim_isolation_censored_a_safe_b
+
+-- GlobalChainSettlement (EspressoVM-13: shared chain, blockId, k-confirmation finality, correlated reorgs & capacity coupling)
+#print axioms global_step_preserves_policy
+#print axioms global_reach_preserves_policy
+#print axioms global_step_preserves_invariant
+#print axioms global_k_final_survives_bounded_reorg
+#print axioms global_bounded_reorg_finality_preserves_principal
+#print axioms global_unbounded_reorg_breaks_k_finality
+#print axioms global_regtest_260000_sat_censorship_preserved
+#print axioms global_policy_safety_remains_isolated_under_shared_chain
+#print axioms global_correlated_reorg_couples_multi_claim_eviction
+#print axioms global_shared_capacity_couples_concurrent_liveness
+
+-- ByzantineDisclosure (EspressoVM-13: BFT 2Q > N+f, Q <= N-f, N=4/Q=3, N=7/Q=5, equivocation & epoch reconfiguration)
+#print axioms bft_quorum_intersection_honest
+#print axioms bft_quorum_safety_under_equivocation
+#print axioms bft_availability_under_f_faults
+#print axioms bft_configurations_n4_q3_and_n7_q5
+#print axioms bft_cft_n3_q2_broken_by_one_equivocator
+#print axioms bft_n4_q3_broken_by_two_equivocators
+#print axioms bft_reconfiguration_epoch_safety
 
 end EspressoVM

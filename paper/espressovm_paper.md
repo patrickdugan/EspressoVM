@@ -1,13 +1,13 @@
-# EspressoVM: Compositional Settlement Assurance, Operational Reliability, and Consensus Limits of Post-Quantum BitVM
+# EspressoVM: Global Chain Semantics, Byzantine Disclosure, Dedicated Liveness, and Operational Cost of Post-Quantum BitVM
 
-**Status:** Research Technical Report (EspressoVM-12 — Compositional Settlement Assurance and Operational Reliability)  
+**Status:** Research Technical Report (EspressoVM-13 — Global Chain Semantics, Byzantine Disclosure and Dedicated Liveness)  
 **Target Consensus:** Stock Bitcoin Core v31.1 (`9be056a8a72b624dae9623b2f7bded92c2a21c91`), standard P2WSH relay policy (`-acceptnonstdtxn=0`)  
 **Upstream PQSB Pin:** `EspressoSystems/PQSB@3580b122962cca4089b92ae11cbd0ab1791682c5`  
 **Pinned Spartan-WHIR Verifier:** `patrickdugan/zk-rusto-no-bitcoino@c206024010dd04d505f89e2802d5b4b87a0e8574` (`integrations/bitvm3-nova/whir-bitvm`, GPL-3.0-only, invoked externally)  
-**Four-Axis Compositional Verdict:**
+**Four-Axis Compositional Verdict (`bitvm-arena-espressovm-verdict-v5`):**
 - **Axis 1 (Structural Compatibility):** `PASS_STANDARD_P2WSH_REDUCED_POOLS_ONLY` (`6/6` exact-identity reduced wrappers fit `<= 3,600 B / <= 201 ops`; `19/19` Core 31.1 controls; `0/40` published profiles fit directly).
-- **Axis 2 (Measured Liveness):** `PREREGISTERED_CONTENDED_HOST_SURVIVAL_CHARACTERIZED_BELOW_95PCT_LB_NO_RELIABILITY_GUARANTEE` (`90` preregistered live Core 31.1 trials on contended shared host with Kaplan-Meier survival curves, exact Clopper-Pearson 95% CIs, and 5-stage settlement latency separation; `n >= 72` all-success dedicated trials required for `CI_lo > 0.95`).
-- **Axis 3 (Conditional Settlement Safety):** `COMPOSITIONAL_SMALLSTEP_SAFETY_CONDITIONAL_ON_INCLUSION_MARGIN_CFT_QUORUM_AND_DESTINATION_BINDING` (**82 audited Lean 4.19.0 theorems** across 13 modules, `0 sorry`, `0 custom axioms`, including small-step transitions, reorg eviction, concurrent multi-claim policy isolation, and live 3-process CFT disclosure authority).
+- **Axis 2 (Measured Liveness):** `PUBLISHED_CPU_N72_CLEARS_95PCT_LB_REDUCED_GPU_BLOCKED_BY_HARDWARE_GATE_NO_REDUCED_RELIABILITY_GUARANTEE` (GPU hardware gate caught `180 MHz P8 / 16.83 M/s` throttling and refused to repeat the throttled reduced-wrapper campaign; redirected compute achieved `72/72` on the CPU-verifiable published standalone `L80` control with live `N=4, Q=3` Ed25519 BFT disclosure, exact two-sided 95% Clopper-Pearson CI `[0.9501, 1.0000]`, strict success-only vs. Kaplan-Meier cohort quantile separation, and explicit `UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP` / `UNIDENTIFIED_BEYOND_FOLLOWUP` discipline).
+- **Axis 3 (Conditional Settlement Safety):** `GLOBAL_CHAIN_FINALITY_AND_BFT_QUORUM_SAFETY_CONDITIONAL_ON_BOUNDED_REORG_CAPACITY_AND_HARDWARE_COUNTER` (**99 audited Lean 4.19.0 theorems** across 15 modules, `0 sorry`, `0 custom axioms`, including `GlobalChainSettlement.lean` and `ByzantineDisclosure.lean`, plus independently Ed25519-verified `N=4/Q=3` & `N=7/Q=5` multi-process clusters and Epoch 1 → Epoch 2 membership handover).
 - **Axis 4 (Cryptographic Assurance):** **`UNVERIFIED`** (`6/6` reduced dual-pool wrappers `UNVERIFIED`, `0/6` native PQ certificates granted).
 
 ---
@@ -16,126 +16,118 @@
 
 Optimistic verifiable computation protocols on Bitcoin (BitVM2 and BitVM3) separate off-chain proof verification from on-chain transaction-graph custody. Evaluating hash-based proximity proofs (WHIR) inside symmetric-key garbled circuits protects the *proof layer* against quantum ECDLP compromise, yet leaves the *settlement custody layer* vulnerable whenever presigned Taproot/ECDSA transactions govern payouts and disproves.
 
-We present a **compositional settlement-assurance framework** for **EspressoVM** under unmodified Bitcoin consensus, measuring the operational reliability of every constituent subsystem—formal small-step settlement transitions, live multi-process replicated disclosure authorization, preregistered multi-trial signing and end-to-end Core 31.1 settlement latencies, and matched streaming Spartan-WHIR verification—while explicitly partitioning checked proofs from empirical/architectural models and open conjectures:
+We advance **EspressoVM** into a global-chain, Byzantine-resilient, operationally measured settlement-assurance framework under unmodified Bitcoin consensus (Bitcoin Core v31.1, standard P2WSH relay policy), restricting all architectural conclusions strictly to our six explicitly modeled designs and separating checked theorems from empirical models and open conjectures:
 
-1. **Small-Step Compositional Settlement Safety & Concurrent Multi-Claim Isolation (`SmallStepSettlement.lean`, 82 Lean 4.19.0 theorems, `0 sorry`, `0 custom axioms`):** Replacing terminal-outcome assumptions with explicit small-step transitions (`funded -> asserted -> recoverySubmitted -> mineEmptyBlock / confirmRecoveryTentative / reorgRollback -> finalized`), we derive policy immutability, consensus CSV maturity (`assertHeight + Δ ≤ finalHeight`), UTXO mutual exclusion while recovery is confirmed, and conditional settlement safety directly from transition rules—explicitly separating consensus-enforced guards from external transaction-inclusion assumptions. We formally replay the `260,000 sat` Core 31.1 6-block censorship trace step-by-step, prove independent tracking of availability failure, delayed settlement, and reorg eviction, and extend the proof to concurrent multi-claim ledgers (`MultiReach`) proving policy and outpoint isolation (`multi_claim_isolation_censored_a_safe_b`).
-2. **Preregistered 90-Trial Liveness-v3 Campaign & 5-Stage Settlement Latency Decomposition (`core31_liveness_v3.json`):** Because dedicated uncontended hardware was unavailable (shared host power-clamped GPU at `180 MHz / P8 / ~18 W`, reducing `search_cuda` from `668 M/s` unloaded to `8.65 M/s`), we preregistered `n = 30` fresh-pool trials across three cohorts (`90` live isolated Bitcoin Core 31.1 + live 3-process disclosure service trials) and report contended-host results strictly at their actual scope. Under identical shared-host load, **published standalone `n=113` CPU (`60 s` budget)** achieved **`30/30` (`100%`, exact Clopper-Pearson 95% CI `[0.8843, 1.0000]`)** with median signing `5.89 s` (`p90 = 17.03 s`), disclosure authorization `81.2 ms`, tx prep `335.7 ms`, Core 31.1 inclusion `25.7 ms`, and complete settlement ex-proof `6.65 s`. By contrast, reduced `n=74` GPU under `180 MHz P8` clamping collapsed at the `30 s` deadline (`2.54×` / `1.59×` unloaded means): **`2/30` (`6.7%`, CI `[0.0082, 0.2207]`)** for `224 n=74 L79-eq` and **`0/30` (`0.0%`, CI `[0.0000, 0.1157]`)** for `422 n=74 L80-eq`—quantifying why reduced-pool liveness collapses without dedicated uncontended GPU hardware, while demonstrating mathematically that exceeding a 95% two-sided Clopper-Pearson lower bound requires at least **`n = 72`** all-success dedicated trials (`CI(72/72) = [0.9501, 1.0000]`).
-3. **Live Multi-Process Replicated Disclosure Authority (`replicated_service.py`, `replicated_service_audit.json`):** An isolated 3-process (`N=3, Q=2`) loopback TCP + SQLite WAL (`synchronous=FULL`) + atomic `fsync` + HMAC-SHA256 authenticated service (binding `reservation_id`, immutable `policy_digest`, and exact `payload_sha256`) passes hard `SIGKILL` crash recovery, torn staging-write recovery, minority-partition unavailability preserving global consistency, and peer-anti-entropy rollback detection (`median = 251.7 ms` Linux / `116.7 ms` Windows). A live negative control confirms the fundamental limit of software-only rollback defense: silent full-volume snapshot rollback on 1 intersecting replica during peer outage permits conflicting commit `S2 != S1` (matching Lean `rollback_violates_replicated_consistency`). We explicitly classify the service as **Crash-Fault Tolerant (`CFT`, `N = 2f + 1`) only**, NOT Byzantine-fault tolerant (`N >= 3f + 1`).
-4. **Matched Streaming Spartan-WHIR Backpressure & Verifier Stages (`whir_streaming_perf_v2.json`):** Against pinned `whir-bitvm@c2060240`, native Rust fast-path pre-filtering verifies honest proofs in **`2.653 ms`** and rejects mutated proofs in **`0.467 ms`** before any `3.3546 GiB` garbled evaluation. Chunk-batched (`16,384` ciphertexts / `256 KiB` chunks = `16,384×` fewer channel ops) matched honest, wrong-statement, and mutated-opening runs emit bit-identical **`225,126,203` ciphertexts (`3.3546 GiB`)** (`data_oblivious_ciphertext_parity = true`) and are strictly **`GARBLER_PRODUCER_BOUND`**. Sweeping bounded channel depth from `1 MiB` (`cap=4`) to `64 MiB` (`cap=256`) cuts producer stalls from **`11,571 ms` to `0.0 ms`**, halves consumer stalls (`31,307 ms` → `13,747 ms`), and holds peak RSS at **`324,288 KiB` (`316.7 MiB` = `11.85×` below the materialized ciphertext buffer alone)**, strictly off-chain (`grants_onchain_custody_certificate = false`).
-5. **Consensus Comparator & Epistemic Provenance (`architecture_comparison.json` v3):** Comparing stock-consensus EspressoVM against the separate minimal keyless-covenant soft-fork architecture (`P2MR + CTV/TXHASH + native PQ signatures`) shows that **transaction-inclusion and censorship-margin assumptions (`delay + reorg < Δ_CSV`) apply to BOTH architectures**, whereas permissionless destination-bound slashing (`CTV`/`TXHASH`), quantum-keypath-free multi-watcher MAST (`P2MR`), and `>= 128`-bit PQ custody without `OP_HASH160`'s 80-bit cap strictly require additional consensus primitives. All six reduced wrappers remain **`UNVERIFIED`** (`0/6` native PQ certificates) across both `EspressoVM` and `BitVMArena`'s independent v4 evaluator (`16/16` negative controls, `20/20` fail-closed tests).
+1. **Global Shared-Chain Semantics, Parameterized `k`-Confirmation Finality & Safety-vs-Liveness Isolation (`GlobalChainSettlement.lean`, 99 Lean 4.19.0 theorems across 15 modules, `0 sorry`, `0 custom axioms`):** Extending `SmallStepSettlement.lean` to a single shared chain with unique `BlockId`s, confirmation depth, correlated reorganizations, and finite per-block inclusion capacity (`blockCapacity`), we replace immediate abstract finalization with explicitly parameterized `k`-confirmation finality (`RecoveryKFinal k`). We derive `global_bounded_reorg_finality_preserves_principal` under bounded reorgs (`depth < k`), prove exact tightness (`global_unbounded_reorg_breaks_k_finality` at `depth = k`), preserve the `260,000`-sat censorship regression (`global_regtest_260000_sat_censorship_preserved`), and establish a machine-checked **multi-claim isolation dichotomy**: per-claim policy immutability, outpoint disjointness, and CSV maturity remain strictly isolated (`global_policy_safety_remains_isolated_under_shared_chain`), whereas confirmation and pre-maturity liveness are **provably coupled** by correlated reorgs (`global_correlated_reorg_couples_multi_claim_eviction`) and finite `blockCapacity = 1` (`global_shared_capacity_couples_concurrent_liveness`).
+2. **Byzantine-Resilient Disclosure Authority (`ByzantineDisclosure.lean`, `bft_disclosure.py`, `bft_disclosure_audit.json`):** We prove `2Q > N + f` honest quorum intersection (`bft_quorum_intersection_honest`), `Q <= N - f` fault-tolerant availability (`bft_availability_under_f_faults`), and epoch-handover safety (`bft_reconfiguration_epoch_safety`) in Lean, alongside constructive equivocation failures for `N=3/Q=2` (`f=1`) and `N=4/Q=3` (`2 > f`). In live isolated loopback TCP clusters using synthetic mock payloads and pure-Python RFC 8032 Ed25519 replica identities, **`N=4, Q=3, f=1`** (`4` OS PIDs, `102.33 ms` median commit) and **`N=7, Q=5, f=2`** (`7` OS PIDs, `180.80 ms` median commit) produce independently verifiable public-key reservation certificates, cryptographic equivocation fraud proofs, `SIGKILL` exact-byte recovery under `f` crashes, and a verified **Epoch 1 (`N=4, Q=3`) → Epoch 2 (`N=7, Q=5`) handover certificate**. Because host TPM/HSM access is unavailable without admin privileges, rollback detection uses an explicitly labeled **`SIMULATED_MONOTONIC_STORAGE_NOT_HARDWARE_BACKED`** backend (`provides_physical_hardware_assurance = false`); we keep quorum arithmetic, simulated monotonic storage, and live single-shot implementation evidence strictly separated.
+3. **Dedicated GPU Hardware Gate & `n = 72` CPU-Verifiable Liveness Control (`liveness_v4_preregistration.json`, `core31_liveness_v4.json`):** Refusing to repeat heavily throttled GPU reduced-wrapper campaigns, our hardware gate measured active `180 MHz / P8 / 16.9–18.1 W` clamping (`16.83 M/s` published `L80` GPU control vs. `500 M/s` gate threshold, `load1 = 5.28–5.55`) and explicitly blocked the reduced `224/422 n=74` GPU cohorts (`BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU`, `throttled_gpu_campaign_repeated = false`). Redirecting compute to the CPU-verifiable **`published_L80_standalone_cpu_60s_n72`** control on isolated Core 31.1 + live 4-process `N=4, Q=3` Ed25519 BFT disclosure yielded **`72/72` (`100.0%`, exact two-sided 95% Clopper-Pearson CI `[0.9501, 1.0000]` — exceeding `0.95` from the `15 s` deadline onward)** with KM cohort quantiles `p50 = 1.904 s`, `p90 = 6.255 s`, `p95 = 7.827 s`, live BFT disclosure `92.8 ms`, inclusion `5.6 ms`, and complete ex-proof median `2.193 s`. All post-follow-up survival queries (`90 s, 120 s, 300 s`) are marked `UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP`, and a retroactive audit of `liveness-v3` demonstrates why `224 n=74`'s success-only median (`28.27 s`) cannot be conflated with its `UNIDENTIFIED_BEYOND_FOLLOWUP` Kaplan-Meier cohort median (`min S = 0.9333`).
+4. **End-to-End 64 MiB Streaming WHIR Operational Cost & Multi-Claim Scheduling (`whir_operational_scheduling_v3.json`):** Against pinned `whir-bitvm@c2060240`, matched 64 MiB streaming runs emit bit-identical `225,126,203` half-gate ciphertexts (`3.3546 GiB`, `0.0 ms` producer blocking) for Honest (`52.87 s`, `64.98 MiB/s`), Wrong Statement (`42.89 s`, `80.10 MiB/s`), and Mutated Opening (`68.61 s`, `50.06 MiB/s`), while native pre-filtering takes **`0.880 / 0.011 / 0.474 ms`** (`1.365 ms` total) and framing takes `0.14–0.21 ms`. Across 3 simultaneous claims arriving at `t = 0`: FIFO without pre-filtering takes **`164.38 s`** (`10.064 GiB`, queue waits `0 / 52.87 / 95.76 s`, `362.9 MiB` RSS); native-prefilter-gated FIFO skips the honest claim (**`33.33%` traffic saved**, `6.709 GiB`, **`111.50 s`**); and parallel `K = 2` concurrent disproves (`2 × 64 MiB = 128 MiB`, 4 active threads) cut makespan to **`81.57 s`** (**`1.367×`** speedup) at the cost of **`1.461×`** per-claim shared-host contention slowdown and **`2.02×` peak RSS (`731.8 MiB`, `+368.9 MiB`)**. Strictly off-chain (`grants_onchain_custody_certificate = false`).
+5. **Modeled Architecture Frontier & Independent Arena Qualification (`architecture_comparison.json` v4, `BitVMArena` v5):** Comparing the modeled stock-consensus designs against the separate `P2MR + CTV/TXHASH + native PQ-signature` soft-fork comparator quantifies settlement latency, capital lockup, BFT vs. permissionless authorization availability, transaction fees, and shared `k`-confirmation finality assumptions, explicitly avoiding universal impossibility claims beyond the modeled architectures. `BitVMArena` independently re-verifies all Ed25519 BFT/handover/fraud-proof signatures, replays all 72 raw `liveness-v4` trials, records `20/20` negative controls (`NEG-01`..`NEG-20`), and retains **`6/6 UNVERIFIED`** (`0/6` native PQ certificates).
 
 ---
 
-## 1. Compositional Small-Step Settlement Model (`SmallStepSettlement.lean`)
+## 1. Global Shared-Chain Semantics & Parameterized Finality (`GlobalChainSettlement.lean`)
 
-EspressoVM-12 replaces EspressoVM-11's terminal-outcome specification with a zero-Mathlib small-step operational transition system in `lean/EspressoVM/SmallStepSettlement.lean`, bringing the checked Lean 4.19.0 suite to **13 modules, 82 audited theorems, 0 `sorry`, and 0 custom axioms** (`receipts/lean_audit_receipt.json`).
+EspressoVM-13 upgrades our zero-Mathlib Lean 4.19.0 assurance suite to **15 modules, 99 audited theorems, 0 `sorry`, and 0 custom axioms** (`receipts/lean_audit_receipt.json`, standard `[propext, Quot.sound, Classical.choice]` only).
 
-### 1.1 Consensus-Enforced Guards vs. Transaction-Inclusion Assumptions
-
-Each funded claim evolves through explicit states `ClaimPhase ∈ {funded, asserted ah honest submitted tentative, finalized ah tx fh viaCsv}` under inductive small-step relation `SmallStep s ev s'` while independently tracking `availabilityFailed`, `censoredBlocks`, `reorgCount`, and `reorgBlocksLost`:
-
-- **Consensus-enforced guards (`SmallStep`):** `confirmAssertion`, `mineEmptyBlock` (miners may legally mine empty blocks!), `confirmRecoveryTentative` (enforces `destinationBound → beneficiary = recoveryBeneficiary ∧ payout = recoveryPayout`), `reorgRollback` (evicts tentative recovery if `chainHeight - depth < confHeight`), `finalizeRecovery`, `confirmCsvSweep` (requires `assertHeight + Δ ≤ chainHeight ∧ recoveryTentative = none`), and `confirmHonestRelease`.
-- **External operational/inclusion assumptions (NOT baked into `SmallStep`):** Watcher online (`submitRecovery`), pre-maturity inclusion, and absence of an evicting reorg past `Δ_CSV`.
-
-| Lean Theorem (`SmallStepSettlement.lean`) | Machine-Checked Property |
+| Lean Theorem (`GlobalChainSettlement.lean` & `ByzantineDisclosure.lean`) | Machine-Checked Property |
 |---|---|
-| `smallreach_preserves_policy` | Every multi-step trace preserves immutable `SettlementPolicy` and `destinationBound`. |
-| `smallstep_csv_cannot_preempt_before_maturity` | Derived by induction on `SmallReach`: NO execution can finalize via CSV at height `< assertHeight + Δ`. |
-| `smallstep_csv_blocked_while_recovery_confirmed` | UTXO mutual exclusion: while recovery is confirmed on the active chain, no CSV sweep step is enabled. |
-| `smallstep_conditional_settlement_safety` | Derived from `SmallReach` + `destinationBound = true`: any finalized recovery conforms to `p` with `divertedPrincipal = 0`. |
-| `smallstep_regtest_260000_sat_censorship_trace` | Concrete 9-step `SmallReach` trace (`funded → assert → submitRecovery → 6× mineEmptyBlock → confirmCsvSweep`) proving `censoredBlocks = 6`, `availabilityFailed = false`, `divertedPrincipal = 260,000`. |
-| `smallstep_tracks_availability_delay_safety_independently` | Constructive 3-trace separation: (1) delayed-but-safe (`censoredBlocks=2, diverted=0`), (2) availability failure (`availabilityFailed=true`, non-finalized), (3) depth-1 reorg eviction leading to CSV diversion (`reorgCount=1, diverted=260,000`). |
-| `multi_step_isolates_other_claims` & `multi_reach_preserves_disjoint_outpoints` | Concurrent multi-claim ledger (`MultiState`, `MultiReach`): stepping claim `cid` leaves all `cid' ≠ cid` untouched and preserves disjoint `fundedOutpoint`s across arbitrary interleavings. |
-| `multi_claim_isolation_censored_a_safe_b` | Constructive 2-claim concurrent trace: Claim 0 suffers full `260,000 sat` 6-block censorship diversion while concurrent Claim 1 completes recovery with `divertedPrincipal = 0` and exact policy conformance. |
+| `global_step_preserves_policy` / `global_reach_preserves_policy` | Every shared-chain transition preserves immutable `policy` and `destinationBound` for every concurrent claim slot. |
+| `global_k_final_survives_bounded_reorg` | Derived from `GlobalStep.correlatedReorg`: any recovery at confirmation depth `>= k` (`RecoveryKFinal k`) cannot be evicted by a reorg of depth `< k`. |
+| `global_bounded_reorg_finality_preserves_principal` | Under parameterized `GlobalReachBounded k` (`depth < k` without compounding below `confH`) and `destinationBound = true`, `k`-confirmed recovery preserves `conformsToPolicy p tx ∧ divertedPrincipal p tx = 0` with `csvConfirmed = none`. |
+| `global_unbounded_reorg_breaks_k_finality` | Exact tightness negative control: a reorg of depth `depth = k = 2` evicts a `2`-confirmed recovery and permits a subsequent `260,000`-sat CSV diversion. |
+| `global_regtest_260000_sat_censorship_preserved` | Preserves the Core 31.1 6-block `260,000`-sat censorship regression directly on the shared global chain. |
+| `global_policy_safety_remains_isolated_under_shared_chain` | **Safety isolation holds:** shared chain events, reorgs, and capacity limits NEVER violate per-claim outpoint disjointness, policy immutability, or CSV maturity invariants. |
+| `global_correlated_reorg_couples_multi_claim_eviction` | **Liveness coupling 1:** a single shared depth-1 reorg simultaneously evicts recovery confirmations for both Claim 0 and Claim 1 confirmed in the same block. |
+| `global_shared_capacity_couples_concurrent_liveness` | **Liveness coupling 2:** with `blockCapacity = 1` and two concurrent ready claims, NO consensus-valid block can confirm both — forcing at least one claim to increment `censoredBlocks`. |
+| `bft_quorum_intersection_honest` & `bft_quorum_safety_under_equivocation` | Pure pigeonhole proof: `2Q > N + f` with `<= f` Byzantine replicas guarantees an honest intersection replica `r ∉ byz`, forcing exact spend agreement despite arbitrary Byzantine equivocation. |
+| `bft_availability_under_f_faults` & `bft_configurations_n4_q3_and_n7_q5` | `Q <= N - f` ensures surviving honest availability under `<= f` faults; verifies `N=4, Q=3, f=1` and `N=7, Q=5, f=2` while showing `N=3, Q=2, f=1` fails `2Q > N + f`. |
+| `bft_cft_n3_q2_broken_by_one_equivocator` & `bft_n4_q3_broken_by_two_equivocators` | Constructive equivocation counterexamples breaking `N=3/Q=2` at `f=1` and `N=4/Q=3` at `2 > f=1`. |
+| `bft_reconfiguration_epoch_safety` | Proves exact-byte continuity across membership reconfiguration (`N=4/Q=3 -> N=7/Q=5`) via an old-epoch BFT handover certificate. |
 
 ---
 
-## 2. Preregistered 90-Trial Liveness-v3 Campaign & 5-Stage Settlement Latency
+## 2. Byzantine-Resilient Disclosure Authority (`bft_disclosure.py`)
 
-Before execution, we preregistered `n = 30` independent fresh-pool trials per cohort (`90` live isolated Bitcoin Core 31.1 trials, `receipts/liveness_v3_preregistration.json`) with process-group `SIGKILL` deadline enforcement, live 3-process `N=3, Q=2` disclosure authorization on every trial, and transparent shared-host hardware telemetry (`dedicated_hardware_available = false`; RTX 5080 Laptop GPU clamped at `180 MHz / P8 / ~18 W` → `8.65 M/s` measured vs. `594–668 M/s` unloaded):
+Using mock reservation payloads and pure-Python RFC 8032 Ed25519 replica identities (verified against RFC 8032 TEST 1), `src/espressovm/bft_disclosure.py` deploys isolated loopback TCP multi-process clusters (`receipts/bft_disclosure_audit.json`):
 
-| Preregistered Cohort (`core31_liveness_v3.json`, `n=30` each, `90/90` Contended Host) | Budget | Est. Unloaded Mean | Confirmed / `n` | Exact Clopper-Pearson 95% CI | KM Survival `S(10s)` / `S(30s)` | Stage Medians: Disc / Sign / Prep / Incl → Complete (ex-WHIR) |
-|---|---:|---:|---:|---|---|---|
-| **`published_L80_standalone_cpu_60s`** (`n=113`, SHA-NI CPU) | 60 s | 2.39 s | **`30 / 30`** (`100%`) | **`[0.8843, 1.0000]`** | `0.3000` / `0.0333` (`S(45s)=0`) | `0.081 s` / **`5.894 s`** / `0.336 s` / `0.026 s` → **`6.651 s`** (`p90 sign = 17.03 s`) |
-| **`reduced_224_n74_L79eq_gpu_30s`** (`3,578 B`, `180 MHz P8` GPU) | 30 s | 11.81 s | **`2 / 30`** (`6.7%`) | **`[0.0082, 0.2207]`** | `1.0000` / `0.9333` (`28` censored) | `0.170 s` / **`18.724 s`** / `0.044 s` / `0.164 s` → **`19.947 s`** *(2 confirmed)* |
-| **`reduced_422_n74_L80eq_gpu_30s`** (`3,578 B`, `180 MHz P8` GPU) | 30 s | 18.85 s | **`0 / 30`** (`0.0%`) | **`[0.0000, 0.1157]`** | `1.0000` / `1.0000` (`30` censored) | All 30 right-censored at `30 s` (`180 MHz P8` power clamp) |
+| Configuration | Quorum Bounds | Live OS PIDs | 10-Commit Median (Range) | Crash & Exact-Byte Recovery | Byzantine Equivocation | Rollback & Negative Controls |
+|---|---|---:|---|---|---|---|
+| **`N=4, Q=3, f=1`** | `2(3)=6 > 5`, `3 <= 3` | `4` | **`102.33 ms`** (`87.7–140.8 ms`) | Survives `f=1` `SIGKILL` + exact recovery; unavailable under `2` faults (safe) | `f=1` equivocation blocked; **verified Ed25519 fraud proof** | Simulated NV counter detects disk rollback; **`2 > f` equivocators break safety** |
+| **`N=7, Q=5, f=2`** | `2(5)=10 > 9`, `5 <= 5` | `7` | **`180.80 ms`** (`165.8–185.0 ms`) | Survives simultaneous `f=2` `SIGKILL` + exact recovery; unavailable under `3` faults (safe) | Simultaneous `f=2` equivocation blocked | Receives verified **Epoch 1 (`N=4`) → Epoch 2 (`N=7`) handover cert**; rejects Epoch-2 conflict |
 
-**Key Operational Conclusions:**
-1. **Sample-size mathematical threshold:** Even `30/30` all-success yields a two-sided 95% Clopper-Pearson lower bound of `0.8843 < 0.95`. Exceeding `0.95` requires at least **`n = 72`** all-success independent trials (`CI(71/71) = [0.9494, 1.0000]`, `CI(72/72) = [0.9501, 1.0000]`) on dedicated uncontended hardware.
-2. **Contended-GPU collapse vs. CPU standalone resilience:** While standalone `n=113` CPU settles `30/30` end-to-end (`p50 = 6.65 s`, max `42.57 s`) despite heavy host load (`load1 = 15–24`), `180 MHz P8` GPU clamping collapses reduced `n=74` 30 s completion to `6.7%` (`224`) and `0.0%` (`422`)—contrasting with EspressoVM-11's `1500 MHz P4` runs (`4/4` `224` and `3/4` `422` within `300 s`, plus 1 exponential-tail miss at `300.4 s` / `42.95B` tries).
-3. **End-to-end latency breakdown:** Signing (`5.89 s` CPU `n=113`; `12.8–18.7+ s` GPU `n=74`) and off-chain WHIR garbling (`60.4 s` unloaded / `164–267 s` contended) completely dominate settlement latency; live 3-process disclosure authorization (`81–170 ms`), witness/tx preparation (`44–336 ms`), and isolated Core 31.1 inclusion (`26–164 ms`) add `< 1 s` combined.
-
----
-
-## 3. Live Multi-Process Replicated Disclosure Authority (`replicated_service.py`)
-
-To bridge `ReplicatedDisclosure.lean` and operational reality, `src/espressovm/replicated_service.py` deploys `N = 3` real isolated OS replica processes communicating over loopback TCP (`127.0.0.1` ephemeral ports) with per-replica SQLite WAL (`synchronous=FULL`), atomic `staging.tmp` + `os.fsync`, hash-chained `wal_journal.jsonl`, and HMAC-SHA256 authenticated evidence binding `(reservation_id, policy_digest, payload_sha256, epoch, entry_hash)` (`receipts/replicated_service_audit.json`):
-
-- **Verified operational controls (Linux & Windows CI):**
-  1. `N=3, Q=2` quorum commit across 3 distinct OS PIDs with cryptographic rejection of tampered `policy_digest` or tampered `payload_sha256` (`median = 251.7 ms` Linux / `116.7 ms` Windows across 10 commits).
-  2. Hard `SIGKILL` crash of replica 0 + exact-byte recovery and conflict rejection on surviving `[1, 2]` + restart under a new OS PID.
-  3. Interrupted/torn `staging.tmp` write (`53` corrupt bytes) discarded cleanly on restart without losing prior committed state.
-  4. Network partition `[0]` vs. `[1, 2]`: minority `[0]` returns `quorum_unavailable` while global consistency holds (`0` conflicts); majority `[1, 2]` rejects conflicts and permits idempotent exact replay.
-  5. Peer anti-entropy + epoch-floor rollback defense detects a full-volume snapshot restore on replica 1 (`epoch_regressed = true`, missing peer reservation detected) and blocks conflicting writes.
-- **Explicit Software-Only Rollback Limit & CFT vs. BFT Boundary:**
-  - **Negative control (`software_only_blind_rollback_limit`):** When replica 0 crashes and replica 1 silently restores a pre-commit full-volume disk snapshot without peer anti-entropy or hardware monotonic counters, `[1, 2]` commits conflicting spend `S2 != S1`—empirically reproducing Lean theorem `rollback_violates_replicated_consistency`.
-  - **CFT vs. BFT:** This `N=3, Q=2` service provides **Crash-Fault Tolerance (`CFT`, `N = 2f + 1`) only** (`byzantine_fault_tolerance_achieved = false`). A single Byzantine replica can equivocate to `[0, 1]` and `[1, 2]`; tolerating `f = 1` Byzantine fault requires `N >= 3f + 1 = 4, Q >= 3` with asymmetric quorum certificates plus hardware monotonic counters (HSM/TPM) against snapshot rollback.
+**Explicit Three-Way Assurance Separation:**
+1. **Abstract BFT quorum arithmetic (`ByzantineDisclosure.lean`):** Necessary for single-shot intersection, **never sufficient alone** for complete BFT protocol security (`sufficient_for_complete_bft_security = false`).
+2. **Monotonic storage interface:** Host TPM/HSM probe reported no user-accessible `/dev/tpm*` or unprivileged Windows TPM NV (`hardware_tpm_hsm_available = false`). Rollback defense uses an explicitly labeled **`SIMULATED_MONOTONIC_STORAGE_NOT_HARDWARE_BACKED`** store (`provides_physical_hardware_assurance = false`).
+3. **Distributed implementation evidence:** Real multi-process loopback TCP + independently verifiable public-key Ed25519 certificates (`BitVMArena` re-verifies every signature directly!), explicitly **not** claiming full asynchronous/partial-synchrony BFT view-change SMR liveness (`complete_asynchronous_bft_smr_consensus_claimed = false`).
 
 ---
 
-## 4. Matched Streaming Spartan-WHIR Performance, Backpressure & Stages (`whir_streaming_perf_v2.json`)
+## 3. Dedicated GPU Hardware Gate & `n = 72` CPU-Verifiable Liveness Control (`core31_liveness_v4.json`)
 
-Upgrading our external release-mode Rust harness against pinned `whir-bitvm@c2060240` (`num_vars=9, whir_rounds=1, pow=5, dom=32768, q=13`, `check_statement_digest = true`) with `16,384`-ciphertext (`256 KiB`) chunk batching (`16,384×` fewer channel ops):
+Preregistered before execution (`receipts/liveness_v4_preregistration.json`), our hardware gate tested exclusive GPU access first:
+- **GPU Hardware Gate Verdict:** **`BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU`** — active GPU clock stayed clamped at **`180 MHz / P8 / 16.92–18.05 W / 65–66 C`** under shared-host contention (`load1 = 5.28–5.55`), capping the published standalone `L80` GPU control at **`16.83 M/s`** (`< 500 M/s` threshold; earlier momentary uncontended burst hit `1,130.15 M/s` at `1500 MHz P4` before competing host PIDs clamped VRAM/utilization to `3,937 MiB / 100%`). Consistent with scientific discipline, we **did not repeat** the throttled `224/422 n=74` GPU campaign (`throttled_gpu_campaign_repeated = false`).
+- **CPU-Verifiable `n = 72` Control (`published_L80_standalone_cpu_60s_n72`, isolated Core 31.1 + live 4-process `N=4, Q=3` Ed25519 BFT disclosure):**
 
-| Benchmark Run (`whir_streaming_perf_v2.json`, `load1 = 23.0–26.3`) | Outcome | Exact Ciphertexts (`Traffic`) | Wall Time (`nf/s`) | Producer Blocked (`%`) | Consumer Blocked (`%`) | Peak RSS (`VmHWM`) | Bottleneck |
-|---|---|---:|---:|---:|---:|---:|---|
-| **Stage 0: Native Fast-Path Pre-Check** (`vk.verify`) | Honest / Mutated | `0` (native Rust) | **`2.65 ms` / `0.47 ms`** | — | — | — | Off-chain pre-filter |
-| **Matched Honest** (`chunk=16384, cap=32 / 8 MiB`) | **`ACCEPT`** | `225,126,203` (`3.3546 GiB`) | `266.50 s` (`0.84M/s`) | `8,731 ms` (`3.28%`) | `29,094 ms` (`11.03%`) | `316,340 KiB` | `GARBLER_PRODUCER_BOUND` |
-| **Matched Wrong Statement Digest** (`cap=32 / 8 MiB`) | **`REJECT`** | `225,126,203` (`3.3546 GiB`) | `220.71 s` (`1.02M/s`) | `5,243 ms` (`2.44%`) | `30,339 ms` (`14.22%`) | `316,340 KiB` | `GARBLER_PRODUCER_BOUND` |
-| **Matched Mutated `round0_opening`** (`cap=32 / 8 MiB`) | **`REJECT`** | `225,126,203` (`3.3546 GiB`) | `199.25 s` (`1.13M/s`) | `3,232 ms` (`1.62%`) | `29,462 ms` (`14.93%`) | `316,340 KiB` | `GARBLER_PRODUCER_BOUND` |
-| **Backpressure Tight** (`cap=4 / 1 MiB`) | **`ACCEPT`** | `225,126,203` (`3.3546 GiB`) | `181.36 s` (`1.24M/s`) | **`11,571 ms` (`6.47%`)** | `31,307 ms` (`17.81%`) | `316,340 KiB` | `GARBLER_PRODUCER_BOUND` |
-| **Backpressure Deep** (`cap=256 / 64 MiB`) | **`ACCEPT`** | `225,126,203` (`3.3546 GiB`) | **`163.96 s` (`1.37M/s`)** | **`0.0 ms` (`0.00%`)** | **`13,747 ms` (`8.75%`)** | **`324,288 KiB`** | `GARBLER_PRODUCER_BOUND` |
+| Preregistered Deadline | Confirmed / `72` | Empirical Completion `1 - S(t)` | Exact 95% Clopper-Pearson CI | Clears `> 95%` LB? | KM / Survival Status |
+|---:|---:|---:|---|---|---|
+| `5 s` | `59 / 72` | `81.94%` | `[0.7111, 0.9002]` | No | `IDENTIFIED` (`S(5s) = 0.1806`) |
+| `10 s` | `71 / 72` | `98.61%` | `[0.9250, 0.9996]` | No | `IDENTIFIED` (`S(10s) = 0.0139`) |
+| **`15 s` / `20 s` / `30 s` / `45 s` / `60 s`** | **`72 / 72`** | **`100.00%`** | **`[0.9501, 1.0000]`** | **Yes (`CI_lo > 0.95`)** | `IDENTIFIED` (`S = 0.0000`) |
+| `90 s` / `120 s` / `300 s` | — | — | — | — | **`UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP`** |
 
-- **Resource advantages quantified:** Streaming slashes peak RAM by **`11.85×`** (`316.7 MiB` vs. `3,517,596 KiB` materialized ciphertext buffer alone); a `64 MiB` bounded queue eliminates producer backpressure (`0.0 ms`) at only `+7.8 MiB` RSS; native fast-path pre-checking rejects invalid claims in **`0.47 ms`** before streaming garbled evaluation; multi-proof VK setup amortizes `O(1)` while half-gate ciphertext traffic scales strictly `O(K)` per distinct evaluation. Off-chain execution never grants an on-chain custody certificate (`grants_onchain_custody_certificate = false`).
+- **Quantiles & Stage Separation (`n = 72`):** KM cohort quantiles: `p25 = 0.783 s`, **`p50 = 1.904 s`**, `p75 = 3.947 s`, **`p90 = 6.255 s`**, `p95 = 7.827 s` (`max = 13.191 s`). Stage medians: `N=4, Q=3` Ed25519 BFT disclosure **`92.8 ms`**, signing **`1.904 s`**, tx prep **`147.1 ms`**, Core 31.1 inclusion **`5.6 ms`**, complete ex-proof **`2.193 s`** (`p90 = 6.610 s`).
+- **Retroactive Survival Hygiene (`liveness-v3` `224 n=74`):** With `2/30` confirmed and `28/30` censored at `30 s`, the success-only median (`28.27 s`) is strictly distinguished from Kaplan-Meier cohort quantiles (`p25..p95`), which are **all `UNIDENTIFIED_BEYOND_FOLLOWUP`** (`min S = 0.9333`), while `S(45 s)` / `S(60 s)` / `S(120 s)` are **`UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP`**.
 
 ---
 
-## 5. Consensus Architecture Comparison & Epistemic Provenance
+## 4. End-to-End 64 MiB Streaming WHIR Operational Cost & Multi-Claim Scheduling (`whir_operational_scheduling_v3.json`)
 
-Comparing stock-consensus EspressoVM against the **separate soft-fork minimal keyless-covenant comparator (`P2MR + CTV/TXHASH + native PQ signatures`)** (`receipts/architecture_comparison.json` v3):
+Using the **64 MiB streaming channel** (`chunk = 16,384` [256 KiB], `cap = 256` = 64 MiB) on pinned `whir-bitvm@c2060240` (`225,126,203` exact ciphertexts = `3.3546 GiB`, `check_statement_digest = true`, `setup = 0.186 ms`, `prove = 56.384 ms`):
 
-- **Shared Transaction-Inclusion Assumptions (BOTH Architectures):** Even with `P2MR + CTV/TXHASH + native PQ signatures`, settlement safety STILL requires `watcherSolveLatency + inclusionDelay + reorgDepth < Δ_CSV`, absence of `Δ_CSV`-block miner censorship, bounded reorg depth, and at least one online watcher completing off-chain WHIR verification. Soft-fork covenants do **not** eliminate consensus-legal empty-block censorship.
-- **Assumptions Eliminated ONLY by Additional Consensus Primitives:** Permissionless destination-bound slashing (`CTV`/`TXHASH`, closing zero-delay mempool front-running), quantum-keypath-free multi-watcher MAST trees (`P2MR`, since P2WSH 1-of-3 overflows at `8,066 B / 609 ops` and Taproot NUMS breaks under ECDLP), and `>= 128`-bit PQ custody eliminating reduced-pool trial-search grinding and `OP_HASH160`'s 80-bit preimage ceiling (native PQ signature opcodes + 256-bit witness commitments; compact stateful `SHRINCS` still retains monotonic-state + stateless-fallback obligations).
+| Run / Multi-Claim Schedule (`load1 = 5.1–9.3`, `prod_blk = 0.0 ms`) | Native Prefilter / Framing | Queue Wait | Service Wall (`MiB/s`) | Turnaround / Makespan | Traffic (`GiB`) | Peak RSS (`VmHWM`) |
+|---|---|---:|---:|---:|---:|---:|
+| **Claim 0 (Honest, `ACCEPT`)** | `0.880 ms` / `0.211 ms` | `0.00 s` | `52.87 s` (`64.98`) | `52.87 s` | `3.3546` | `371,636 KiB` (`362.9 MiB`) |
+| **Claim 1 (Wrong Stmt, `REJECT`)** | `0.011 ms` / `0.193 ms` | `52.87 s` | `42.89 s` (`80.10`) | `95.75 s` | `3.3546` | `371,636 KiB` |
+| **Claim 2 (Mutated Open, `REJECT`)** | `0.474 ms` / `0.137 ms` | `95.76 s` | `68.61 s` (`50.06`) | `164.37 s` | `3.3546` | `371,636 KiB` |
+| **Policy 1: FIFO All 3 (No Prefilter)** | — | `[0, 52.9, 95.8] s` | — | **`164.38 s`** | `10.0639` | **`362.9 MiB`** |
+| **Policy 2: Native-Prefilter-Gated FIFO** | **`1.365 ms` total** (skips Claim 0) | `[0, 42.9] s` | — | **`111.50 s`** | **`6.7092` (`-33.33%`)** | **`362.9 MiB`** |
+| **Policy 3: Parallel `K=2` Invalid (`128 MiB` ch.)** | `1.365 ms` total | **`[0.0, 0.0] s`** | `81.57 s` & `81.28 s` (`42.2`) | **`81.57 s` (`1.367×`)** | `6.7092` | **`731.8 MiB` (`+368.9 MiB`, `1.461×` contention)** |
 
-### Epistemic Provenance Classification
+Off-chain WHIR verification remains strictly separate from on-chain settlement enforcement (`grants_onchain_custody_certificate = false`).
 
-| Epistemic Category | Exact Scope & Anchored Evidence |
-|---|---|
-| **Follows from Checked Lean Proofs** (`82` theorems, `0 sorry`, `0` custom axioms) | Small-step & multi-claim policy/outpoint isolation (`SmallStepSettlement.lean`), consensus CSV maturity & UTXO mutual exclusion, tightness of inclusion/reorg/destination-binding/availability bounds (`ContestedInclusion.lean`), `260k`-sat censorship trace, quorum intersection `2Q > N` consistency vs. availability & rollback/split-brain counterexamples (`ReplicatedDisclosure.lean`), conditional 8-pos arrangement bounds (`ArrangementBounds.lean`), CScriptNum 4-byte bounds & altstack-free refinement (`ScriptRefinement.lean`). |
-| **Depends on Architectural / Empirical Model** | Static P2WSH byte/op accounting (`0/40` published fits, `6/6` reduced fits), vB/fee/capital/OpEx architecture comparisons, 3-seed `count.cc` simulation audit (`0/104` mismatches, `BEST=1 == BEST=0`), isolated Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness`, `liveness-v2`, 90-trial `liveness-v3` KM survival & 5-stage latencies on contended host), live 3-process CFT disclosure service tests, and external `whir-bitvm@c2060240` streaming + backpressure benchmarks. |
-| **Remains Conjectural or Unproved** | Concrete fault-tolerant quantum security against reduced-pool PQSB under `OP_HASH160`'s 80-bit ceiling and multi-block dispute windows (`6/6` wrappers **`UNVERIFIED`**); full Bitcoin Core C++ `EvalScript` + BIP-143 mechanization; physical HSM/TPM rollback immunity & BFT (`N >= 3f + 1`) operator resilience; mainnet censorship/fee-market equilibrium and soft-fork activation feasibility. |
+---
+
+## 5. Modeled Settlement Architecture Frontier (`architecture_comparison.json` v4)
+
+**Scope Restriction:** Every architectural conclusion below applies strictly to our **six explicitly modeled architectures** (SegWit v0 P2WSH dual-pool wrappers, decoupled bare hash-lock assertion, segregated recovery custody, in-script and segregated multi-watcher P2WSH vaults, and the separate `P2MR + CTV/TXHASH + native PQ-signature` soft-fork comparator). We explicitly make **no universal impossibility claim** regarding unmodeled stock-consensus constructions.
+
+| Dimension | Modeled Stock-Consensus Monolithic `n=74` | Separate Soft-Fork Comparator (`P2MR + CTV/TXHASH + Native PQ`) |
+|---|---|---|
+| **Settlement Latency** | WHIR prefilter (`~1 ms`) + 64 MiB streaming (`~43–82 s`) + BFT disclosure (`102–181 ms`) + `n=74` GPU signing (`11.8–18.9 s` unloaded; collapses under throttling) + inclusion + `k`-conf finality | WHIR prefilter (`~1 ms`) + 64 MiB streaming (`~43–82 s`) + deterministic ms-scale native PQ signing + inclusion + `k`-conf finality |
+| **Capital & Fees (`10–100 sat/vB`)** | `1.0×` principal; `4,287 / 4,507 vB` (`45k–451k sats` dispute, `~6.4×–7.1×` comparator) | `1.0×` principal; `674 / 634 vB` (`6.3k–63.4k sats` dispute) |
+| **Authorization Availability** | Permissioned recovery authority; BFT quorum (`N=4/Q=3` `f=1` or `N=7/Q=5` `f=2`) + hardware counter required | Permissionless `1-of-N` disprove via keyless covenant (compact stateful `SHRINCS` retains monotonic state + fallback) |
+| **Destination Binding vs. Timely Inclusion** | PQSB binds destination permissionedly; **timely inclusion, `Δ_CSV` censorship margin, bounded reorg `< k`, and shared block capacity required** | `CTV/TXHASH` binds destination permissionlessly (closing zero-delay front-running); **identical timely-inclusion, `Δ_CSV`, bounded reorg `< k`, and block-capacity assumptions STILL required** |
+| **Qualification Status** | **`UNVERIFIED`** (`6/6` reduced wrappers, `0/6` native PQ certs; `OP_HASH160` 80-bit Grover ceiling) | `OUT_OF_STOCK_CONSENSUS_SEPARATE_ARCHITECTURE` (requires Bitcoin consensus soft fork) |
 
 ---
 
 ## 6. Reproducibility Guide
 
 ```sh
-# 1. Unit tests (19 tests incl. live multi-process disclosure service) & deterministic EspressoVM-12 receipts
+# 1. Offline deterministic assurance & unit tests (including live CFT & BFT N=4/Q=3 & N=7/Q=5 Ed25519 clusters)
 PYTHONPATH=src python3 -m unittest discover -s tests -v
-PYTHONPATH=src python3 -m espressovm qualify --out receipts/espressovm09_qualification.json
-PYTHONPATH=src python3 -m espressovm bitvm3-whir --out receipts/bitvm3_whir_study.json
 PYTHONPATH=src python3 -m espressovm architectures --out receipts/architecture_comparison.json
-PYTHONPATH=src python3 -m espressovm replicated-disclosure --out receipts/replicated_disclosure_audit.json
-PYTHONPATH=src python3 -m espressovm replicated-service --out receipts/replicated_service_audit.json
+PYTHONPATH=src python3 -m espressovm bitvm3-whir --out receipts/bitvm3_whir_study.json
+PYTHONPATH=src python3 -m espressovm bft-disclosure --out receipts/bft_disclosure_audit.json
 
-# 2. Lean 4.19.0 82-theorem zero-sorry verification & axiom audit
+# 2. Machine-checked Lean 4.19.0 assurance audit (15 modules, 99 theorems, 0 sorry, 0 custom axioms)
 PYTHONPATH=src python3 -m espressovm verify-lean --out receipts/lean_audit_receipt.json
 
-# 3. Isolated Bitcoin Core 31.1 regtest suites (requires BITCOIN_BIN and pinned PQSB@3580b122)
-BITCOIN_BIN=/path/to/bitcoin-31.1/bin PYTHONPATH=src python3 -m espressovm regtest boundaries --pqsb /path/to/PQSB
-BITCOIN_BIN=/path/to/bitcoin-31.1/bin PYTHONPATH=src python3 -m espressovm regtest wrapper-refinement --pqsb /path/to/PQSB
-BITCOIN_BIN=/path/to/bitcoin-31.1/bin PYTHONPATH=src python3 -m espressovm regtest liveness-v3 --pqsb /path/to/PQSB
+# 3. Isolated Bitcoin Core 31.1 hardware gate & n=72 CPU-verifiable published control
+BITCOIN_BIN=/path/to/bitcoin-31.1/bin PYTHONPATH=src python3 -m espressovm regtest liveness-v4 \
+  --pqsb /path/to/PQSB@3580b122 --out receipts/core31_liveness_v4.json
 
-# 4. Canonical evidence bundle (consumed & independently replayed by BitVMArena v4)
-PYTHONPATH=src python3 -m espressovm bundle --out receipts/evidence_bundle.json
+# 4. Independent BitVMArena 4-axis v5 qualification (re-verifies Ed25519 certs, 72-trial KM/CIs, 99 Lean theorems)
+python3 research/espressovm_track/evaluator.py --check research/espressovm_track/receipt.json
 ```

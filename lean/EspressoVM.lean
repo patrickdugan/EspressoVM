@@ -9,5 +9,7 @@ import EspressoVM.ArrangementBounds
 import EspressoVM.ScriptRefinement
 import EspressoVM.ContestedInclusion
 import EspressoVM.ReplicatedDisclosure
+import EspressoVM.ByzantineDisclosure
 import EspressoVM.SmallStepSettlement
+import EspressoVM.GlobalChainSettlement
 import EspressoVM.AxiomAudit

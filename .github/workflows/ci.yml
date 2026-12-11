@@ -56,7 +56,10 @@ jobs:
           v2_ok, v2_errs, _ = pv.load_and_audit_streaming_perf_v2_receipt()
           if not v2_ok:
               raise SystemExit(f"Committed WHIR streaming perf v2 receipt failed audit: {v2_errs}")
-          print("Evidence bundle and all WHIR/streaming/perf-v2 receipts verified cleanly:", bundle["bundle_content_sha256"])
+          v3_ok, v3_errs, _ = pv.load_and_audit_operational_scheduling_v3_receipt()
+          if not v3_ok:
+              raise SystemExit(f"Committed WHIR operational scheduling v3 receipt failed audit: {v3_errs}")
+          print("Evidence bundle and all WHIR/streaming/perf-v2/sched-v3 receipts verified cleanly:", bundle["bundle_content_sha256"])
           PY
 
   lean-formal-verification:

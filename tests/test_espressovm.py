@@ -23,7 +23,15 @@ from espressovm.authorization import (
     estimate_signer_trials,
     falling_factorial,
 )
+from espressovm.bft_disclosure import (
+    run_bft_disclosure_service_audit,
+    verify_bft_reservation_certificate,
+    verify_ed25519_rfc8032_vector,
+    verify_equivocation_fraud_proof,
+    verify_handover_certificate,
+)
 from espressovm.bundle import build_evidence_bundle, verify_evidence_bundle
+from espressovm.regtest import _kaplan_meier_cohort_analysis
 from espressovm.cli import main as cli_main
 from espressovm.disclosure import (
     DomainState,
@@ -383,23 +391,92 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
             self.assertTrue(v2_rec["matched_honest_vs_rejected_runs"]["data_oblivious_ciphertext_parity"])
             self.assertFalse(v2_rec["scope_separation"]["grants_onchain_custody_certificate"])
 
-    def test_architecture_comparison_and_espressovm12_receipts(self) -> None:
+        if pinned_whir.operational_scheduling_v3_path.is_file():
+            v3_ok, v3_errs, v3_rec = pinned_whir.load_and_audit_operational_scheduling_v3_receipt()
+            self.assertTrue(v3_ok, v3_errs)
+            self.assertTrue(v3_rec["matched_64mib_streaming_runs"]["data_oblivious_ciphertext_parity"])
+            self.assertFalse(v3_rec["scope_separation"]["grants_onchain_custody_certificate"])
+
+    def test_bft_disclosure_authority_and_ed25519(self) -> None:
+        self.assertTrue(verify_ed25519_rfc8032_vector())
+        bft = run_bft_disclosure_service_audit()
+        self.assertEqual(bft["schema"], "espressovm-bft-disclosure-audit-v1")
+        self.assertTrue(bft["mock_payloads_only"])
+        self.assertFalse(bft["hardware_monotonic_counter_probe"]["provides_physical_hardware_assurance"])
+        c4 = bft["quorum_configurations_verified"]["N4_Q3_f1"]
+        c7 = bft["quorum_configurations_verified"]["N7_Q5_f2"]
+        mr = bft["membership_reconfiguration_epoch1_to_epoch2"]
+        self.assertEqual(c4["distinct_os_pids"], 4)
+        self.assertTrue(c4["certificate_independently_verified"])
+        self.assertTrue(c4["tampered_policy_rejected"])
+        self.assertTrue(c4["duplicate_vote_rejected"])
+        self.assertTrue(c4["survives_f1_sigkill_crash_availability"])
+        self.assertTrue(c4["exact_byte_recovery_after_f1_crash"])
+        self.assertTrue(c4["f1_byzantine_equivocation_blocked"])
+        self.assertTrue(c4["f1_equivocation_fraud_proof_verified"])
+        self.assertTrue(c4["simulated_nv_counter_detected_disk_rollback"])
+        self.assertTrue(c4["negative_control_2_byzantine_breaks_n4_q3"])
+        ok4, errs4 = verify_bft_reservation_certificate(
+            c4["sample_verifiable_certificate"],
+            pubkeys_by_id=c4["pubkeys_by_id"],
+            expected_n=4,
+            expected_q=3,
+            expected_f=1,
+        )
+        self.assertTrue(ok4, errs4)
+        self.assertTrue(verify_equivocation_fraud_proof(c4["f1_equivocation_fraud_proof"], pubkeys_by_id=c4["pubkeys_by_id"]))
+        self.assertEqual(c7["distinct_os_pids"], 7)
+        self.assertTrue(c7["certificate_independently_verified"])
+        self.assertTrue(c7["survives_f2_simultaneous_sigkill_crashes"])
+        self.assertTrue(c7["exact_byte_recovery_after_f2_crashes"])
+        self.assertTrue(c7["f2_simultaneous_byzantine_equivocation_blocked"])
+        self.assertTrue(c7["unavailable_under_3_faults_preserving_safety"])
+        ok_ho, errs_ho = verify_handover_certificate(
+            mr["handover_certificate"], old_pubkeys_by_id=c4["pubkeys_by_id"], old_n=4, old_q=3
+        )
+        self.assertTrue(ok_ho, errs_ho)
+        self.assertTrue(mr["epoch2_exact_byte_import_committed"])
+        self.assertTrue(mr["epoch2_conflicting_spend_rejected"])
+        sep = bft["three_way_evidence_separation"]
+        self.assertFalse(sep["abstract_bft_quorum_arithmetic"]["sufficient_for_complete_bft_security"])
+        self.assertFalse(sep["monotonic_storage_interface_assurance"]["provides_physical_hardware_assurance"])
+        self.assertFalse(sep["distributed_protocol_implementation_evidence"]["complete_asynchronous_bft_smr_consensus_claimed"])
+
+    def test_kaplan_meier_unidentified_beyond_followup(self) -> None:
+        # 2/30 confirmed (18.7s, 28.3s), 28 censored at 30s -> KM p50 UNIDENTIFIED, S(45s) UNIDENTIFIED
+        obs = [(18.7, True), (28.3, True)] + [(30.0, False)] * 28
+        km = _kaplan_meier_cohort_analysis(
+            obs,
+            observed_followup_max_s=30.0,
+            preregistered_deadlines=[10, 20, 30],
+            beyond_followup_probes=[45, 60],
+        )
+        self.assertEqual(km["survival_within_followup"]["30"]["status"], "IDENTIFIED")
+        self.assertAlmostEqual(km["survival_within_followup"]["30"]["value"], 0.9333, places=4)
+        self.assertEqual(km["survival_outside_followup"]["45"]["status"], "UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP")
+        self.assertIsNone(km["survival_outside_followup"]["45"]["value"])
+        self.assertEqual(km["kaplan_meier_cohort_quantiles_seconds"]["p50"]["status"], "UNIDENTIFIED_BEYOND_FOLLOWUP")
+        self.assertIsNone(km["kaplan_meier_cohort_quantiles_seconds"]["p50"]["value"])
+
+    def test_architecture_comparison_and_espressovm13_receipts(self) -> None:
         comp = build_architecture_comparison(watcher_count=3)
-        self.assertEqual(comp["schema"], "espressovm-architecture-comparison-v3")
+        self.assertEqual(comp["schema"], "espressovm-architecture-comparison-v4")
         self.assertEqual(len(comp["architectures"]), 6)
+        self.assertTrue(comp["scope_restriction_to_modeled_architectures"]["restricted_to_modeled_architectures_only"])
+        self.assertTrue(comp["scope_restriction_to_modeled_architectures"]["avoids_universal_stock_consensus_impossibility_claims"])
         self.assertFalse(comp["stock_consensus_limits"]["taproot_keypath_quantum_safe"])
         self.assertTrue(comp["summary_findings"]["in_script_multi_watcher_p2wsh_infeasible"])
         self.assertTrue(comp["summary_findings"]["segregated_recovery_still_requires_covenant_or_trusted_relay"])
         self.assertTrue(comp["summary_findings"]["minimal_keyless_covenant_comparator_kept_separate_architecture"])
-        self.assertTrue(comp["summary_findings"]["inclusion_assumptions_required_in_both_stock_and_softfork"])
-        self.assertFalse(comp["summary_findings"]["stock_consensus_permissionless_pq_slashing_achieved"])
+        self.assertTrue(comp["summary_findings"]["inclusion_and_finality_assumptions_required_in_both_stock_and_softfork"])
+        self.assertFalse(comp["summary_findings"]["stock_consensus_permissionless_pq_slashing_achieved_in_modeled_designs"])
         env_cmp = comp["conditional_safety_envelope_comparison"]
         self.assertTrue(env_cmp["softfork_kept_strictly_separate_comparator"])
         self.assertTrue(env_cmp["transaction_inclusion_assumptions_accounted_in_both_architectures"])
         epist = comp["epistemic_provenance_classification"]
-        self.assertGreaterEqual(len(epist["follows_from_checked_lean_proofs"]), 5)
+        self.assertGreaterEqual(len(epist["follows_from_checked_lean_proofs"]), 4)
         self.assertGreaterEqual(len(epist["depends_on_architectural_or_empirical_model"]), 5)
-        self.assertGreaterEqual(len(epist["remains_conjectural_or_unproved"]), 4)
+        self.assertGreaterEqual(len(epist["remains_conjectural_or_unproved"]), 5)
 
         sim_audit = json.loads((RECEIPTS_DIR / "simulation_audit_receipt.json").read_text(encoding="utf-8"))
         self.assertTrue(sim_audit["conclusions"]["zero_algorithmic_discrepancy_between_sim_kept_and_upstream"])
@@ -407,7 +484,7 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertTrue(sim_audit["conclusions"]["all_sampling_differences_within_binomial_variance"])
 
         lean_rec = json.loads((RECEIPTS_DIR / "lean_audit_receipt.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 82)
+        self.assertGreaterEqual(lean_rec["audited_theorem_count"], 99)
         self.assertEqual(lean_rec["sorry_tokens_found"], 0)
         self.assertEqual(lean_rec["custom_axioms_found"], 0)
         self.assertFalse(lean_rec["sorryAx_detected"])
@@ -417,6 +494,20 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
             "EspressoVM.smallstep_regtest_260000_sat_censorship_trace",
             "EspressoVM.multi_step_isolates_other_claims",
             "EspressoVM.multi_claim_isolation_censored_a_safe_b",
+            "EspressoVM.global_k_final_survives_bounded_reorg",
+            "EspressoVM.global_bounded_reorg_finality_preserves_principal",
+            "EspressoVM.global_unbounded_reorg_breaks_k_finality",
+            "EspressoVM.global_regtest_260000_sat_censorship_preserved",
+            "EspressoVM.global_policy_safety_remains_isolated_under_shared_chain",
+            "EspressoVM.global_correlated_reorg_couples_multi_claim_eviction",
+            "EspressoVM.global_shared_capacity_couples_concurrent_liveness",
+            "EspressoVM.bft_quorum_intersection_honest",
+            "EspressoVM.bft_quorum_safety_under_equivocation",
+            "EspressoVM.bft_availability_under_f_faults",
+            "EspressoVM.bft_configurations_n4_q3_and_n7_q5",
+            "EspressoVM.bft_cft_n3_q2_broken_by_one_equivocator",
+            "EspressoVM.bft_n4_q3_broken_by_two_equivocators",
+            "EspressoVM.bft_reconfiguration_epoch_safety",
         ):
             self.assertIn(f"'{req_thm}'", axiom_blob)
 
@@ -424,9 +515,17 @@ class QualificationAndBitVM3Tests(unittest.TestCase):
         self.assertEqual(rep_svc["schema"], "espressovm-multiprocess-disclosure-service-v1")
         self.assertTrue(rep_svc["operational_scenarios"]["negative_control_software_only_blind_rollback_limit"]["matches_lean_theorem_rollback_violates_replicated_consistency"])
 
+        bft_rec = json.loads((RECEIPTS_DIR / "bft_disclosure_audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(bft_rec["schema"], "espressovm-bft-disclosure-audit-v1")
+        self.assertTrue(bft_rec["quorum_configurations_verified"]["N4_Q3_f1"]["certificate_independently_verified"])
+        self.assertTrue(bft_rec["quorum_configurations_verified"]["N7_Q5_f2"]["certificate_independently_verified"])
+
         prereg = json.loads((RECEIPTS_DIR / "liveness_v3_preregistration.json").read_text(encoding="utf-8"))
         self.assertEqual(prereg["schema"], "espressovm-liveness-v3-preregistration-v1")
         self.assertEqual(prereg["sample_size_justification"]["min_all_success_n_for_two_sided_95_clopper_pearson_lb_gt_0_95"], 72)
+
+        prereg4 = json.loads((RECEIPTS_DIR / "liveness_v4_preregistration.json").read_text(encoding="utf-8"))
+        self.assertEqual(prereg4["schema"], "espressovm-liveness-v4-preregistration-v1")
 
         wrap_ref = json.loads((RECEIPTS_DIR / "core31_wrapper_refinement.json").read_text(encoding="utf-8"))
         self.assertEqual(wrap_ref["summary"]["total_wrapper_controls"], 19)
