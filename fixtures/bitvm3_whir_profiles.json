@@ -1,0 +1,10 @@
+{
+  "schema": "espressovm-bitvm3-whir-profiles-v1",
+  "verifier_zoo_commit": "17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c",
+  "verifier_zoo_run_id": 48227378334,
+  "fee_rates_sat_vb": [10, 50],
+  "dispute_windows_blocks": [6, 24, 144],
+  "synthetic_seed_hex": "4242424242424242424242424242424242424242424242424242424242424242",
+  "principal_sats": 300000,
+  "expected_payout_sats": 260000
+}

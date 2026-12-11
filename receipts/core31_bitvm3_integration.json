@@ -1,0 +1,57 @@
+{
+  "controls": {
+    "arm1_honest_whir_csv_l64_reorg": {
+      "conflicting_reservation_rejected": true,
+      "custody_safety": {
+        "diverted_principal_sats": 0,
+        "policy_conformed": true,
+        "unauthorized_release": false
+      },
+      "l64_arrangements_left": 1,
+      "l64_confirmed": true,
+      "l64_mempool_accepted": true,
+      "l64_model_accepted": true,
+      "l64_script_bytes": 2686,
+      "l64_solve_seconds": 0.468,
+      "legitimate_completion": true,
+      "mature_csv_confirmed": true,
+      "premature_csv_block_reason": "generateblock: TestBlockValidity failed: bad-txns-nonfinal, contains a non-BIP68-final",
+      "premature_csv_rejected_block": true,
+      "premature_csv_rejected_mempool": true,
+      "reorg_exact_reconfirm": true,
+      "reorg_reservation_retained": true
+    },
+    "arm2_false_whir_disprove_l64_recovery": {
+      "custody_safety": {
+        "diverted_principal_sats": 0,
+        "policy_conformed": true,
+        "unauthorized_release": false
+      },
+      "l64_arrangements_left": 1,
+      "l64_confirmed": true,
+      "l64_mempool_accepted": true,
+      "l64_model_accepted": true,
+      "l64_script_bytes": 2686,
+      "l64_solve_seconds": 0.719,
+      "legitimate_completion": true,
+      "valid_whir_reject_label_confirmed_before_csv": true,
+      "wrong_preimage_block_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)",
+      "wrong_preimage_rejected_block": true,
+      "wrong_preimage_rejected_mempool": true
+    }
+  },
+  "core": {
+    "binary_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
+    "chain": "regtest",
+    "connections": 0,
+    "network_active": false,
+    "platform": "windows",
+    "source_commit": "9be056a8a72b624dae9623b2f7bded92c2a21c91",
+    "standard_policy_enforced": true,
+    "version": 310100
+  },
+  "cryptographic_qualification": "UNVERIFIED",
+  "schema": "espressovm-bitvm3-whir-regtest-v1",
+  "scope_boundaries": "Isolated Core 31.1 positive/negative lifecycle control using L64 (low-cost) grouped-tag holding vaults and synthetic WHIR proof fixtures. Explicitly does NOT qualify L64 for deployment or resolve the stock-consensus permissionless-disprove covenant gap on the intermediate assertion UTXO.",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

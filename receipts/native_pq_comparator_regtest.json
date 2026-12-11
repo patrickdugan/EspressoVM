@@ -1,0 +1,224 @@
+{
+  "active_in_stock_bitcoin_core_31_1": false,
+  "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+  "core_31_1_enforces_p2mr_ctv_shrincs": false,
+  "core_31_1_non_activation_probe": {
+    "interpretation": "Core 31.1 permits funding an upgradable SegWit v2 scriptPubKey under standardness but rejects spending it under -acceptnonstdtxn=0 (discouraged-upgradable-witness-program), confirming P2MR/CTV/SHRINCS require a consensus soft fork.",
+    "p2mr_funding_allowed_as_upgradable_v2": true,
+    "p2mr_funding_mined": true,
+    "p2mr_segwit_v2_spk_bytes": 34,
+    "p2mr_spend_reject_reason": "bad-txns-nonstandard-inputs",
+    "p2mr_spend_rejected_by_core_31_1_standardness": true
+  },
+  "head_to_head_vs_stock_consensus_espressovm": {
+    "proposed_p2mr_ctv_permissionless_disprove": {
+      "capital_lockup_multiplier": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "disclosure_authority_required": false,
+      "fees_sats": {
+        "100_sat_vb": 11700,
+        "10_sat_vb": 1170,
+        "50_sat_vb": 5850
+      },
+      "inclusion_and_reorg_assumption_still_required": true,
+      "signing_work_latency": "0.0ms_hash_preimage_only",
+      "vbyte_reduction_vs_stock_monolithic_pct": 84.2,
+      "vbytes": 117,
+      "witness_payload_bytes": 134
+    },
+    "proposed_p2mr_ctv_shrincs_stateful": {
+      "capital_lockup_multiplier": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "disclosure_authority_required": false,
+      "fees_sats": {
+        "100_sat_vb": 19900,
+        "10_sat_vb": 1990,
+        "50_sat_vb": 9950
+      },
+      "inclusion_and_reorg_assumption_still_required": true,
+      "signing_work_latency": "4.386ms_py_stateful_wotsc",
+      "vbyte_reduction_vs_stock_monolithic_pct": 73.1,
+      "vbytes": 199,
+      "witness_payload_bytes": 458
+    },
+    "proposed_p2mr_ctv_shrincs_stateless_fallback": {
+      "capital_lockup_multiplier": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "disclosure_authority_required": false,
+      "fees_sats": {
+        "100_sat_vb": 208200,
+        "10_sat_vb": 20820,
+        "50_sat_vb": 104100
+      },
+      "inclusion_and_reorg_assumption_still_required": true,
+      "signing_work_latency": "322.62ms_native_rust_fips205",
+      "vbyte_ratio_vs_stock_monolithic": 2.81,
+      "vbytes": 2082,
+      "witness_payload_bytes": 7990
+    },
+    "stock_espressovm_monolithic_n74": {
+      "capital_lockup_multiplier": 1.0,
+      "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+      "cryptographic_qualification_status": "UNVERIFIED",
+      "disclosure_authority_required": true,
+      "estimated_vbytes": 740,
+      "fees_sats": {
+        "100_sat_vb": 74000,
+        "10_sat_vb": 7400,
+        "50_sat_vb": 37000
+      },
+      "inclusion_and_reorg_assumption_still_required": true,
+      "signing_work_latency": "contended_gpu_failed_600s_gate_blocked_v13_v14",
+      "witness_payload_bytes": 2190
+    },
+    "stock_espressovm_standalone_n113_segregated": {
+      "capital_lockup_multiplier": 2.0,
+      "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+      "cryptographic_qualification_status": "PUBLISHED_BASELINE_CONTROL",
+      "disclosure_authority_required": true,
+      "estimated_vbytes": 820,
+      "fees_sats": {
+        "100_sat_vb": 82000,
+        "10_sat_vb": 8200,
+        "50_sat_vb": 41000
+      },
+      "inclusion_and_reorg_assumption_still_required": true,
+      "signing_work_latency": "1.904s_median_cpu_72_of_72_under_60s",
+      "witness_payload_bytes": 2360
+    }
+  },
+  "node_isolation": {
+    "acceptnonstdtxn": false,
+    "binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "chain": "regtest",
+    "connections": 0,
+    "core_version": 310100,
+    "networkactive": false,
+    "standardness_probe": {
+      "nonstd_probe_rejected": true,
+      "reject_reason": "scriptpubkey"
+    }
+  },
+  "scenarios": {
+    "1_shrincs_stateful_ctv_payout": {
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "core_31_1_carrier_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 626,
+        "vbytes": 218,
+        "weight_units": 872,
+        "witness_bytes_with_marker": 544,
+        "witness_payload_bytes": 532
+      },
+      "core_31_1_carrier_mined": true,
+      "core_31_1_carrier_relay_allowed": true,
+      "core_31_1_inclusion_ms": 11.46,
+      "ctv_template_matched": true,
+      "merkle_proof_valid": true,
+      "proposed_native_fees_sats": {
+        "100_sat_vb": 19900,
+        "10_sat_vb": 1990,
+        "50_sat_vb": 9950
+      },
+      "proposed_native_p2mr_tx_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 548,
+        "vbytes": 199,
+        "weight_units": 794,
+        "witness_bytes_with_marker": 466,
+        "witness_payload_bytes": 458
+      },
+      "shrincs_sig_bytes": 324,
+      "simulated_softfork_accepted": true,
+      "stateful_keygen_py_ms": 161.416,
+      "stateful_sign_py_ms": 4.386,
+      "stateful_verify_py_ms": 4.009,
+      "wotsc_grind_nonce": 2
+    },
+    "2_shrincs_stateless_slh_dsa_128s_fallback": {
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "core_31_1_carrier_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 8208,
+        "vbytes": 2114,
+        "weight_units": 8454,
+        "witness_bytes_with_marker": 8126,
+        "witness_payload_bytes": 8022
+      },
+      "core_31_1_carrier_mined": true,
+      "core_31_1_carrier_reject_reason": null,
+      "core_31_1_carrier_relay_allowed": true,
+      "core_31_1_inclusion_ms": 8.82,
+      "ctv_template_matched": true,
+      "merkle_proof_valid": true,
+      "native_rust_fips205_sign_ms": 322.6178,
+      "native_rust_fips205_verify_ms": 0.3485,
+      "proposed_native_fees_sats": {
+        "100_sat_vb": 208200,
+        "10_sat_vb": 20820,
+        "50_sat_vb": 104100
+      },
+      "proposed_native_p2mr_tx_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 8080,
+        "vbytes": 2082,
+        "weight_units": 8326,
+        "witness_bytes_with_marker": 7998,
+        "witness_payload_bytes": 7990
+      },
+      "simulated_softfork_accepted": true,
+      "slh_dsa_128s_pk_bytes": 32,
+      "slh_dsa_128s_sig_bytes": 7856,
+      "slh_keygen_py_ms": 1146.63,
+      "slh_sign_py_ms": 6679.19,
+      "slh_verify_py_ms": 4.212
+    },
+    "3_permissionless_ctv_disprove_recovery": {
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "core_31_1_carrier_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 260,
+        "vbytes": 127,
+        "weight_units": 506,
+        "witness_bytes_with_marker": 178,
+        "witness_payload_bytes": 171
+      },
+      "core_31_1_carrier_mined": true,
+      "core_31_1_carrier_relay_allowed": true,
+      "core_31_1_inclusion_ms": 6.45,
+      "ctv_destination_bound_valid": true,
+      "disprove_preimage_valid": true,
+      "merkle_proof_valid": true,
+      "principal_preserved_sats": 260000,
+      "proposed_native_fees_sats": {
+        "100_sat_vb": 11700,
+        "10_sat_vb": 1170,
+        "50_sat_vb": 5850
+      },
+      "proposed_native_p2mr_tx_metrics": {
+        "base_bytes": 82,
+        "total_bytes": 222,
+        "vbytes": 117,
+        "weight_units": 468,
+        "witness_bytes_with_marker": 140,
+        "witness_payload_bytes": 134
+      },
+      "requires_disclosure_authority": false,
+      "requires_pq_signing_work": false,
+      "simulated_softfork_accepted": true
+    },
+    "4_negative_control_frontrunning_destination_tamper": {
+      "attacker_diversion_attempted_sats": 260000,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "diverted_sats": 0,
+      "simulated_ctv_rejected_destination_tamper": true
+    },
+    "5_negative_control_corrupted_shrincs_signatures": {
+      "corrupted_stateful_324b_rejected": true,
+      "corrupted_stateless_7856b_rejected": true
+    }
+  },
+  "schema": "espressovm-native-pq-comparator-regtest-v1",
+  "shared_consensus_invariants_note": "Native P2MR+CTV+SHRINCS eliminates pre-signed disclosure authorities, cuts cooperative witness footprint by ~70% (stateful) and disprove recovery by ~81%, and enforces destination binding at consensus with 1.0x capital lockup; however, BOTH stock-consensus EspressoVM and the proposed soft-fork architecture STILL require timely L1 inclusion within the CSV dispute window and bounded cumulative reorganizations.",
+  "tranche": "EspressoVM-14"
+}

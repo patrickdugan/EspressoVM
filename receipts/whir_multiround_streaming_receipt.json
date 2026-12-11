@@ -1,0 +1,77 @@
+{
+  "pinned_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "invocation_mode": "external_standalone_rust_harness_never_vendored",
+    "license": "GPL-3.0-only",
+    "profile": "release_opt_level_3",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+  },
+  "proof_statement_binding": {
+    "check_statement_digest_enabled": true,
+    "intermediate_whir_rounds": 1,
+    "num_variables": 9,
+    "proof_framed_words": 2706,
+    "proof_raw_bytes": 9352,
+    "proof_raw_words": 2338,
+    "proof_sha256": "2c94cb0aaec4637f28f83ce6d4d6ceb4b79c702ff0523ba53282e2966bccfc81",
+    "public_inputs": [
+      1281903037,
+      1778996845
+    ],
+    "round0_domain_size": 32768,
+    "round0_pow_bits": 5,
+    "round0_queries": 13,
+    "statement_digest_koalabear8": [
+      1202319870,
+      971681753,
+      1250511970,
+      483551758,
+      512606676,
+      552921440,
+      364524741,
+      1203733260
+    ],
+    "vk_id_sha256": "5dec5394764cc67987b4dc80bfdb8e33566b3cb7a71c17675122ca8cc34d49ad"
+  },
+  "schema": "espressovm-whir-multiround-streaming-v1",
+  "scope_separation": {
+    "grants_onchain_custody_certificate": false,
+    "offchain_execution": "Complete multi-round + PoW Spartan-WHIR proof verification, statement-digest binding, and concurrent streaming GarbleMode + EvaluateMode execute strictly off-chain in external Rust over ~3.35 GiB half-gate ciphertext traffic.",
+    "onchain_enforcement": "Bitcoin Core 31.1 verifies ONLY the 32-byte SHA256(reject_label) hash-lock, CSV timelock, and custody script; off-chain streaming garbled verification NEVER grants on-chain PQ custody qualification."
+  },
+  "streaming_garble_and_evaluate": {
+    "honest_dynamic_statement_bound": {
+      "accepted": true,
+      "ciphertext_traffic_bytes": 3602019248,
+      "ciphertext_traffic_gib": 3.3546,
+      "constant_folded_nonfree_gates": 248,
+      "elapsed_seconds": 547.92,
+      "free_gates": 586679612,
+      "garbled_ciphertexts_exact": 225126203,
+      "nonfree_gates": 225126451,
+      "peak_rss_kib": 360864,
+      "rejected": false,
+      "throughput_nonfree_gates_per_sec": 410872.8
+    },
+    "mutated_round0_opening_negative_control": {
+      "accepted": false,
+      "ciphertext_traffic_bytes": 3602019248,
+      "elapsed_seconds": 60.39,
+      "garbled_ciphertexts_exact": 225126203,
+      "peak_rss_kib": 360864,
+      "rejected_with_garbled_reject_label": true
+    },
+    "overall_peak_rss_kib": 360864,
+    "total_elapsed_seconds": 758.46,
+    "wrong_statement_digest_binding_negative_control": {
+      "accepted": false,
+      "ciphertext_traffic_bytes": 3602019248,
+      "elapsed_seconds": 149.52,
+      "garbled_ciphertexts_exact": 225126203,
+      "peak_rss_kib": 360864,
+      "rejected_with_garbled_reject_label": true
+    }
+  },
+  "tranche": "EspressoVM-11"
+}

@@ -1,0 +1,181 @@
+name: EspressoVM Assurance CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'research/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-assurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run EspressoVM unit test suite
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+      - name: Verify deterministic offline receipts and bundle integrity
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/espressovm"
+          PYTHONPATH=src python3 -m espressovm qualify --out "$RUNNER_TEMP/espressovm/qualify.json"
+          cmp "$RUNNER_TEMP/espressovm/qualify.json" receipts/espressovm09_qualification.json
+          PYTHONPATH=src python3 -m espressovm bitvm3-whir --out "$RUNNER_TEMP/espressovm/bitvm3_whir.json"
+          cmp "$RUNNER_TEMP/espressovm/bitvm3_whir.json" receipts/bitvm3_whir_study.json
+          PYTHONPATH=src python3 -m espressovm architectures --out "$RUNNER_TEMP/espressovm/architectures.json"
+          cmp "$RUNNER_TEMP/espressovm/architectures.json" receipts/architecture_comparison.json
+          PYTHONPATH=src python3 -m espressovm replicated-disclosure --out "$RUNNER_TEMP/espressovm/replicated_disclosure.json"
+          cmp "$RUNNER_TEMP/espressovm/replicated_disclosure.json" receipts/replicated_disclosure_audit.json
+          PYTHONPATH=src python3 -m espressovm settlement-sim --trials 400 --out "$RUNNER_TEMP/espressovm/settlement_sim.json"
+          cmp "$RUNNER_TEMP/espressovm/settlement_sim.json" receipts/end_to_end_settlement_sim.json
+          PYTHONPATH=src python3 -m espressovm batch-dlc --out "$RUNNER_TEMP/espressovm/batch_dlc.json"
+          cmp "$RUNNER_TEMP/espressovm/batch_dlc.json" receipts/batch_dlc_settlement.json
+          PYTHONPATH=src python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from espressovm.bundle import verify_evidence_bundle
+          from espressovm.proof_system import PinnedSpartanWhirVerifier
+          bundle = json.loads(Path("receipts/evidence_bundle.json").read_text(encoding="utf-8"))
+          ok, errs = verify_evidence_bundle(bundle)
+          if not ok:
+              raise SystemExit(f"Committed evidence bundle failed verification: {errs}")
+          pv = PinnedSpartanWhirVerifier()
+          w_ok, w_errs, _ = pv.load_and_audit_receipt()
+          if not w_ok:
+              raise SystemExit(f"Committed real WHIR verifier receipt failed audit: {w_errs}")
+          ms_ok, ms_errs, _ = pv.load_and_audit_multiround_streaming_receipt()
+          if not ms_ok:
+              raise SystemExit(f"Committed multi-round streaming WHIR receipt failed audit: {ms_errs}")
+          v2_ok, v2_errs, _ = pv.load_and_audit_streaming_perf_v2_receipt()
+          if not v2_ok:
+              raise SystemExit(f"Committed WHIR streaming perf v2 receipt failed audit: {v2_errs}")
+          v3_ok, v3_errs, _ = pv.load_and_audit_operational_scheduling_v3_receipt()
+          if not v3_ok:
+              raise SystemExit(f"Committed WHIR operational scheduling v3 receipt failed audit: {v3_errs}")
+          v4_ok, v4_errs, _ = pv.load_and_audit_throughput_scaling_v4_receipt()
+          if not v4_ok:
+              raise SystemExit(f"Committed WHIR throughput scaling v4 receipt failed audit: {v4_errs}")
+          v5_ok, v5_errs, _ = pv.load_and_audit_acceleration_v5_receipt()
+          if not v5_ok:
+              raise SystemExit(f"Committed WHIR acceleration v5 receipt failed audit: {v5_errs}")
+          print("Evidence bundle and all WHIR v1..v5 + batch-dlc + settlement-sim receipts verified cleanly:", bundle["bundle_content_sha256"])
+          PY
+
+  lean-formal-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install checksum-pinned Lean 4.19.0
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst \
+            -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Build Lean 4.19.0 compositional framework and verify zero sorryAx
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm verify-lean --out "$RUNNER_TEMP/lean_audit.json"
+          cat "$RUNNER_TEMP/lean_audit.json"
+      - name: Replay imported historical Lean modules (EspressoVM-04..08)
+        run: |
+          set -euo pipefail
+          for f in \
+            history/espressovm-04/Disclosure.lean \
+            history/espressovm-05/Selection.lean \
+            history/espressovm-06/Boundary.lean \
+            history/espressovm-07/Conservation.lean \
+            history/espressovm-08/Wrapper.lean; do
+            echo "=== Checking $f ==="
+            lean "$f" 2>&1 | tee "$RUNNER_TEMP/$(basename "$f").log"
+            if grep -q 'sorryAx' "$RUNNER_TEMP/$(basename "$f").log"; then
+              echo "Forbidden sorryAx in $f"
+              exit 1
+            fi
+          done
+
+  native-core31-regtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Checkout pinned EspressoSystems/PQSB at 3580b122962cca4089b92ae11cbd0ab1791682c5
+        run: |
+          set -euo pipefail
+          git clone https://github.com/EspressoSystems/PQSB.git "$RUNNER_TEMP/PQSB"
+          git -C "$RUNNER_TEMP/PQSB" checkout --detach 3580b122962cca4089b92ae11cbd0ab1791682c5
+      - name: Install checksum-pinned Bitcoin Core 31.1
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/bitcoin.tar.gz"
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin.tar.gz" -C "$RUNNER_TEMP"
+          echo "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08  $RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" | sha256sum -c -
+          echo "BITCOIN_BIN=$RUNNER_TEMP/bitcoin-31.1/bin" >> "$GITHUB_ENV"
+      - name: Run 12 Bitcoin Core 31.1 semantic boundary controls
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest boundaries \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
+            --out "$RUNNER_TEMP/core31_boundaries.json"
+          cat "$RUNNER_TEMP/core31_boundaries.json"
+      - name: Run Phase 4 BitVM3 + WHIR + EspressoVM L64 isolated regtest lifecycle
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest bitvm3-whir \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
+            --out "$RUNNER_TEMP/core31_bitvm3_whir.json"
+          cat "$RUNNER_TEMP/core31_bitvm3_whir.json"
+      - name: Run EspressoVM-10 full-size dual-pool wrapper refinement on Core 31.1
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest wrapper-refinement \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --binary-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
+            --out "$RUNNER_TEMP/core31_wrapper_refinement.json"
+          cat "$RUNNER_TEMP/core31_wrapper_refinement.json"
+      - name: Run EspressoVM-14 isolated-regtest native PQ consensus comparator (P2MR+CTV+SHRINCS)
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm regtest pq-comparator \
+            --pqsb "$RUNNER_TEMP/PQSB" \
+            --out "$RUNNER_TEMP/native_pq_comparator_regtest.json"
+          cat "$RUNNER_TEMP/native_pq_comparator_regtest.json"
+      - name: Run EspressoVM-15 isolated experimental native PQ consensus prototype + Core 31.1 non-activation control
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 -m espressovm experimental-pq-consensus \
+            --bitcoind-dir "$BITCOIN_BIN" \
+            --out "$RUNNER_TEMP/experimental_pq_consensus.json"
+          cat "$RUNNER_TEMP/experimental_pq_consensus.json"
+      - name: Upload native verification artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: espressovm-core31-receipts
+          path: |
+            ${{ runner.temp }}/core31_boundaries.json
+            ${{ runner.temp }}/core31_bitvm3_whir.json
+            ${{ runner.temp }}/core31_wrapper_refinement.json
+            ${{ runner.temp }}/experimental_pq_consensus.json

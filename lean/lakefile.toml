@@ -1,0 +1,6 @@
+name = "espressovm"
+version = "0.9.0"
+defaultTargets = ["EspressoVM"]
+
+[[lean_lib]]
+name = "EspressoVM"

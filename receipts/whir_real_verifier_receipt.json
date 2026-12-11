@@ -1,0 +1,153 @@
+{
+  "schema": "espressovm-whir-real-verifier-v1",
+  "scope_separation": {
+    "offchain_execution": "Fresh Spartan-WHIR proof generation, native verification, ExecuteMode circuit verification, and streaming GarbleMode+EvaluateMode executed in Rust against pinned whir-bitvm (GPL-3.0-only, invoked externally via subprocess; not vendored).",
+    "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the on-chain P2WSH disprove hash-lock SHA256(reject_label) EQUALVERIFY, CSV dispute delay, and PQSB/custody authorization. Off-chain WHIR verification passing does NOT by itself establish on-chain covenant output binding or post-quantum custody qualification."
+  },
+  "pinned_verifier": {
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino",
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "license": "GPL-3.0-only",
+    "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0",
+    "garbled_snark_verifier_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
+    "command": "cargo test --locked --test spartan_whir_verifier -- --nocapture --test-threads=1"
+  },
+  "execution_environment": {
+    "os": "linux_wsl2_x86_64",
+    "cpu": "AMD Ryzen AI 9 365 (10 cores / 20 threads)",
+    "all_tests_passed": true,
+    "tests_passed": 4,
+    "tests_failed": 0,
+    "test_suite_wall_seconds": 1399.96,
+    "total_build_plus_test_wall_seconds": 1877.95,
+    "user_cpu_seconds": 6419.16,
+    "system_cpu_seconds": 612.46,
+    "peak_rss_kib": 1224636,
+    "peak_rss_gib": 1.1679
+  },
+  "control_direct_sparse": {
+    "proof_format": {
+      "fixed_words": 178,
+      "raw_words": 474,
+      "raw_bytes": 1896,
+      "total_framed_words": 634,
+      "total_framed_bytes": 2536,
+      "query_completeness_failure_bound": 5.012812387e-11
+    },
+    "dynamic_input_statement_digest": {
+      "nonfree_gates": 52006551,
+      "free_gates": 136166042,
+      "garbled_ciphertexts": 52006551,
+      "garbled_ciphertext_bytes": 832104816,
+      "garbled_ciphertext_mib": 793.56,
+      "execute_mode_seconds": 44.7008,
+      "garble_and_evaluate_seconds": 85.137,
+      "honest_accepted": true,
+      "mutated_garbled_rejected": true,
+      "mutated_garbled_case": "changed_whir_opening_row"
+    },
+    "pinned_statement": {
+      "nonfree_gates": 49679709,
+      "free_gates": 130076350,
+      "garbled_ciphertext_bytes_est": 794875344,
+      "garbled_ciphertext_mib_est": 758.05
+    },
+    "adversarial_mutations": {
+      "tested": 18,
+      "native_rejected": 18,
+      "circuit_rejected": 18,
+      "cases": [
+        "changed_public_input_in_proof",
+        "changed_independent_statement",
+        "wrong_statement_digest",
+        "changed_witness_commitment",
+        "changed_outer_sumcheck",
+        "changed_outer_claim",
+        "changed_inner_sumcheck",
+        "changed_witness_evaluation",
+        "changed_initial_ood_answer",
+        "changed_whir_initial_sumcheck",
+        "changed_whir_final_poly",
+        "changed_whir_opening_row",
+        "changed_whir_merkle_sibling",
+        "wrong_version",
+        "trailing_word",
+        "non_canonical_word_eq_p",
+        "non_canonical_word_bit31",
+        "nonzero_padded_merkle_sibling"
+      ]
+    },
+    "subsystem_breakdown_dynamic": [
+      {"stage": "canonical_parse_and_range_check", "nonfree_gates": 21846, "free_gates": 49616},
+      {"stage": "statement_binding_and_digest", "nonfree_gates": 464014, "free_gates": 1214842},
+      {"stage": "transcript_context_and_initial_ood", "nonfree_gates": 2803773, "free_gates": 7345628},
+      {"stage": "spartan_outer_sumcheck", "nonfree_gates": 2095203, "free_gates": 5484598},
+      {"stage": "spartan_inner_sumcheck", "nonfree_gates": 4054196, "free_gates": 10616402},
+      {"stage": "direct_sparse_matrix_closing", "nonfree_gates": 537548, "free_gates": 1410516},
+      {"stage": "whir_initial_sumcheck", "nonfree_gates": 1948814, "free_gates": 5105947},
+      {"stage": "whir_final_query_sampling", "nonfree_gates": 2333178, "free_gates": 6117100},
+      {"stage": "whir_final_leaf_hash_and_fold", "nonfree_gates": 9643424, "free_gates": 25387348},
+      {"stage": "whir_final_merkle_multiproof", "nonfree_gates": 26720150, "free_gates": 69812712},
+      {"stage": "whir_final_poly_and_weights", "nonfree_gates": 1384375, "free_gates": 3621333},
+      {"stage": "final_and_aggregation", "nonfree_gates": 30, "free_gates": 0}
+    ]
+  },
+  "multiround_with_pow": {
+    "spec": {
+      "num_vars": 9,
+      "whir_rounds": 1,
+      "has_pow": true,
+      "round0_pow_bits": 5,
+      "round0_domain_size": 32768,
+      "round0_fold_factor": 2,
+      "round0_queries": 13,
+      "final_sumcheck_rounds": 5,
+      "raw_words": 2338,
+      "raw_bytes": 9352
+    },
+    "execute_mode": {
+      "accepted": true,
+      "nonfree_gates": 224662387,
+      "free_gates": 585464607,
+      "execute_mode_seconds": 224.52,
+      "implied_halfgate_ciphertext_bytes": 3594598192,
+      "implied_halfgate_ciphertext_gib": 3.3477
+    },
+    "adversarial_mutations": {
+      "tested": 7,
+      "native_rejected": 7,
+      "circuit_rejected": 7,
+      "cases": [
+        "final_pow_witness",
+        "round0_sumcheck",
+        "round0_commitment",
+        "round0_pow_witness",
+        "round0_ood_answer",
+        "final_ext_opening",
+        "round0_opening"
+      ]
+    },
+    "subsystem_breakdown": [
+      {"stage": "canonical_parse_and_range_check", "nonfree_gates": 88833},
+      {"stage": "statement_binding_and_digest", "nonfree_gates": 120},
+      {"stage": "transcript_context_and_initial_ood", "nonfree_gates": 4321291},
+      {"stage": "spartan_outer_sumcheck", "nonfree_gates": 3697262},
+      {"stage": "spartan_inner_sumcheck", "nonfree_gates": 11163676},
+      {"stage": "direct_sparse_matrix_closing", "nonfree_gates": 30466752},
+      {"stage": "whir_initial_sumcheck", "nonfree_gates": 5263669},
+      {"stage": "whir_round_0", "nonfree_gates": 75785747},
+      {"stage": "whir_final_query_sampling", "nonfree_gates": 10706700},
+      {"stage": "whir_final_leaf_hash_and_fold", "nonfree_gates": 18931302},
+      {"stage": "whir_final_merkle_multiproof", "nonfree_gates": 49713246},
+      {"stage": "whir_final_poly_and_weights", "nonfree_gates": 14523763},
+      {"stage": "final_and_aggregation", "nonfree_gates": 26}
+    ]
+  },
+  "component_differential_controls": {
+    "merkle_multiproof_configs_passed": 4,
+    "query_sampler_configs_passed": 4,
+    "total_adversarial_mutations_rejected": 25
+  }
+}

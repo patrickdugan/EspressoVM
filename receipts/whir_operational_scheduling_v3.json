@@ -1,0 +1,283 @@
+{
+  "matched_64mib_streaming_runs": {
+    "channel_buffer_mib": 64.0,
+    "claim0_honest": {
+      "accepted": true,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 4232.92,
+        "consumer_blocked_recvs": 3404,
+        "max_channel_occupancy_chunks": 67,
+        "producer_blocked_ms": 0.0,
+        "producer_blocked_sends": 0
+      },
+      "channel_capacity_chunks": 256,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3601992432,
+      "ciphertext_traffic_gib": 3.3546,
+      "ciphertext_transport_mib_per_sec": 64.978,
+      "evaluator_thread_seconds": 52.832,
+      "free_gates": 586674459,
+      "garbled_ciphertexts_exact": 225124527,
+      "garbler_thread_seconds": 52.82,
+      "host_load": {
+        "cpu_load1_post": 6.77,
+        "cpu_load1_pre": 9.27,
+        "cpu_load5_post": 9.07,
+        "cpu_load5_pre": 9.84,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "memory_kib": {
+        "process_peak_hwm_kib": 371636,
+        "rss_after_kib": 32648,
+        "rss_before_kib": 4968
+      },
+      "nonfree_gates": 225124775,
+      "queue_wait_seconds": 0.0,
+      "rejected_with_garbled_reject_label": false,
+      "run_label": "fifo_claim0_honest_64mib",
+      "service_wall_seconds": 52.866,
+      "streaming_channel_mib": 64.0,
+      "throughput_nonfree_gates_per_sec": 4258412.1,
+      "total_turnaround_seconds": 52.866
+    },
+    "claim1_wrong_statement_digest": {
+      "accepted": false,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 3869.96,
+        "consumer_blocked_recvs": 4087,
+        "max_channel_occupancy_chunks": 64,
+        "producer_blocked_ms": 0.0,
+        "producer_blocked_sends": 0
+      },
+      "channel_capacity_chunks": 256,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3601992432,
+      "ciphertext_traffic_gib": 3.3546,
+      "ciphertext_transport_mib_per_sec": 80.099,
+      "evaluator_thread_seconds": 42.874,
+      "free_gates": 586674459,
+      "garbled_ciphertexts_exact": 225124527,
+      "garbler_thread_seconds": 42.852,
+      "host_load": {
+        "cpu_load1_post": 5.74,
+        "cpu_load1_pre": 6.77,
+        "cpu_load5_post": 8.47,
+        "cpu_load5_pre": 9.07,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "memory_kib": {
+        "process_peak_hwm_kib": 371636,
+        "rss_after_kib": 53176,
+        "rss_before_kib": 29248
+      },
+      "nonfree_gates": 225124775,
+      "queue_wait_seconds": 52.867,
+      "rejected_with_garbled_reject_label": true,
+      "run_label": "fifo_claim1_wrong_stmt_64mib",
+      "service_wall_seconds": 42.886,
+      "streaming_channel_mib": 64.0,
+      "throughput_nonfree_gates_per_sec": 5249368.3,
+      "total_turnaround_seconds": 95.753
+    },
+    "claim2_mutated_round0_opening": {
+      "accepted": false,
+      "backpressure": {
+        "chunks_transferred": 13741,
+        "consumer_blocked_ms": 7146.73,
+        "consumer_blocked_recvs": 3761,
+        "max_channel_occupancy_chunks": 50,
+        "producer_blocked_ms": 0.0,
+        "producer_blocked_sends": 0
+      },
+      "channel_capacity_chunks": 256,
+      "chunk_size_ciphertexts": 16384,
+      "ciphertext_traffic_bytes": 3601992432,
+      "ciphertext_traffic_gib": 3.3546,
+      "ciphertext_transport_mib_per_sec": 50.065,
+      "evaluator_thread_seconds": 68.582,
+      "free_gates": 586674459,
+      "garbled_ciphertexts_exact": 225124527,
+      "garbler_thread_seconds": 68.549,
+      "host_load": {
+        "cpu_load1_post": 5.11,
+        "cpu_load1_pre": 5.74,
+        "cpu_load5_post": 7.7,
+        "cpu_load5_pre": 8.47,
+        "host_state": "CONTENDED_SHARED_HOST"
+      },
+      "memory_kib": {
+        "process_peak_hwm_kib": 371636,
+        "rss_after_kib": 49704,
+        "rss_before_kib": 25864
+      },
+      "nonfree_gates": 225124775,
+      "queue_wait_seconds": 95.757,
+      "rejected_with_garbled_reject_label": true,
+      "run_label": "fifo_claim2_mutated_open_64mib",
+      "service_wall_seconds": 68.613,
+      "streaming_channel_mib": 64.0,
+      "throughput_nonfree_gates_per_sec": 3281057.4,
+      "total_turnaround_seconds": 164.371
+    },
+    "data_oblivious_ciphertext_parity": true
+  },
+  "multi_claim_resource_scheduling": {
+    "arrival_model": "3 independent synthetic claims arriving simultaneously at t=0 (1 honest, 1 wrong-statement, 1 mutated-opening)",
+    "policy_1_fifo_all3_no_prefilter": {
+      "claims_garbled": 3,
+      "makespan_seconds": 164.378,
+      "peak_rss_hwm_kib": 371636,
+      "queue_waits_seconds": [
+        0.0,
+        52.867,
+        95.757
+      ],
+      "total_ciphertext_traffic_gib": 10.0639
+    },
+    "policy_2_native_prefilter_gated_fifo": {
+      "ciphertext_traffic_saved_pct": 33.33,
+      "claims_garbled": 2,
+      "honest_claim_skipped_via_native_prefilter": true,
+      "makespan_seconds": 111.5,
+      "native_prefilter_total_ms": 1.365,
+      "peak_rss_hwm_kib": 371636,
+      "total_ciphertext_traffic_gib": 6.7092
+    },
+    "policy_3_concurrent_parallel_k2_disputes": {
+      "active_streaming_threads": 4,
+      "aggregate_channel_buffers_mib": 128.0,
+      "claim1_parallel_run": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 9035.34,
+          "consumer_blocked_recvs": 4630,
+          "max_channel_occupancy_chunks": 37,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3601992432,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_transport_mib_per_sec": 42.113,
+        "evaluator_thread_seconds": 81.551,
+        "free_gates": 586674459,
+        "garbled_ciphertexts_exact": 225124527,
+        "garbler_thread_seconds": 81.514,
+        "host_load": {
+          "cpu_load1_post": 6.41,
+          "cpu_load1_pre": 5.11,
+          "cpu_load5_post": 7.52,
+          "cpu_load5_pre": 7.7,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "memory_kib": {
+          "process_peak_hwm_kib": 749388,
+          "rss_after_kib": 57180,
+          "rss_before_kib": 27076
+        },
+        "nonfree_gates": 225124775,
+        "queue_wait_seconds": 0.0,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "parallel_k2_claim1_wrong_stmt_64mib",
+        "service_wall_seconds": 81.57,
+        "streaming_channel_mib": 64.0,
+        "throughput_nonfree_gates_per_sec": 2759912.3,
+        "total_turnaround_seconds": 81.57
+      },
+      "claim2_parallel_run": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 8048.88,
+          "consumer_blocked_recvs": 4152,
+          "max_channel_occupancy_chunks": 28,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3601992432,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_transport_mib_per_sec": 42.263,
+        "evaluator_thread_seconds": 81.254,
+        "free_gates": 586674459,
+        "garbled_ciphertexts_exact": 225124527,
+        "garbler_thread_seconds": 81.248,
+        "host_load": {
+          "cpu_load1_post": 6.41,
+          "cpu_load1_pre": 5.11,
+          "cpu_load5_post": 7.52,
+          "cpu_load5_pre": 7.7,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "memory_kib": {
+          "process_peak_hwm_kib": 749388,
+          "rss_after_kib": 410464,
+          "rss_before_kib": 27076
+        },
+        "nonfree_gates": 225124775,
+        "queue_wait_seconds": 0.0,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "parallel_k2_claim2_mutated_open_64mib",
+        "service_wall_seconds": 81.28,
+        "streaming_channel_mib": 64.0,
+        "throughput_nonfree_gates_per_sec": 2769754.9,
+        "total_turnaround_seconds": 81.28
+      },
+      "concurrent_workers": 2,
+      "makespan_seconds": 81.574,
+      "parallel_makespan_speedup_factor": 1.367,
+      "peak_rss_hwm_kib": 749388,
+      "per_claim_contention_slowdown_factor": 1.461,
+      "queue_waits_seconds": [
+        0.0,
+        0.0
+      ],
+      "rss_overhead_vs_sequential_kib": 377752,
+      "sequential_k2_baseline_makespan_seconds": 111.499
+    }
+  },
+  "pinned_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "invocation_mode": "external_standalone_rust_harness_never_vendored",
+    "license": "GPL-3.0-only",
+    "profile": "release_opt_level_3",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+  },
+  "proof_profile": {
+    "check_statement_digest_enabled": true,
+    "intermediate_whir_rounds": 1,
+    "num_variables": 9,
+    "proof_framed_words": 2706,
+    "proof_raw_bytes": 9384,
+    "proof_raw_words": 2346,
+    "proof_sha256": "8e19387aeef94d3d6f31fd3c18a625f095537adb383a64b01695cd4d26af4ddf",
+    "round0_domain_size": 32768,
+    "round0_pow_bits": 5,
+    "round0_queries": 13,
+    "vk_id_sha256": "9db092a81c0d58708554a92362ffa7448f1a4f0df14179da874d6166711d4f9f"
+  },
+  "schema": "espressovm-whir-operational-scheduling-v3",
+  "scope_separation": {
+    "grants_onchain_custody_certificate": false,
+    "offchain_execution": "All framing, native pre-filtering, streaming 64 MiB garbling/evaluation, and multi-claim scheduling execute strictly off-chain.",
+    "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the 32-byte SHA256(reject_label) disprove hash-lock, CSV timelock, and custody script."
+  },
+  "stage_breakdown_ms": {
+    "native_prefilter_honest_ms": 0.88,
+    "native_prefilter_mutated_opening_ms": 0.474,
+    "native_prefilter_wrong_statement_ms": 0.011,
+    "proof_framing_honest_ms": 0.211,
+    "proof_framing_mutated_opening_ms": 0.137,
+    "proof_framing_wrong_statement_ms": 0.193,
+    "prove_ms": 56.384,
+    "setup_ms": 0.186
+  },
+  "total_benchmark_elapsed_seconds": 246.01,
+  "tranche": "EspressoVM-13"
+}

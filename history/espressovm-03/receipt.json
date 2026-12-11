@@ -1,0 +1,440 @@
+{
+  "baseline": {
+    "assertion": [
+      2763,
+      201
+    ],
+    "reserve": [
+      2758,
+      197
+    ]
+  },
+  "envelope": [
+    {
+      "examined": 115,
+      "feasible_count": 41,
+      "max_pool": 53,
+      "min_pool": 13,
+      "shape": "pins_9_4",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 115,
+      "feasible_count": 33,
+      "max_pool": 45,
+      "min_pool": 13,
+      "shape": "pins_9_4",
+      "wrapper": "assertion"
+    },
+    {
+      "examined": 115,
+      "feasible_count": 61,
+      "max_pool": 73,
+      "min_pool": 13,
+      "shape": "pins_8_5",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 115,
+      "feasible_count": 53,
+      "max_pool": 65,
+      "min_pool": 13,
+      "shape": "pins_8_5",
+      "wrapper": "assertion"
+    },
+    {
+      "examined": 114,
+      "feasible_count": 49,
+      "max_pool": 62,
+      "min_pool": 14,
+      "shape": "pins_8_6",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 114,
+      "feasible_count": 41,
+      "max_pool": 54,
+      "min_pool": 14,
+      "shape": "pins_8_6",
+      "wrapper": "assertion"
+    },
+    {
+      "examined": 117,
+      "feasible_count": 64,
+      "max_pool": 74,
+      "min_pool": 11,
+      "shape": "tags_8_422",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 117,
+      "feasible_count": 64,
+      "max_pool": 74,
+      "min_pool": 11,
+      "shape": "tags_8_422",
+      "wrapper": "assertion"
+    },
+    {
+      "examined": 117,
+      "feasible_count": 64,
+      "max_pool": 74,
+      "min_pool": 11,
+      "shape": "tags_8_224",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 117,
+      "feasible_count": 64,
+      "max_pool": 74,
+      "min_pool": 11,
+      "shape": "tags_8_224",
+      "wrapper": "assertion"
+    },
+    {
+      "examined": 116,
+      "feasible_count": 45,
+      "max_pool": 56,
+      "min_pool": 12,
+      "shape": "tags_9_424",
+      "wrapper": "reserve"
+    },
+    {
+      "examined": 116,
+      "feasible_count": 37,
+      "max_pool": 48,
+      "min_pool": 12,
+      "shape": "tags_9_424",
+      "wrapper": "assertion"
+    }
+  ],
+  "evidence": "arithmetic necessary conditions only",
+  "examined": 1388,
+  "native_executions": 0,
+  "published": [
+    {
+      "bytes": 3823,
+      "family": "pins",
+      "fits": false,
+      "level": 64,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3828,
+      "family": "pins",
+      "fits": false,
+      "level": 64,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3823,
+      "family": "pins",
+      "fits": false,
+      "level": 72,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3828,
+      "family": "pins",
+      "fits": false,
+      "level": 72,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4660,
+      "family": "pins",
+      "fits": false,
+      "level": 77,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4665,
+      "family": "pins",
+      "fits": false,
+      "level": 77,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4203,
+      "family": "pins",
+      "fits": false,
+      "level": 79,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4208,
+      "family": "pins",
+      "fits": false,
+      "level": 79,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3823,
+      "family": "pins",
+      "fits": false,
+      "level": 80,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3828,
+      "family": "pins",
+      "fits": false,
+      "level": 80,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4660,
+      "family": "pins",
+      "fits": false,
+      "level": 85,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4665,
+      "family": "pins",
+      "fits": false,
+      "level": 85,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4203,
+      "family": "pins",
+      "fits": false,
+      "level": 87,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4208,
+      "family": "pins",
+      "fits": false,
+      "level": 87,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3823,
+      "family": "pins",
+      "fits": false,
+      "level": 88,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3828,
+      "family": "pins",
+      "fits": false,
+      "level": 88,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4660,
+      "family": "pins",
+      "fits": false,
+      "level": 93,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4665,
+      "family": "pins",
+      "fits": false,
+      "level": 93,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 4203,
+      "family": "pins",
+      "fits": false,
+      "level": 95,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 4208,
+      "family": "pins",
+      "fits": false,
+      "level": 95,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 64,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 64,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 72,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 72,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3937,
+      "family": "tags",
+      "fits": false,
+      "level": 77,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3942,
+      "family": "tags",
+      "fits": false,
+      "level": 77,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 79,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 79,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 80,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 80,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3937,
+      "family": "tags",
+      "fits": false,
+      "level": 85,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3942,
+      "family": "tags",
+      "fits": false,
+      "level": 85,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 87,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 87,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 88,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 88,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 3937,
+      "family": "tags",
+      "fits": false,
+      "level": 93,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 3942,
+      "family": "tags",
+      "fits": false,
+      "level": 93,
+      "ops": 218,
+      "wrapper": "assertion"
+    },
+    {
+      "bytes": 5238,
+      "family": "tags",
+      "fits": false,
+      "level": 95,
+      "ops": 214,
+      "wrapper": "reserve"
+    },
+    {
+      "bytes": 5243,
+      "family": "tags",
+      "fits": false,
+      "level": 95,
+      "ops": 218,
+      "wrapper": "assertion"
+    }
+  ],
+  "published_fit_count": 0,
+  "resource_feasible": 616,
+  "security_qualified": 0,
+  "source_revision": "c1c6ff9e10a8f96373255d9dd77b52a09b012f40",
+  "upstream_revision": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

@@ -1,0 +1,41 @@
+{
+  "scenarios": {
+    "crash_and_exact_byte_recovery_N3_Q2": {
+      "conflicting_spend_rejected_under_1_crash": true,
+      "exact_byte_recovery_after_restart": true,
+      "exact_byte_recovery_under_1_crash": true,
+      "global_consistency_preserved_during_outage": true,
+      "initial_commit_ok": true,
+      "unavailable_under_2_crashes": true
+    },
+    "negative_control_nonintersecting_split_brain_N4_Q2": {
+      "global_consistency_holds": false,
+      "split_brain_induced_conflicting_commit": true,
+      "strict_quorum_intersection": false
+    },
+    "negative_control_silent_storage_rollback_N3_Q2": {
+      "global_consistency_holds": false,
+      "rollback_induced_conflicting_commit": true
+    },
+    "network_partition_N3_Q2": {
+      "global_consistency_preserved": true,
+      "majority_partition_allows_exact_replay": true,
+      "majority_partition_rejects_conflict": true,
+      "minority_partition_unavailable": true
+    }
+  },
+  "schema": "espressovm-replicated-disclosure-audit-v1",
+  "separated_obligations": {
+    "consistency_and_availability_are_distinct": true,
+    "global_consistency_requires": [
+      "strict quorum intersection (2*Q > N)",
+      "write-ahead persistence before any PQSB spend bytes leave the authority",
+      "zero silent storage rollback on quorum-intersecting replicas (monotonic hardware/NVMe/HSM counters)",
+      "complete egress mediation preventing out-of-band opening disclosure"
+    ],
+    "service_availability_requires": [
+      "at least Q non-crashed mutually reachable replicas inside the caller's network partition",
+      "timely quorum round-trip + signing completion strictly before dispute window expiry (delay + reorg < Delta)"
+    ]
+  }
+}

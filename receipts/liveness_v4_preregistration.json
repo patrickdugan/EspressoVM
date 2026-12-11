@@ -1,0 +1,94 @@
+{
+  "schema": "espressovm-liveness-v4-preregistration-v1",
+  "tranche": "EspressoVM-13",
+  "preregistered_before_execution": true,
+  "hardware_gate_protocol": {
+    "policy": "Do NOT repeat the heavily throttled GPU reduced-wrapper campaign if exclusive unthrottled GPU access fails.",
+    "exclusive_gpu_pass_criteria": {
+      "zero_competing_gpu_compute_apps": true,
+      "min_active_gpu_clock_mhz": 1200,
+      "allowed_active_pstates": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "max_host_cpu_load1": 4.0,
+      "published_L80_gpu_control_min_rate_m_per_s": 500.0
+    },
+    "fallback_action_when_gate_fails": "Record exact hardware-gate failure telemetry and competing compute-app evidence, mark reduced GPU cohorts BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU, and redirect compute to formal verification, BFT disclosure, multi-claim WHIR scheduling, and a CPU-verifiable n=72 published standalone L80 control cohort."
+  },
+  "statistical_methodology": {
+    "min_all_success_trials_for_95pct_two_sided_clopper_pearson_lower_bound": 72,
+    "ci_71_of_71_two_sided_95": [
+      0.9494,
+      1.0
+    ],
+    "ci_72_of_72_two_sided_95": [
+      0.9501,
+      1.0
+    ],
+    "survival_reporting_rules": [
+      "Report empirical completion probabilities P(T <= d) = 1 - S_KM(d) at preregistered deadlines inside the observed follow-up window.",
+      "Strictly separate success-only latency summaries (conditioned on confirmed trials) from Kaplan-Meier cohort quantiles (defined over the full n-trial cohort including right-censored observations).",
+      "Mark Kaplan-Meier cohort quantile Q_p as UNIDENTIFIED_BEYOND_FOLLOWUP whenever min_t S_KM(t) > 1 - p.",
+      "Mark survival estimates S_KM(t) for any t > observed_max_followup_seconds as UNIDENTIFIED_OUTSIDE_OBSERVED_FOLLOWUP (never extrapolate flat past censoring)."
+    ]
+  },
+  "preregistered_cohorts": [
+    {
+      "cohort_id": "published_L80_standalone_cpu_60s_n72",
+      "candidate_id": "published_L80_422_n113",
+      "role": "cpu_verifiable_throughput_and_n72_clopper_pearson_control",
+      "hardware": "ryzen_ai9_365_shani_cpu",
+      "trials_n": 72,
+      "deadline_budget_seconds": 60.0,
+      "preregistered_deadlines_seconds": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        45,
+        60
+      ],
+      "beyond_followup_unidentified_probe_seconds": [
+        90,
+        120,
+        300
+      ],
+      "disclosure_authority": "live_4process_N4_Q3_f1_Ed25519_BFT_cluster"
+    },
+    {
+      "cohort_id": "reduced_224_n74_L79eq_gpu_dedicated_n72",
+      "candidate_id": "assertion_reduced_224_n74",
+      "role": "primary_reduced_wrapper_L79eq",
+      "hardware": "exclusive_unthrottled_gpu_required",
+      "trials_n": 72,
+      "deadline_budget_seconds": 120.0,
+      "preregistered_deadlines_seconds": [
+        15,
+        30,
+        60,
+        120
+      ],
+      "gated_by_exclusive_gpu_check": true
+    },
+    {
+      "cohort_id": "reduced_422_n74_L80eq_gpu_dedicated_n72",
+      "candidate_id": "assertion_reduced_422_n74",
+      "role": "primary_reduced_wrapper_L80eq",
+      "hardware": "exclusive_unthrottled_gpu_required",
+      "trials_n": 72,
+      "deadline_budget_seconds": 180.0,
+      "preregistered_deadlines_seconds": [
+        30,
+        60,
+        120,
+        180
+      ],
+      "gated_by_exclusive_gpu_check": true
+    }
+  ]
+}

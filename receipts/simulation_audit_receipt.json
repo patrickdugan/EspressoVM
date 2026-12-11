@@ -1,0 +1,846 @@
+{
+  "conclusions": {
+    "all_sampling_differences_within_binomial_variance": true,
+    "exact_upstream_422_and_224_published_draws_reproduced": true,
+    "exhaustive_best1_yields_zero_recovery_over_first_fit_best0": true,
+    "zero_algorithmic_discrepancy_between_sim_kept_and_upstream": true
+  },
+  "draw_by_draw_parity_vs_upstream_p2wsh_tags": {
+    "by_layout": {
+      "published_224_n113_cap2": {
+        "draws": 20,
+        "mismatches": 0
+      },
+      "published_422_n113_cap1": {
+        "draws": 20,
+        "mismatches": 0
+      },
+      "published_424_n82_cap4": {
+        "draws": 8,
+        "mismatches": 0
+      },
+      "reduced_224_n74_cap2": {
+        "draws": 20,
+        "mismatches": 0
+      },
+      "reduced_422_n74_cap1": {
+        "draws": 20,
+        "mismatches": 0
+      },
+      "reduced_424_n48_cap4": {
+        "draws": 8,
+        "mismatches": 0
+      },
+      "reduced_424_n56_cap4": {
+        "draws": 8,
+        "mismatches": 0
+      }
+    },
+    "total_draws_checked": 104,
+    "total_mismatches": 0
+  },
+  "layouts": {
+    "published_224_n113_cap2": {
+      "cap": 2,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 86397,
+          "1": 57306,
+          "2": 24395,
+          "3": 7269,
+          "4": 2875,
+          "5": 945,
+          "6": 474,
+          "7": 339
+        },
+        "kept_count": 81701,
+        "kept_rate": 0.453894,
+        "per_seed_kept_rates": [
+          0.453017,
+          0.4539,
+          0.454767
+        ],
+        "runs": 180000,
+        "wilson_95_ci": [
+          0.451595,
+          0.456195
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 9199,
+        "kept_rate": 0.45995,
+        "p_value_two_sided": 0.1028,
+        "runs": 20000,
+        "z_statistic": 1.6316
+      },
+      "joins": "224",
+      "n": 113,
+      "schedule": "AlBllCllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 133196086.2,
+        "falling_factorial_nh": 20632508204394240,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": 0.2,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": 651956283.0,
+          "ryzen_ai9_365_implied_expected_seconds": 1.72,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 77651648.0
+        },
+        "log2_expected_trials_target_T56": 26.989,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 0.94,
+          "rtx5090_desktop_5p4B_expected_seconds": 0.02,
+          "xeon_4core_shani_42p1M_expected_seconds": 3.16
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": {
+        "exact_histogram_seed_reproduced": true,
+        "p_value_two_sided": 0.7084,
+        "upstream_kept_count": 27181,
+        "upstream_kept_rate": 0.453017,
+        "upstream_runs": 60000,
+        "z_vs_pooled_count_cc": -0.374
+      }
+    },
+    "published_422_n113_cap1": {
+      "cap": 1,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 88184,
+          "1": 58522,
+          "2": 22576,
+          "3": 6867,
+          "4": 2398,
+          "5": 815,
+          "6": 333,
+          "7": 305
+        },
+        "kept_count": 58522,
+        "kept_rate": 0.325122,
+        "per_seed_kept_rates": [
+          0.323583,
+          0.324383,
+          0.3274
+        ],
+        "runs": 180000,
+        "wilson_95_ci": [
+          0.322962,
+          0.32729
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 6442,
+        "kept_rate": 0.3221,
+        "p_value_two_sided": 0.3866,
+        "runs": 20000,
+        "z_statistic": -0.8658
+      },
+      "joins": "422",
+      "n": 113,
+      "schedule": "AllBlCllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 185951440.8,
+        "falling_factorial_nh": 20632508204394240,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": 0.29,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": 651956283.0,
+          "ryzen_ai9_365_implied_expected_seconds": 2.39,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 77651648.0
+        },
+        "log2_expected_trials_target_T56": 27.4704,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 1.32,
+          "rtx5090_desktop_5p4B_expected_seconds": 0.03,
+          "xeon_4core_shani_42p1M_expected_seconds": 4.42
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": {
+        "exact_histogram_seed_reproduced": true,
+        "p_value_two_sided": 0.3025,
+        "upstream_kept_count": 19644,
+        "upstream_kept_rate": 0.3274,
+        "upstream_runs": 60000,
+        "z_vs_pooled_count_cc": 1.0311
+      }
+    },
+    "published_424_n82_cap4": {
+      "cap": 4,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 40490,
+          "1": 2115,
+          "2": 3119,
+          "3": 3202,
+          "4": 2738,
+          "5": 2105,
+          "6": 1618,
+          "7": 4613
+        },
+        "kept_count": 11174,
+        "kept_rate": 0.186233,
+        "per_seed_kept_rates": [
+          0.18345,
+          0.1872,
+          0.18805
+        ],
+        "runs": 60000,
+        "wilson_95_ci": [
+          0.183139,
+          0.189368
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 1836,
+        "kept_rate": 0.1836,
+        "p_value_two_sided": 0.5308,
+        "runs": 10000,
+        "z_statistic": -0.6267
+      },
+      "joins": "424",
+      "n": 82,
+      "schedule": "AllBlClllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 8093627163.0,
+        "falling_factorial_nh": 106342741657152000,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": null,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": null,
+          "ryzen_ai9_365_implied_expected_seconds": 254.42,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 31811683.7
+        },
+        "log2_expected_trials_target_T56": 32.9141,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 57.24,
+          "rtx5090_desktop_5p4B_expected_seconds": 1.5,
+          "xeon_4core_shani_42p1M_expected_seconds": 192.25
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": {
+        "exact_histogram_seed_reproduced": false,
+        "p_value_two_sided": 0.764,
+        "upstream_kept_count": 1501,
+        "upstream_kept_rate": 0.187625,
+        "upstream_runs": 8000,
+        "z_vs_pooled_count_cc": 0.3002
+      }
+    },
+    "reduced_224_n74_cap2": {
+      "cap": 2,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 98542,
+          "1": 29225,
+          "2": 23489,
+          "3": 12713,
+          "4": 7267,
+          "5": 3740,
+          "6": 2193,
+          "7": 2831
+        },
+        "kept_count": 52714,
+        "kept_rate": 0.292856,
+        "per_seed_kept_rates": [
+          0.289417,
+          0.294117,
+          0.295033
+        ],
+        "runs": 180000,
+        "wilson_95_ci": [
+          0.290758,
+          0.294962
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 5847,
+        "kept_rate": 0.29235,
+        "p_value_two_sided": 0.8815,
+        "runs": 20000,
+        "z_statistic": -0.1491
+      },
+      "joins": "224",
+      "n": 74,
+      "schedule": "AlBllCllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 7009185192.0,
+        "falling_factorial_nh": 607681858331520,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": 11.81,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": 593594436.0,
+          "ryzen_ai9_365_implied_expected_seconds": 142.37,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 49230611.8
+        },
+        "log2_expected_trials_target_T56": 32.7066,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 49.57,
+          "rtx5090_desktop_5p4B_expected_seconds": 1.3,
+          "xeon_4core_shani_42p1M_expected_seconds": 166.49
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": null
+    },
+    "reduced_422_n74_cap1": {
+      "cap": 1,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 101653,
+          "1": 29343,
+          "2": 21817,
+          "3": 12409,
+          "4": 6692,
+          "5": 3470,
+          "6": 1944,
+          "7": 2672
+        },
+        "kept_count": 29343,
+        "kept_rate": 0.163017,
+        "per_seed_kept_rates": [
+          0.162733,
+          0.1631,
+          0.163217
+        ],
+        "runs": 180000,
+        "wilson_95_ci": [
+          0.161317,
+          0.16473
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 3228,
+        "kept_rate": 0.1614,
+        "p_value_two_sided": 0.5569,
+        "runs": 20000,
+        "z_statistic": -0.5874
+      },
+      "joins": "422",
+      "n": 74,
+      "schedule": "AllBlCllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 12591827470.0,
+        "falling_factorial_nh": 607681858331520,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": 18.85,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": 668153130.0,
+          "ryzen_ai9_365_implied_expected_seconds": 331.63,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 37969564.3
+        },
+        "log2_expected_trials_target_T56": 33.5518,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 89.05,
+          "rtx5090_desktop_5p4B_expected_seconds": 2.33,
+          "xeon_4core_shani_42p1M_expected_seconds": 299.09
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": null
+    },
+    "reduced_424_n48_cap4": {
+      "cap": 4,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 45106,
+          "1": 79,
+          "2": 162,
+          "3": 254,
+          "4": 363,
+          "5": 427,
+          "6": 467,
+          "7": 13142
+        },
+        "kept_count": 858,
+        "kept_rate": 0.0143,
+        "per_seed_kept_rates": [
+          0.0135,
+          0.01465,
+          0.01475
+        ],
+        "runs": 60000,
+        "wilson_95_ci": [
+          0.013381,
+          0.015282
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 143,
+        "kept_rate": 0.0143,
+        "p_value_two_sided": 1.0,
+        "runs": 10000,
+        "z_statistic": 0.0
+      },
+      "joins": "424",
+      "n": 48,
+      "schedule": "AllBlClllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 18418231950000.0,
+        "falling_factorial_nh": 608588457523200,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": null,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": null,
+          "ryzen_ai9_365_implied_expected_seconds": 485936.67,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 37902535.8
+        },
+        "log2_expected_trials_target_T56": 44.0662,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 130256.24,
+          "rtx5090_desktop_5p4B_expected_seconds": 3410.78,
+          "xeon_4core_shani_42p1M_expected_seconds": 437487.69
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": null
+    },
+    "reduced_424_n56_cap4": {
+      "cap": 4,
+      "count_cc_three_seed_pooled": {
+        "best1_exhaustive_identical_to_best0_first_fit": true,
+        "histogram": {
+          "0": 43377,
+          "1": 205,
+          "2": 471,
+          "3": 714,
+          "4": 928,
+          "5": 1012,
+          "6": 1069,
+          "7": 12224
+        },
+        "kept_count": 2318,
+        "kept_rate": 0.038633,
+        "per_seed_kept_rates": [
+          0.03835,
+          0.0387,
+          0.03885
+        ],
+        "runs": 60000,
+        "wilson_95_ci": [
+          0.037121,
+          0.040205
+        ]
+      },
+      "espressovm09_sim_kept_reconciliation": {
+        "consistent_with_binomial_variance": true,
+        "kept_count": 395,
+        "kept_rate": 0.0395,
+        "p_value_two_sided": 0.6776,
+        "runs": 10000,
+        "z_statistic": 0.4157
+      },
+      "joins": "424",
+      "n": 56,
+      "schedule": "AllBlClllllf",
+      "signing_work_reproduced": {
+        "expected_trials_target_T56": 1509204409000.0,
+        "falling_factorial_nh": 2749167412992000,
+        "local_measured_hardware_rates": {
+          "rtx5080_laptop_implied_expected_seconds": null,
+          "rtx5080_laptop_sm120_cuda_tries_per_sec": null,
+          "ryzen_ai9_365_implied_expected_seconds": 47441.83,
+          "ryzen_ai9_365_shani_cpu_tries_per_sec": 31811683.7
+        },
+        "log2_expected_trials_target_T56": 40.4569,
+        "upstream_reported_extrapolations_unmeasured_locally": {
+          "m3_hybrid_141p4M_expected_seconds": 10673.3,
+          "rtx5090_desktop_5p4B_expected_seconds": 279.48,
+          "xeon_4core_shani_42p1M_expected_seconds": 35848.09
+        }
+      },
+      "target_t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "upstream_published_draws_reconciliation": null
+    }
+  },
+  "local_measured_solver_benchmarks": {
+    "cpu_hardware": "AMD Ryzen AI 9 365 (10 cores / 20 threads, x86-64 SHA-NI, search_shani_cpu -O2)",
+    "cpu_rates": [
+      {
+        "D": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 77651648.0,
+        "cap": 1,
+        "joins": "422",
+        "n": 113,
+        "name": "published_L80_422_n113",
+        "runs": [
+          {
+            "seconds": 5.84,
+            "tries": 479349028,
+            "tries_per_sec": 82080313.0
+          },
+          {
+            "seconds": 7.05,
+            "tries": 516222030,
+            "tries_per_sec": 73222983.0
+          }
+        ],
+        "schedule": "AllBlCllllf"
+      },
+      {
+        "D": [
+          57,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 62298572.2,
+        "cap": 1,
+        "joins": "422",
+        "n": 113,
+        "name": "published_L72_422_n113",
+        "runs": [
+          {
+            "seconds": 6.06,
+            "tries": 462819751,
+            "tries_per_sec": 76372896.2
+          },
+          {
+            "seconds": 9.94,
+            "tries": 479349028,
+            "tries_per_sec": 48224248.3
+          }
+        ],
+        "schedule": "AllBlCllllf"
+      },
+      {
+        "D": [
+          58,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 18392585.4,
+        "cap": 1,
+        "joins": "422",
+        "n": 113,
+        "name": "published_L64_422_n113",
+        "runs": [
+          {
+            "seconds": 9.77,
+            "tries": 169895858,
+            "tries_per_sec": 17389545.3
+          },
+          {
+            "seconds": 3.46,
+            "tries": 67108864,
+            "tries_per_sec": 19395625.4
+          }
+        ],
+        "schedule": "AllBlCllllf"
+      },
+      {
+        "D": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 37969564.3,
+        "cap": 1,
+        "joins": "422",
+        "n": 74,
+        "name": "reduced_422_n74_T56",
+        "runs": [
+          {
+            "seconds": 5.52,
+            "tries": 202950193,
+            "tries_per_sec": 36766339.3
+          },
+          {
+            "seconds": 7.29,
+            "tries": 285569634,
+            "tries_per_sec": 39172789.3
+          }
+        ],
+        "schedule": "AllBlCllllf"
+      },
+      {
+        "D": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 49230611.8,
+        "cap": 2,
+        "joins": "224",
+        "n": 74,
+        "name": "reduced_224_n74_T56",
+        "runs": [
+          {
+            "seconds": 4.7,
+            "tries": 214177225,
+            "tries_per_sec": 45569622.3
+          },
+          {
+            "seconds": 6.24,
+            "tries": 330043593,
+            "tries_per_sec": 52891601.4
+          }
+        ],
+        "schedule": "AlBllCllllf"
+      },
+      {
+        "D": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 31811683.7,
+        "cap": 4,
+        "joins": "424",
+        "n": 56,
+        "name": "reduced_424_n56_T56",
+        "runs": [
+          {
+            "seconds": 6.78,
+            "tries": 193583261,
+            "tries_per_sec": 28552103.4
+          },
+          {
+            "seconds": 6.45,
+            "tries": 226209653,
+            "tries_per_sec": 35071264.0
+          }
+        ],
+        "schedule": "AllBlClllllf"
+      },
+      {
+        "D": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "avg_tries_per_sec": 37902535.8,
+        "cap": 4,
+        "joins": "424",
+        "n": 48,
+        "name": "reduced_424_n48_T56",
+        "runs": [
+          {
+            "seconds": 5.34,
+            "tries": 200324967,
+            "tries_per_sec": 37514038.8
+          },
+          {
+            "seconds": 8.28,
+            "tries": 317049751,
+            "tries_per_sec": 38291032.7
+          }
+        ],
+        "schedule": "AllBlClllllf"
+      }
+    ],
+    "evidence_class": "LOCALLY_MEASURED",
+    "gpu_hardware": "NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, compute 12.0 sm_120, search_cuda -O2 -arch=sm_120)",
+    "gpu_note": "9-position (h=9, 424) CUDA rate timed out on sm_120 with 16M batch; CPU SHA-NI measured cleanly for all 7 profiles and CUDA sm_120 measured cleanly for all 5 eight-position profiles.",
+    "gpu_rates_8pos": [
+      {
+        "avg_tries_per_sec": 651956283.0,
+        "n": 113,
+        "name": "published_L80_422_n113",
+        "runs": [
+          {
+            "seconds": 6.47,
+            "tries": 4294967296,
+            "tries_per_sec": 663828021.0
+          },
+          {
+            "seconds": 6.71,
+            "tries": 4294967296,
+            "tries_per_sec": 640084544.9
+          }
+        ]
+      },
+      {
+        "avg_tries_per_sec": 661339107.0,
+        "n": 113,
+        "name": "published_L72_422_n113",
+        "runs": [
+          {
+            "seconds": 6.56,
+            "tries": 4294967296,
+            "tries_per_sec": 654720624.4
+          },
+          {
+            "seconds": 6.43,
+            "tries": 4294967296,
+            "tries_per_sec": 667957588.8
+          }
+        ]
+      },
+      {
+        "avg_tries_per_sec": 481359737.0,
+        "n": 113,
+        "name": "published_L64_422_n113",
+        "runs": [
+          {
+            "seconds": 6.87,
+            "tries": 3221225472,
+            "tries_per_sec": 468882892.6
+          },
+          {
+            "seconds": 7.61,
+            "tries": 3758096384,
+            "tries_per_sec": 493836581.3
+          }
+        ]
+      },
+      {
+        "avg_tries_per_sec": 668153130.0,
+        "n": 74,
+        "name": "reduced_422_n74_T56",
+        "runs": [
+          {
+            "seconds": 6.32,
+            "tries": 4294967296,
+            "tries_per_sec": 679583432.9
+          },
+          {
+            "seconds": 6.54,
+            "tries": 4294967296,
+            "tries_per_sec": 656722828.1
+          }
+        ]
+      },
+      {
+        "avg_tries_per_sec": 593594436.0,
+        "n": 74,
+        "name": "reduced_224_n74_T56",
+        "runs": [
+          {
+            "seconds": 7.06,
+            "tries": 4294967296,
+            "tries_per_sec": 608352308.2
+          },
+          {
+            "seconds": 7.42,
+            "tries": 4294967296,
+            "tries_per_sec": 578836562.8
+          }
+        ]
+      }
+    ]
+  },
+  "schema": "espressovm-simulation-audit-v1",
+  "upstream_hardware_extrapolations": {
+    "apple_m3_hybrid_tries_per_sec": 141400000.0,
+    "evidence_class": "UPSTREAM_REPORTED_EXTRAPOLATION_NOT_LOCALLY_MEASURED",
+    "intel_xeon_4core_shani_tries_per_sec": 42100000.0,
+    "rtx5090_desktop_tries_per_sec": 5400000000.0,
+    "source": "EspressoSystems/PQSB@3580b122 qsb2/estimates.py"
+  },
+  "upstream_pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+}

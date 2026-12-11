@@ -1,0 +1,118 @@
+{
+  "cohorts": [
+    {
+      "candidate_id": "published_L80_422_n113",
+      "cohort_id": "published_L80_standalone_cpu_60s",
+      "deadline_budget_seconds": 60.0,
+      "estimated_unloaded_expected_seconds": 2.39,
+      "fresh_pool_per_trial": true,
+      "hardware": "ryzen_ai9_365_shani_cpu",
+      "layout": "422",
+      "n_pool": 113,
+      "preregistered_trials_n": 30,
+      "purpose": "Published standalone n=113 L80 control cohort (n=30) characterizing 5-stage end-to-end settlement latency and empirical Kaplan-Meier survival on CPU.",
+      "t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ]
+    },
+    {
+      "candidate_id": "assertion_reduced_224_n74",
+      "cohort_id": "reduced_224_n74_L79eq_gpu_30s",
+      "deadline_budget_seconds": 30.0,
+      "estimated_unloaded_expected_seconds": 11.81,
+      "fresh_pool_per_trial": true,
+      "gpu_group_size": 8,
+      "hardware": "rtx5080_laptop_sm120_cuda",
+      "layout": "224",
+      "n_pool": 74,
+      "preregistered_trials_n": 30,
+      "purpose": "Reduced dual-pool L79-eq cohort (n=30) at 30s deadline (2.54x unloaded expected mean) under measured shared-host GPU telemetry.",
+      "t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ]
+    },
+    {
+      "candidate_id": "assertion_reduced_422_n74",
+      "cohort_id": "reduced_422_n74_L80eq_gpu_30s",
+      "deadline_budget_seconds": 30.0,
+      "estimated_unloaded_expected_seconds": 18.85,
+      "fresh_pool_per_trial": true,
+      "gpu_group_size": 8,
+      "hardware": "rtx5080_laptop_sm120_cuda",
+      "layout": "422",
+      "n_pool": 74,
+      "preregistered_trials_n": 30,
+      "purpose": "Reduced dual-pool L80-eq cohort (n=30) at 30s deadline (1.59x unloaded expected mean) under measured shared-host GPU telemetry.",
+      "t_lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ]
+    }
+  ],
+  "hardware_conditions": {
+    "contended_host_disclosure_policy": "All per-trial nvidia-smi clocks/P-state/power/VRAM and /proc/loadavg telemetry are recorded pre- and post-trial. No trial is dropped or filtered for contention or CUDA-busy retries; all elapsed wait time counts strictly against the preregistered deadline via process-group SIGKILL.",
+    "dedicated_hardware_available": false,
+    "dedicated_hardware_requested": true,
+    "observed_pre_campaign_status": "Shared workstation hosting concurrent user GPU/CPU workloads (GPU power-clamped at 180 MHz P8 / ~18 W -> 8.65 M/s measured vs 594-668 M/s unloaded); dedicated uncontended hardware is unavailable, so contended-host results are reported strictly at CONTENDED_SHARED_HOST scope.",
+    "target_cpu": "AMD Ryzen AI 9 365 (10 cores / 20 threads, x86-64 SHA-NI, search_shani_cpu)",
+    "target_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, sm_120, search_cuda grouped 8-seq launches)",
+    "target_os_execution": "Native WSL Linux bitcoind 31.1 (-regtest -connect=0 -networkactive=0 -acceptnonstdtxn=0) + native solvers + live 3-process MultiProcessDisclosureCluster"
+  },
+  "sample_size_justification": {
+    "all_success_ci_at_n30": [
+      0.8843,
+      1.0
+    ],
+    "all_success_ci_at_n71": [
+      0.9494,
+      1.0
+    ],
+    "all_success_ci_at_n72": [
+      0.9501,
+      1.0
+    ],
+    "min_all_success_n_for_two_sided_95_clopper_pearson_lb_gt_0_95": 72,
+    "preregistered_primary_n": 30,
+    "scope_statement": "n=30 per cohort (90 total trials) provides an initial operational characterization of empirical Kaplan-Meier survival curves and 5-stage settlement latencies, NOT a >95% Clopper-Pearson lower bound (which mathematically requires at least n=72 all-success independent trials on dedicated hardware)."
+  },
+  "schema": "espressovm-liveness-v3-preregistration-v1",
+  "settlement_stage_decomposition": [
+    "stage1_offchain_proof_verification_ref_seconds (off-chain Spartan-WHIR streaming verifier in whir_streaming_perf_v2.json, strictly external to on-chain signing)",
+    "stage2_disclosure_authorization_seconds (live 3-process N=3 Q=2 replicated disclosure service quorum commit + HMAC-SHA256 verification)",
+    "stage3_signing_search_seconds (PQSB trial-search signing latency, strictly separated from complete settlement latency)",
+    "stage4_tx_preparation_seconds (witness construction and SegWit v0 transaction serialization)",
+    "stage5_core31_inclusion_seconds (isolated Bitcoin Core 31.1 mempool standardness relay + block confirmation)"
+  ],
+  "survival_curve_grid_seconds": [
+    1,
+    2,
+    5,
+    10,
+    15,
+    20,
+    30,
+    45,
+    60
+  ],
+  "tranche": "EspressoVM-12"
+}

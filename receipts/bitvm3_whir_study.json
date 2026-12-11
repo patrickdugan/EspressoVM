@@ -1,0 +1,3126 @@
+{
+  "acceleration_v5": {
+    "acceleration_summary": {
+      "best_accelerated_claims_per_min": 8.461,
+      "best_accelerated_config": "W8_SIMD_ZeroAllocRing_16threads",
+      "best_single_claim_seconds": 112.751,
+      "independent_garbling_domains_preserved_everywhere": true,
+      "speedup_over_v14_1_99_cpm": 4.26,
+      "v14_baseline_claims_per_min": 1.986,
+      "w1_speedup_over_v14_77_93s": 0.69
+    },
+    "bottleneck_profile_of_v14_1_99_cpm": {
+      "reusable_public_preprocessing_ms": {
+        "amortized_across_K32_ms_per_claim": 0.013,
+        "independent_garbling_domains_strictly_preserved": true,
+        "shared_O1_setup_ms": 0.24,
+        "shared_O1_spec_ms": 0.175
+      },
+      "root_causes_identified": [
+        "Default generic x86-64 release build lacked compile-time target_feature=aes, triggering garbled-snark-verifier software AES fallback (hw.rs).",
+        "Dynamic Vec::with_capacity(16384) allocation per 256 KiB chunk caused 13,741 * W heap/mmap churn cycles across 16 threads.",
+        "Separate single-lane GarbleMode producers duplicated circuit traversal W times (16 threads competing on 10 physical Zen 5 cores)."
+      ],
+      "v14_baseline_w1_mean_seconds": 77.929,
+      "v14_baseline_w8_claims_per_min": 1.986,
+      "v14_baseline_w8_peak_rss_mib": 3265.49
+    },
+    "compiled_simd_features": {
+      "aes_ni": true,
+      "avx2": true,
+      "avx512f": true,
+      "lto": "thin",
+      "rustflags": "-C target-cpu=native",
+      "vaes": true
+    },
+    "gpu_acceleration_assessment": {
+      "architectural_pcie_note": "Even on an exclusive GPU, streaming 3.3546 GiB/claim across host-device PCIe adds bus bandwidth ceilings unless both garbling and evaluation/cut-and-choose batching execute device-resident.",
+      "gpu_gate_verdict": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+      "gpu_hardware_gate_passed": false,
+      "observed_gpu_state": "RTX 5080 Laptop GPU P4 202MHz 12766MiB VRAM occupied 82C"
+    },
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "invocation_mode": "external_standalone_rust_harness_never_vendored",
+      "license": "GPL-3.0-only",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+    },
+    "schema": "espressovm-whir-acceleration-v5",
+    "scope_boundary": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_verifier_execution_only": true,
+      "onchain_settlement_enforcement_separate": true,
+      "total_harness_wall_seconds": 452.76
+    },
+    "stage1_simd_zero_alloc_ring_waves": {
+      "W1": {
+        "aggregate_ciphertext_mib_per_sec": 30.47,
+        "channel_mib_per_worker": 16.0,
+        "consumer_blocked_total_ms": 17190.2,
+        "independent_garbling_domains": 1,
+        "label": "simd_ring_W1_16mib",
+        "load1_pre_post": [
+          5.88,
+          5.92
+        ],
+        "makespan_seconds": 112.751,
+        "mean_claim_seconds": 112.749,
+        "peak_rss_hwm_mib": 369.71,
+        "producer_blocked_total_ms": 0.0,
+        "ring_buffers_fresh_allocs": 0,
+        "ring_buffers_reused": 13741,
+        "tail_latency_seconds": 112.749,
+        "throughput_claims_per_min": 0.532,
+        "total_ciphertext_gib": 3.3547,
+        "total_ciphertexts": 225127040,
+        "workers_W": 1
+      },
+      "W2": {
+        "aggregate_ciphertext_mib_per_sec": 114.66,
+        "channel_mib_per_worker": 16.0,
+        "consumer_blocked_total_ms": 13365.8,
+        "independent_garbling_domains": 2,
+        "label": "simd_ring_W2_16mib",
+        "load1_pre_post": [
+          5.92,
+          7.44
+        ],
+        "makespan_seconds": 59.92,
+        "mean_claim_seconds": 59.675,
+        "peak_rss_hwm_mib": 726.64,
+        "producer_blocked_total_ms": 0.0,
+        "ring_buffers_fresh_allocs": 0,
+        "ring_buffers_reused": 27482,
+        "tail_latency_seconds": 59.92,
+        "throughput_claims_per_min": 2.003,
+        "total_ciphertext_gib": 6.7093,
+        "total_ciphertexts": 450254080,
+        "workers_W": 2
+      },
+      "W4": {
+        "aggregate_ciphertext_mib_per_sec": 406.56,
+        "channel_mib_per_worker": 16.0,
+        "consumer_blocked_total_ms": 15237.7,
+        "independent_garbling_domains": 4,
+        "label": "simd_ring_W4_16mib",
+        "load1_pre_post": [
+          7.44,
+          8.71
+        ],
+        "makespan_seconds": 33.797,
+        "mean_claim_seconds": 33.691,
+        "peak_rss_hwm_mib": 1435.26,
+        "producer_blocked_total_ms": 0.0,
+        "ring_buffers_fresh_allocs": 0,
+        "ring_buffers_reused": 54964,
+        "tail_latency_seconds": 33.796,
+        "throughput_claims_per_min": 7.101,
+        "total_ciphertext_gib": 13.4186,
+        "total_ciphertexts": 900508160,
+        "workers_W": 4
+      },
+      "W8": {
+        "aggregate_ciphertext_mib_per_sec": 484.43,
+        "channel_mib_per_worker": 16.0,
+        "consumer_blocked_total_ms": 32960.3,
+        "independent_garbling_domains": 8,
+        "label": "simd_ring_W8_16mib",
+        "load1_pre_post": [
+          8.71,
+          15.41
+        ],
+        "makespan_seconds": 56.729,
+        "mean_claim_seconds": 55.08,
+        "peak_rss_hwm_mib": 2872.28,
+        "producer_blocked_total_ms": 3477.4,
+        "ring_buffers_fresh_allocs": 8,
+        "ring_buffers_reused": 109920,
+        "tail_latency_seconds": 56.727,
+        "throughput_claims_per_min": 8.461,
+        "total_ciphertext_gib": 26.8372,
+        "total_ciphertexts": 1801016320,
+        "workers_W": 8
+      }
+    },
+    "stage2_producer_parallel_multigarble": {
+      "multigarble_1x4": {
+        "active_threads": 5,
+        "aggregate_ciphertext_mib_per_sec": 184.41,
+        "claims_verified": 4,
+        "independent_garbling_domains_verified": true,
+        "makespan_seconds": 74.513,
+        "peak_rss_hwm_mib": 2872.28,
+        "throughput_claims_per_min": 3.221,
+        "total_ciphertexts": 900508160
+      },
+      "multigarble_2x4": {
+        "active_threads": 10,
+        "aggregate_ciphertext_mib_per_sec": 238.9,
+        "claims_verified": 8,
+        "independent_garbling_domains_verified": true,
+        "load1_pre_post": [
+          10.13,
+          9.0
+        ],
+        "makespan_seconds": 115.033,
+        "peak_rss_hwm_mib": 2872.28,
+        "pipeline_walls_seconds": [
+          115.025,
+          114.103
+        ],
+        "throughput_claims_per_min": 4.173,
+        "total_ciphertexts": 1801016320
+      }
+    },
+    "tranche": "EspressoVM-15"
+  },
+  "architecture_comparison_detailed": {
+    "architectures": [
+      {
+        "architecture_id": "monolithic_dual_pool_n74",
+        "availability_assumptions": [
+          "Dedicated uncontended GPU hardware required to keep L79/L80-eq solving inside tight deadlines (shared-GPU contention causes deadline misses).",
+          "Replicated disclosure quorum (at least Q of N replicas online) must be reachable before CSV expiry."
+        ],
+        "blocking_limitations": [
+          "Remains UNVERIFIED: no full Bitcoin Core EvalScript refinement or concrete quantum QROM bound (HASH160 <= 80-bit preimage ceiling).",
+          "Shared recovery pool across assertion cases lacks multi-disclosure security proof.",
+          "Permissioned slashing (not permissionless disprove)."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "Minimal principal lockup (1.0x principal + dispute bond).",
+          "Large on-chain footprint (4,287 vB honest / 4,507 vB dispute; ~6.4x-7.1x soft-fork comparator).",
+          "High signing work penalty (+5.72 to +6.09 bits / 52.6x-68.2x vs published n=113)."
+        ],
+        "capital_lockup_multiplier": 1.0,
+        "capital_requirement_detail": "1.0x principal + claimant/disprove fee bond (~0.002-0.01 BTC for 4.5k vB CPFP spikes)",
+        "custody_qualification_status": "UNVERIFIED",
+        "disclosure_assumptions": [
+          "Assertion wrapper shares ONE recovery commitment pool across case 0 and case 1; requires globally linearizable one-time disclosure.",
+          "Requires strict quorum intersection (2*Q > N) with zero silent storage rollback (ReplicatedDisclosure.lean).",
+          "Multi-block BitVM dispute windows (24-144 blocks) widen disclosure exposure beyond 1-block mempool windows."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          45070,
+          225350,
+          450700
+        ],
+        "dispute_graph_vbytes": 4507,
+        "fits_p2wsh_limits": true,
+        "honest_fee_sats_10_50_100": [
+          42870,
+          214350,
+          428700
+        ],
+        "honest_graph_vbytes": 4287,
+        "is_separate_softfork_architecture": false,
+        "min_dispute_window_blocks": 24,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "$450-$900 / month per operator",
+          "hardware_tier": "Dedicated RTX-class CUDA GPU (uncontended) + 3-replica rollback-resistant disclosure quorum (N=3, Q=2)",
+          "onchain_dispute_fee_band_sats": "45,070-450,700 sats (10-100 sat/vB)",
+          "signing_compute_driver": "52.6x-68.2x reduced-pool penalty (~7.0B-12.6B trials at L79/L80-eq)"
+        },
+        "p2wsh_counted_ops_max": 199,
+        "p2wsh_script_bytes_max": 3578,
+        "permissionless_disprove_safe": false,
+        "policy_preservation_conditions": [
+          "Contested inclusion bound holds strictly: watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV (ContestedInclusion.lean).",
+          "Recovery-branch opening holder remains online with dedicated GPU capacity and commits exact spend bytes via intersecting rollback-free quorum (2*Q > N).",
+          "Output destination bound by PQSB recovery spend (no unauthenticated hash-lock theft).",
+          "Cryptographic assumptions (HASH160 preimage resistance, BIP-143 RO independence, concrete multi-block QROM bound) hold."
+        ],
+        "pqsb_pool_size_n": 74,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 144,
+        "required_consensus_primitives": [],
+        "stock_consensus_deployable": true,
+        "title": "Monolithic Dual-Pool Wrapper (422 / 224 at n=74 + L80 Holding)",
+        "trust_assumptions": [
+          "No ECC signing authority required for post-quantum custody if PQSB assumptions hold.",
+          "Slashing/recovery is permissioned to the holder(s) of the recovery-branch PQSB opening secrets.",
+          "Claimant and recovery authority must remain honest about pre-committed destination outputs."
+        ]
+      },
+      {
+        "architecture_id": "decoupled_two_stage_recovery",
+        "availability_assumptions": [
+          "Published n=113 solving is ~52-68x faster than n=74, easing signing liveness once funds reach the standalone holding vault.",
+          "Adds an extra confirmation hop (assertion -> holding -> terminal), increasing mempool pinning exposure."
+        ],
+        "blocking_limitations": [
+          "Unauthenticated SHA256(reject_label) disprove leaf is front-runnable at zero delay under stock consensus.",
+          "Adding ECC presigning to bind assertion outputs forfeits post-ECC-loss safety."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "Lower on-chain footprint (1,567 vB honest path, ~2.7x smaller than monolithic n=74).",
+          "Avoids reduced-pool signing blowup.",
+          "Fails closed under adversarial mempool front-running (zero-delay principal theft proved in ContestedInclusion.lean)."
+        ],
+        "capital_lockup_multiplier": 1.0,
+        "capital_requirement_detail": "1.0x principal + modest fee bond (~1.6k-1.8k vB graph)",
+        "custody_qualification_status": "BLOCKED_COVENANT_FRONT_RUNNING_GAP",
+        "disclosure_assumptions": [
+          "Cleanly separates honest and recovery holding vaults into disjoint standalone n=113 commitment pools.",
+          "Each standalone holding vault still requires intersecting rollback-free quorum disclosure."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          17870,
+          89350,
+          178700
+        ],
+        "dispute_graph_vbytes": 1787,
+        "fits_p2wsh_limits": true,
+        "honest_fee_sats_10_50_100": [
+          15670,
+          78350,
+          156700
+        ],
+        "honest_graph_vbytes": 1567,
+        "is_separate_softfork_architecture": false,
+        "min_dispute_window_blocks": 12,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "$120-$280 / month",
+          "hardware_tier": "CPU-only SHA-NI host (published n=113 solves in ~2-5 s) + 3-replica disclosure quorum",
+          "onchain_dispute_fee_band_sats": "17,870-178,700 sats (10-100 sat/vB)",
+          "signing_compute_driver": "Avoids 52.6x-68.2x reduced-pool penalty (uses published n=113)"
+        },
+        "p2wsh_counted_ops_max": 201,
+        "p2wsh_script_bytes_max": 2686,
+        "permissionless_disprove_safe": false,
+        "policy_preservation_conditions": [
+          "Within this decoupled bare hash-lock template, the intermediate SHA256(reject_label) assertion UTXO cannot bind its output scriptPubKey under stock consensus.",
+          "Preserves policy ONLY under an explicit non-front-running miner/private-relay trust assumption OR a soft-fork covenant."
+        ],
+        "pqsb_pool_size_n": 113,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 72,
+        "required_consensus_primitives": [
+          "CTV or TXHASH required to close mempool front-running gap"
+        ],
+        "stock_consensus_deployable": true,
+        "title": "Decoupled Two-Stage Recovery (Hash-Lock/CSV Assertion -> Standalone Published n=113 Vault)",
+        "trust_assumptions": [
+          "Eliminates reduced-pool shrinkage: holding/recovery vaults use published n=113 (422) layout.",
+          "CRITICAL TRUST GAP: without keyless covenants (CTV/TXHASH), the intermediate hash-lock disprove script CANNOT constrain its output scriptPubKey.",
+          "Preventing mempool front-running theft requires either ECC presigning (breaks under ECC loss), a trusted non-MEV miner/private relay, or collapsing back into monolithic PQSB wrappers."
+        ]
+      },
+      {
+        "architecture_id": "segregated_recovery_custody_p2wsh",
+        "availability_assumptions": [
+          "Recovery custodian can sign standalone n=113 spends on commodity SHA-NI CPU in seconds.",
+          "Requires an additional on-chain transition hop (disprove -> recovery vault -> terminal payout)."
+        ],
+        "blocking_limitations": [
+          "Assertion-to-recovery-vault handoff hits the exact stock-consensus keyless-covenant gap (front-runnable without private relay or soft fork).",
+          "Standalone n=113 vaults remain unproved against concrete multi-block quantum attacks (HASH160 <= 80-bit preimage ceiling)."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "Low capital overhead (1.1x vs 3.0x for segregated multi-watcher reimbursement vaults).",
+          "~2.5x smaller dispute graph than monolithic n=74 (1,787 vs 4,507 vB).",
+          "Cannot enforce trustless destination binding at the assertion hop under stock Bitcoin consensus."
+        ],
+        "capital_lockup_multiplier": 1.1,
+        "capital_requirement_detail": "1.0x principal + 0.1x segregated recovery fee/CPFP liquidity reserve",
+        "custody_qualification_status": "BLOCKED_WITHOUT_COVENANT_OR_TRUSTED_RELAY",
+        "disclosure_assumptions": [
+          "Strict cryptographic & operational isolation between honest and recovery commitment pools (zero shared recovery pool).",
+          "Each custody domain still requires rollback-free quorum persistence (N=3, Q=2)."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          17870,
+          89350,
+          178700
+        ],
+        "dispute_graph_vbytes": 1787,
+        "fits_p2wsh_limits": true,
+        "honest_fee_sats_10_50_100": [
+          15670,
+          78350,
+          156700
+        ],
+        "honest_graph_vbytes": 1567,
+        "is_separate_softfork_architecture": false,
+        "min_dispute_window_blocks": 12,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "$240-$500 / month (2 isolated disclosure clusters, no heavy GPU required)",
+          "hardware_tier": "Two independent CPU SHA-NI clusters (separate honest & recovery N=3, Q=2 disclosure authorities)",
+          "onchain_dispute_fee_band_sats": "17,870-178,700 sats (10-100 sat/vB)",
+          "signing_compute_driver": "Standalone published n=113 (<5 s CPU solving, eliminating reduced-pool penalty)"
+        },
+        "p2wsh_counted_ops_max": 201,
+        "p2wsh_script_bytes_max": 2686,
+        "permissionless_disprove_safe": false,
+        "policy_preservation_conditions": [
+          "Eliminates BOTH the 68x reduced-pool penalty AND the shared recovery pool across assertion cases 0 and 1.",
+          "HOWEVER, preserving original funded policy from assertion into the segregated recovery vault still requires either: (a) a keyless covenant (soft fork), OR (b) an explicit trusted miner/private-relay preventing disprove front-running, OR (c) a post-quantum-federated custodial intermediary.",
+          "Contested inclusion bound (`delay + reorgDepth < Delta_CSV`) and rollback-free quorum disclosure remain mandatory."
+        ],
+        "pqsb_pool_size_n": 113,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 72,
+        "required_consensus_primitives": [
+          "CTV or TXHASH required to bind assertion -> segregated recovery vault transition without ECC or trusted relay"
+        ],
+        "stock_consensus_deployable": true,
+        "title": "Segregated Recovery Custody (Dedicated Standalone n=113 Recovery Vault + Separated Honest Vault)",
+        "trust_assumptions": [
+          "Separates honest-operator custody from recovery-guardian custody across disjoint P2WSH UTXOs and disclosure logs.",
+          "Still CANNOT bind the assertion-to-recovery-vault output destination under stock consensus without introducing a trusted relay or re-entering ECC/monolithic limits."
+        ]
+      },
+      {
+        "architecture_id": "independent_watchers_in_script_p2wsh",
+        "availability_assumptions": [
+          "N/A \u2014 script violates Bitcoin Core consensus 201-op limit and standard 3,600 B witnessScript limit."
+        ],
+        "blocking_limitations": [
+          "Exceeds stock P2WSH 3,600 B limit (8066 B) and 201-op consensus limit (609 ops).",
+          "Taproot/Tapscript alternative is NOT quantum-keypath-free under secp256k1 ECDLP compromise."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "Requires >= 8,066 B and >= 609 counted ops for M=3 standalone pools.",
+          "Tapscript alternative is NOT quantum-keypath-free under secp256k1 ECDLP compromise (requires P2MR soft fork)."
+        ],
+        "capital_lockup_multiplier": 1.0,
+        "capital_requirement_detail": "N/A \u2014 unspendable under stock P2WSH limits",
+        "custody_qualification_status": "INFEASIBLE_STOCK_P2WSH_LIMITS",
+        "disclosure_assumptions": [
+          "Would isolate each watcher into its own independent PQSB commitment pool if consensus allowed larger scripts."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          0,
+          0,
+          0
+        ],
+        "dispute_graph_vbytes": 0,
+        "fits_p2wsh_limits": false,
+        "honest_fee_sats_10_50_100": [
+          0,
+          0,
+          0
+        ],
+        "honest_graph_vbytes": 0,
+        "is_separate_softfork_architecture": false,
+        "min_dispute_window_blocks": 24,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "Infeasible under stock P2WSH",
+          "hardware_tier": "N/A (consensus-invalid under stock Bitcoin Core 31.1)",
+          "onchain_dispute_fee_band_sats": "Infeasible (exceeds 201 ops and 3,600 B)",
+          "signing_compute_driver": "Blocked at script validation"
+        },
+        "p2wsh_counted_ops_max": 609,
+        "p2wsh_script_bytes_max": 8066,
+        "permissionless_disprove_safe": false,
+        "policy_preservation_conditions": [
+          "Cannot execute under stock Bitcoin Core 31.1 P2WSH consensus (201-op ceiling) or standard policy (3,600 B ceiling).",
+          "Porting multi-watcher leaves into Tapscript (BIP 342) breaks post-ECC-loss safety because Taproot NUMS key paths remain forgeable under quantum ECDLP."
+        ],
+        "pqsb_pool_size_n": 113,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 144,
+        "required_consensus_primitives": [
+          "P2MR (quantum-keypath-free MAST) or raised P2WSH op/byte limits"
+        ],
+        "stock_consensus_deployable": false,
+        "title": "In-Script 1-of-3 Independent PQSB Watchers (Single P2WSH UTXO)",
+        "trust_assumptions": [
+          "1-of-3 honest online watcher assumption for slashing.",
+          "Cannot fit inside stock Bitcoin Core P2WSH limits (3,600 B / 201 ops)."
+        ]
+      },
+      {
+        "architecture_id": "independent_watchers_segregated_vaults",
+        "availability_assumptions": [
+          "Any 1-of-3 online watchers can execute its own standalone n=113 vault without reduced-pool slowdown.",
+          "Requires synchronized monitoring across watchers to avoid redundant fee-bidding races."
+        ],
+        "blocking_limitations": [
+          "Does not provide trustless single-principal multi-watcher slashing under stock consensus (reimbursement/bond model only).",
+          "Each standalone n=113 vault still lacks a concrete quantum security proof (HASH160 <= 80-bit preimage ceiling)."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "Linear capital lockup overhead: 3.0x locked collateral/reimbursement liquidity compared to monolithic principal custody.",
+          "Linear on-chain funding/reclaim footprint: 3x standalone P2WSH lifecycle transactions (4,116 / 4,776 vB).",
+          "Preserves full published n=113 signing speed (no 52.6x-68.2x reduced-pool penalty)."
+        ],
+        "capital_lockup_multiplier": 3.0,
+        "capital_requirement_detail": "3.0x linear locked collateral/bounty liquidity across 3 independent P2WSH vaults",
+        "custody_qualification_status": "UNVERIFIED",
+        "disclosure_assumptions": [
+          "Each of the 3 watchers maintains its own isolated one-time disclosure ledger; rollback on one watcher does NOT compromise another watcher's commitment pool.",
+          "Wait-time disclosure exposure remains bounded by dispute window length for whichever watcher broadcasts."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          47760,
+          238800,
+          477600
+        ],
+        "dispute_graph_vbytes": 4776,
+        "fits_p2wsh_limits": true,
+        "honest_fee_sats_10_50_100": [
+          41160,
+          205800,
+          411600
+        ],
+        "honest_graph_vbytes": 4116,
+        "is_separate_softfork_architecture": false,
+        "min_dispute_window_blocks": 12,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "$360-$900 / month aggregate (3x linear scaling)",
+          "hardware_tier": "3 independent SHA-NI CPU watcher operators, each running an N=3, Q=2 disclosure quorum",
+          "onchain_dispute_fee_band_sats": "47,760-477,600 sats aggregate (10-100 sat/vB)",
+          "signing_compute_driver": "Standalone published n=113 (<5 s CPU solving per watcher)"
+        },
+        "p2wsh_counted_ops_max": 201,
+        "p2wsh_script_bytes_max": 2686,
+        "permissionless_disprove_safe": false,
+        "policy_preservation_conditions": [
+          "Provides 1-of-3 independent watcher liveness ONLY for pre-funded watcher reimbursement/bounty vaults \u2014 does NOT grant trustless multi-watcher slashing of a single shared principal UTXO.",
+          "Preserves per-vault policy only when each vault's watcher satisfies `delay + reorgDepth < Delta_CSV` and rollback-free quorum persistence."
+        ],
+        "pqsb_pool_size_n": 113,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 72,
+        "required_consensus_primitives": [],
+        "stock_consensus_deployable": true,
+        "title": "Independently Authorized Watchers via 3 Segregated Pre-Funded P2WSH Vaults",
+        "trust_assumptions": [
+          "Distributes liveness across 3 independent watcher operators (each controlling a distinct standalone n=113 PQSB vault).",
+          "Eliminates single-host availability failure for watcher reimbursement/bounty vaults.",
+          "Still CANNOT enforce permissionless covenant-bound slashing of a single shared principal UTXO without either a monolithic wrapper or trusted federation."
+        ]
+      },
+      {
+        "architecture_id": "softfork_comparator_p2mr_shrincs_ctv",
+        "availability_assumptions": [
+          "Deterministic stateless/hybrid PQ signing eliminates probabilistic PQSB trial-search latency and GPU contention risk.",
+          "Any 1-of-N permissionless watcher can broadcast the covenant-bound disprove transaction."
+        ],
+        "blocking_limitations": [
+          "Requires Bitcoin consensus soft fork (out of scope for stock-consensus deployment; analyzed strictly as a separate comparator architecture)."
+        ],
+        "capital_and_fee_tradeoffs": [
+          "1.0x capital lockup; 674 vB honest / 634 vB dispute (~6.4x-7.1x smaller than monolithic n=74).",
+          "Not deployable on unmodified Bitcoin Core 31.1 (separate soft-fork architecture)."
+        ],
+        "capital_lockup_multiplier": 1.0,
+        "capital_requirement_detail": "1.0x principal + minimal fee bond (~634-674 vB full graph; ~6.4x-7.1x smaller than monolithic n=74)",
+        "custody_qualification_status": "OUT_OF_STOCK_CONSENSUS_SEPARATE_ARCHITECTURE",
+        "disclosure_assumptions": [
+          "Eliminates PQSB commitment-pool disclosure exhaustion and shared-recovery-pool hazards.",
+          "Compact stateful SHRINCS mode still requires monotonic signing state + stateless fallback audit (PQ-RACE-03)."
+        ],
+        "dispute_fee_sats_10_50_100": [
+          6340,
+          31700,
+          63400
+        ],
+        "dispute_graph_vbytes": 634,
+        "fits_p2wsh_limits": true,
+        "honest_fee_sats_10_50_100": [
+          6740,
+          33700,
+          67400
+        ],
+        "honest_graph_vbytes": 674,
+        "is_separate_softfork_architecture": true,
+        "min_dispute_window_blocks": 6,
+        "operating_cost_profile": {
+          "estimated_monthly_usd_band": "$30-$100 / month per watcher (any 1-of-N observer can slash)",
+          "hardware_tier": "Commodity CPU watcher (no GPU grinding; stateless/permissionless disprove submission)",
+          "onchain_dispute_fee_band_sats": "6,340-63,400 sats (10-100 sat/vB)",
+          "signing_compute_driver": "Deterministic ms-scale hash-based signatures (zero trial search)"
+        },
+        "p2wsh_counted_ops_max": 6,
+        "p2wsh_script_bytes_max": 96,
+        "permissionless_disprove_safe": true,
+        "policy_preservation_conditions": [
+          "Requires Bitcoin consensus soft fork activating P2MR + CTV/TXHASH + native PQ signatures.",
+          "At least 1-of-N permissionless watchers evaluates off-chain Spartan-WHIR garbled verifier and broadcasts the covenant-bound disprove tx with `watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV`.",
+          "If compact stateful SHRINCS mode is used for cooperative/honest payout, monotonic signing state + stateless fallback verification (PQ-RACE-03) remain mandatory."
+        ],
+        "pqsb_pool_size_n": null,
+        "quantum_keypath_free": true,
+        "recommended_dispute_window_blocks": 24,
+        "required_consensus_primitives": [
+          "P2MR (Pay-to-Merkle-Root: MAST script trees with NO quantum-vulnerable Taproot key path)",
+          "CTV or TXHASH (keyless covenant binding disprove output destination & amount permissionlessly)",
+          "Native post-quantum signature opcode (e.g. SHRINCS / SPHINCS+ with >= 128-bit PQ security)"
+        ],
+        "stock_consensus_deployable": false,
+        "title": "Separate Soft-Fork Architecture \u2014 Minimal Keyless Covenant Comparator (P2MR + CTV/TXHASH + SHRINCS)",
+        "trust_assumptions": [
+          "Keyless covenant (CTV/TXHASH) binds disprove output destination permissionlessly: ANY observer who obtains reject_label can slash without holding signing secrets.",
+          "P2MR removes the quantum-vulnerable Taproot key path while keeping MAST multi-leaf script trees."
+        ]
+      }
+    ],
+    "conditional_safety_envelope_comparison": {
+      "additional_assumptions_required_by_stock_consensus_espressovm": [
+        "Probabilistic reduced-pool trial-search convergence (`n=74`: 52.6x-68.2x penalty) within dispute deadlines despite exponential tail variance and exclusive-GPU availability requirements.",
+        "Permissioned availability of the recovery-branch PQSB opening holder (within the modeled P2WSH templates, no permissionless 1-of-N slashing).",
+        "Byzantine-resilient replicated disclosure quorum (`N=4, Q=3, f=1` or `N=7, Q=5, f=2`, `2Q > N+f`, `Q <= N-f`) with physical hardware-backed monotonic counters (TPM/HSM) against silent storage rollback (simulated monotonic storage provides no physical hardware root-of-trust).",
+        "Undischarged multi-disclosure safety of the shared recovery pool and concrete multi-block quantum resistance under `OP_HASH160`'s 80-bit preimage ceiling."
+      ],
+      "assumptions_eliminated_by_separate_softfork_comparator": [
+        "Zero-delay mempool front-running theft (`CTV`/`TXHASH` enforces `destinationBound = true` permissionlessly without secret signing keys).",
+        "Quantum-vulnerable Taproot NUMS key path (`P2MR` enables multi-watcher MAST trees with no ECC internal key).",
+        "Reduced-pool trial-search grinding, GPU contention, and `OP_HASH160`'s 80-bit preimage ceiling (native `>= 128`-bit PQ signature opcodes + 256-bit witness commitments).",
+        "One-time commitment pool exhaustion if stateless native PQ signatures are deployed (compact stateful `SHRINCS` still retains monotonic-state + stateless-fallback obligations per PQ-RACE-03)."
+      ],
+      "shared_transaction_inclusion_assumptions_both_architectures": [
+        "Strict contested-inclusion margin `watcherSolveLatency + inclusionDelay + reorgDepth < Delta_CSV` (SmallStepSettlement.smallstep_conditional_settlement_safety, ContestedInclusion.contested_recovery_preserves_principal).",
+        "Parameterized k-confirmation finality premise (`depth < k` without compounding below `confH`, `GlobalChainSettlement.global_bounded_reorg_finality_preserves_principal`); exact depth-`k` reorgs break `k`-finality in BOTH architectures (`global_unbounded_reorg_breaks_k_finality`).",
+        "Absence of sustained miner censorship across `Delta_CSV` consecutive blocks and sufficient shared per-block inclusion capacity under concurrent claim spikes (`global_regtest_260000_sat_censorship_preserved`, `global_shared_capacity_couples_concurrent_liveness`).",
+        "At least one online watcher executing off-chain Spartan-WHIR proof verification (accounting for multi-claim queueing delay) and broadcasting the disprove spend before dispute expiry."
+      ],
+      "softfork_kept_strictly_separate_comparator": true,
+      "transaction_inclusion_assumptions_accounted_in_both_architectures": true
+    },
+    "epistemic_provenance_classification": {
+      "depends_on_architectural_or_empirical_model": [
+        "Static P2WSH byte/op accounting (`0/40` published wrappers fit; `6/6` reduced wrappers fit `<= 3,600 B / 201 ops`; modeled in-script 1-of-3 P2WSH overflows at `8,066 B / 609 ops`).",
+        "Quantified stock EspressoVM vs. native PQ BitVM comparison across fees, throughput, recovery availability, signing latency, and capital efficiency (individual and SatsHedgeZero / Lightninger batch DLCs K=32..8192).",
+        "Isolated experimental P2MR + CTV/TXHASH + SHRINCS consensus prototype (86 experimental blocks mined: 207 vB stateful, 249 vB dynamic CPFP at 249 sat/vB, 16-leaf stateful lifecycle + anti-reuse, 2,090 vB stateless SLH-DSA-128s, 133 vB permissionless disprove, 101 vB CSV payout; plus K=32..8,192 batched pool-root 246 vs 2,129 vB [8.65x] and K=8,192 direct-net stateful vs stateless crossover [+4.26% SatsHedgeZero / +8.47% Lightninger], SQLite WAL crash recovery, TPM 2.0 NV wear ceiling 2.03 days unbatched vs 45.6-273.8 yrs batched, and 4/4 concurrent batch recoveries) strictly separated from stock Bitcoin Core 31.1 regtest rejection (`bad-txns-nonstandard-inputs`).",
+        "Executed Rust recursive WHIR batching (`recursive_whir_batch_v6.json`, `whir-bitvm@c2060240` + `spartan-whir@14d6da4`): measured 80/100/120-bit `CapacityBound` + 100-bit `JohnsonBound` (rejecting 128-bit with `SecurityAboveMaximum` and 123-bit composed with `ComposedSecurityUnavailable { attainable_bits: 121 }`), 511 real tree proofs at K=8,192 in 0.04 s (2,244 B O(1) root, 85.30M gates / 1.271 GiB / 7.77 s AES-NI streaming garble+eval at 120-bit, 260.4 MiB RSS), vs monolithic DirectSparse blowing up to 353.1M gates already at K=128; explicitly separated from projected 128-bit widened Poseidon2 digest and projected in-circuit SNARK-in-SNARK IVC arithmetization.",
+        "Correlated-failure & thermal-scheduling qualification (`thermal_reliability_audit.json`, `v16_gpu_thermal_gate.json`) over all 154 raw `liveness-v5` trials (`422 n=74` lag-1 censoring autocorr +0.7019, `N_eff = 18.4`, permutation `p = 0.003`, block-bootstrap CI `[0.3889, 0.7778]`; `224 n=74` `56/56` non-P8 cold-start vs `0.8374` M=16 steady campaign reliability; empirically calibrated 50/60/70/80W model showing 60-70W avoids 86C latch).",
+        "Live optimized Rust `fips204 0.5.0` ML-DSA-44 multi-process BFT clusters (`30.35 / 35.40 ms` N=4/N=7 commits, `0.631 / 0.845 ms` Q=3/Q=5 verify = `44.2x-55.0x` vs Python, `4,041.1 certs/s` 8-thread batch) cross-verified bit-exact by pure Python.",
+        "Live `whir-bitvm@c2060240` AES-NI/AVX-512 SIMD + zero-alloc recycled ring + MultiGarble<4> acceleration (`1.986 -> 8.461 claims/min`, `4.26x` speedup, `484.4 MiB/s`, `2,872 MiB` peak RSS, strictly preserving independent garbling domains and off-chain-only scope).",
+        "3-seed pooled `count.cc` simulation parity (`0/104` mismatches vs upstream, `BEST=1 == BEST=0`), isolated Bitcoin Core 31.1 regtest controls (`boundaries`, `wrapper-refinement`, `liveness` v1..v4 with `n=72` CPU control, plus preregistered 80W thermal-guarded RTX 5080 Laptop GPU `liveness-v5` `154`-trial live Core 31.1 + `ML-DSA-44` BFT campaign: `10/10` published control, `71/72` `224 n=74` `[0.9250, 0.9996]` KM `p50=5.71 s / p95=77.45 s`, `43/72` `422 n=74` `[0.4750, 0.7112]` KM `p50=46.71 s` exposing the `86-87 C -> P8 180 MHz / ~18 W` laptop firmware thermal-latch hysteresis), and end-to-end settlement parameter sweeps."
+      ],
+      "follows_from_checked_lean_proofs": [
+        "Correlated operational failures & hysteretic thermal-latch runs (`thermal_budget_below_trip_prevents_latch`, `latch_induces_correlated_failure_run`, `correlated_run_failure_exceeds_iid_product`, `campaign_reliability_strictly_bounded_by_per_claim`), bilateral netting & multi-batch conservation, recursive binary-tree folding conservation & leaf-tamper invalidation, independent `(claimId, batchRoot)` cross-batch replay prevention, concurrent outage isolation, and persistent non-volatile crash recovery vs. volatile rollback leaf reuse vs. rollback-immune stateless PQ auth (`CorrelatedThermalBatch.lean`, expanding total to 140 audited Lean 4.19.0 theorems across 18 modules, 0 sorry, 0 custom axioms).",
+        "Batched settlement exact value conservation, per-trade policy isolation, aggregate Merkle/proof root binding, batch cumulative reorganization budgets, and stateful PQ signature counter anti-reuse / epoch handover / rollback counterexample / stateless fallback invariants (`BatchedSettlement.lean`).",
+        "Cumulative shallow-reorg counterexample, Bitcoin Backbone common-prefix finality from cumulative reorg budget `spent < k`, 7-premise audit completeness, and W-block correlated multi-claim capacity pigeonhole starvation (`CumulativeFinality.lean`).",
+        "Global shared-chain policy immutability, outpoint disjointness, parameterized `k`-confirmation finality under bounded reorgs (`depth < k`), exact depth-`k` eviction counterexample, and the shared-chain safety-vs-liveness isolation dichotomy (`GlobalChainSettlement.lean`).",
+        "BFT quorum intersection (`2Q > N+f` -> shared honest replica), availability (`Q <= N-f`), `N=4/Q=3` & `N=7/Q=5` instantiations, equivocation breaking `N=3/Q=2` (at `f=1`) and `N=4/Q=3` (at `2 > f`), and epoch-reconfiguration handover safety (`ByzantineDisclosure.lean`).",
+        "Single-claim small-step & independent multi-claim policy isolation (`SmallStepSettlement.lean`), consensus CSV maturity & UTXO mutual exclusion, tightness of inclusion/reorg/destination-binding/availability bounds (`ContestedInclusion.lean`), and the formalized 260,000-sat censorship trace.",
+        "CFT quorum intersection (`2Q > N`), exact-byte recovery, minority-partition separation, and rollback/split-brain counterexamples (`ReplicatedDisclosure.lean`), plus conditional 8-pos arrangement bounds & CScriptNum/altstack refinement (`ArrangementBounds.lean`, `ScriptRefinement.lean`)."
+      ],
+      "remains_conjectural_or_unproved": [
+        "Concrete fault-tolerant quantum security against reduced-pool PQSB wrappers under multi-block BitVM dispute windows and `OP_HASH160`'s 80-bit preimage ceiling (`6/6` remain `UNVERIFIED`).",
+        "Complete mechanization of Bitcoin Core's full C++ `EvalScript` interpreter and BIP-143 sighash serialization.",
+        "Physical hardware rollback immunity (real TPM 2.0 NV / FIPS HSM monotonic counters) for BOTH PQ BFT disclosure replicas and stateful SHRINCS leaf counters, and full partial-synchrony BFT SMR view-change liveness against adaptive WAN adversaries.",
+        "Hardware-enforced live 50/60/70W TDP switching (blocked by `nvidia-smi -pl` `Insufficient Permissions` + active competing GPU workload in `v16_gpu_thermal_gate.json`), desktop/datacenter-cooled (`< 84 C`, non-latching) GPU `n >= 72` reduced-wrapper cohorts, widened `>= 10/16`-element KoalaBear Poseidon2 digests for `>= 128`-bit WHIR security beyond `MAX_SECURITY_BITS = 123`, and full in-circuit SNARK-in-SNARK arithmetization of `verify_spartan_whir` inside internal IVC fold nodes.",
+        "Mainnet adversarial miner censorship economics, fee-market spike dynamics, 128-bit production WHIR circuit sizing, and soft-fork activation feasibility for `P2MR + CTV/TXHASH + SHRINCS`."
+      ]
+    },
+    "native_destination_binding_vs_timely_inclusion": {
+      "guarantees_enabled_by_native_destination_binding": [
+        "Permissionless disprove slashing: CTV/TXHASH enforces `destinationBound = true` on the disprove transaction output scriptPubKey and payout amount without requiring secret signing keys.",
+        "Eliminates zero-delay mempool front-running theft on bare SHA256(reject_label) disprove leaves (closing `ContestedInclusion.missing_destination_binding_permits_zero_delay_frontrun`).",
+        "Decouples disprove slashing from the single-holder recovery commitment pool, eliminating shared-recovery-pool multi-disclosure hazards in the modeled assertion wrapper.",
+        "Combined with P2MR + native >= 128-bit PQ opcodes, enables compact multi-watcher MAST trees (~6.4x-7.1x smaller vBytes) and removes reduced-pool trial-search grinding and OP_HASH160's 80-bit preimage ceiling."
+      ],
+      "guarantees_still_dependent_on_timely_inclusion": [
+        "Absence of sustained Delta_CSV-block miner censorship: native destination binding NEVER prevents consensus-legal empty-block mining (`GlobalChainSettlement.global_regtest_260000_sat_censorship_preserved`).",
+        "Parameterized k-confirmation finality (`depth < k`): an exact depth-k reorganization evicts a k-confirmed recovery in BOTH stock and soft-fork architectures (`GlobalChainSettlement.global_unbounded_reorg_breaks_k_finality`).",
+        "Shared block-capacity liveness under concurrent claim congestion (`GlobalChainSettlement.global_shared_capacity_couples_concurrent_liveness`) and correlated multi-claim reorg eviction (`global_correlated_reorg_couples_multi_claim_eviction`).",
+        "Timely off-chain Spartan-WHIR proof verification (queueing delay + shared-host contention) and sufficient fee-bidding (CPFP/RBF) before CSV expiry."
+      ]
+    },
+    "proposed_native_pq_remaining_cryptographic_assumptions": {
+      "active_in_stock_bitcoin_core_31_1": false,
+      "assumptions": [
+        {
+          "assumption": "Collision resistance (128-bit classical / ~85-bit BHT quantum), second-preimage resistance (256-bit classical / 128-bit Grover), and tweakable-hash PRF security of SHA-256 under QROM.",
+          "component": "P2MR Merkle commitments, BIP-119 CTV, BIP-346 TXHASH, WOTS+C/XMSS stateful SHRINCS, FIPS 205 SLH-DSA-SHA2-128s",
+          "id": "NPQ-A1-hash-primitives-and-slh-dsa",
+          "residual_risk": "Stateless SLH-DSA-128s fallback spans 7,856 B (2,090 vB -> 522,500 sat fee at 250 sat/vB), creating economic griefing/fee-spike exposure on small-principal UTXOs."
+        },
+        {
+          "assumption": "Strict atomic pre-sign monotonic counter persistence across crashes, restarts, and storage rollbacks (BatchedSettlement.atomic_reservation_preserves_invariant) plus mandatory stateless fallback on exhaustion.",
+          "component": "Compact 324 B stateful SHRINCS leaf lifecycle (OP_CHECKSIG_SHRINCS_STATEFUL)",
+          "id": "NPQ-A2-stateful-monotonic-counter-anti-reuse",
+          "residual_risk": "ANY storage rollback permitting leaf-index reuse breaks WOTS+C/XMSS one-time unforgeability immediately (proved in BatchedSettlement.rollback_permits_stateful_leaf_reuse). Software-only simulated monotonic storage provides ZERO physical hardware assurance; production deployment requires physical TPM 2.0 NV / FIPS HSM monotonic counters."
+        },
+        {
+          "assumption": "Hardness of Module-LWE and Module-SIS at NIST Category 2 against classical and quantum lattice reduction (BKZ/sieving).",
+          "component": "Off-chain Rust/Python ML-DSA-44 (FIPS 204) BFT quorum authentication",
+          "id": "NPQ-A3-mldsa-lattice-assumptions",
+          "residual_risk": "Unlike hash-only SLH-DSA, ML-DSA introduces structured lattice assumptions; operators requiring pure hash-only security must absorb SLH-DSA-128s's 3.0x larger certs and slower signing."
+        },
+        {
+          "assumption": "Fixed-key AES-128 circular correlation robustness (AesCcrGateHasher), strict per-claim independent Delta/seed domains (no ciphertext sharing), Poseidon2 algebraic preimage/collision resistance, and WHIR capacity-bound proximity gap soundness.",
+          "component": "Off-chain Spartan-WHIR verifier (whir-bitvm@c2060240) + AES-NI half-gate garbling",
+          "id": "NPQ-A4-whir-and-garbled-circuit-soundness",
+          "residual_risk": "Current pinned Spartan-WHIR fixture runs at 80-bit prototype security; production 128-bit security increases non-free gate counts and ciphertext traffic beyond 3.3546 GiB/proof, and recursive IVC batch folding prover time remains modeled rather than executed end-to-end."
+        },
+        {
+          "assumption": "Cumulative reorganization budget spent < k (BatchedSettlement.batch_cumulative_reorg_budget_preserves_all_trades, CumulativeFinality.lean), absence of sustained Delta_CSV-block miner censorship, and sufficient shared block capacity W*B.",
+          "component": "Shared Bitcoin L1 block inclusion, cumulative reorg budget, and CSV dispute deadlines",
+          "id": "NPQ-A5-shared-l1-consensus-finality-and-inclusion",
+          "residual_risk": "Native PQ opcodes and covenants NEVER eliminate miner censorship, exact depth-k reorg eviction, or L1 capacity pigeonhole starvation when M > W*B."
+        }
+      ],
+      "requires_consensus_soft_fork": true
+    },
+    "quantified_frontier_dimensions": {
+      "monolithic_dual_pool_n74": {
+        "authorization_availability_model": "Permissioned to recovery-branch PQSB opening authority; BFT quorum availability requires >= Q online honest replicas (N=4/Q=3 tolerates f=1 crash/Byzantine fault; N=7/Q=5 tolerates f=2).",
+        "capital_lockup_multiplier": 1.0,
+        "explicit_finality_assumptions": "Parameterized k-confirmation finality (GlobalChainSettlement.lean): recovery confirmation at depth >= k survives only bounded reorgs depth < k without compounding below confH; shared block capacity couples concurrent claim liveness.",
+        "settlement_latency_envelope": "Off-chain WHIR prefilter (~0.5-3 ms) + accelerated streaming garble/eval (33.7 s W=4 / 8.46 claims/min W=8) + Rust ML-DSA-44 BFT disclosure (N=4/Q=3 30.4 ms, N=7/Q=5 35.4 ms) + reduced n=74 80W laptop GPU signing (liveness-v5 n=72: 224 n=74 71/72=98.6% KM p50=5.71s/p95=77.45s; 422 n=74 43/72=59.7% KM p50=46.71s with 29/29 censored trials in 86-87C->P8 firmware thermal latch) + on-chain inclusion + k-confirmation finality (k*10 min).",
+        "transaction_fees_sats_10_50_100_satvb": {
+          "dispute": [
+            45070,
+            225350,
+            450700
+          ],
+          "honest": [
+            42870,
+            214350,
+            428700
+          ]
+        }
+      },
+      "softfork_comparator_p2mr_shrincs_ctv": {
+        "authorization_availability_model": "Permissionless 1-of-N disprove submission via keyless covenant (any observer holding reject_label can slash without custody secrets); cooperative/honest compact stateful SHRINCS retains monotonic-state + stateless-fallback obligations.",
+        "capital_lockup_multiplier": 1.0,
+        "explicit_finality_assumptions": "Identical shared-chain k-confirmation finality premise (depth < k), Delta_CSV censorship margin, and shared per-block capacity constraints as stock-consensus architectures (GlobalChainSettlement.lean).",
+        "settlement_latency_envelope": "Off-chain WHIR prefilter (~0.5-3 ms) + 64 MiB streaming garble/eval (~60-267 s) + deterministic ms-scale native PQ signing (no GPU trial-search grinding) + on-chain inclusion + k-confirmation finality (k*10 min).",
+        "transaction_fees_sats_10_50_100_satvb": {
+          "dispute": [
+            6340,
+            31700,
+            63400
+          ],
+          "honest": [
+            6740,
+            33700,
+            67400
+          ]
+        }
+      }
+    },
+    "schema": "espressovm-architecture-comparison-v5",
+    "scope_restriction_to_modeled_architectures": {
+      "avoids_universal_stock_consensus_impossibility_claims": true,
+      "restricted_to_modeled_architectures_only": true,
+      "statement": "All feasibility, latency, fee, capital, availability, and security-gap conclusions in this report apply strictly to the six explicitly modeled architectures (SegWit v0 P2WSH dual-pool PQSB wrappers, decoupled bare hash-lock assertion, segregated standalone recovery custody, in-script and segregated multi-watcher P2WSH vaults, and the separate P2MR + CTV/TXHASH + native PQ-signature soft-fork comparator, evaluated both individually and in batched DLC configurations K=32..8192). We explicitly make NO universal impossibility claim about every conceivable stock-consensus Bitcoin construction outside these modeled templates."
+    },
+    "stock_consensus_frontier_matrix": {
+      "enabled_in_modeled_softfork_comparator_only": [
+        "Permissionless destination-bound disprove slashing in the modeled BitVM3 disprove leaf (via CTV or TXHASH keyless covenant).",
+        "Compact quantum-keypath-free multi-watcher MAST script trees (via P2MR soft fork).",
+        "Eliminating PQSB trial-search grinding, one-time pool exhaustion, and OP_HASH160's 80-bit Grover preimage ceiling (via native >= 128-bit PQ signature opcodes & 256-bit witness commitments)."
+      ],
+      "permitted_in_modeled_stock_consensus_architectures": [
+        "Quantum-keypath-free standalone P2WSH vaults (published n=113 L64-L80 solving in seconds on CPU/GPU).",
+        "Syntactically standard dual-pool P2WSH wrappers at reduced pools (n=74 for 8-pos 422/224, n=56/48 for 9-pos 424).",
+        "Relative CSV dispute delays and 32-byte SHA256(reject_label) off-chain WHIR disprove hash-locks.",
+        "Off-chain replicated disclosure authorities (CFT N=3/Q=2; BFT N=4/Q=3 & N=7/Q=5 with Ed25519 certificates) conditional on hardware-backed rollback protection.",
+        "Segregated watcher bounty/reimbursement vaults at linear M*x capital and fee overhead."
+      ],
+      "scope_note": "Strictly characterizes the six modeled architectures; makes no universal impossibility claim over unmodeled stock-consensus constructions."
+    },
+    "stock_consensus_limits": {
+      "max_p2wsh_script_bytes": 3600,
+      "max_script_ops_consensus": 201,
+      "taproot_keypath_quantum_safe": false,
+      "taproot_nums_explanation": "Under post-ECC-loss threat models (adversary capable of computing secp256k1 discrete logarithms), Taproot (BIP 341) NUMS internal keys remain spendable via key-path forgery, bypassing all Tapscript leaves. Within the modeled architectures, quantum-keypath-free scripts are confined to SegWit v0 P2WSH."
+    },
+    "stock_espressovm_vs_native_pq_bitvm_quantified_v15": {
+      "capital_efficiency": {
+        "native_pq_batch_K8192_capital_compression_vs_stock": {
+          "lightninger": 15.55,
+          "satshedgezero": 6.79
+        },
+        "native_pq_individual_multiplier": 1.0,
+        "stock_monolithic_individual_multiplier": 1.0,
+        "stock_segregated_multiwatcher_multiplier": 3.0
+      },
+      "fees_vbytes_and_satvb": {
+        "native_pq_batch_K8192_direct_net_vbytes_per_trade": {
+          "lightninger": 2.7316,
+          "satshedgezero": 5.4191
+        },
+        "native_pq_batch_K8192_pool_root_vbytes_per_trade": 0.0305,
+        "native_pq_dynamic_cpfp_txhash_vbytes": 249,
+        "native_pq_individual_lifecycle_vbytes": 462,
+        "native_pq_individual_stateful_tx_vbytes": 207,
+        "native_pq_matured_csv_payout_vbytes": 101,
+        "native_pq_permissionless_disprove_vbytes": 133,
+        "native_pq_stateless_slh_dsa_128s_fallback_vbytes": 2090,
+        "stock_espressovm_monolithic_n74_fee_10_50_100_250_sats": [
+          42870,
+          214350,
+          428700,
+          1071750
+        ],
+        "stock_espressovm_monolithic_n74_lifecycle_vbytes": 4287
+      },
+      "recovery_availability": {
+        "native_pq_bitvm_model": "Permissionless 1-of-N 133 vB CTV/TXHASH disprove (zero PQ signature, zero disclosure quorum) + 249 vB dynamic CPFP fee-bump without invalidating locked outputs + 2,090 vB stateless SLH-DSA-128s fallback upon stateful leaf exhaustion.",
+        "stock_espressovm_model": "Permissioned recovery holder + N=4/Q=3 (f=1) or N=7/Q=5 (f=2) PQ BFT disclosure quorum (30.35 / 35.40 ms Rust ML-DSA-44 commit; requires hardware monotonic counter for rollback safety)."
+      },
+      "signing_latency": {
+        "native_pq_stateful_shrincs_py_median_ms": 4.679,
+        "native_pq_stateless_slh_dsa_128s_rust_sign_ms": 322.618,
+        "native_pq_stateless_slh_dsa_128s_rust_verify_ms": 0.349,
+        "rust_mldsa44_n4_commit_median_ms": 30.351,
+        "rust_mldsa44_q3_verify_median_ms": 0.631,
+        "rust_mldsa44_q5_verify_median_ms": 0.845,
+        "stock_monolithic_n74_gpu_80w_liveness_v5": {
+          "posthoc_p8_thermal_latch_censored_attribution": {
+            "reduced_224_n74": "1/1 right-censored trial in P8 latch (non-P8 stratum: 56/56 confirmed)",
+            "reduced_422_n74": "29/29 right-censored trials in pre/post P8 latch (non-P8 stratum: 36/36 confirmed; 5 multi-trial latch episodes triggered at 86-87C until cooling to 50-51C)"
+          },
+          "published_control_confirmed_k_of_n": [
+            10,
+            10
+          ],
+          "published_control_signing_p50_s": 1.0176,
+          "reduced_224_n74_ci95": [
+            0.925,
+            0.9996
+          ],
+          "reduced_224_n74_confirmed_k_of_n": [
+            71,
+            72
+          ],
+          "reduced_224_n74_exceeds_95pct_lb_at_120s": false,
+          "reduced_224_n74_km_p50_p95_s": [
+            5.7106,
+            77.4522
+          ],
+          "reduced_422_n74_ci95": [
+            0.475,
+            0.7112
+          ],
+          "reduced_422_n74_confirmed_k_of_n": [
+            43,
+            72
+          ],
+          "reduced_422_n74_exceeds_95pct_lb_at_120s": false,
+          "reduced_422_n74_km_p50_s": 46.7071,
+          "reduced_422_n74_km_p75_p90_p95": "UNIDENTIFIED_BEYOND_FOLLOWUP",
+          "reduced_422_n74_success_only_p50_s": 11.3167
+        },
+        "stock_monolithic_n74_gpu_status": "80W_THERMAL_GUARDED_GPU_N72_MEASURED_HYSTERESIS_EXPOSED (passed exclusive gate at 1,001.29 M/s, 1,500 MHz P4, 0 competing apps under 80W operator cap; published n=113 control 10/10 p50=1.018s; reduced 224 n=74 71/72=98.61% CI95=[0.9250,0.9996] KM p50=5.71s p95=77.45s; reduced 422 n=74 43/72=59.72% CI95=[0.4750,0.7112] KM p50=46.71s vs success-only 11.32s, KM p75/p90/p95 UNIDENTIFIED; post-hoc diagnostic: 30/30 right-censored trials across both cohorts had P8 180MHz ~16-21W firmware thermal latch at 86-87C)",
+        "stock_standalone_n113_cpu_median_s": 1.904
+      },
+      "stock_core_and_experimental_consensus_strictly_separate": true,
+      "throughput": {
+        "native_pq_batch_K8192_l1_trades_per_block_direct_net": {
+          "lightninger": 366085.8,
+          "satshedgezero": 184532.5
+        },
+        "native_pq_individual_l1_trades_per_block_lifecycle": 2164.5,
+        "offchain_rust_mldsa44_q3_verify_certs_per_sec_par8": 4041.1,
+        "offchain_whir_garbled_claims_per_min_v14_baseline": 1.986,
+        "offchain_whir_garbled_claims_per_min_v15_aesni_ring_W8": 8.461,
+        "offchain_whir_speedup_factor": 4.26,
+        "stock_espressovm_l1_trades_per_block": 233.3
+      }
+    },
+    "summary_findings": {
+      "decoupled_eliminates_pool_shrinkage_but_opens_frontrunning_gap": true,
+      "in_script_multi_watcher_p2wsh_infeasible": true,
+      "inclusion_and_finality_assumptions_required_in_both_stock_and_softfork": true,
+      "minimal_keyless_covenant_comparator_kept_separate_architecture": true,
+      "monolithic_fits_stock_p2wsh_only_with_reduced_pools": true,
+      "restricted_to_modeled_architectures_only": true,
+      "segregated_recovery_still_requires_covenant_or_trusted_relay": true,
+      "segregated_watcher_vaults_trade_linear_capital_for_liveness_isolation": true,
+      "stock_consensus_permissionless_pq_slashing_achieved_in_modeled_designs": false
+    },
+    "tranche": "EspressoVM-16",
+    "watcher_count_parameter": 3
+  },
+  "architectures": [
+    {
+      "architecture_id": "vanilla_bitvm3_whir_ecc",
+      "assertion_counted_ops": 5,
+      "assertion_script_bytes": 78,
+      "custody_post_quantum_candidate": false,
+      "custody_qualification_status": "BLOCKED_UNDER_ECC_LOSS",
+      "dispute_fee_sats_10satvb": 5190,
+      "dispute_fee_sats_50satvb": 25950,
+      "dispute_path_total_vbytes": 519,
+      "garbled_circuit_ciphertext_mib_measured": 793.56,
+      "garbled_circuit_nonfree_gates_measured": 52006551,
+      "holding_counted_ops": 1,
+      "holding_script_bytes": 34,
+      "honest_fee_sats_10satvb": 4940,
+      "honest_fee_sats_50satvb": 24700,
+      "honest_path_total_vbytes": 494,
+      "min_capital_lockup_hours": 1.0,
+      "min_dispute_window_blocks": 6,
+      "multiround_pow_ciphertext_gib_est": 3.3477,
+      "multiround_pow_nonfree_gates_measured": 224662387,
+      "offchain_execute_seconds_measured": 44.7008,
+      "offchain_garble_and_eval_seconds_measured": 85.137,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "Requires claimant bond >= max disprove/CPFP fee + anti-griefing margin",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 4.0,
+      "recommended_dispute_window_blocks": 24,
+      "requires_soft_fork": false,
+      "title": "Vanilla BitVM3 + WHIR (Taproot NUMS + ECC presigned graph)",
+      "unresolved_obstacles": [
+        "ECC compromise breaks presigned Taproot payout/reclaim/claim authority and Taproot NUMS key path despite PQ WHIR proof",
+        "Proof soundness alone does not establish transaction-binding custody safety (PQ-RACE-01/03)"
+      ]
+    },
+    {
+      "architecture_id": "espressovm_monolithic_n74_whir",
+      "assertion_counted_ops": 199,
+      "assertion_script_bytes": 3578,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "UNVERIFIED",
+      "dispute_fee_sats_10satvb": 45070,
+      "dispute_fee_sats_50satvb": 225350,
+      "dispute_path_total_vbytes": 4507,
+      "garbled_circuit_ciphertext_mib_measured": 793.56,
+      "garbled_circuit_nonfree_gates_measured": 52006551,
+      "holding_counted_ops": 201,
+      "holding_script_bytes": 2686,
+      "honest_fee_sats_10satvb": 42870,
+      "honest_fee_sats_50satvb": 214350,
+      "honest_path_total_vbytes": 4287,
+      "min_capital_lockup_hours": 4.0,
+      "min_dispute_window_blocks": 24,
+      "multiround_pow_ciphertext_gib_est": 3.3477,
+      "multiround_pow_nonfree_gates_measured": 224662387,
+      "offchain_execute_seconds_measured": 44.7008,
+      "offchain_garble_and_eval_seconds_measured": 85.137,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "Higher witness/fee floor (~4.2k vB graph); requires bond >= 3x congested-fee CPFP + multi-stage lockup",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 24.0,
+      "recommended_dispute_window_blocks": 144,
+      "requires_soft_fork": false,
+      "title": "Monolithic EspressoVM-BitVM3 + WHIR (Reduced Dual-Pool 422 n=74 + L80 Holding)",
+      "unresolved_obstacles": [
+        "Remains UNVERIFIED: 8-position n=74 arrangement obligations are now Lean-checked conditionally, but full Core EvalScript refinement and concrete quantum QROM security remain open",
+        "Pool shrinkage n=113->74 multiplies signing trials by ~52-68x (+5.7-6.1 bits), shifting expected L80-eq signing to ~12-19 s on RTX 5080 Laptop GPU and ~2.4-5.5 min on 20-thread SHA-NI CPU (missing tight CPU budgets), while L88-eq escalates to ~79 min on GPU and ~23.6 hours on CPU",
+        "Permissioned-disprove dilemma: binding disprove destination with PQSB requires secret openings held by watcher(s); removing PQSB allows MEV/claimant front-running",
+        "Shared recovery pool across assertion cases requires globally linearizable one-time disclosure authority",
+        "Multi-block dispute windows (24-144 blocks) widen disclosure exposure without a concrete multi-block quantum security proof"
+      ]
+    },
+    {
+      "architecture_id": "espressovm_monolithic_n48_whir",
+      "assertion_counted_ops": 201,
+      "assertion_script_bytes": 2496,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "UNVERIFIED",
+      "dispute_fee_sats_10satvb": 41470,
+      "dispute_fee_sats_50satvb": 207350,
+      "dispute_path_total_vbytes": 4147,
+      "garbled_circuit_ciphertext_mib_measured": 793.56,
+      "garbled_circuit_nonfree_gates_measured": 52006551,
+      "holding_counted_ops": 201,
+      "holding_script_bytes": 2036,
+      "honest_fee_sats_10satvb": 39270,
+      "honest_fee_sats_50satvb": 196350,
+      "honest_path_total_vbytes": 3927,
+      "min_capital_lockup_hours": 4.0,
+      "min_dispute_window_blocks": 24,
+      "multiround_pow_ciphertext_gib_est": 3.3477,
+      "multiround_pow_nonfree_gates_measured": 224662387,
+      "offchain_execute_seconds_measured": 44.7008,
+      "offchain_garble_and_eval_seconds_measured": 85.137,
+      "permissionless_disprove_safe": false,
+      "principal_bond_ratio_note": "0 op headroom on assertion wrapper; ~2,293x signer work blowup makes L85-eq impractical within realistic dispute deadlines",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 24.0,
+      "recommended_dispute_window_blocks": 144,
+      "requires_soft_fork": false,
+      "title": "Monolithic EspressoVM-BitVM3 + WHIR (Reduced Dual-Pool 424 n=48 + L85 Holding)",
+      "unresolved_obstacles": [
+        "0 remaining op headroom in assertion wrapper (201/201 ops)",
+        "Severe pool shrinkage n=82->48 (~2,293x / +11.16 bits penalty) fails realistic dispute deadlines on measured local CPU (~5.6 days expected) and hits measured deadline failures; 9-position CUDA sm_120 kernel timed out",
+        "Same UNVERIFIED cryptographic, disclosure-authority, and permissioned-disprove obstacles as n=74"
+      ]
+    },
+    {
+      "architecture_id": "softfork_comparator_p2mr_shrincs_ctv_whir",
+      "assertion_counted_ops": 6,
+      "assertion_script_bytes": 96,
+      "custody_post_quantum_candidate": true,
+      "custody_qualification_status": "OUT_OF_STOCK_CONSENSUS_COMPARATOR",
+      "dispute_fee_sats_10satvb": 6340,
+      "dispute_fee_sats_50satvb": 31700,
+      "dispute_path_total_vbytes": 634,
+      "garbled_circuit_ciphertext_mib_measured": 793.56,
+      "garbled_circuit_nonfree_gates_measured": 52006551,
+      "holding_counted_ops": 3,
+      "holding_script_bytes": 68,
+      "honest_fee_sats_10satvb": 6740,
+      "honest_fee_sats_50satvb": 33700,
+      "honest_path_total_vbytes": 674,
+      "min_capital_lockup_hours": 1.0,
+      "min_dispute_window_blocks": 6,
+      "multiround_pow_ciphertext_gib_est": 3.3477,
+      "multiround_pow_nonfree_gates_measured": 224662387,
+      "offchain_execute_seconds_measured": 44.7008,
+      "offchain_garble_and_eval_seconds_measured": 85.137,
+      "permissionless_disprove_safe": true,
+      "principal_bond_ratio_note": "Keyless covenant binds exact disprove destination permissionlessly; ~6.4x smaller on-chain footprint than EspressoVM stock consensus",
+      "proof_post_quantum": true,
+      "recommended_capital_lockup_hours": 4.0,
+      "recommended_dispute_window_blocks": 24,
+      "requires_soft_fork": true,
+      "title": "Soft-Fork Research Comparator \u2014 P2MR + SHRINCS + Keyless Covenant (CTV/TXHASH) + WHIR",
+      "unresolved_obstacles": [
+        "Requires Bitcoin consensus soft fork (not deployable on stock Bitcoin Core 31.1)",
+        "SHRINCS compact mode still requires durable monotonic signing state + stateless fallback audit (PQ-RACE-03)"
+      ]
+    }
+  ],
+  "multiround_streaming_garble_and_evaluate": {
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "invocation_mode": "external_standalone_rust_harness_never_vendored",
+      "license": "GPL-3.0-only",
+      "profile": "release_opt_level_3",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+    },
+    "proof_statement_binding": {
+      "check_statement_digest_enabled": true,
+      "intermediate_whir_rounds": 1,
+      "num_variables": 9,
+      "proof_framed_words": 2706,
+      "proof_raw_bytes": 9352,
+      "proof_raw_words": 2338,
+      "proof_sha256": "2c94cb0aaec4637f28f83ce6d4d6ceb4b79c702ff0523ba53282e2966bccfc81",
+      "public_inputs": [
+        1281903037,
+        1778996845
+      ],
+      "round0_domain_size": 32768,
+      "round0_pow_bits": 5,
+      "round0_queries": 13,
+      "statement_digest_koalabear8": [
+        1202319870,
+        971681753,
+        1250511970,
+        483551758,
+        512606676,
+        552921440,
+        364524741,
+        1203733260
+      ],
+      "vk_id_sha256": "5dec5394764cc67987b4dc80bfdb8e33566b3cb7a71c17675122ca8cc34d49ad"
+    },
+    "schema": "espressovm-whir-multiround-streaming-v1",
+    "scope_separation": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_execution": "Complete multi-round + PoW Spartan-WHIR proof verification, statement-digest binding, and concurrent streaming GarbleMode + EvaluateMode execute strictly off-chain in external Rust over ~3.35 GiB half-gate ciphertext traffic.",
+      "onchain_enforcement": "Bitcoin Core 31.1 verifies ONLY the 32-byte SHA256(reject_label) hash-lock, CSV timelock, and custody script; off-chain streaming garbled verification NEVER grants on-chain PQ custody qualification."
+    },
+    "streaming_garble_and_evaluate": {
+      "honest_dynamic_statement_bound": {
+        "accepted": true,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "elapsed_seconds": 547.92,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 360864,
+        "rejected": false,
+        "throughput_nonfree_gates_per_sec": 410872.8
+      },
+      "mutated_round0_opening_negative_control": {
+        "accepted": false,
+        "ciphertext_traffic_bytes": 3602019248,
+        "elapsed_seconds": 60.39,
+        "garbled_ciphertexts_exact": 225126203,
+        "peak_rss_kib": 360864,
+        "rejected_with_garbled_reject_label": true
+      },
+      "overall_peak_rss_kib": 360864,
+      "total_elapsed_seconds": 758.46,
+      "wrong_statement_digest_binding_negative_control": {
+        "accepted": false,
+        "ciphertext_traffic_bytes": 3602019248,
+        "elapsed_seconds": 149.52,
+        "garbled_ciphertexts_exact": 225126203,
+        "peak_rss_kib": 360864,
+        "rejected_with_garbled_reject_label": true
+      }
+    },
+    "tranche": "EspressoVM-11"
+  },
+  "offchain_vs_onchain_boundary": {
+    "offchain_execution": "Fresh Spartan-WHIR proof generation, native verification, ExecuteMode circuit verification, and streaming GarbleMode+EvaluateMode executed in Rust against pinned whir-bitvm (GPL-3.0-only, invoked externally via subprocess; not vendored).",
+    "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the on-chain P2WSH disprove hash-lock SHA256(reject_label) EQUALVERIFY, CSV dispute delay, and PQSB/custody authorization. Off-chain WHIR verification passing does NOT by itself establish on-chain covenant output binding or post-quantum custody qualification."
+  },
+  "operational_scheduling_v3": {
+    "matched_64mib_streaming_runs": {
+      "channel_buffer_mib": 64.0,
+      "claim0_honest": {
+        "accepted": true,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 4232.92,
+          "consumer_blocked_recvs": 3404,
+          "max_channel_occupancy_chunks": 67,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3601992432,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_transport_mib_per_sec": 64.978,
+        "evaluator_thread_seconds": 52.832,
+        "free_gates": 586674459,
+        "garbled_ciphertexts_exact": 225124527,
+        "garbler_thread_seconds": 52.82,
+        "host_load": {
+          "cpu_load1_post": 6.77,
+          "cpu_load1_pre": 9.27,
+          "cpu_load5_post": 9.07,
+          "cpu_load5_pre": 9.84,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "memory_kib": {
+          "process_peak_hwm_kib": 371636,
+          "rss_after_kib": 32648,
+          "rss_before_kib": 4968
+        },
+        "nonfree_gates": 225124775,
+        "queue_wait_seconds": 0.0,
+        "rejected_with_garbled_reject_label": false,
+        "run_label": "fifo_claim0_honest_64mib",
+        "service_wall_seconds": 52.866,
+        "streaming_channel_mib": 64.0,
+        "throughput_nonfree_gates_per_sec": 4258412.1,
+        "total_turnaround_seconds": 52.866
+      },
+      "claim1_wrong_statement_digest": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 3869.96,
+          "consumer_blocked_recvs": 4087,
+          "max_channel_occupancy_chunks": 64,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3601992432,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_transport_mib_per_sec": 80.099,
+        "evaluator_thread_seconds": 42.874,
+        "free_gates": 586674459,
+        "garbled_ciphertexts_exact": 225124527,
+        "garbler_thread_seconds": 42.852,
+        "host_load": {
+          "cpu_load1_post": 5.74,
+          "cpu_load1_pre": 6.77,
+          "cpu_load5_post": 8.47,
+          "cpu_load5_pre": 9.07,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "memory_kib": {
+          "process_peak_hwm_kib": 371636,
+          "rss_after_kib": 53176,
+          "rss_before_kib": 29248
+        },
+        "nonfree_gates": 225124775,
+        "queue_wait_seconds": 52.867,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "fifo_claim1_wrong_stmt_64mib",
+        "service_wall_seconds": 42.886,
+        "streaming_channel_mib": 64.0,
+        "throughput_nonfree_gates_per_sec": 5249368.3,
+        "total_turnaround_seconds": 95.753
+      },
+      "claim2_mutated_round0_opening": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 7146.73,
+          "consumer_blocked_recvs": 3761,
+          "max_channel_occupancy_chunks": 50,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3601992432,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_transport_mib_per_sec": 50.065,
+        "evaluator_thread_seconds": 68.582,
+        "free_gates": 586674459,
+        "garbled_ciphertexts_exact": 225124527,
+        "garbler_thread_seconds": 68.549,
+        "host_load": {
+          "cpu_load1_post": 5.11,
+          "cpu_load1_pre": 5.74,
+          "cpu_load5_post": 7.7,
+          "cpu_load5_pre": 8.47,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "memory_kib": {
+          "process_peak_hwm_kib": 371636,
+          "rss_after_kib": 49704,
+          "rss_before_kib": 25864
+        },
+        "nonfree_gates": 225124775,
+        "queue_wait_seconds": 95.757,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "fifo_claim2_mutated_open_64mib",
+        "service_wall_seconds": 68.613,
+        "streaming_channel_mib": 64.0,
+        "throughput_nonfree_gates_per_sec": 3281057.4,
+        "total_turnaround_seconds": 164.371
+      },
+      "data_oblivious_ciphertext_parity": true
+    },
+    "multi_claim_resource_scheduling": {
+      "arrival_model": "3 independent synthetic claims arriving simultaneously at t=0 (1 honest, 1 wrong-statement, 1 mutated-opening)",
+      "policy_1_fifo_all3_no_prefilter": {
+        "claims_garbled": 3,
+        "makespan_seconds": 164.378,
+        "peak_rss_hwm_kib": 371636,
+        "queue_waits_seconds": [
+          0.0,
+          52.867,
+          95.757
+        ],
+        "total_ciphertext_traffic_gib": 10.0639
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "ciphertext_traffic_saved_pct": 33.33,
+        "claims_garbled": 2,
+        "honest_claim_skipped_via_native_prefilter": true,
+        "makespan_seconds": 111.5,
+        "native_prefilter_total_ms": 1.365,
+        "peak_rss_hwm_kib": 371636,
+        "total_ciphertext_traffic_gib": 6.7092
+      },
+      "policy_3_concurrent_parallel_k2_disputes": {
+        "active_streaming_threads": 4,
+        "aggregate_channel_buffers_mib": 128.0,
+        "claim1_parallel_run": {
+          "accepted": false,
+          "backpressure": {
+            "chunks_transferred": 13741,
+            "consumer_blocked_ms": 9035.34,
+            "consumer_blocked_recvs": 4630,
+            "max_channel_occupancy_chunks": 37,
+            "producer_blocked_ms": 0.0,
+            "producer_blocked_sends": 0
+          },
+          "channel_capacity_chunks": 256,
+          "chunk_size_ciphertexts": 16384,
+          "ciphertext_traffic_bytes": 3601992432,
+          "ciphertext_traffic_gib": 3.3546,
+          "ciphertext_transport_mib_per_sec": 42.113,
+          "evaluator_thread_seconds": 81.551,
+          "free_gates": 586674459,
+          "garbled_ciphertexts_exact": 225124527,
+          "garbler_thread_seconds": 81.514,
+          "host_load": {
+            "cpu_load1_post": 6.41,
+            "cpu_load1_pre": 5.11,
+            "cpu_load5_post": 7.52,
+            "cpu_load5_pre": 7.7,
+            "host_state": "CONTENDED_SHARED_HOST"
+          },
+          "memory_kib": {
+            "process_peak_hwm_kib": 749388,
+            "rss_after_kib": 57180,
+            "rss_before_kib": 27076
+          },
+          "nonfree_gates": 225124775,
+          "queue_wait_seconds": 0.0,
+          "rejected_with_garbled_reject_label": true,
+          "run_label": "parallel_k2_claim1_wrong_stmt_64mib",
+          "service_wall_seconds": 81.57,
+          "streaming_channel_mib": 64.0,
+          "throughput_nonfree_gates_per_sec": 2759912.3,
+          "total_turnaround_seconds": 81.57
+        },
+        "claim2_parallel_run": {
+          "accepted": false,
+          "backpressure": {
+            "chunks_transferred": 13741,
+            "consumer_blocked_ms": 8048.88,
+            "consumer_blocked_recvs": 4152,
+            "max_channel_occupancy_chunks": 28,
+            "producer_blocked_ms": 0.0,
+            "producer_blocked_sends": 0
+          },
+          "channel_capacity_chunks": 256,
+          "chunk_size_ciphertexts": 16384,
+          "ciphertext_traffic_bytes": 3601992432,
+          "ciphertext_traffic_gib": 3.3546,
+          "ciphertext_transport_mib_per_sec": 42.263,
+          "evaluator_thread_seconds": 81.254,
+          "free_gates": 586674459,
+          "garbled_ciphertexts_exact": 225124527,
+          "garbler_thread_seconds": 81.248,
+          "host_load": {
+            "cpu_load1_post": 6.41,
+            "cpu_load1_pre": 5.11,
+            "cpu_load5_post": 7.52,
+            "cpu_load5_pre": 7.7,
+            "host_state": "CONTENDED_SHARED_HOST"
+          },
+          "memory_kib": {
+            "process_peak_hwm_kib": 749388,
+            "rss_after_kib": 410464,
+            "rss_before_kib": 27076
+          },
+          "nonfree_gates": 225124775,
+          "queue_wait_seconds": 0.0,
+          "rejected_with_garbled_reject_label": true,
+          "run_label": "parallel_k2_claim2_mutated_open_64mib",
+          "service_wall_seconds": 81.28,
+          "streaming_channel_mib": 64.0,
+          "throughput_nonfree_gates_per_sec": 2769754.9,
+          "total_turnaround_seconds": 81.28
+        },
+        "concurrent_workers": 2,
+        "makespan_seconds": 81.574,
+        "parallel_makespan_speedup_factor": 1.367,
+        "peak_rss_hwm_kib": 749388,
+        "per_claim_contention_slowdown_factor": 1.461,
+        "queue_waits_seconds": [
+          0.0,
+          0.0
+        ],
+        "rss_overhead_vs_sequential_kib": 377752,
+        "sequential_k2_baseline_makespan_seconds": 111.499
+      }
+    },
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "invocation_mode": "external_standalone_rust_harness_never_vendored",
+      "license": "GPL-3.0-only",
+      "profile": "release_opt_level_3",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+    },
+    "proof_profile": {
+      "check_statement_digest_enabled": true,
+      "intermediate_whir_rounds": 1,
+      "num_variables": 9,
+      "proof_framed_words": 2706,
+      "proof_raw_bytes": 9384,
+      "proof_raw_words": 2346,
+      "proof_sha256": "8e19387aeef94d3d6f31fd3c18a625f095537adb383a64b01695cd4d26af4ddf",
+      "round0_domain_size": 32768,
+      "round0_pow_bits": 5,
+      "round0_queries": 13,
+      "vk_id_sha256": "9db092a81c0d58708554a92362ffa7448f1a4f0df14179da874d6166711d4f9f"
+    },
+    "schema": "espressovm-whir-operational-scheduling-v3",
+    "scope_separation": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_execution": "All framing, native pre-filtering, streaming 64 MiB garbling/evaluation, and multi-claim scheduling execute strictly off-chain.",
+      "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the 32-byte SHA256(reject_label) disprove hash-lock, CSV timelock, and custody script."
+    },
+    "stage_breakdown_ms": {
+      "native_prefilter_honest_ms": 0.88,
+      "native_prefilter_mutated_opening_ms": 0.474,
+      "native_prefilter_wrong_statement_ms": 0.011,
+      "proof_framing_honest_ms": 0.211,
+      "proof_framing_mutated_opening_ms": 0.137,
+      "proof_framing_wrong_statement_ms": 0.193,
+      "prove_ms": 56.384,
+      "setup_ms": 0.186
+    },
+    "total_benchmark_elapsed_seconds": 246.01,
+    "tranche": "EspressoVM-13"
+  },
+  "real_whir_verifier_execution": {
+    "component_differential_controls": {
+      "merkle_multiproof_configs_passed": 4,
+      "query_sampler_configs_passed": 4,
+      "total_adversarial_mutations_rejected": 25
+    },
+    "control_direct_sparse": {
+      "adversarial_mutations": {
+        "cases": [
+          "changed_public_input_in_proof",
+          "changed_independent_statement",
+          "wrong_statement_digest",
+          "changed_witness_commitment",
+          "changed_outer_sumcheck",
+          "changed_outer_claim",
+          "changed_inner_sumcheck",
+          "changed_witness_evaluation",
+          "changed_initial_ood_answer",
+          "changed_whir_initial_sumcheck",
+          "changed_whir_final_poly",
+          "changed_whir_opening_row",
+          "changed_whir_merkle_sibling",
+          "wrong_version",
+          "trailing_word",
+          "non_canonical_word_eq_p",
+          "non_canonical_word_bit31",
+          "nonzero_padded_merkle_sibling"
+        ],
+        "circuit_rejected": 18,
+        "native_rejected": 18,
+        "tested": 18
+      },
+      "dynamic_input_statement_digest": {
+        "execute_mode_seconds": 44.7008,
+        "free_gates": 136166042,
+        "garble_and_evaluate_seconds": 85.137,
+        "garbled_ciphertext_bytes": 832104816,
+        "garbled_ciphertext_mib": 793.56,
+        "garbled_ciphertexts": 52006551,
+        "honest_accepted": true,
+        "mutated_garbled_case": "changed_whir_opening_row",
+        "mutated_garbled_rejected": true,
+        "nonfree_gates": 52006551
+      },
+      "pinned_statement": {
+        "free_gates": 130076350,
+        "garbled_ciphertext_bytes_est": 794875344,
+        "garbled_ciphertext_mib_est": 758.05,
+        "nonfree_gates": 49679709
+      },
+      "proof_format": {
+        "fixed_words": 178,
+        "query_completeness_failure_bound": 5.012812387e-11,
+        "raw_bytes": 1896,
+        "raw_words": 474,
+        "total_framed_bytes": 2536,
+        "total_framed_words": 634
+      },
+      "subsystem_breakdown_dynamic": [
+        {
+          "free_gates": 49616,
+          "nonfree_gates": 21846,
+          "stage": "canonical_parse_and_range_check"
+        },
+        {
+          "free_gates": 1214842,
+          "nonfree_gates": 464014,
+          "stage": "statement_binding_and_digest"
+        },
+        {
+          "free_gates": 7345628,
+          "nonfree_gates": 2803773,
+          "stage": "transcript_context_and_initial_ood"
+        },
+        {
+          "free_gates": 5484598,
+          "nonfree_gates": 2095203,
+          "stage": "spartan_outer_sumcheck"
+        },
+        {
+          "free_gates": 10616402,
+          "nonfree_gates": 4054196,
+          "stage": "spartan_inner_sumcheck"
+        },
+        {
+          "free_gates": 1410516,
+          "nonfree_gates": 537548,
+          "stage": "direct_sparse_matrix_closing"
+        },
+        {
+          "free_gates": 5105947,
+          "nonfree_gates": 1948814,
+          "stage": "whir_initial_sumcheck"
+        },
+        {
+          "free_gates": 6117100,
+          "nonfree_gates": 2333178,
+          "stage": "whir_final_query_sampling"
+        },
+        {
+          "free_gates": 25387348,
+          "nonfree_gates": 9643424,
+          "stage": "whir_final_leaf_hash_and_fold"
+        },
+        {
+          "free_gates": 69812712,
+          "nonfree_gates": 26720150,
+          "stage": "whir_final_merkle_multiproof"
+        },
+        {
+          "free_gates": 3621333,
+          "nonfree_gates": 1384375,
+          "stage": "whir_final_poly_and_weights"
+        },
+        {
+          "free_gates": 0,
+          "nonfree_gates": 30,
+          "stage": "final_and_aggregation"
+        }
+      ]
+    },
+    "execution_environment": {
+      "all_tests_passed": true,
+      "cpu": "AMD Ryzen AI 9 365 (10 cores / 20 threads)",
+      "os": "linux_wsl2_x86_64",
+      "peak_rss_gib": 1.1679,
+      "peak_rss_kib": 1224636,
+      "system_cpu_seconds": 612.46,
+      "test_suite_wall_seconds": 1399.96,
+      "tests_failed": 0,
+      "tests_passed": 4,
+      "total_build_plus_test_wall_seconds": 1877.95,
+      "user_cpu_seconds": 6419.16
+    },
+    "multiround_with_pow": {
+      "adversarial_mutations": {
+        "cases": [
+          "final_pow_witness",
+          "round0_sumcheck",
+          "round0_commitment",
+          "round0_pow_witness",
+          "round0_ood_answer",
+          "final_ext_opening",
+          "round0_opening"
+        ],
+        "circuit_rejected": 7,
+        "native_rejected": 7,
+        "tested": 7
+      },
+      "execute_mode": {
+        "accepted": true,
+        "execute_mode_seconds": 224.52,
+        "free_gates": 585464607,
+        "implied_halfgate_ciphertext_bytes": 3594598192,
+        "implied_halfgate_ciphertext_gib": 3.3477,
+        "nonfree_gates": 224662387
+      },
+      "spec": {
+        "final_sumcheck_rounds": 5,
+        "has_pow": true,
+        "num_vars": 9,
+        "raw_bytes": 9352,
+        "raw_words": 2338,
+        "round0_domain_size": 32768,
+        "round0_fold_factor": 2,
+        "round0_pow_bits": 5,
+        "round0_queries": 13,
+        "whir_rounds": 1
+      },
+      "subsystem_breakdown": [
+        {
+          "nonfree_gates": 88833,
+          "stage": "canonical_parse_and_range_check"
+        },
+        {
+          "nonfree_gates": 120,
+          "stage": "statement_binding_and_digest"
+        },
+        {
+          "nonfree_gates": 4321291,
+          "stage": "transcript_context_and_initial_ood"
+        },
+        {
+          "nonfree_gates": 3697262,
+          "stage": "spartan_outer_sumcheck"
+        },
+        {
+          "nonfree_gates": 11163676,
+          "stage": "spartan_inner_sumcheck"
+        },
+        {
+          "nonfree_gates": 30466752,
+          "stage": "direct_sparse_matrix_closing"
+        },
+        {
+          "nonfree_gates": 5263669,
+          "stage": "whir_initial_sumcheck"
+        },
+        {
+          "nonfree_gates": 75785747,
+          "stage": "whir_round_0"
+        },
+        {
+          "nonfree_gates": 10706700,
+          "stage": "whir_final_query_sampling"
+        },
+        {
+          "nonfree_gates": 18931302,
+          "stage": "whir_final_leaf_hash_and_fold"
+        },
+        {
+          "nonfree_gates": 49713246,
+          "stage": "whir_final_merkle_multiproof"
+        },
+        {
+          "nonfree_gates": 14523763,
+          "stage": "whir_final_poly_and_weights"
+        },
+        {
+          "nonfree_gates": 26,
+          "stage": "final_and_aggregation"
+        }
+      ]
+    },
+    "pinned_verifier": {
+      "command": "cargo test --locked --test spartan_whir_verifier -- --nocapture --test-threads=1",
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "garbled_snark_verifier_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
+      "license": "GPL-3.0-only",
+      "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino",
+      "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3"
+    },
+    "schema": "espressovm-whir-real-verifier-v1",
+    "scope_separation": {
+      "offchain_execution": "Fresh Spartan-WHIR proof generation, native verification, ExecuteMode circuit verification, and streaming GarbleMode+EvaluateMode executed in Rust against pinned whir-bitvm (GPL-3.0-only, invoked externally via subprocess; not vendored).",
+      "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the on-chain P2WSH disprove hash-lock SHA256(reject_label) EQUALVERIFY, CSV dispute delay, and PQSB/custody authorization. Off-chain WHIR verification passing does NOT by itself establish on-chain covenant output binding or post-quantum custody qualification."
+    }
+  },
+  "recursive_batch_v6": {
+    "binary_tree_recursive_whir_measured_K32_to_K8192": [
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 36.318,
+          "outer_verifier_nonfree_gates_per_trade": 2380168.3,
+          "proving_wall_ms_per_trade": 0.045,
+          "root_proof_bytes_per_trade": 222.625,
+          "tree_proof_bytes_per_trade": 222.63
+        },
+        "batch_size_K": 32,
+        "binary_tree_depth": 0,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.0,
+        "internal_fold_proofs_executed": 0,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7124,
+        "leaf_proofs_executed": 1,
+        "leaf_proving_wall_seconds": 0.001,
+        "outer_garble_eval_seconds": 6.933,
+        "outer_garbled_ciphertext_gib": 1.135,
+        "outer_verifier_free_gates": 198999235,
+        "outer_verifier_nonfree_gates": 76165384,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1520431314,
+        "root_native_verify_ms": 0.25,
+        "root_proof_bytes": 7124,
+        "security_level_bits": 100,
+        "total_native_verify_ms_sum": 0.25,
+        "total_proving_and_tree_verify_wall_seconds": 0.001,
+        "total_spartan_whir_proofs_executed": 1,
+        "total_tree_proof_bytes": 7124
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 9.08,
+          "outer_verifier_nonfree_gates_per_trade": 595042.1,
+          "proving_wall_ms_per_trade": 0.026,
+          "root_proof_bytes_per_trade": 16.938,
+          "tree_proof_bytes_per_trade": 269.94
+        },
+        "batch_size_K": 128,
+        "binary_tree_depth": 2,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.001,
+        "internal_fold_proofs_executed": 3,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7124,
+        "leaf_proofs_executed": 4,
+        "leaf_proving_wall_seconds": 0.002,
+        "outer_garble_eval_seconds": 6.933,
+        "outer_garbled_ciphertext_gib": 1.135,
+        "outer_verifier_free_gates": 198999235,
+        "outer_verifier_nonfree_gates": 76165384,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 40658187,
+        "root_native_verify_ms": 0.19,
+        "root_proof_bytes": 2168,
+        "security_level_bits": 100,
+        "total_native_verify_ms_sum": 2.0,
+        "total_proving_and_tree_verify_wall_seconds": 0.003,
+        "total_spartan_whir_proofs_executed": 7,
+        "total_tree_proof_bytes": 34552
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 2.27,
+          "outer_verifier_nonfree_gates_per_trade": 148760.5,
+          "proving_wall_ms_per_trade": 0.017,
+          "root_proof_bytes_per_trade": 4.484,
+          "tree_proof_bytes_per_trade": 283.7
+        },
+        "batch_size_K": 512,
+        "binary_tree_depth": 4,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.003,
+        "internal_fold_proofs_executed": 15,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7124,
+        "leaf_proofs_executed": 16,
+        "leaf_proving_wall_seconds": 0.005,
+        "outer_garble_eval_seconds": 6.933,
+        "outer_garbled_ciphertext_gib": 1.135,
+        "outer_verifier_free_gates": 198999235,
+        "outer_verifier_nonfree_gates": 76165384,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1966529641,
+        "root_native_verify_ms": 0.11,
+        "root_proof_bytes": 2296,
+        "security_level_bits": 100,
+        "total_native_verify_ms_sum": 6.18,
+        "total_proving_and_tree_verify_wall_seconds": 0.008,
+        "total_spartan_whir_proofs_executed": 31,
+        "total_tree_proof_bytes": 145256
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 0.567,
+          "outer_verifier_nonfree_gates_per_trade": 37190.1,
+          "proving_wall_ms_per_trade": 0.007,
+          "root_proof_bytes_per_trade": 1.121,
+          "tree_proof_bytes_per_trade": 287.1
+        },
+        "batch_size_K": 2048,
+        "binary_tree_depth": 6,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.008,
+        "internal_fold_proofs_executed": 63,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7124,
+        "leaf_proofs_executed": 64,
+        "leaf_proving_wall_seconds": 0.007,
+        "outer_garble_eval_seconds": 6.933,
+        "outer_garbled_ciphertext_gib": 1.135,
+        "outer_verifier_free_gates": 198999235,
+        "outer_verifier_nonfree_gates": 76165384,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1110985055,
+        "root_native_verify_ms": 0.19,
+        "root_proof_bytes": 2296,
+        "security_level_bits": 100,
+        "total_native_verify_ms_sum": 32.77,
+        "total_proving_and_tree_verify_wall_seconds": 0.015,
+        "total_spartan_whir_proofs_executed": 127,
+        "total_tree_proof_bytes": 587976
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 0.142,
+          "outer_verifier_nonfree_gates_per_trade": 9297.5,
+          "proving_wall_ms_per_trade": 0.005,
+          "root_proof_bytes_per_trade": 0.265,
+          "tree_proof_bytes_per_trade": 287.98
+        },
+        "batch_size_K": 8192,
+        "binary_tree_depth": 8,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.015,
+        "internal_fold_proofs_executed": 255,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7124,
+        "leaf_proofs_executed": 256,
+        "leaf_proving_wall_seconds": 0.024,
+        "outer_garble_eval_seconds": 6.933,
+        "outer_garbled_ciphertext_gib": 1.135,
+        "outer_verifier_free_gates": 198999235,
+        "outer_verifier_nonfree_gates": 76165384,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1226840093,
+        "root_native_verify_ms": 0.11,
+        "root_proof_bytes": 2168,
+        "security_level_bits": 100,
+        "total_native_verify_ms_sum": 142.37,
+        "total_proving_and_tree_verify_wall_seconds": 0.038,
+        "total_spartan_whir_proofs_executed": 511,
+        "total_tree_proof_bytes": 2359112
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 40.673,
+          "outer_verifier_nonfree_gates_per_trade": 2665513.8,
+          "proving_wall_ms_per_trade": 0.027,
+          "root_proof_bytes_per_trade": 239.0,
+          "tree_proof_bytes_per_trade": 239.0
+        },
+        "batch_size_K": 32,
+        "binary_tree_depth": 0,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.0,
+        "internal_fold_proofs_executed": 0,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7648,
+        "leaf_proofs_executed": 1,
+        "leaf_proving_wall_seconds": 0.001,
+        "outer_garble_eval_seconds": 7.77,
+        "outer_garbled_ciphertext_gib": 1.271,
+        "outer_verifier_free_gates": 222818352,
+        "outer_verifier_nonfree_gates": 85296441,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1520431314,
+        "root_native_verify_ms": 0.25,
+        "root_proof_bytes": 7648,
+        "security_level_bits": 120,
+        "total_native_verify_ms_sum": 0.25,
+        "total_proving_and_tree_verify_wall_seconds": 0.001,
+        "total_spartan_whir_proofs_executed": 1,
+        "total_tree_proof_bytes": 7648
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 10.168,
+          "outer_verifier_nonfree_gates_per_trade": 666378.4,
+          "proving_wall_ms_per_trade": 0.017,
+          "root_proof_bytes_per_trade": 18.531,
+          "tree_proof_bytes_per_trade": 296.84
+        },
+        "batch_size_K": 128,
+        "binary_tree_depth": 2,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.001,
+        "internal_fold_proofs_executed": 3,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7648,
+        "leaf_proofs_executed": 4,
+        "leaf_proving_wall_seconds": 0.001,
+        "outer_garble_eval_seconds": 7.77,
+        "outer_garbled_ciphertext_gib": 1.271,
+        "outer_verifier_free_gates": 222818352,
+        "outer_verifier_nonfree_gates": 85296441,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 40658187,
+        "root_native_verify_ms": 0.12,
+        "root_proof_bytes": 2372,
+        "security_level_bits": 120,
+        "total_native_verify_ms_sum": 1.36,
+        "total_proving_and_tree_verify_wall_seconds": 0.002,
+        "total_spartan_whir_proofs_executed": 7,
+        "total_tree_proof_bytes": 37996
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 2.542,
+          "outer_verifier_nonfree_gates_per_trade": 166594.6,
+          "proving_wall_ms_per_trade": 0.011,
+          "root_proof_bytes_per_trade": 4.383,
+          "tree_proof_bytes_per_trade": 308.68
+        },
+        "batch_size_K": 512,
+        "binary_tree_depth": 4,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.003,
+        "internal_fold_proofs_executed": 15,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7648,
+        "leaf_proofs_executed": 16,
+        "leaf_proving_wall_seconds": 0.002,
+        "outer_garble_eval_seconds": 7.77,
+        "outer_garbled_ciphertext_gib": 1.271,
+        "outer_verifier_free_gates": 222818352,
+        "outer_verifier_nonfree_gates": 85296441,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1966529641,
+        "root_native_verify_ms": 0.12,
+        "root_proof_bytes": 2244,
+        "security_level_bits": 120,
+        "total_native_verify_ms_sum": 8.47,
+        "total_proving_and_tree_verify_wall_seconds": 0.005,
+        "total_spartan_whir_proofs_executed": 31,
+        "total_tree_proof_bytes": 158044
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 0.636,
+          "outer_verifier_nonfree_gates_per_trade": 41648.7,
+          "proving_wall_ms_per_trade": 0.007,
+          "root_proof_bytes_per_trade": 1.158,
+          "tree_proof_bytes_per_trade": 312.23
+        },
+        "batch_size_K": 2048,
+        "binary_tree_depth": 6,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.008,
+        "internal_fold_proofs_executed": 63,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7648,
+        "leaf_proofs_executed": 64,
+        "leaf_proving_wall_seconds": 0.007,
+        "outer_garble_eval_seconds": 7.77,
+        "outer_garbled_ciphertext_gib": 1.271,
+        "outer_verifier_free_gates": 222818352,
+        "outer_verifier_nonfree_gates": 85296441,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1110985055,
+        "root_native_verify_ms": 0.12,
+        "root_proof_bytes": 2372,
+        "security_level_bits": 120,
+        "total_native_verify_ms_sum": 37.48,
+        "total_proving_and_tree_verify_wall_seconds": 0.015,
+        "total_spartan_whir_proofs_executed": 127,
+        "total_tree_proof_bytes": 639452
+      },
+      {
+        "amortized_per_trade": {
+          "outer_garbled_mib_per_trade": 0.159,
+          "outer_verifier_nonfree_gates_per_trade": 10412.2,
+          "proving_wall_ms_per_trade": 0.005,
+          "root_proof_bytes_per_trade": 0.274,
+          "tree_proof_bytes_per_trade": 312.86
+        },
+        "batch_size_K": 8192,
+        "binary_tree_depth": 8,
+        "exact_batch_conservation_verified": true,
+        "fold_proving_wall_seconds": 0.016,
+        "internal_fold_proofs_executed": 255,
+        "leaf_chunk_trades": 32,
+        "leaf_proof_bytes_each": 7648,
+        "leaf_proofs_executed": 256,
+        "leaf_proving_wall_seconds": 0.023,
+        "outer_garble_eval_seconds": 7.77,
+        "outer_garbled_ciphertext_gib": 1.271,
+        "outer_verifier_free_gates": 222818352,
+        "outer_verifier_nonfree_gates": 85296441,
+        "peak_rss_mib": 260.45,
+        "root_aggregate_digest_fe": 1226840093,
+        "root_native_verify_ms": 0.12,
+        "root_proof_bytes": 2244,
+        "security_level_bits": 120,
+        "total_native_verify_ms_sum": 162.36,
+        "total_proving_and_tree_verify_wall_seconds": 0.039,
+        "total_spartan_whir_proofs_executed": 511,
+        "total_tree_proof_bytes": 2562972
+      }
+    ],
+    "monolithic_single_proof_whir_measured_K32_to_K8192": [
+      {
+        "batch_size_K": 32,
+        "bincode_proof_bytes": 5870,
+        "direct_sparse_verifier_nonfree_gates": 163942246,
+        "effective_security_level_bits": 100,
+        "encoded_proof_bytes": 5720,
+        "native_verify_ms": 0.19,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 178.75,
+        "prove_ms": 0.24,
+        "prove_ms_per_trade": 0.008,
+        "r1cs_nnz_total": 776,
+        "r1cs_num_cons": 164,
+        "r1cs_num_vars": 256,
+        "requested_security_level_bits": 100,
+        "setup_ms": 0.05
+      },
+      {
+        "batch_size_K": 128,
+        "bincode_proof_bytes": 8710,
+        "direct_sparse_verifier_nonfree_gates": 330661257,
+        "effective_security_level_bits": 100,
+        "encoded_proof_bytes": 8560,
+        "native_verify_ms": 0.31,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 66.88,
+        "prove_ms": 0.55,
+        "prove_ms_per_trade": 0.004,
+        "r1cs_nnz_total": 3080,
+        "r1cs_num_cons": 644,
+        "r1cs_num_vars": 1024,
+        "requested_security_level_bits": 100,
+        "setup_ms": 0.13
+      },
+      {
+        "batch_size_K": 512,
+        "bincode_proof_bytes": 19523,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 100,
+        "encoded_proof_bytes": 19280,
+        "native_verify_ms": 0.79,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 37.66,
+        "prove_ms": 2.72,
+        "prove_ms_per_trade": 0.005,
+        "r1cs_nnz_total": 12296,
+        "r1cs_num_cons": 2564,
+        "r1cs_num_vars": 4096,
+        "requested_security_level_bits": 100,
+        "setup_ms": 0.52
+      },
+      {
+        "batch_size_K": 2048,
+        "bincode_proof_bytes": 23963,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 100,
+        "encoded_proof_bytes": 23720,
+        "native_verify_ms": 1.43,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 11.58,
+        "prove_ms": 8.86,
+        "prove_ms_per_trade": 0.004,
+        "r1cs_nnz_total": 49160,
+        "r1cs_num_cons": 10244,
+        "r1cs_num_vars": 16384,
+        "requested_security_level_bits": 100,
+        "setup_ms": 1.8
+      },
+      {
+        "batch_size_K": 8192,
+        "bincode_proof_bytes": 34004,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 100,
+        "encoded_proof_bytes": 33692,
+        "native_verify_ms": 4.11,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 4.11,
+        "prove_ms": 42.43,
+        "prove_ms_per_trade": 0.005,
+        "r1cs_nnz_total": 196616,
+        "r1cs_num_cons": 40964,
+        "r1cs_num_vars": 65536,
+        "requested_security_level_bits": 100,
+        "setup_ms": 9.67
+      },
+      {
+        "batch_size_K": 32,
+        "bincode_proof_bytes": 6394,
+        "direct_sparse_verifier_nonfree_gates": 177051297,
+        "effective_security_level_bits": 120,
+        "encoded_proof_bytes": 6216,
+        "native_verify_ms": 0.23,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 194.25,
+        "prove_ms": 0.3,
+        "prove_ms_per_trade": 0.01,
+        "r1cs_nnz_total": 776,
+        "r1cs_num_cons": 164,
+        "r1cs_num_vars": 256,
+        "requested_security_level_bits": 120,
+        "setup_ms": 0.05
+      },
+      {
+        "batch_size_K": 128,
+        "bincode_proof_bytes": 9874,
+        "direct_sparse_verifier_nonfree_gates": 353100201,
+        "effective_security_level_bits": 120,
+        "encoded_proof_bytes": 9696,
+        "native_verify_ms": 0.45,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 75.75,
+        "prove_ms": 0.57,
+        "prove_ms_per_trade": 0.004,
+        "r1cs_nnz_total": 3080,
+        "r1cs_num_cons": 644,
+        "r1cs_num_vars": 1024,
+        "requested_security_level_bits": 120,
+        "setup_ms": 0.14
+      },
+      {
+        "batch_size_K": 512,
+        "bincode_proof_bytes": 22387,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 120,
+        "encoded_proof_bytes": 22104,
+        "native_verify_ms": 1.08,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 43.17,
+        "prove_ms": 3.13,
+        "prove_ms_per_trade": 0.006,
+        "r1cs_nnz_total": 12296,
+        "r1cs_num_cons": 2564,
+        "r1cs_num_vars": 4096,
+        "requested_security_level_bits": 120,
+        "setup_ms": 0.64
+      },
+      {
+        "batch_size_K": 2048,
+        "bincode_proof_bytes": 26347,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 120,
+        "encoded_proof_bytes": 26064,
+        "native_verify_ms": 1.99,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 12.73,
+        "prove_ms": 11.32,
+        "prove_ms_per_trade": 0.006,
+        "r1cs_nnz_total": 49160,
+        "r1cs_num_cons": 10244,
+        "r1cs_num_vars": 16384,
+        "requested_security_level_bits": 120,
+        "setup_ms": 2.29
+      },
+      {
+        "batch_size_K": 8192,
+        "bincode_proof_bytes": 37268,
+        "direct_sparse_verifier_nonfree_gates": null,
+        "effective_security_level_bits": 113,
+        "encoded_proof_bytes": 36924,
+        "native_verify_ms": 5.8,
+        "peak_rss_mib": 260.45,
+        "proof_bytes_per_trade": 4.51,
+        "prove_ms": 53.73,
+        "prove_ms_per_trade": 0.007,
+        "r1cs_nnz_total": 196616,
+        "r1cs_num_cons": 40964,
+        "r1cs_num_vars": 65536,
+        "requested_security_level_bits": 120,
+        "setup_ms": 11.21
+      }
+    ],
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "compiled_with_target_cpu_native": true,
+      "license": "GPL-3.0-only (invoked externally, never vendored)",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino",
+      "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+      "threads_used": 16
+    },
+    "recursion_architecture_honesty_boundary": {
+      "executed_real_spartan_whir_proofs_for_every_leaf_and_tree_node": true,
+      "executed_real_whir_bitvm_outer_boolean_and_garbled_verifier": true,
+      "explanation": "Every leaf (32-trade conservation R1CS) and every internal 2-to-1 tree node (conservation + algebraic commitment folding R1CS) executes REAL spartan-whir proof generation and native verification, and the final O(1) root proof executes REAL whir-bitvm Boolean ExecuteMode and AES-NI streaming GarbleMode+EvaluateMode (with +1 sat tamper rejection). However, full SNARK-in-SNARK arithmetization of verify_spartan_whir inside each internal fold node's R1CS is NOT implemented in spartan-whir@14d6da4 and is reported separately as projected IVC overhead.",
+      "in_circuit_recursive_whir_verifier_arithmetized_inside_fold_nodes": false,
+      "projected_full_in_circuit_ivc_K8192_prover_16core_seconds_range": [
+        180.0,
+        460.0
+      ],
+      "projected_full_in_circuit_ivc_fold_node_r1cs_constraints": 2500000
+    },
+    "schema": "espressovm-recursive-whir-batch-v6",
+    "scope_boundary": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_proof_verification_only": true,
+      "stock_core_31_1_consensus_unchanged": true
+    },
+    "security_parameter_distinction": {
+      "measured_120bit_vs_80bit_verifier_gate_ratio": 1.235,
+      "measured_security_bits_executed": [
+        80,
+        100,
+        120
+      ],
+      "obstacle_to_128bit_in_pinned_spartan_whir": "Pinned spartan-whir@14d6da4 enforces MAX_SECURITY_BITS=123 because an 8-element KoalaBear (31-bit prime) Poseidon2 Merkle digest provides ~247.9 bits width (~123.9-bit classical collision bound), and composed WHIR argument slack further bounds attainable composed security to 120-121 bits. Achieving >=128-bit classical or PQ security requires widening the Poseidon2 digest to >=10 (classical) or 16 (PQ collision) field elements.",
+      "projected_128bit_widened_digest_outer_verifier": {
+        "classical_128bit_10elem_projected_ciphertext_gib": 1.6947,
+        "classical_128bit_10elem_projected_nonfree_gates": 113728588,
+        "measurement_status": "PROJECTED_NOT_EXECUTED_REQUIRES_WIDENED_POSEIDON_DIGEST",
+        "pq_128bit_16elem_projected_ciphertext_gib": 2.5081,
+        "pq_128bit_16elem_projected_nonfree_gates": 168318310
+      },
+      "projected_security_bits_not_yet_executable": [
+        128
+      ],
+      "requested_123bit_composed_rejected_reason": "InvalidConfig(ComposedSecurityUnavailable { requested_bits: 123, attainable_bits: 121, dominant_component: WhirArguments })",
+      "requested_128bit_rejected_with_security_above_maximum": true,
+      "spartan_whir_default_security_bits": 100,
+      "spartan_whir_max_security_bits": 123,
+      "spartan_whir_min_security_bits": 80
+    },
+    "security_parameter_frontier_measured": [
+      {
+        "bincode_proof_bytes": 2258,
+        "encoded_proof_bytes": 2164,
+        "execute_mode_honest_accepted": true,
+        "execute_mode_seconds": 5.678,
+        "execute_mode_tamper_rejected": true,
+        "garbled_ciphertext_gib": 1.0292,
+        "garbled_ciphertexts": 69065753,
+        "garbled_streaming_seconds": 9.919,
+        "garbled_tamper_rejected": true,
+        "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+        "merkle_security_bits": 80,
+        "native_verify_ms": 0.22,
+        "peak_rss_mib": 260.45,
+        "prove_ms": 0.27,
+        "regime_id": "80bit_CapacityBound",
+        "security_level_bits": 80,
+        "setup_ms": 0.08,
+        "soundness_assumption": "CapacityBound",
+        "total_stir_queries": 21,
+        "verifier_free_gates": 180431140,
+        "verifier_nonfree_gates": 69065753,
+        "whir_rounds": 0
+      },
+      {
+        "bincode_proof_bytes": 2410,
+        "encoded_proof_bytes": 2296,
+        "execute_mode_honest_accepted": true,
+        "execute_mode_seconds": 3.915,
+        "execute_mode_tamper_rejected": true,
+        "garbled_ciphertext_gib": 1.135,
+        "garbled_ciphertexts": 76165384,
+        "garbled_streaming_seconds": 6.933,
+        "garbled_tamper_rejected": false,
+        "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+        "merkle_security_bits": 100,
+        "native_verify_ms": 0.14,
+        "peak_rss_mib": 260.45,
+        "prove_ms": 0.25,
+        "regime_id": "100bit_CapacityBound_default",
+        "security_level_bits": 100,
+        "setup_ms": 0.04,
+        "soundness_assumption": "CapacityBound",
+        "total_stir_queries": 26,
+        "verifier_free_gates": 198999235,
+        "verifier_nonfree_gates": 76165384,
+        "whir_rounds": 0
+      },
+      {
+        "bincode_proof_bytes": 2510,
+        "encoded_proof_bytes": 2372,
+        "execute_mode_honest_accepted": true,
+        "execute_mode_seconds": 4.308,
+        "execute_mode_tamper_rejected": true,
+        "garbled_ciphertext_gib": 1.271,
+        "garbled_ciphertexts": 85296441,
+        "garbled_streaming_seconds": 7.77,
+        "garbled_tamper_rejected": true,
+        "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+        "merkle_security_bits": 120,
+        "native_verify_ms": 0.17,
+        "peak_rss_mib": 260.45,
+        "prove_ms": 0.2,
+        "regime_id": "120bit_CapacityBound_max_composed",
+        "security_level_bits": 120,
+        "setup_ms": 0.04,
+        "soundness_assumption": "CapacityBound",
+        "total_stir_queries": 32,
+        "verifier_free_gates": 222818352,
+        "verifier_nonfree_gates": 85296441,
+        "whir_rounds": 0
+      },
+      {
+        "bincode_proof_bytes": 2546,
+        "encoded_proof_bytes": 2324,
+        "execute_mode_honest_accepted": true,
+        "execute_mode_seconds": 5.586,
+        "execute_mode_tamper_rejected": true,
+        "garbled_ciphertext_gib": null,
+        "garbled_ciphertexts": null,
+        "garbled_streaming_seconds": null,
+        "garbled_tamper_rejected": false,
+        "measurement_status": "MEASURED_EXECUTED_IN_SPARTAN_WHIR_AND_WHIR_BITVM",
+        "merkle_security_bits": 100,
+        "native_verify_ms": 0.21,
+        "peak_rss_mib": 260.45,
+        "prove_ms": 0.33,
+        "regime_id": "100bit_JohnsonBound",
+        "security_level_bits": 100,
+        "setup_ms": 0.05,
+        "soundness_assumption": "JohnsonBound",
+        "total_stir_queries": 53,
+        "verifier_free_gates": 277851745,
+        "verifier_nonfree_gates": 106627789,
+        "whir_rounds": 0
+      }
+    ],
+    "tranche": "EspressoVM-16"
+  },
+  "schema": "espressovm-bitvm3-whir-study-v7",
+  "scope": "EspressoVM-16 BitVM3 + WHIR study grounded in actual generated Spartan-WHIR proof verification, 64 MiB streaming GarbleMode + EvaluateMode, multi-claim throughput scaling across K=1..32, AES-NI/AVX-512 SIMD + zero-allocation recycled ring + MultiGarble<4> acceleration, and executed binary-tree + monolithic batched Spartan-WHIR across K=32..8,192 at measured 80/100/120-bit security (explicitly separated from projected 128-bit widened-digest and in-circuit IVC bounds) against pinned whir-bitvm@c2060240 (GPL-3.0-only, invoked externally), strictly preserving independent per-claim garbling domains and separating off-chain proof verification from on-chain Bitcoin Core 31.1 settlement enforcement.",
+  "stock_consensus_dilemma": {
+    "name": "Permissionless-Disprove vs Post-Quantum Covenant Binding Dilemma",
+    "statement": "Under stock Bitcoin consensus without covenants (CTV/TXHASH), a BitVM3 disprove leaf using only SHA256(reject_label) EQUALVERIFY allows any mempool observer or the malicious claimant to front-run and steal the recovery output. Gating the disprove leaf with PQSB restores output binding without ECC, but makes slashing permissioned to the secret opening holder and requires squeezing a dual-pool wrapper under the 201-op / 3,600-byte frontier."
+  },
+  "streaming_perf_v2_backpressure_and_stages": {
+    "backpressure_channel_sweep": {
+      "deep_cap256_64mib": {
+        "accepted": true,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 13747.3,
+          "consumer_blocked_pct_of_evaluator": 8.75,
+          "consumer_blocked_recvs": 2492,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 207,
+          "producer_blocked_ms": 0.0,
+          "producer_blocked_pct_of_garbler": 0.0,
+          "producer_blocked_sends": 0
+        },
+        "channel_capacity_chunks": 256,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 157.061,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 158.404,
+        "host_load": {
+          "cpu_load1_post": 26.28,
+          "cpu_load1_pre": 23.31,
+          "cpu_load5_post": 23.81,
+          "cpu_load5_pre": 23.17,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 64.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 324288,
+        "rejected_with_garbled_reject_label": false,
+        "run_label": "backpressure_deep_cap256",
+        "throughput_nonfree_gates_per_sec": 1373087.4,
+        "wall_seconds": 163.956
+      },
+      "medium_cap32_8mib": {
+        "accepted": true,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 29094.26,
+          "consumer_blocked_pct_of_evaluator": 11.03,
+          "consumer_blocked_recvs": 1935,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 32,
+          "producer_blocked_ms": 8731.36,
+          "producer_blocked_pct_of_garbler": 3.28,
+          "producer_blocked_sends": 507
+        },
+        "channel_capacity_chunks": 32,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 263.782,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 266.242,
+        "host_load": {
+          "cpu_load1_post": 24.28,
+          "cpu_load1_pre": 23.03,
+          "cpu_load5_post": 21.51,
+          "cpu_load5_pre": 17.82,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 8.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 316340,
+        "rejected_with_garbled_reject_label": false,
+        "run_label": "matched_honest_cap32",
+        "throughput_nonfree_gates_per_sec": 844746.0,
+        "wall_seconds": 266.502
+      },
+      "tight_cap4_1mib": {
+        "accepted": true,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 31306.81,
+          "consumer_blocked_pct_of_evaluator": 17.81,
+          "consumer_blocked_recvs": 5097,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 4,
+          "producer_blocked_ms": 11571.2,
+          "producer_blocked_pct_of_garbler": 6.47,
+          "producer_blocked_sends": 499
+        },
+        "channel_capacity_chunks": 4,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 175.802,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 178.754,
+        "host_load": {
+          "cpu_load1_post": 23.31,
+          "cpu_load1_pre": 23.63,
+          "cpu_load5_post": 23.17,
+          "cpu_load5_pre": 23.1,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 1.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 316340,
+        "rejected_with_garbled_reject_label": false,
+        "run_label": "backpressure_tight_cap4",
+        "throughput_nonfree_gates_per_sec": 1241298.6,
+        "wall_seconds": 181.364
+      }
+    },
+    "independent_verifier_stages_ms": {
+      "fastpath_prefilter_insight": "Watchers run native Rust vk.verify() in milliseconds to detect invalid claims BEFORE spending ~3.35 GiB of streaming garbled-circuit evaluation to extract the on-chain reject_label.",
+      "stage0a_spartan_setup_ms": 0.148,
+      "stage0b_synthetic_prove_ms": 69.765,
+      "stage0c_native_fastpath_verify_honest_ms": 2.653,
+      "stage0d_native_fastpath_reject_mutated_ms": 0.467,
+      "stage0e_proof_framing_and_digest_binding_ms": 0.197
+    },
+    "matched_honest_vs_rejected_runs": {
+      "data_oblivious_ciphertext_parity": true,
+      "honest_cap32": {
+        "accepted": true,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 29094.26,
+          "consumer_blocked_pct_of_evaluator": 11.03,
+          "consumer_blocked_recvs": 1935,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 32,
+          "producer_blocked_ms": 8731.36,
+          "producer_blocked_pct_of_garbler": 3.28,
+          "producer_blocked_sends": 507
+        },
+        "channel_capacity_chunks": 32,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 263.782,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 266.242,
+        "host_load": {
+          "cpu_load1_post": 24.28,
+          "cpu_load1_pre": 23.03,
+          "cpu_load5_post": 21.51,
+          "cpu_load5_pre": 17.82,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 8.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 316340,
+        "rejected_with_garbled_reject_label": false,
+        "run_label": "matched_honest_cap32",
+        "throughput_nonfree_gates_per_sec": 844746.0,
+        "wall_seconds": 266.502
+      },
+      "mutated_round0_opening_cap32": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 29462.33,
+          "consumer_blocked_pct_of_evaluator": 14.93,
+          "consumer_blocked_recvs": 3554,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 32,
+          "producer_blocked_ms": 3232.35,
+          "producer_blocked_pct_of_garbler": 1.62,
+          "producer_blocked_sends": 178
+        },
+        "channel_capacity_chunks": 32,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 197.372,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 199.063,
+        "host_load": {
+          "cpu_load1_post": 23.63,
+          "cpu_load1_pre": 23.54,
+          "cpu_load5_post": 23.1,
+          "cpu_load5_pre": 22.74,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 8.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 316340,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "matched_mutated_opening_cap32",
+        "throughput_nonfree_gates_per_sec": 1129843.1,
+        "wall_seconds": 199.255
+      },
+      "wrong_statement_digest_cap32": {
+        "accepted": false,
+        "backpressure": {
+          "chunks_transferred": 13741,
+          "consumer_blocked_ms": 30339.21,
+          "consumer_blocked_pct_of_evaluator": 14.22,
+          "consumer_blocked_recvs": 3044,
+          "dominant_bottleneck": "GARBLER_PRODUCER_BOUND",
+          "max_channel_occupancy_chunks": 32,
+          "producer_blocked_ms": 5243.45,
+          "producer_blocked_pct_of_garbler": 2.44,
+          "producer_blocked_sends": 151
+        },
+        "channel_capacity_chunks": 32,
+        "chunk_size_ciphertexts": 16384,
+        "ciphertext_traffic_bytes": 3602019248,
+        "ciphertext_traffic_gib": 3.3546,
+        "constant_folded_nonfree_gates": 248,
+        "evaluator_thread_seconds": 213.369,
+        "free_gates": 586679612,
+        "garbled_ciphertexts_exact": 225126203,
+        "garbler_thread_seconds": 215.301,
+        "host_load": {
+          "cpu_load1_post": 23.54,
+          "cpu_load1_pre": 24.28,
+          "cpu_load5_post": 22.74,
+          "cpu_load5_pre": 21.51,
+          "host_state": "CONTENDED_SHARED_HOST"
+        },
+        "max_channel_buffer_mib": 8.0,
+        "nonfree_gates": 225126451,
+        "peak_rss_kib": 316340,
+        "rejected_with_garbled_reject_label": true,
+        "run_label": "matched_wrong_stmt_cap32",
+        "throughput_nonfree_gates_per_sec": 1019992.9,
+        "wall_seconds": 220.714
+      }
+    },
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "invocation_mode": "external_standalone_rust_harness_never_vendored",
+      "license": "GPL-3.0-only",
+      "profile": "release_opt_level_3",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+    },
+    "proof_profile": {
+      "check_statement_digest_enabled": true,
+      "intermediate_whir_rounds": 1,
+      "num_variables": 9,
+      "proof_framed_words": 2706,
+      "proof_raw_bytes": 9352,
+      "proof_raw_words": 2338,
+      "proof_sha256": "2c94cb0aaec4637f28f83ce6d4d6ceb4b79c702ff0523ba53282e2966bccfc81",
+      "round0_domain_size": 32768,
+      "round0_pow_bits": 5,
+      "round0_queries": 13,
+      "vk_id_sha256": "5dec5394764cc67987b4dc80bfdb8e33566b3cb7a71c17675122ca8cc34d49ad"
+    },
+    "schema": "espressovm-whir-streaming-perf-v2",
+    "scope_separation": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_execution": "Native pre-filtering, proof framing, and concurrent streaming GarbleMode + EvaluateMode execute strictly off-chain in external Rust over 3.3546 GiB ciphertext traffic.",
+      "onchain_enforcement": "Bitcoin Core 31.1 enforces ONLY the 32-byte SHA256(reject_label) hash-lock, relative CSV timelock, and custody script; off-chain streaming WHIR performance NEVER certifies on-chain post-quantum custody."
+    },
+    "streaming_batching_and_stage_evaluation": {
+      "chunk_batching_channel_op_reduction_factor": 16384,
+      "materialized_ciphertext_buffer_only_kib": 3517596,
+      "multi_proof_batching_boundary": "VK/spec derivation amortizes O(1) across proofs, but garbled half-gate ciphertexts (3.3546 GiB/proof) CANNOT be reused across distinct evaluations without violating garbling security; ciphertext traffic therefore scales strictly linearly O(K) with evaluated disputes.",
+      "streaming_overall_peak_rss_kib": 324288,
+      "streaming_vs_materialized_ram_reduction_factor": 11.85,
+      "total_benchmark_elapsed_seconds": 1032.05
+    },
+    "tranche": "EspressoVM-12"
+  },
+  "synthetic_controls": {
+    "censored_honest_control": {
+      "censored": true,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": false,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "release",
+      "stage": "terminal",
+      "unauthorized_release": false
+    },
+    "disprove_hash_lock_verified": true,
+    "diverted_negative_control": {
+      "censored": false,
+      "diverted_principal_sats": 270000,
+      "fee_sats": 30000,
+      "legitimate_completion": false,
+      "policy_conformed": false,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": "beneficiary_or_amount_mismatch",
+      "route_taken": "recovery",
+      "stage": "terminal",
+      "unauthorized_release": true
+    },
+    "false_whir_verdict": {
+      "accepted": false,
+      "disprove_hash_lock_hex": "9386d00471320f72e5057cfaa5907df7f3de6dda20fb34d1b8eeb3b297033cbf",
+      "disprove_preimage_hex": "5e21e596a66039bf17feb28f487be04921d9f2cff22c4e562101fa1df815396e",
+      "post_quantum_proof_assumption": true,
+      "proof_system": "whir_garbled_bitvm3",
+      "reason": "whir_garbled_reject_label:state_root_mismatch,merkle_opening_invalid,whir_folding_check_failed,synthetic_false_claim_flag",
+      "statement_id": "claim-01"
+    },
+    "honest_settlement_outcome": {
+      "censored": false,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": true,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "release",
+      "stage": "terminal",
+      "unauthorized_release": false
+    },
+    "honest_whir_verdict": {
+      "accepted": true,
+      "disprove_hash_lock_hex": "9386d00471320f72e5057cfaa5907df7f3de6dda20fb34d1b8eeb3b297033cbf",
+      "disprove_preimage_hex": null,
+      "post_quantum_proof_assumption": true,
+      "proof_system": "whir_garbled_bitvm3",
+      "reason": "whir_garbled_accept_label",
+      "statement_id": "claim-01"
+    },
+    "recovery_settlement_outcome": {
+      "censored": false,
+      "diverted_principal_sats": 0,
+      "fee_sats": 30000,
+      "legitimate_completion": true,
+      "policy_conformed": true,
+      "policy_digest": "f8d1584846b9b7fba601675fb2a09f4ffb34709d45e6c6fc50d3a7ff736549a2",
+      "rejection_reason": null,
+      "route_taken": "recovery",
+      "stage": "terminal",
+      "unauthorized_release": false
+    }
+  },
+  "throughput_scaling_v4": {
+    "batch_scaling_K_1_2_4_8_16_32": [
+      {
+        "batch_size_K": 1,
+        "honest_claims": 0,
+        "invalid_disputed_claims": 1,
+        "native_prefilter_total_ms": 0.029,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 3.3546,
+          "makespan_and_tail_p100_seconds": 77.929,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 3.3546,
+          "ciphertext_traffic_saved_pct": 0.0,
+          "makespan_and_tail_p100_seconds": 77.929,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 1,
+          "aggregate_throughput_claims_per_min": 0.714,
+          "ciphertext_traffic_gib": 3.3546,
+          "makespan_and_tail_p100_seconds": 83.977,
+          "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+          "peak_memory_mib": 373.19,
+          "speedup_vs_fifo": 0.928
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 1,
+          "aggregate_throughput_claims_per_min": 0.714,
+          "ciphertext_traffic_gib": 3.3546,
+          "makespan_and_tail_p100_seconds": 83.977,
+          "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 373.19,
+          "speedup_vs_fifo": 0.928
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+          "setup_time_saved_ms": 0.0,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 0.535
+        },
+        "proof_framing_total_ms": 0.264
+      },
+      {
+        "batch_size_K": 2,
+        "honest_claims": 1,
+        "invalid_disputed_claims": 1,
+        "native_prefilter_total_ms": 1.506,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 6.7092,
+          "makespan_and_tail_p100_seconds": 155.858,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 1.54,
+          "ciphertext_traffic_gib": 3.3546,
+          "ciphertext_traffic_saved_pct": 50.0,
+          "makespan_and_tail_p100_seconds": 77.931,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 2,
+          "aggregate_throughput_claims_per_min": 1.299,
+          "ciphertext_traffic_gib": 6.7092,
+          "makespan_and_tail_p100_seconds": 92.346,
+          "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+          "peak_memory_mib": 766.35,
+          "speedup_vs_fifo": 1.688
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 1,
+          "aggregate_throughput_claims_per_min": 1.429,
+          "ciphertext_traffic_gib": 3.3546,
+          "makespan_and_tail_p100_seconds": 83.979,
+          "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 373.19,
+          "speedup_vs_fifo": 1.856
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+          "setup_time_saved_ms": 0.535,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 1.07
+        },
+        "proof_framing_total_ms": 0.44
+      },
+      {
+        "batch_size_K": 4,
+        "honest_claims": 3,
+        "invalid_disputed_claims": 1,
+        "native_prefilter_total_ms": 7.272,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 13.4184,
+          "makespan_and_tail_p100_seconds": 311.716,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 3.079,
+          "ciphertext_traffic_gib": 3.3546,
+          "ciphertext_traffic_saved_pct": 75.0,
+          "makespan_and_tail_p100_seconds": 77.936,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 4,
+          "aggregate_throughput_claims_per_min": 1.688,
+          "ciphertext_traffic_gib": 13.4184,
+          "makespan_and_tail_p100_seconds": 142.155,
+          "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+          "peak_memory_mib": 1424.38,
+          "speedup_vs_fifo": 2.193
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 1,
+          "aggregate_throughput_claims_per_min": 2.858,
+          "ciphertext_traffic_gib": 3.3546,
+          "makespan_and_tail_p100_seconds": 83.984,
+          "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 373.19,
+          "speedup_vs_fifo": 3.712
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+          "setup_time_saved_ms": 1.605,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 2.139
+        },
+        "proof_framing_total_ms": 1.44
+      },
+      {
+        "batch_size_K": 8,
+        "honest_claims": 6,
+        "invalid_disputed_claims": 2,
+        "native_prefilter_total_ms": 13.027,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 26.8368,
+          "makespan_and_tail_p100_seconds": 623.432,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 3.079,
+          "ciphertext_traffic_gib": 6.7092,
+          "ciphertext_traffic_saved_pct": 75.0,
+          "makespan_and_tail_p100_seconds": 155.871,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 8,
+          "aggregate_throughput_claims_per_min": 1.986,
+          "ciphertext_traffic_gib": 26.8368,
+          "makespan_and_tail_p100_seconds": 241.642,
+          "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+          "peak_memory_mib": 3265.49,
+          "speedup_vs_fifo": 2.58
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 2,
+          "aggregate_throughput_claims_per_min": 5.197,
+          "ciphertext_traffic_gib": 6.7092,
+          "makespan_and_tail_p100_seconds": 92.359,
+          "measurement_provenance": "DIRECT_LIVE_W2_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 766.35,
+          "speedup_vs_fifo": 6.75
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 6.7092,
+          "setup_time_saved_ms": 3.744,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 4.279
+        },
+        "proof_framing_total_ms": 2.816
+      },
+      {
+        "batch_size_K": 16,
+        "honest_claims": 12,
+        "invalid_disputed_claims": 4,
+        "native_prefilter_total_ms": 31.175,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 53.6736,
+          "makespan_and_tail_p100_seconds": 1246.864,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 3.079,
+          "ciphertext_traffic_gib": 13.4184,
+          "ciphertext_traffic_saved_pct": 75.0,
+          "makespan_and_tail_p100_seconds": 311.747,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 8,
+          "aggregate_throughput_claims_per_min": 1.986,
+          "ciphertext_traffic_gib": 53.6736,
+          "makespan_and_tail_p100_seconds": 483.284,
+          "measurement_provenance": "WAVE_SCHEDULED_2x_LIVE_W8",
+          "peak_memory_mib": 3265.49,
+          "speedup_vs_fifo": 2.58
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 4,
+          "aggregate_throughput_claims_per_min": 6.752,
+          "ciphertext_traffic_gib": 13.4184,
+          "makespan_and_tail_p100_seconds": 142.186,
+          "measurement_provenance": "DIRECT_LIVE_W4_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 1424.38,
+          "speedup_vs_fifo": 8.769
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 13.4184,
+          "setup_time_saved_ms": 8.023,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 8.558
+        },
+        "proof_framing_total_ms": 7.356
+      },
+      {
+        "batch_size_K": 32,
+        "honest_claims": 24,
+        "invalid_disputed_claims": 8,
+        "native_prefilter_total_ms": 61.892,
+        "policy_1_fifo_all_garbled": {
+          "aggregate_throughput_claims_per_min": 0.77,
+          "ciphertext_traffic_gib": 107.3472,
+          "makespan_and_tail_p100_seconds": 2493.728,
+          "peak_memory_mib": 373.19
+        },
+        "policy_2_native_prefilter_gated_fifo": {
+          "aggregate_throughput_claims_per_min": 3.079,
+          "ciphertext_traffic_gib": 26.8368,
+          "ciphertext_traffic_saved_pct": 75.0,
+          "makespan_and_tail_p100_seconds": 623.494,
+          "peak_memory_mib": 373.19
+        },
+        "policy_3a_parallel_ungated_up_to_W8": {
+          "active_workers_W": 8,
+          "aggregate_throughput_claims_per_min": 1.986,
+          "ciphertext_traffic_gib": 107.3472,
+          "makespan_and_tail_p100_seconds": 966.568,
+          "measurement_provenance": "WAVE_SCHEDULED_4x_LIVE_W8",
+          "peak_memory_mib": 3265.49,
+          "speedup_vs_fifo": 2.58
+        },
+        "policy_3b_parallel_plus_native_prefilter_gated": {
+          "active_workers_W": 8,
+          "aggregate_throughput_claims_per_min": 7.944,
+          "ciphertext_traffic_gib": 26.8368,
+          "makespan_and_tail_p100_seconds": 241.704,
+          "measurement_provenance": "DIRECT_LIVE_W8_PLUS_NATIVE_PREFILTER",
+          "peak_memory_mib": 3265.49,
+          "speedup_vs_fifo": 10.317
+        },
+        "policy_4_shared_computation_amortization": {
+          "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+          "garbled_ciphertext_sharing_permitted": false,
+          "irreducible_ciphertext_traffic_gib_if_gated": 26.8368,
+          "setup_time_saved_ms": 16.581,
+          "shared_O1_setup_plus_spec_ms": 0.535,
+          "unshared_OK_setup_plus_spec_ms": 17.116
+        },
+        "proof_framing_total_ms": 16.473
+      }
+    ],
+    "espresso13_reference_anchor": {
+      "espressovm13_contended_w1_honest_seconds": 52.866,
+      "espressovm14_low_load_w1_honest_seconds": 71.881,
+      "espressovm14_low_load_w1_invalid_seconds": 83.977,
+      "low_load_speedup_vs_espressovm13": 0.735
+    },
+    "live_concurrency_scaling_waves": {
+      "W1_honest": {
+        "active_streaming_threads": 2,
+        "aggregate_channel_buffers_mib": 64.0,
+        "aggregate_ciphertext_transport_mib_per_sec": 47.789,
+        "aggregate_throughput_claims_per_min": 0.835,
+        "host_load": {
+          "cpu_load1_post": 6.81,
+          "cpu_load1_pre": 8.76,
+          "cpu_load5_post": 5.54,
+          "cpu_load5_pre": 5.49
+        },
+        "makespan_seconds": 71.881,
+        "memory_kib": {
+          "process_peak_hwm_kib": 376016,
+          "process_peak_hwm_mib": 367.2,
+          "rss_after_kib": 41268,
+          "rss_before_kib": 7348
+        },
+        "parallel_workers_W": 1,
+        "per_claim_service_seconds": {
+          "all_claims": [
+            71.879
+          ],
+          "mean": 71.879,
+          "median": 71.879,
+          "min": 71.879,
+          "p95_or_max_tail": 71.879
+        },
+        "total_ciphertext_traffic_bytes": 3602010928,
+        "total_ciphertext_traffic_gib": 3.3546,
+        "wave_label": "live_W1_honest"
+      },
+      "W1_invalid": {
+        "active_streaming_threads": 2,
+        "aggregate_channel_buffers_mib": 64.0,
+        "aggregate_ciphertext_transport_mib_per_sec": 40.906,
+        "aggregate_throughput_claims_per_min": 0.714,
+        "host_load": {
+          "cpu_load1_post": 7.47,
+          "cpu_load1_pre": 6.81,
+          "cpu_load5_post": 6.48,
+          "cpu_load5_pre": 5.54
+        },
+        "makespan_seconds": 83.977,
+        "memory_kib": {
+          "process_peak_hwm_kib": 382148,
+          "process_peak_hwm_mib": 373.19,
+          "rss_after_kib": 29980,
+          "rss_before_kib": 41268
+        },
+        "parallel_workers_W": 1,
+        "per_claim_service_seconds": {
+          "all_claims": [
+            83.976
+          ],
+          "mean": 83.976,
+          "median": 83.976,
+          "min": 83.976,
+          "p95_or_max_tail": 83.976
+        },
+        "total_ciphertext_traffic_bytes": 3602010928,
+        "total_ciphertext_traffic_gib": 3.3546,
+        "wave_label": "live_W1_invalid"
+      },
+      "W2_parallel": {
+        "active_streaming_threads": 4,
+        "aggregate_channel_buffers_mib": 128.0,
+        "aggregate_ciphertext_transport_mib_per_sec": 74.397,
+        "aggregate_throughput_claims_per_min": 1.299,
+        "host_load": {
+          "cpu_load1_post": 11.39,
+          "cpu_load1_pre": 7.47,
+          "cpu_load5_post": 7.51,
+          "cpu_load5_pre": 6.48
+        },
+        "makespan_seconds": 92.346,
+        "memory_kib": {
+          "process_peak_hwm_kib": 784740,
+          "process_peak_hwm_mib": 766.35,
+          "rss_after_kib": 71912,
+          "rss_before_kib": 29980
+        },
+        "parallel_workers_W": 2,
+        "per_claim_service_seconds": {
+          "all_claims": [
+            91.878,
+            92.345
+          ],
+          "mean": 92.112,
+          "median": 92.112,
+          "min": 91.878,
+          "p95_or_max_tail": 92.345
+        },
+        "total_ciphertext_traffic_bytes": 7204021856,
+        "total_ciphertext_traffic_gib": 6.7093,
+        "wave_label": "live_W2_parallel"
+      },
+      "W4_parallel": {
+        "active_streaming_threads": 8,
+        "aggregate_channel_buffers_mib": 256.0,
+        "aggregate_ciphertext_transport_mib_per_sec": 96.659,
+        "aggregate_throughput_claims_per_min": 1.688,
+        "host_load": {
+          "cpu_load1_post": 12.92,
+          "cpu_load1_pre": 11.39,
+          "cpu_load5_post": 9.98,
+          "cpu_load5_pre": 7.51
+        },
+        "makespan_seconds": 142.155,
+        "memory_kib": {
+          "process_peak_hwm_kib": 1458568,
+          "process_peak_hwm_mib": 1424.38,
+          "rss_after_kib": 78152,
+          "rss_before_kib": 71912
+        },
+        "parallel_workers_W": 4,
+        "per_claim_service_seconds": {
+          "all_claims": [
+            137.344,
+            140.82,
+            141.059,
+            142.148
+          ],
+          "mean": 140.343,
+          "median": 140.94,
+          "min": 137.344,
+          "p95_or_max_tail": 142.148
+        },
+        "total_ciphertext_traffic_bytes": 14408043712,
+        "total_ciphertext_traffic_gib": 13.4185,
+        "wave_label": "live_W4_parallel"
+      },
+      "W8_parallel_dispute_burst": {
+        "active_streaming_threads": 16,
+        "aggregate_channel_buffers_mib": 512.0,
+        "aggregate_ciphertext_transport_mib_per_sec": 113.727,
+        "aggregate_throughput_claims_per_min": 1.986,
+        "host_load": {
+          "cpu_load1_post": 20.45,
+          "cpu_load1_pre": 12.92,
+          "cpu_load5_post": 17.14,
+          "cpu_load5_pre": 9.98
+        },
+        "makespan_seconds": 241.642,
+        "memory_kib": {
+          "process_peak_hwm_kib": 3343860,
+          "process_peak_hwm_mib": 3265.49,
+          "rss_after_kib": 166924,
+          "rss_before_kib": 78448
+        },
+        "parallel_workers_W": 8,
+        "per_claim_service_seconds": {
+          "all_claims": [
+            207.818,
+            225.51,
+            230.039,
+            231.384,
+            234.369,
+            235.247,
+            236.648,
+            241.633
+          ],
+          "mean": 230.331,
+          "median": 232.877,
+          "min": 207.818,
+          "p95_or_max_tail": 241.633
+        },
+        "total_ciphertext_traffic_bytes": 28816087424,
+        "total_ciphertext_traffic_gib": 26.8371,
+        "wave_label": "live_W8_parallel_dispute_burst"
+      },
+      "scaling_summary": {
+        "total_live_ciphertext_traffic_gib": 53.6736,
+        "total_live_garbled_claims_executed": 16,
+        "w1_mean_service_s": 77.929,
+        "w2_contention_slowdown": 1.182,
+        "w2_throughput_speedup_vs_w1": 1.688,
+        "w4_contention_slowdown": 1.801,
+        "w4_throughput_speedup_vs_w1": 2.193,
+        "w8_contention_slowdown": 2.956,
+        "w8_throughput_speedup_vs_w1": 2.58
+      }
+    },
+    "pinned_verifier": {
+      "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+      "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+      "invocation_mode": "external_standalone_rust_harness_never_vendored",
+      "license": "GPL-3.0-only",
+      "profile": "release_opt_level_3",
+      "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+    },
+    "proof_profile": {
+      "base_proof_sha256": "4fb7b402dcec5674a3b7fa87d4804d41a49e77df33bf34b8fb88637820180382",
+      "check_statement_digest_enabled": true,
+      "ciphertext_gib_per_claim": 3.3546,
+      "garbled_ciphertexts_per_claim": 225124527,
+      "nonfree_gates_per_claim": 225124775,
+      "num_variables": 9,
+      "num_whir_rounds": 1,
+      "proof_raw_bytes": 9320,
+      "proof_raw_words": 2330,
+      "shared_setup_ms": 0.389,
+      "shared_spec_derivation_ms": 0.146,
+      "single_proof_generation_ms": 129.763,
+      "streaming_channel_mib_per_worker": 64.0,
+      "vk_id_sha256": "3c81fc2a78fcced3789860f45b3c352c8628804caa5db97d5eae550ecc8e81a7"
+    },
+    "schema": "espressovm-whir-throughput-scaling-v4",
+    "scope_boundary": {
+      "grants_onchain_custody_certificate": false,
+      "offchain_verifier_execution_only": true,
+      "onchain_settlement_enforcement_separate": true,
+      "total_harness_wall_seconds": 632.215
+    },
+    "tranche": "EspressoVM-14"
+  },
+  "tranche": "EspressoVM-16",
+  "verifier_zoo_historical_comparator": {
+    "hosted_run_id": 48227378334,
+    "measured_shared_macro_ciphertext_bytes": [
+      132399392,
+      164691888
+    ],
+    "primitives": {
+      "auth_gadget_header": {
+        "actual_bytes": 1772864,
+        "eval_s": null,
+        "garble_s": null,
+        "nonfree_gates": 110804
+      },
+      "generic_vm_step": {
+        "actual_bytes": 51916960,
+        "eval_s": 1.085,
+        "garble_s": 0.644,
+        "nonfree_gates": 3244813
+      },
+      "merkle_opening": {
+        "actual_bytes": 35395376,
+        "eval_s": 0.733,
+        "garble_s": 0.456,
+        "nonfree_gates": 2212211
+      },
+      "poseidon2_w16": {
+        "actual_bytes": 25319504,
+        "eval_s": 0.55,
+        "garble_s": 0.337,
+        "nonfree_gates": 1582469
+      },
+      "poseidon2_w24": {
+        "actual_bytes": 50451056,
+        "eval_s": 1.03,
+        "garble_s": 0.652,
+        "nonfree_gates": 3153192
+      },
+      "quintic_arithmetic": {
+        "actual_bytes": 23484800,
+        "eval_s": 0.456,
+        "garble_s": 0.298,
+        "nonfree_gates": 1467800
+      },
+      "rom_pinned_vm_step": {
+        "actual_bytes": 7885584,
+        "eval_s": 0.167,
+        "garble_s": 0.112,
+        "nonfree_gates": 492849
+      },
+      "whir_folding": {
+        "actual_bytes": 19678512,
+        "eval_s": 0.39,
+        "garble_s": 0.255,
+        "nonfree_gates": 1229907
+      }
+    },
+    "scope_note": "Historical single-primitive comparator; superseded for whole-verifier sizing by EspressoVM-10 real Spartan-WHIR measurements.",
+    "source_branch": "research/verifier-zoo-20261208",
+    "source_commit": "17c52a4159b5e016ed22fcaa2b6c1c6e19aa323c",
+    "source_repository": "https://github.com/patrickdugan/BitVMArena"
+  }
+}

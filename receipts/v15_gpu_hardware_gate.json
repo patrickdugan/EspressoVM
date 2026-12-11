@@ -1,0 +1,43 @@
+{
+  "schema": "espressovm-v15-gpu-hardware-gate-v1",
+  "tranche": "EspressoVM-15",
+  "gate_thresholds": {
+    "min_active_clock_mhz": 1200,
+    "min_published_L80_gpu_rate_m_per_s": 500.0,
+    "max_competing_vram_mib": 1024,
+    "max_host_load1": 4.0
+  },
+  "observed_telemetry": {
+    "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "pstate": "P4",
+    "clock_mhz": 202,
+    "max_clock_mhz": 3090,
+    "power_w": 76.41,
+    "temp_c": 82,
+    "gpu_util_pct": 18,
+    "vram_used_mib": 12766,
+    "host_cpu_model": "AMD Ryzen AI 9 365 w/ Radeon 880M",
+    "host_cpu_threads": 20,
+    "host_cpu_simd_flags": [
+      "aes",
+      "avx2",
+      "avx512f",
+      "avx512bw",
+      "avx512vl",
+      "vaes",
+      "vpclmulqdq",
+      "sha_ni"
+    ],
+    "host_load1": 3.95,
+    "host_load5": 4.1
+  },
+  "failure_reasons": [
+    "gpu_clock_throttled:202MHz_below_1200MHz",
+    "competing_host_vram_occupied:12766MiB",
+    "gpu_thermal_load:82C_76.41W"
+  ],
+  "gate_passed_exclusive_unthrottled_gpu": false,
+  "verdict": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+  "throttled_gpu_campaign_repeated": false,
+  "redirected_compute_to_cpu_simd_rust_and_formal": true
+}

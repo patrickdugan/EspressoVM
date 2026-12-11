@@ -1,0 +1,176 @@
+{
+  "acceleration_summary": {
+    "best_accelerated_claims_per_min": 8.461,
+    "best_accelerated_config": "W8_SIMD_ZeroAllocRing_16threads",
+    "best_single_claim_seconds": 112.751,
+    "independent_garbling_domains_preserved_everywhere": true,
+    "speedup_over_v14_1_99_cpm": 4.26,
+    "v14_baseline_claims_per_min": 1.986,
+    "w1_speedup_over_v14_77_93s": 0.69
+  },
+  "bottleneck_profile_of_v14_1_99_cpm": {
+    "reusable_public_preprocessing_ms": {
+      "amortized_across_K32_ms_per_claim": 0.013,
+      "independent_garbling_domains_strictly_preserved": true,
+      "shared_O1_setup_ms": 0.24,
+      "shared_O1_spec_ms": 0.175
+    },
+    "root_causes_identified": [
+      "Default generic x86-64 release build lacked compile-time target_feature=aes, triggering garbled-snark-verifier software AES fallback (hw.rs).",
+      "Dynamic Vec::with_capacity(16384) allocation per 256 KiB chunk caused 13,741 * W heap/mmap churn cycles across 16 threads.",
+      "Separate single-lane GarbleMode producers duplicated circuit traversal W times (16 threads competing on 10 physical Zen 5 cores)."
+    ],
+    "v14_baseline_w1_mean_seconds": 77.929,
+    "v14_baseline_w8_claims_per_min": 1.986,
+    "v14_baseline_w8_peak_rss_mib": 3265.49
+  },
+  "compiled_simd_features": {
+    "aes_ni": true,
+    "avx2": true,
+    "avx512f": true,
+    "lto": "thin",
+    "rustflags": "-C target-cpu=native",
+    "vaes": true
+  },
+  "gpu_acceleration_assessment": {
+    "architectural_pcie_note": "Even on an exclusive GPU, streaming 3.3546 GiB/claim across host-device PCIe adds bus bandwidth ceilings unless both garbling and evaluation/cut-and-choose batching execute device-resident.",
+    "gpu_gate_verdict": "BLOCKED_NO_EXCLUSIVE_UNTHROTTLED_GPU",
+    "gpu_hardware_gate_passed": false,
+    "observed_gpu_state": "RTX 5080 Laptop GPU P4 202MHz 12766MiB VRAM occupied 82C"
+  },
+  "pinned_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "invocation_mode": "external_standalone_rust_harness_never_vendored",
+    "license": "GPL-3.0-only",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+  },
+  "schema": "espressovm-whir-acceleration-v5",
+  "scope_boundary": {
+    "grants_onchain_custody_certificate": false,
+    "offchain_verifier_execution_only": true,
+    "onchain_settlement_enforcement_separate": true,
+    "total_harness_wall_seconds": 452.76
+  },
+  "stage1_simd_zero_alloc_ring_waves": {
+    "W1": {
+      "aggregate_ciphertext_mib_per_sec": 30.47,
+      "channel_mib_per_worker": 16.0,
+      "consumer_blocked_total_ms": 17190.2,
+      "independent_garbling_domains": 1,
+      "label": "simd_ring_W1_16mib",
+      "load1_pre_post": [
+        5.88,
+        5.92
+      ],
+      "makespan_seconds": 112.751,
+      "mean_claim_seconds": 112.749,
+      "peak_rss_hwm_mib": 369.71,
+      "producer_blocked_total_ms": 0.0,
+      "ring_buffers_fresh_allocs": 0,
+      "ring_buffers_reused": 13741,
+      "tail_latency_seconds": 112.749,
+      "throughput_claims_per_min": 0.532,
+      "total_ciphertext_gib": 3.3547,
+      "total_ciphertexts": 225127040,
+      "workers_W": 1
+    },
+    "W2": {
+      "aggregate_ciphertext_mib_per_sec": 114.66,
+      "channel_mib_per_worker": 16.0,
+      "consumer_blocked_total_ms": 13365.8,
+      "independent_garbling_domains": 2,
+      "label": "simd_ring_W2_16mib",
+      "load1_pre_post": [
+        5.92,
+        7.44
+      ],
+      "makespan_seconds": 59.92,
+      "mean_claim_seconds": 59.675,
+      "peak_rss_hwm_mib": 726.64,
+      "producer_blocked_total_ms": 0.0,
+      "ring_buffers_fresh_allocs": 0,
+      "ring_buffers_reused": 27482,
+      "tail_latency_seconds": 59.92,
+      "throughput_claims_per_min": 2.003,
+      "total_ciphertext_gib": 6.7093,
+      "total_ciphertexts": 450254080,
+      "workers_W": 2
+    },
+    "W4": {
+      "aggregate_ciphertext_mib_per_sec": 406.56,
+      "channel_mib_per_worker": 16.0,
+      "consumer_blocked_total_ms": 15237.7,
+      "independent_garbling_domains": 4,
+      "label": "simd_ring_W4_16mib",
+      "load1_pre_post": [
+        7.44,
+        8.71
+      ],
+      "makespan_seconds": 33.797,
+      "mean_claim_seconds": 33.691,
+      "peak_rss_hwm_mib": 1435.26,
+      "producer_blocked_total_ms": 0.0,
+      "ring_buffers_fresh_allocs": 0,
+      "ring_buffers_reused": 54964,
+      "tail_latency_seconds": 33.796,
+      "throughput_claims_per_min": 7.101,
+      "total_ciphertext_gib": 13.4186,
+      "total_ciphertexts": 900508160,
+      "workers_W": 4
+    },
+    "W8": {
+      "aggregate_ciphertext_mib_per_sec": 484.43,
+      "channel_mib_per_worker": 16.0,
+      "consumer_blocked_total_ms": 32960.3,
+      "independent_garbling_domains": 8,
+      "label": "simd_ring_W8_16mib",
+      "load1_pre_post": [
+        8.71,
+        15.41
+      ],
+      "makespan_seconds": 56.729,
+      "mean_claim_seconds": 55.08,
+      "peak_rss_hwm_mib": 2872.28,
+      "producer_blocked_total_ms": 3477.4,
+      "ring_buffers_fresh_allocs": 8,
+      "ring_buffers_reused": 109920,
+      "tail_latency_seconds": 56.727,
+      "throughput_claims_per_min": 8.461,
+      "total_ciphertext_gib": 26.8372,
+      "total_ciphertexts": 1801016320,
+      "workers_W": 8
+    }
+  },
+  "stage2_producer_parallel_multigarble": {
+    "multigarble_1x4": {
+      "active_threads": 5,
+      "aggregate_ciphertext_mib_per_sec": 184.41,
+      "claims_verified": 4,
+      "independent_garbling_domains_verified": true,
+      "makespan_seconds": 74.513,
+      "peak_rss_hwm_mib": 2872.28,
+      "throughput_claims_per_min": 3.221,
+      "total_ciphertexts": 900508160
+    },
+    "multigarble_2x4": {
+      "active_threads": 10,
+      "aggregate_ciphertext_mib_per_sec": 238.9,
+      "claims_verified": 8,
+      "independent_garbling_domains_verified": true,
+      "load1_pre_post": [
+        10.13,
+        9.0
+      ],
+      "makespan_seconds": 115.033,
+      "peak_rss_hwm_mib": 2872.28,
+      "pipeline_walls_seconds": [
+        115.025,
+        114.103
+      ],
+      "throughput_claims_per_min": 4.173,
+      "total_ciphertexts": 1801016320
+    }
+  },
+  "tranche": "EspressoVM-15"
+}

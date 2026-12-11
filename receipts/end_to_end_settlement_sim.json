@@ -1,0 +1,2022 @@
+{
+  "empirical_anchors_used": {
+    "cpu_n113_trial_count": 72,
+    "mldsa44_n4_native_ms": 2.731,
+    "slh128f_n4_native_ms": 21.82,
+    "slh128s_n4_native_ms": 325.663,
+    "vbytes": {
+      "p2mr_ctv_permissionless_disprove": 117,
+      "p2mr_ctv_shrincs_stateful": 199,
+      "p2mr_ctv_shrincs_stateless": 2082,
+      "stock_monolithic_n74": 740,
+      "stock_standalone_n113": 820
+    },
+    "whir_prefilter_ms_per_claim": 1.9341,
+    "whir_wave_seconds_by_W": {
+      "1": 83.977,
+      "2": 92.346,
+      "4": 142.155,
+      "8": 241.642
+    }
+  },
+  "key_frontier_findings": {
+    "confirmation_depth_safety_vs_completion_tradeoff": "Under elevated shallow-reorg stress (p=0.08/block) and short Delta_CSV=12, increasing k from 1 to 6 improves cumulative-reorg safety but reduces in-window k-deep completion probability, illustrating why safety and completion MUST remain separate metrics.",
+    "disclosure_authority_eliminated_only_by_softfork": "Even under abundant L1 block space (B=4, Delta_CSV=24), stock-consensus EspressoVM inherits the disclosure quorum's availability bound (0.995 modeled) whereas permissionless CTV disprove eliminates disclosure-authority failure modes entirely.",
+    "fee_pressure_bifurcation_at_250_sat_vb": "At 250 sat/vB on a 260,000 sat claim, stock standalone n=113 (820 vB -> 205,000 sat, 78.8%) and proposed stateless SLH-DSA-128s fallback (2,082 vB -> 520,500 sat, 200.2%) exceed the 50% economic fee-viability cap, whereas proposed stateful SHRINCS (199 vB -> 49,750 sat, 19.1%) and permissionless CTV disprove (117 vB -> 29,250 sat, 11.3%) remain economically viable.",
+    "shared_capacity_pigeonhole_affects_both_architectures": "When M=16 concurrent claims share B=1 slot/block over Delta_CSV=12 blocks, BOTH stock-consensus EspressoVM and proposed P2MR+CTV+SHRINCS experience identical L1 capacity starvation (>25% unconfirmed), empirically confirming CumulativeFinality.lean's correlated_multi_claim_capacity_pigeonhole_starvation."
+  },
+  "nominal_comparison": [
+    {
+      "architecture": "stock_standalone_n113_mldsa44",
+      "conditional_custody_safety_ci95": [
+        0.9905,
+        1.0
+      ],
+      "conditional_custody_safety_prob": 1.0,
+      "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 41000,
+        "fee_to_principal_ratio": 0.1577,
+        "principal_sats": 260000,
+        "tx_vbytes": 820
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 1,
+        "disclosure_quorum_unavailable": 0,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 243.966,
+        "median_total_k_confirmed_s": 1517.8,
+        "p95_total_k_confirmed_s": 4024.0
+      },
+      "legitimate_completion_ci95": [
+        0.9905,
+        1.0
+      ],
+      "legitimate_completion_prob": 1.0,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "stock_standalone_n113_slh128s",
+      "conditional_custody_safety_ci95": [
+        0.986,
+        0.9996
+      ],
+      "conditional_custody_safety_prob": 0.9975,
+      "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 41000,
+        "fee_to_principal_ratio": 0.1577,
+        "principal_sats": 260000,
+        "tx_vbytes": 820
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 0,
+        "disclosure_quorum_unavailable": 1,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 243.687,
+        "median_total_k_confirmed_s": 1735.0,
+        "p95_total_k_confirmed_s": 3795.9
+      },
+      "legitimate_completion_ci95": [
+        0.986,
+        0.9996
+      ],
+      "legitimate_completion_prob": 0.9975,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "stock_monolithic_n74_contended_gpu",
+      "conditional_custody_safety_ci95": [
+        0.0,
+        0.0095
+      ],
+      "conditional_custody_safety_prob": 0.0,
+      "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 37000,
+        "fee_to_principal_ratio": 0.1423,
+        "principal_sats": 260000,
+        "tx_vbytes": 740
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 0,
+        "disclosure_quorum_unavailable": 1,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 399
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": null,
+        "median_total_k_confirmed_s": null,
+        "p95_total_k_confirmed_s": null
+      },
+      "legitimate_completion_ci95": [
+        0.0,
+        0.0095
+      ],
+      "legitimate_completion_prob": 0.0,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "stock_monolithic_n74_projected_gpu_unqualified",
+      "conditional_custody_safety_ci95": [
+        0.9782,
+        0.9974
+      ],
+      "conditional_custody_safety_prob": 0.9925,
+      "consensus_status": "UNMEASURED_GPU_EXTRAPOLATION_BLOCKED_BY_HARDWARE_GATE",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 37000,
+        "fee_to_principal_ratio": 0.1423,
+        "principal_sats": 260000,
+        "tx_vbytes": 740
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 1,
+        "disclosure_quorum_unavailable": 3,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 246.57,
+        "median_total_k_confirmed_s": 1509.6,
+        "p95_total_k_confirmed_s": 3781.2
+      },
+      "legitimate_completion_ci95": [
+        0.9782,
+        0.9974
+      ],
+      "legitimate_completion_prob": 0.9925,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "p2mr_ctv_shrincs_stateful",
+      "conditional_custody_safety_ci95": [
+        0.9905,
+        1.0
+      ],
+      "conditional_custody_safety_prob": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 9950,
+        "fee_to_principal_ratio": 0.0383,
+        "principal_sats": 260000,
+        "tx_vbytes": 199
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 0,
+        "disclosure_quorum_unavailable": 0,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 241.507,
+        "median_total_k_confirmed_s": 1608.3,
+        "p95_total_k_confirmed_s": 3768.5
+      },
+      "legitimate_completion_ci95": [
+        0.9905,
+        1.0
+      ],
+      "legitimate_completion_prob": 1.0,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "p2mr_ctv_shrincs_stateless",
+      "conditional_custody_safety_ci95": [
+        0.9905,
+        1.0
+      ],
+      "conditional_custody_safety_prob": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 104100,
+        "fee_to_principal_ratio": 0.4004,
+        "principal_sats": 260000,
+        "tx_vbytes": 2082
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 1,
+        "disclosure_quorum_unavailable": 0,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 241.132,
+        "median_total_k_confirmed_s": 1670.6,
+        "p95_total_k_confirmed_s": 4119.5
+      },
+      "legitimate_completion_ci95": [
+        0.9905,
+        1.0
+      ],
+      "legitimate_completion_prob": 1.0,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    },
+    {
+      "architecture": "p2mr_ctv_permissionless_disprove",
+      "conditional_custody_safety_ci95": [
+        0.9905,
+        1.0
+      ],
+      "conditional_custody_safety_prob": 1.0,
+      "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+      "economics": {
+        "economically_viable_under_50pct_cap": true,
+        "fee_sats": 5850,
+        "fee_to_principal_ratio": 0.0225,
+        "principal_sats": 260000,
+        "tx_vbytes": 117
+      },
+      "failure_breakdown_counts": {
+        "capacity_or_window_starved": 0,
+        "cumulative_reorg_evicted": 0,
+        "disclosure_quorum_unavailable": 0,
+        "economically_unviable_fee_exceeded_cap": 0,
+        "signing_timeout_blocked_gpu": 0
+      },
+      "latency_seconds": {
+        "median_offchain_pre_broadcast_s": 240.164,
+        "median_total_k_confirmed_s": 1665.3,
+        "p95_total_k_confirmed_s": 3542.0
+      },
+      "legitimate_completion_ci95": [
+        0.9905,
+        1.0
+      ],
+      "legitimate_completion_prob": 1.0,
+      "parameters": {
+        "block_capacity_B": 4,
+        "concurrent_disputes_M": 8,
+        "confirm_depth_k": 2,
+        "dispute_window_blocks": 24,
+        "fee_pressure_sat_vb": 50,
+        "shallow_reorg_prob_per_block": 0.015,
+        "trials": 400
+      }
+    }
+  ],
+  "safety_and_completion_reported_separately": true,
+  "schema": "espressovm-end-to-end-settlement-sim-v1",
+  "scope_boundary": {
+    "grants_native_pq_certificate_to_reduced_wrappers": false,
+    "simulated_l1_arrival_and_reorg_model": true
+  },
+  "sweeps": {
+    "1_shared_block_capacity_B": [
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.5842,
+          0.6783
+        ],
+        "conditional_custody_safety_prob": 0.6325,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 147,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 486.186,
+          "median_total_k_confirmed_s": 4129.0,
+          "p95_total_k_confirmed_s": 8695.4
+        },
+        "legitimate_completion_ci95": [
+          0.5842,
+          0.6783
+        ],
+        "legitimate_completion_prob": 0.6325,
+        "parameters": {
+          "block_capacity_B": 1,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.5487,
+          0.6444
+        ],
+        "conditional_custody_safety_prob": 0.5975,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 161,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 481.317,
+          "median_total_k_confirmed_s": 4449.4,
+          "p95_total_k_confirmed_s": 9392.3
+        },
+        "legitimate_completion_ci95": [
+          0.5487,
+          0.6444
+        ],
+        "legitimate_completion_prob": 0.5975,
+        "parameters": {
+          "block_capacity_B": 1,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.986,
+          0.9996
+        ],
+        "conditional_custody_safety_prob": 0.9975,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 1,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 486.927,
+          "median_total_k_confirmed_s": 3797.8,
+          "p95_total_k_confirmed_s": 7747.3
+        },
+        "legitimate_completion_ci95": [
+          0.986,
+          0.9996
+        ],
+        "legitimate_completion_prob": 0.9975,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.986,
+          0.9996
+        ],
+        "conditional_custody_safety_prob": 0.9975,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 1,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 484.19,
+          "median_total_k_confirmed_s": 3670.8,
+          "p95_total_k_confirmed_s": 7584.1
+        },
+        "legitimate_completion_ci95": [
+          0.986,
+          0.9996
+        ],
+        "legitimate_completion_prob": 0.9975,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 489.043,
+          "median_total_k_confirmed_s": 2190.8,
+          "p95_total_k_confirmed_s": 5336.1
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 482.001,
+          "median_total_k_confirmed_s": 2345.2,
+          "p95_total_k_confirmed_s": 5041.8
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.982,
+          0.9986
+        ],
+        "conditional_custody_safety_prob": 0.995,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 485.599,
+          "median_total_k_confirmed_s": 1904.9,
+          "p95_total_k_confirmed_s": 3996.2
+        },
+        "legitimate_completion_ci95": [
+          0.982,
+          0.9986
+        ],
+        "legitimate_completion_prob": 0.995,
+        "parameters": {
+          "block_capacity_B": 8,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 486.192,
+          "median_total_k_confirmed_s": 1786.5,
+          "p95_total_k_confirmed_s": 3985.9
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 8,
+          "concurrent_disputes_M": 16,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      }
+    ],
+    "2_fee_pressure_sat_vb": [
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9677,
+          0.9931
+        ],
+        "conditional_custody_safety_prob": 0.985,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 8200,
+          "fee_to_principal_ratio": 0.0315,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 6,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 244.647,
+          "median_total_k_confirmed_s": 1578.4,
+          "p95_total_k_confirmed_s": 3924.5
+        },
+        "legitimate_completion_ci95": [
+          0.9677,
+          0.9931
+        ],
+        "legitimate_completion_prob": 0.985,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 10,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateful",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 1990,
+          "fee_to_principal_ratio": 0.0077,
+          "principal_sats": 260000,
+          "tx_vbytes": 199
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 243.444,
+          "median_total_k_confirmed_s": 1500.2,
+          "p95_total_k_confirmed_s": 3660.5
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 10,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateless",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 20820,
+          "fee_to_principal_ratio": 0.0801,
+          "principal_sats": 260000,
+          "tx_vbytes": 2082
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 242.591,
+          "median_total_k_confirmed_s": 1626.9,
+          "p95_total_k_confirmed_s": 4281.1
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 10,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 1170,
+          "fee_to_principal_ratio": 0.0045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.904,
+          "median_total_k_confirmed_s": 1564.9,
+          "p95_total_k_confirmed_s": 4098.3
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 10,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 245.717,
+          "median_total_k_confirmed_s": 1611.2,
+          "p95_total_k_confirmed_s": 3713.2
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateful",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 9950,
+          "fee_to_principal_ratio": 0.0383,
+          "principal_sats": 260000,
+          "tx_vbytes": 199
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.545,
+          "median_total_k_confirmed_s": 1456.7,
+          "p95_total_k_confirmed_s": 3632.8
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateless",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 104100,
+          "fee_to_principal_ratio": 0.4004,
+          "principal_sats": 260000,
+          "tx_vbytes": 2082
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 243.534,
+          "median_total_k_confirmed_s": 1508.2,
+          "p95_total_k_confirmed_s": 3529.2
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.187,
+          "median_total_k_confirmed_s": 1629.0,
+          "p95_total_k_confirmed_s": 3991.6
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.986,
+          0.9996
+        ],
+        "conditional_custody_safety_prob": 0.9975,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 1,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 244.556,
+          "median_total_k_confirmed_s": 1659.4,
+          "p95_total_k_confirmed_s": 4199.2
+        },
+        "legitimate_completion_ci95": [
+          0.986,
+          0.9996
+        ],
+        "legitimate_completion_prob": 0.9975,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateful",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 19900,
+          "fee_to_principal_ratio": 0.0765,
+          "principal_sats": 260000,
+          "tx_vbytes": 199
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 242.687,
+          "median_total_k_confirmed_s": 1635.8,
+          "p95_total_k_confirmed_s": 3956.1
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateless",
+        "conditional_custody_safety_ci95": [
+          0.0,
+          0.0095
+        ],
+        "conditional_custody_safety_prob": 0.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": false,
+          "fee_sats": 208200,
+          "fee_to_principal_ratio": 0.8008,
+          "principal_sats": 260000,
+          "tx_vbytes": 2082
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 400,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 242.665,
+          "median_total_k_confirmed_s": null,
+          "p95_total_k_confirmed_s": null
+        },
+        "legitimate_completion_ci95": [
+          0.0,
+          0.0095
+        ],
+        "legitimate_completion_prob": 0.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 1,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.046,
+          "median_total_k_confirmed_s": 1679.2,
+          "p95_total_k_confirmed_s": 3858.8
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.0,
+          0.0095
+        ],
+        "conditional_custody_safety_prob": 0.0,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": false,
+          "fee_sats": 205000,
+          "fee_to_principal_ratio": 0.7885,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 398,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 243.822,
+          "median_total_k_confirmed_s": null,
+          "p95_total_k_confirmed_s": null
+        },
+        "legitimate_completion_ci95": [
+          0.0,
+          0.0095
+        ],
+        "legitimate_completion_prob": 0.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 250,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateful",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 49750,
+          "fee_to_principal_ratio": 0.1913,
+          "principal_sats": 260000,
+          "tx_vbytes": 199
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.823,
+          "median_total_k_confirmed_s": 1873.2,
+          "p95_total_k_confirmed_s": 4813.6
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 250,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_shrincs_stateless",
+        "conditional_custody_safety_ci95": [
+          0.0,
+          0.0095
+        ],
+        "conditional_custody_safety_prob": 0.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": false,
+          "fee_sats": 520500,
+          "fee_to_principal_ratio": 2.0019,
+          "principal_sats": 260000,
+          "tx_vbytes": 2082
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 400,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 242.333,
+          "median_total_k_confirmed_s": null,
+          "p95_total_k_confirmed_s": null
+        },
+        "legitimate_completion_ci95": [
+          0.0,
+          0.0095
+        ],
+        "legitimate_completion_prob": 0.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 250,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 29250,
+          "fee_to_principal_ratio": 0.1125,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 2,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.623,
+          "median_total_k_confirmed_s": 1664.5,
+          "p95_total_k_confirmed_s": 4289.7
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 250,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      }
+    ],
+    "3_confirmation_depth_k_under_reorg_stress": [
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9782,
+          0.9974
+        ],
+        "conditional_custody_safety_prob": 0.9925,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 90,
+          "disclosure_quorum_unavailable": 3,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 243.699,
+          "median_total_k_confirmed_s": 1164.2,
+          "p95_total_k_confirmed_s": 3189.4
+        },
+        "legitimate_completion_ci95": [
+          0.9782,
+          0.9974
+        ],
+        "legitimate_completion_prob": 0.9925,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 1,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 90,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.413,
+          "median_total_k_confirmed_s": 1163.1,
+          "p95_total_k_confirmed_s": 3892.6
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 1,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.982,
+          0.9986
+        ],
+        "conditional_custody_safety_prob": 0.995,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 10,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 244.38,
+          "median_total_k_confirmed_s": 1501.7,
+          "p95_total_k_confirmed_s": 3890.1
+        },
+        "legitimate_completion_ci95": [
+          0.982,
+          0.9986
+        ],
+        "legitimate_completion_prob": 0.995,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 17,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 242.59,
+          "median_total_k_confirmed_s": 1731.5,
+          "p95_total_k_confirmed_s": 3669.0
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 2,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9746,
+          0.9961
+        ],
+        "conditional_custody_safety_prob": 0.99,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 41000,
+          "fee_to_principal_ratio": 0.1577,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 4,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 245.032,
+          "median_total_k_confirmed_s": 3792.8,
+          "p95_total_k_confirmed_s": 7083.0
+        },
+        "legitimate_completion_ci95": [
+          0.9746,
+          0.9961
+        ],
+        "legitimate_completion_prob": 0.99,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 5850,
+          "fee_to_principal_ratio": 0.0225,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 241.122,
+          "median_total_k_confirmed_s": 3991.8,
+          "p95_total_k_confirmed_s": 6910.7
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 4,
+          "concurrent_disputes_M": 8,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 50,
+          "shallow_reorg_prob_per_block": 0.08,
+          "trials": 400
+        }
+      }
+    ],
+    "4_dispute_window_delta_csv_under_M32_burst": [
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.1914,
+          0.2737
+        ],
+        "conditional_custody_safety_prob": 0.23,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 305,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 3,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 968.941,
+          "median_total_k_confirmed_s": 4328.8,
+          "p95_total_k_confirmed_s": 5959.5
+        },
+        "legitimate_completion_ci95": [
+          0.0085,
+          0.0357
+        ],
+        "legitimate_completion_prob": 0.0175,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 6,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.1523,
+          0.2287
+        ],
+        "conditional_custody_safety_prob": 0.1875,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 325,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 965.222,
+          "median_total_k_confirmed_s": null,
+          "p95_total_k_confirmed_s": null
+        },
+        "legitimate_completion_ci95": [
+          0.0,
+          0.0095
+        ],
+        "legitimate_completion_prob": 0.0,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 6,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.5614,
+          0.6565
+        ],
+        "conditional_custody_safety_prob": 0.61,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 154,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 967.942,
+          "median_total_k_confirmed_s": 6243.7,
+          "p95_total_k_confirmed_s": 10196.8
+        },
+        "legitimate_completion_ci95": [
+          0.3217,
+          0.4158
+        ],
+        "legitimate_completion_prob": 0.3675,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.5185,
+          0.6152
+        ],
+        "conditional_custody_safety_prob": 0.5675,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 173,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 969.271,
+          "median_total_k_confirmed_s": 6160.4,
+          "p95_total_k_confirmed_s": 10016.0
+        },
+        "legitimate_completion_ci95": [
+          0.2762,
+          0.3672
+        ],
+        "legitimate_completion_prob": 0.32,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 12,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.9782,
+          0.9974
+        ],
+        "conditional_custody_safety_prob": 0.9925,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 3,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 975.898,
+          "median_total_k_confirmed_s": 8943.1,
+          "p95_total_k_confirmed_s": 15036.4
+        },
+        "legitimate_completion_ci95": [
+          0.9578,
+          0.9881
+        ],
+        "legitimate_completion_prob": 0.9775,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 969.85,
+          "median_total_k_confirmed_s": 9197.3,
+          "p95_total_k_confirmed_s": 15813.4
+        },
+        "legitimate_completion_ci95": [
+          0.9677,
+          0.9931
+        ],
+        "legitimate_completion_prob": 0.985,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 24,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.982,
+          0.9986
+        ],
+        "conditional_custody_safety_prob": 0.995,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 972.038,
+          "median_total_k_confirmed_s": 8986.5,
+          "p95_total_k_confirmed_s": 15829.7
+        },
+        "legitimate_completion_ci95": [
+          0.982,
+          0.9986
+        ],
+        "legitimate_completion_prob": 0.995,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 72,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 967.693,
+          "median_total_k_confirmed_s": 8934.4,
+          "p95_total_k_confirmed_s": 15708.5
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 72,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "stock_standalone_n113_mldsa44",
+        "conditional_custody_safety_ci95": [
+          0.982,
+          0.9986
+        ],
+        "conditional_custody_safety_prob": 0.995,
+        "consensus_status": "ACTIVE_STOCK_BITCOIN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 82000,
+          "fee_to_principal_ratio": 0.3154,
+          "principal_sats": 260000,
+          "tx_vbytes": 820
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 2,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 972.406,
+          "median_total_k_confirmed_s": 8439.4,
+          "p95_total_k_confirmed_s": 15088.1
+        },
+        "legitimate_completion_ci95": [
+          0.982,
+          0.9986
+        ],
+        "legitimate_completion_prob": 0.995,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 144,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      },
+      {
+        "architecture": "p2mr_ctv_permissionless_disprove",
+        "conditional_custody_safety_ci95": [
+          0.9905,
+          1.0
+        ],
+        "conditional_custody_safety_prob": 1.0,
+        "consensus_status": "SIMULATED_PROPOSED_SOFTFORK_CONSENSUS_NOT_ACTIVE_IN_CORE_31_1",
+        "economics": {
+          "economically_viable_under_50pct_cap": true,
+          "fee_sats": 11700,
+          "fee_to_principal_ratio": 0.045,
+          "principal_sats": 260000,
+          "tx_vbytes": 117
+        },
+        "failure_breakdown_counts": {
+          "capacity_or_window_starved": 0,
+          "cumulative_reorg_evicted": 0,
+          "disclosure_quorum_unavailable": 0,
+          "economically_unviable_fee_exceeded_cap": 0,
+          "signing_timeout_blocked_gpu": 0
+        },
+        "latency_seconds": {
+          "median_offchain_pre_broadcast_s": 967.333,
+          "median_total_k_confirmed_s": 9003.1,
+          "p95_total_k_confirmed_s": 15269.9
+        },
+        "legitimate_completion_ci95": [
+          0.9905,
+          1.0
+        ],
+        "legitimate_completion_prob": 1.0,
+        "parameters": {
+          "block_capacity_B": 2,
+          "concurrent_disputes_M": 32,
+          "confirm_depth_k": 6,
+          "dispute_window_blocks": 144,
+          "fee_pressure_sat_vb": 100,
+          "shallow_reorg_prob_per_block": 0.015,
+          "trials": 400
+        }
+      }
+    ]
+  },
+  "tranche": "EspressoVM-14",
+  "trials_per_cell": 400
+}

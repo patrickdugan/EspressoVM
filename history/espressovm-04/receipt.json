@@ -1,0 +1,43 @@
+{
+  "schema": "espressovm04-v1",
+  "evidence_level": "synthetic-model",
+  "source_revision": "097e39ac009c872aecc2e0eab249c2e2d4cf3bed",
+  "upstream_revision": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "prerequisites": [
+    "exact_layout_and_resource_replay",
+    "script_selection_refinement",
+    "ordinary_joint_event_bound",
+    "exceptional_joint_event_bound",
+    "adaptive_history_bound",
+    "arrangement_cap_enforcement",
+    "fresh_domain_and_complete_egress",
+    "fixed_policy_route_coverage",
+    "disclosure_lifetime_budget"
+  ],
+  "gate_assignments": 19683,
+  "gate_counts": {
+    "BLOCKED": 19171,
+    "UNVERIFIED": 511,
+    "CONDITIONAL_CLASSICAL_GATE": 1
+  },
+  "scope_regressions": 27,
+  "grouped_tag_resource_candidates": 338,
+  "actual_candidate_admission": {
+    "UNVERIFIED": 338,
+    "CONDITIONAL_CLASSICAL_GATE": 0
+  },
+  "registry": {
+    "domains": 2,
+    "event_types": 28,
+    "reachable_states": 256,
+    "transitions": 7168,
+    "release_grants": 192,
+    "release_denials": 1856,
+    "external_conflict_states": 135,
+    "invariant_violations": 0,
+    "scenario_checks": 9
+  },
+  "native_executions": 0,
+  "cryptographic_bounds_derived": 0,
+  "quantum_bounds_derived": 0
+}

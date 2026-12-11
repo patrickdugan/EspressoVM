@@ -1,0 +1,594 @@
+{
+  "hardware_prerequisite_gate": {
+    "failure_reasons": [
+      "competing_compute_apps_detected_max=2",
+      "gpu_clock_throttled_max_180MHz_lt_1200MHz",
+      "enforced_power_limit_clamped_15.0W_P8",
+      "nvidia_smi_pl_50_60_70_80W_insufficient_permissions"
+    ],
+    "firmware_thermal_protections_preserved": true,
+    "gate_passed_exclusive_unthrottled_gpu": false,
+    "receipt": "receipts/v16_gpu_thermal_gate.json",
+    "throttled_gpu_campaign_repeated": false,
+    "verdict": "BLOCKED_HARDWARE_PREREQUISITES_FAILED_COMPETING_WORKLOAD_AND_TDP_PERMISSIONS"
+  },
+  "measured_80w_correlated_reliability_qualification": {
+    "all_30_right_censored_trials_retained": true,
+    "cohorts": {
+      "published_L80_422_n113_gpu_80w_control": {
+        "all_censored_trials_retained": true,
+        "autocorrelation_censored": {
+          "lag_1": null,
+          "lag_2": null,
+          "lag_3": null
+        },
+        "autocorrelation_p8_latch": {
+          "lag_1": 0.6238,
+          "lag_2": 0.2476,
+          "lag_3": -0.1286
+        },
+        "censored_run_clustering": {
+          "max_run_length": 0,
+          "mean_run_length": 0.0,
+          "num_runs": 0,
+          "run_lengths": []
+        },
+        "circular_block_bootstrap_95_ci": {
+          "block_len": 10,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "resamples": 2000,
+          "seed": 16011,
+          "std_err": 0.0
+        },
+        "cohort_id": "published_L80_422_n113_gpu_80w_control",
+        "cold_start_vs_sustained_campaign_reliability": {
+          "M_1": {
+            "claims_in_campaign": 1,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          },
+          "M_16": {
+            "claims_in_campaign": 16,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          },
+          "M_2": {
+            "claims_in_campaign": 2,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          },
+          "M_32": {
+            "claims_in_campaign": 32,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          },
+          "M_4": {
+            "claims_in_campaign": 4,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          },
+          "M_8": {
+            "claims_in_campaign": 8,
+            "correlation_gap_cold_minus_iid": 0.0,
+            "correlation_gap_steady_minus_iid": 0.0,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 1.0,
+            "naive_iid_all_succeed_prob": 1.0
+          }
+        },
+        "confirmed_k": 10,
+        "effective_sample_size_n_eff": 10.0,
+        "empirical_markov_hysteresis_model": {
+          "cold_start_active_P4_confirmed_k_of_n": [
+            7,
+            7
+          ],
+          "cold_start_active_completion_prob": 1.0,
+          "cold_start_mean_signing_seconds": 1.393,
+          "expected_latch_duration_trials": null,
+          "latched_P8_completion_prob": 1.0,
+          "latched_P8_confirmed_k_of_n": [
+            3,
+            3
+          ],
+          "p_recover_P8_to_P4": 0.0,
+          "p_trip_P4_to_P8": 0.1429,
+          "stationary_active_P4_prob": 0.0,
+          "transition_counts": {
+            "P4_to_P4": 6,
+            "P4_to_P8": 1,
+            "P8_to_P4": 0,
+            "P8_to_P8": 2
+          }
+        },
+        "measured_sustained_throughput": {
+          "cooldown_overhead_fraction": 0.5682,
+          "mean_wall_seconds_per_trial": 6.15,
+          "sustained_confirmed_claims_per_hour": 585.7,
+          "total_cooldown_seconds": 34.92,
+          "total_signing_seconds": 26.54
+        },
+        "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+        "naive_iid_clopper_pearson_95_ci": [
+          0.6915,
+          1.0
+        ],
+        "p8_latch_run_clustering": {
+          "max_run_length": 3,
+          "mean_run_length": 3.0,
+          "num_runs": 1,
+          "run_lengths": [
+            3
+          ]
+        },
+        "per_claim_observed_completion_rate": 1.0,
+        "randomized_order_permutation_test": {
+          "observed_max_censored_run": 0,
+          "p_value_ge_observed_max_run": 1.0,
+          "permutations": 2000,
+          "randomized_mean_max_run": 0.0,
+          "seed": 16012,
+          "statistically_clustered_alpha_0_01": false
+        },
+        "right_censored_count": 0,
+        "trials_n": 10
+      },
+      "reduced_224_n74_L79eq_gpu_80w_n72": {
+        "all_censored_trials_retained": true,
+        "autocorrelation_censored": {
+          "lag_1": -0.0143,
+          "lag_2": -0.0004,
+          "lag_3": -0.0006
+        },
+        "autocorrelation_p8_latch": {
+          "lag_1": 0.6121,
+          "lag_2": 0.2242,
+          "lag_3": -0.1637
+        },
+        "censored_run_clustering": {
+          "max_run_length": 1,
+          "mean_run_length": 1.0,
+          "num_runs": 1,
+          "run_lengths": [
+            1
+          ]
+        },
+        "circular_block_bootstrap_95_ci": {
+          "block_len": 10,
+          "ci95": [
+            0.9583,
+            1.0
+          ],
+          "resamples": 2000,
+          "seed": 16074,
+          "std_err": 0.0131
+        },
+        "cohort_id": "reduced_224_n74_L79eq_gpu_80w_n72",
+        "cold_start_vs_sustained_campaign_reliability": {
+          "M_1": {
+            "claims_in_campaign": 1,
+            "correlation_gap_cold_minus_iid": 0.0139,
+            "correlation_gap_steady_minus_iid": 0.0021,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 0.9882,
+            "naive_iid_all_succeed_prob": 0.9861
+          },
+          "M_16": {
+            "claims_in_campaign": 16,
+            "correlation_gap_cold_minus_iid": 0.0622,
+            "correlation_gap_steady_minus_iid": 0.0379,
+            "markov_cold_start_all_succeed_prob": 0.8617,
+            "markov_steady_state_all_succeed_prob": 0.8374,
+            "naive_iid_all_succeed_prob": 0.7995
+          },
+          "M_2": {
+            "claims_in_campaign": 2,
+            "correlation_gap_cold_minus_iid": 0.0231,
+            "correlation_gap_steady_minus_iid": 0.0045,
+            "markov_cold_start_all_succeed_prob": 0.9955,
+            "markov_steady_state_all_succeed_prob": 0.9769,
+            "naive_iid_all_succeed_prob": 0.9724
+          },
+          "M_32": {
+            "claims_in_campaign": 32,
+            "correlation_gap_cold_minus_iid": 0.084,
+            "correlation_gap_steady_minus_iid": 0.0636,
+            "markov_cold_start_all_succeed_prob": 0.7232,
+            "markov_steady_state_all_succeed_prob": 0.7028,
+            "naive_iid_all_succeed_prob": 0.6392
+          },
+          "M_4": {
+            "claims_in_campaign": 4,
+            "correlation_gap_cold_minus_iid": 0.0341,
+            "correlation_gap_steady_minus_iid": 0.0097,
+            "markov_cold_start_all_succeed_prob": 0.9797,
+            "markov_steady_state_all_succeed_prob": 0.9553,
+            "naive_iid_all_succeed_prob": 0.9456
+          },
+          "M_8": {
+            "claims_in_campaign": 8,
+            "correlation_gap_cold_minus_iid": 0.0462,
+            "correlation_gap_steady_minus_iid": 0.02,
+            "markov_cold_start_all_succeed_prob": 0.9403,
+            "markov_steady_state_all_succeed_prob": 0.9141,
+            "naive_iid_all_succeed_prob": 0.8941
+          }
+        },
+        "confirmed_k": 71,
+        "effective_sample_size_n_eff": 72.0,
+        "empirical_markov_hysteresis_model": {
+          "cold_start_active_P4_confirmed_k_of_n": [
+            56,
+            56
+          ],
+          "cold_start_active_completion_prob": 1.0,
+          "cold_start_mean_signing_seconds": 8.423,
+          "expected_latch_duration_trials": 3.2,
+          "latched_P8_completion_prob": 0.9375,
+          "latched_P8_confirmed_k_of_n": [
+            15,
+            16
+          ],
+          "p_recover_P8_to_P4": 0.3125,
+          "p_trip_P4_to_P8": 0.0727,
+          "stationary_active_P4_prob": 0.8112,
+          "transition_counts": {
+            "P4_to_P4": 51,
+            "P4_to_P8": 4,
+            "P8_to_P4": 5,
+            "P8_to_P8": 11
+          }
+        },
+        "measured_sustained_throughput": {
+          "cooldown_overhead_fraction": 0.1504,
+          "mean_wall_seconds_per_trial": 19.29,
+          "sustained_confirmed_claims_per_hour": 183.99,
+          "total_cooldown_seconds": 208.91,
+          "total_signing_seconds": 1180.31
+        },
+        "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+        "naive_iid_clopper_pearson_95_ci": [
+          0.925,
+          0.9996
+        ],
+        "p8_latch_run_clustering": {
+          "max_run_length": 4,
+          "mean_run_length": 3.2,
+          "num_runs": 5,
+          "run_lengths": [
+            3,
+            3,
+            3,
+            4,
+            3
+          ]
+        },
+        "per_claim_observed_completion_rate": 0.9861,
+        "randomized_order_permutation_test": {
+          "observed_max_censored_run": 1,
+          "p_value_ge_observed_max_run": 1.0,
+          "permutations": 2000,
+          "randomized_mean_max_run": 1.0,
+          "seed": 16075,
+          "statistically_clustered_alpha_0_01": false
+        },
+        "right_censored_count": 1,
+        "trials_n": 72
+      },
+      "reduced_422_n74_L80eq_gpu_80w_n72": {
+        "all_censored_trials_retained": true,
+        "autocorrelation_censored": {
+          "lag_1": 0.7019,
+          "lag_2": 0.4849,
+          "lag_3": 0.2446
+        },
+        "autocorrelation_p8_latch": {
+          "lag_1": 0.7361,
+          "lag_2": 0.4722,
+          "lag_3": 0.2361
+        },
+        "censored_run_clustering": {
+          "max_run_length": 10,
+          "mean_run_length": 5.8,
+          "num_runs": 5,
+          "run_lengths": [
+            6,
+            9,
+            10,
+            3,
+            1
+          ]
+        },
+        "circular_block_bootstrap_95_ci": {
+          "block_len": 10,
+          "ci95": [
+            0.3889,
+            0.7778
+          ],
+          "resamples": 2000,
+          "seed": 16102,
+          "std_err": 0.1009
+        },
+        "cohort_id": "reduced_422_n74_L80eq_gpu_80w_n72",
+        "cold_start_vs_sustained_campaign_reliability": {
+          "M_1": {
+            "claims_in_campaign": 1,
+            "correlation_gap_cold_minus_iid": 0.4028,
+            "correlation_gap_steady_minus_iid": -0.0391,
+            "markov_cold_start_all_succeed_prob": 1.0,
+            "markov_steady_state_all_succeed_prob": 0.5581,
+            "naive_iid_all_succeed_prob": 0.5972
+          },
+          "M_16": {
+            "claims_in_campaign": 16,
+            "correlation_gap_cold_minus_iid": 0.1181,
+            "correlation_gap_steady_minus_iid": 0.0552,
+            "markov_cold_start_all_succeed_prob": 0.1184,
+            "markov_steady_state_all_succeed_prob": 0.0555,
+            "naive_iid_all_succeed_prob": 0.0003
+          },
+          "M_2": {
+            "claims_in_campaign": 2,
+            "correlation_gap_cold_minus_iid": 0.5314,
+            "correlation_gap_steady_minus_iid": 0.0748,
+            "markov_cold_start_all_succeed_prob": 0.8881,
+            "markov_steady_state_all_succeed_prob": 0.4315,
+            "naive_iid_all_succeed_prob": 0.3567
+          },
+          "M_32": {
+            "claims_in_campaign": 32,
+            "correlation_gap_cold_minus_iid": 0.0118,
+            "correlation_gap_steady_minus_iid": 0.0055,
+            "markov_cold_start_all_succeed_prob": 0.0118,
+            "markov_steady_state_all_succeed_prob": 0.0055,
+            "naive_iid_all_succeed_prob": 0.0
+          },
+          "M_4": {
+            "claims_in_campaign": 4,
+            "correlation_gap_cold_minus_iid": 0.5421,
+            "correlation_gap_steady_minus_iid": 0.1871,
+            "markov_cold_start_all_succeed_prob": 0.6693,
+            "markov_steady_state_all_succeed_prob": 0.3143,
+            "naive_iid_all_succeed_prob": 0.1272
+          },
+          "M_8": {
+            "claims_in_campaign": 8,
+            "correlation_gap_cold_minus_iid": 0.3596,
+            "correlation_gap_steady_minus_iid": 0.16,
+            "markov_cold_start_all_succeed_prob": 0.3758,
+            "markov_steady_state_all_succeed_prob": 0.1762,
+            "naive_iid_all_succeed_prob": 0.0162
+          }
+        },
+        "confirmed_k": 43,
+        "effective_sample_size_n_eff": 18.4,
+        "empirical_markov_hysteresis_model": {
+          "cold_start_active_P4_confirmed_k_of_n": [
+            36,
+            36
+          ],
+          "cold_start_active_completion_prob": 1.0,
+          "cold_start_mean_signing_seconds": 14.881,
+          "expected_latch_duration_trials": 8.75,
+          "latched_P8_completion_prob": 0.1944,
+          "latched_P8_confirmed_k_of_n": [
+            7,
+            36
+          ],
+          "p_recover_P8_to_P4": 0.1143,
+          "p_trip_P4_to_P8": 0.1389,
+          "stationary_active_P4_prob": 0.4514,
+          "transition_counts": {
+            "P4_to_P4": 31,
+            "P4_to_P8": 5,
+            "P8_to_P4": 4,
+            "P8_to_P8": 31
+          }
+        },
+        "measured_sustained_throughput": {
+          "cooldown_overhead_fraction": 0.0468,
+          "mean_wall_seconds_per_trial": 64.8,
+          "sustained_confirmed_claims_per_hour": 33.18,
+          "total_cooldown_seconds": 218.36,
+          "total_signing_seconds": 4447.41
+        },
+        "measurement_status": "MEASURED_EMPIRICAL_80W_HARDWARE_TRACE",
+        "naive_iid_clopper_pearson_95_ci": [
+          0.475,
+          0.7112
+        ],
+        "p8_latch_run_clustering": {
+          "max_run_length": 10,
+          "mean_run_length": 7.2,
+          "num_runs": 5,
+          "run_lengths": [
+            9,
+            10,
+            10,
+            5,
+            2
+          ]
+        },
+        "per_claim_observed_completion_rate": 0.5972,
+        "randomized_order_permutation_test": {
+          "observed_max_censored_run": 10,
+          "p_value_ge_observed_max_run": 0.003,
+          "permutations": 2000,
+          "randomized_mean_max_run": 4.219,
+          "seed": 16103,
+          "statistically_clustered_alpha_0_01": true
+        },
+        "right_censored_count": 29,
+        "trials_n": 72
+      }
+    },
+    "source_receipt": "receipts/core31_liveness_v5_80w_gpu.json",
+    "total_trials_replayed": 154
+  },
+  "priority_candidate": "assertion_reduced_224_n74",
+  "reliability_verdict_summary": {
+    "cryptographic_qualification_unchanged": "UNVERIFIED",
+    "grants_security_certificate": false,
+    "reduced_224_n74_cold_start_viability": "Cold-start non-P8 active completion: 56/56 (100.0%); unstratified per-claim 71/72 (98.61%, naive CI95=[0.925, 0.9996], block-bootstrap CI95=[0.9583, 1.0]).",
+    "reduced_224_n74_sustained_M16_campaign_reliability": 0.8374,
+    "reduced_422_n74_correlated_failure_collapse": {
+      "campaign_M8_markov_steady_prob": 0.1762,
+      "effective_sample_size_n_eff_vs_72": 18.4,
+      "lag1_autocorr_censored": 0.7019,
+      "max_censored_run_length": 10,
+      "naive_ci95_vs_block_bootstrap_ci95": [
+        [
+          0.475,
+          0.7112
+        ],
+        [
+          0.3889,
+          0.7778
+        ]
+      ],
+      "randomized_order_clustering_p_value": 0.003
+    }
+  },
+  "schema": "espressovm-thermal-reliability-audit-v1",
+  "thermal_aware_50_60_70_80w_scheduling": {
+    "model_calibration_basis": {
+      "ambient_idle_baseline_c": 46.0,
+      "anchored_to_measured_receipt": "receipts/core31_liveness_v5_80w_gpu.json (154 live trials)",
+      "blackwell_vf_power_exponent": 0.68,
+      "calibrated_thermal_resistance_c_per_w": 0.515,
+      "firmware_latch_trip_c": 86.0,
+      "firmware_latch_unlatch_c": 51.0,
+      "hardware_pl_50_60_70_80w_live_switched": false,
+      "reason_not_live_switched": "nvidia-smi -pl returned Insufficient Permissions (exit 4) + active competing GPU workload (v16_gpu_thermal_gate.json)"
+    },
+    "operating_profiles_50_60_70_80W": {
+      "50W": {
+        "crosses_86c_firmware_latch_sustained": false,
+        "firmware_thermal_protections_preserved": true,
+        "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=71.8C, +14.2C margin below 86C latch)",
+        "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+        "power_cap_w": 50,
+        "projected_steady_state_temp_c": 71.8,
+        "reduced_224_n74": {
+          "campaign_M16_all_succeed_prob": 0.9968,
+          "campaign_M8_all_succeed_prob": 0.9984,
+          "cooldown_overhead_fraction": 0.02,
+          "effective_active_rate_m_per_s": 515.8,
+          "mean_active_signing_seconds": 13.65,
+          "per_claim_120s_completion_prob": 0.9998,
+          "sustained_confirmed_claims_per_hour": 258.42
+        },
+        "reduced_422_n74": {
+          "campaign_M8_all_succeed_prob": 0.8919,
+          "cooldown_overhead_fraction": 0.03,
+          "effective_active_rate_m_per_s": 446.8,
+          "mean_active_signing_seconds": 28.2,
+          "per_claim_120s_completion_prob": 0.9858,
+          "sustained_confirmed_claims_per_hour": 122.06
+        },
+        "thermal_headroom_below_86c_latch_c": 14.2
+      },
+      "60W": {
+        "crosses_86c_firmware_latch_sustained": false,
+        "firmware_thermal_protections_preserved": true,
+        "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=76.9C, +9.1C margin below 86C latch)",
+        "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+        "power_cap_w": 60,
+        "projected_steady_state_temp_c": 76.9,
+        "reduced_224_n74": {
+          "campaign_M16_all_succeed_prob": 1.0,
+          "campaign_M8_all_succeed_prob": 1.0,
+          "cooldown_overhead_fraction": 0.02,
+          "effective_active_rate_m_per_s": 583.8,
+          "mean_active_signing_seconds": 12.06,
+          "per_claim_120s_completion_prob": 1.0,
+          "sustained_confirmed_claims_per_hour": 292.59
+        },
+        "reduced_422_n74": {
+          "campaign_M8_all_succeed_prob": 0.937,
+          "cooldown_overhead_fraction": 0.03,
+          "effective_active_rate_m_per_s": 505.7,
+          "mean_active_signing_seconds": 24.91,
+          "per_claim_120s_completion_prob": 0.9919,
+          "sustained_confirmed_claims_per_hour": 139.02
+        },
+        "thermal_headroom_below_86c_latch_c": 9.1
+      },
+      "70W": {
+        "crosses_86c_firmware_latch_sustained": false,
+        "firmware_thermal_protections_preserved": true,
+        "latch_risk_assessment": "ZERO_STEADY_LATCH_PROJECTED (T_steady=82.1C, +3.9C margin below 86C latch)",
+        "measurement_status": "PROJECTED_CALIBRATED_THERMAL_MODEL_HARDWARE_PL_PERMISSION_BLOCKED",
+        "power_cap_w": 70,
+        "projected_steady_state_temp_c": 82.1,
+        "reduced_224_n74": {
+          "campaign_M16_all_succeed_prob": 1.0,
+          "campaign_M8_all_succeed_prob": 1.0,
+          "cooldown_overhead_fraction": 0.08,
+          "effective_active_rate_m_per_s": 648.4,
+          "mean_active_signing_seconds": 10.86,
+          "per_claim_120s_completion_prob": 1.0,
+          "sustained_confirmed_claims_per_hour": 305.03
+        },
+        "reduced_422_n74": {
+          "campaign_M8_all_succeed_prob": 0.9622,
+          "cooldown_overhead_fraction": 0.14,
+          "effective_active_rate_m_per_s": 561.6,
+          "mean_active_signing_seconds": 22.44,
+          "per_claim_120s_completion_prob": 0.9952,
+          "sustained_confirmed_claims_per_hour": 137.34
+        },
+        "thermal_headroom_below_86c_latch_c": 3.9
+      },
+      "80W": {
+        "crosses_86c_firmware_latch_sustained": true,
+        "firmware_thermal_protections_preserved": true,
+        "latch_risk_assessment": "HIGH_SUSTAINED_HYSTERESIS_LATCH_OBSERVED (86-87C -> P8 180MHz ~18W; 30/30 censored trials)",
+        "measurement_status": "MEASURED_80W_LIVE_HARDWARE_LIVENESS_V5",
+        "power_cap_w": 80,
+        "projected_steady_state_temp_c": 87.2,
+        "reduced_224_n74": {
+          "campaign_M16_all_succeed_prob": 0.8374,
+          "campaign_M8_all_succeed_prob": 0.9141,
+          "cooldown_overhead_fraction": 0.1504,
+          "effective_active_rate_m_per_s": 710.0,
+          "mean_active_signing_seconds": 9.92,
+          "per_claim_120s_completion_prob": 0.9861,
+          "sustained_confirmed_claims_per_hour": 183.99
+        },
+        "reduced_422_n74": {
+          "campaign_M8_all_succeed_prob": 0.1762,
+          "cooldown_overhead_fraction": 0.0468,
+          "effective_active_rate_m_per_s": 615.0,
+          "mean_active_signing_seconds": 20.49,
+          "per_claim_120s_completion_prob": 0.5972,
+          "sustained_confirmed_claims_per_hour": 33.18
+        },
+        "thermal_headroom_below_86c_latch_c": -1.2
+      }
+    },
+    "recommended_thermal_aware_profile": {
+      "primary_profile": "60W-70W_THERMAL_PACED_BELOW_84C",
+      "why_lower_watts_beats_80w_sustained": "Under Blackwell sub-linear V/f scaling (P^0.68), dropping power 12.5%-25% (80W -> 70W/60W) costs only ~9%-18% peak signing rate while cutting steady-state die temperature from ~87.2C (tripping the 86C -> 18W P8 firmware blackout latch) down to ~76.9C-82.0C, yielding higher sustained 224/422 claims/hour and avoiding 12-20 minute correlated outage clusters."
+    }
+  },
+  "tranche": "EspressoVM-16"
+}

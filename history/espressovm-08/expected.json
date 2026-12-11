@@ -1,0 +1,160 @@
+{
+  "schema": "espressovm08-v1",
+  "evidence": "expected static interface and resource contract",
+  "source_revision": "f9514778c06dbbf51660067cc4f05dda561d2ec6",
+  "rows": [
+    {
+      "wrapper": "reserve",
+      "layout": "reduced_422_n74",
+      "pool": 74,
+      "positions": 8,
+      "bytes": 3573,
+      "ops": 195,
+      "byte_headroom": 27,
+      "op_headroom": 6,
+      "branch_paths": 2,
+      "positive_prefix_controls": 2,
+      "negative_prefix_controls": 6,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "A",
+          "items": 47
+        },
+        {
+          "branch": "B",
+          "items": 47
+        }
+      ]
+    },
+    {
+      "wrapper": "reserve",
+      "layout": "reduced_224_n74",
+      "pool": 74,
+      "positions": 8,
+      "bytes": 3573,
+      "ops": 195,
+      "byte_headroom": 27,
+      "op_headroom": 6,
+      "branch_paths": 2,
+      "positive_prefix_controls": 2,
+      "negative_prefix_controls": 6,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "A",
+          "items": 47
+        },
+        {
+          "branch": "B",
+          "items": 47
+        }
+      ]
+    },
+    {
+      "wrapper": "reserve",
+      "layout": "reduced_424_n56",
+      "pool": 56,
+      "positions": 9,
+      "bytes": 2831,
+      "ops": 201,
+      "byte_headroom": 769,
+      "op_headroom": 0,
+      "branch_paths": 2,
+      "positive_prefix_controls": 2,
+      "negative_prefix_controls": 6,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "A",
+          "items": 52
+        },
+        {
+          "branch": "B",
+          "items": 52
+        }
+      ]
+    },
+    {
+      "wrapper": "assertion",
+      "layout": "reduced_422_n74",
+      "pool": 74,
+      "positions": 8,
+      "bytes": 3578,
+      "ops": 199,
+      "byte_headroom": 22,
+      "op_headroom": 2,
+      "branch_paths": 3,
+      "positive_prefix_controls": 3,
+      "negative_prefix_controls": 7,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "recovery",
+          "items": 48
+        },
+        {
+          "branch": "release",
+          "items": 45
+        }
+      ]
+    },
+    {
+      "wrapper": "assertion",
+      "layout": "reduced_224_n74",
+      "pool": 74,
+      "positions": 8,
+      "bytes": 3578,
+      "ops": 199,
+      "byte_headroom": 22,
+      "op_headroom": 2,
+      "branch_paths": 3,
+      "positive_prefix_controls": 3,
+      "negative_prefix_controls": 7,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "recovery",
+          "items": 48
+        },
+        {
+          "branch": "release",
+          "items": 45
+        }
+      ]
+    },
+    {
+      "wrapper": "assertion",
+      "layout": "reduced_424_n48",
+      "pool": 48,
+      "positions": 9,
+      "bytes": 2496,
+      "ops": 201,
+      "byte_headroom": 1104,
+      "op_headroom": 0,
+      "branch_paths": 3,
+      "positive_prefix_controls": 3,
+      "negative_prefix_controls": 7,
+      "branch_projections": 2,
+      "witness_items": [
+        {
+          "branch": "recovery",
+          "items": 53
+        },
+        {
+          "branch": "release",
+          "items": 50
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "wrappers": 6,
+    "branch_paths": 15,
+    "positive_prefix_controls": 15,
+    "negative_prefix_controls": 39,
+    "branch_projections": 12
+  },
+  "native_candidate_executions": 0,
+  "cryptographic_qualifications": 0
+}

@@ -1,0 +1,82 @@
+{
+  "campaign_id": "espressovm-15-liveness-v5-80w-gpu-n72",
+  "hardware_envelope": {
+    "gpu_model": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "operator_power_cap_w": 80.0,
+    "thermal_reason": "Intentional 80W power limit configured by host operator to avoid laptop overheating.",
+    "hardware_gate_thresholds": {
+      "max_competing_compute_apps": 0,
+      "max_host_load1": 4.0,
+      "min_active_clock_mhz": 1200,
+      "min_published_L80_gpu_rate_m_per_s": 500.0
+    },
+    "inter_trial_thermal_guard": {
+      "excluded_from_active_signing_latency": true,
+      "logged_per_trial": true,
+      "max_cooldown_wait_seconds": 20.0,
+      "min_inter_trial_gap_seconds": 1.0,
+      "target_start_temp_c": 80
+    }
+  },
+  "preregistered_cohorts": [
+    {
+      "candidate_id": "published_L80_422_n113",
+      "cohort_id": "published_L80_422_n113_gpu_80w_control",
+      "deadline_budget_seconds": 30.0,
+      "layout": "422",
+      "pool_size_n": 113,
+      "purpose": "Same-hardware 80W published standalone control baseline to measure empirical reduced-pool slowdown ratio.",
+      "trials_n": 10
+    },
+    {
+      "candidate_id": "assertion_reduced_224_n74",
+      "cohort_id": "reduced_224_n74_L79eq_gpu_80w_n72",
+      "deadline_budget_seconds": 120.0,
+      "layout": "224",
+      "pool_size_n": 74,
+      "purpose": "Primary reduced dual-pool assertion wrapper (3,578 B / 199 ops, fresh synthetic pools per trial) testing two-sided 95% Clopper-Pearson lower bound > 95% at 120s and empirical survival across 10..120s.",
+      "trials_n": 72
+    },
+    {
+      "candidate_id": "assertion_reduced_422_n74",
+      "cohort_id": "reduced_422_n74_L80eq_gpu_80w_n72",
+      "deadline_budget_seconds": 120.0,
+      "layout": "422",
+      "pool_size_n": 74,
+      "purpose": "Primary reduced dual-pool assertion wrapper (3,578 B / 199 ops, fresh synthetic pools per trial) testing two-sided 95% Clopper-Pearson lower bound > 95% at 120s and empirical survival across 10..120s.",
+      "trials_n": 72
+    }
+  ],
+  "preregistered_deadlines_seconds": [
+    10,
+    15,
+    20,
+    30,
+    45,
+    60,
+    90,
+    120
+  ],
+  "beyond_followup_unidentified_probes_seconds": [
+    180,
+    300
+  ],
+  "sample_size_justification": {
+    "all_success_72_of_72_two_sided_95_ci": [
+      0.9501,
+      1.0
+    ],
+    "min_all_success_n_for_two_sided_95_clopper_pearson_lb_gt_0_95": 72
+  },
+  "schema": "espressovm-liveness-v5-preregistration-v1",
+  "scope_discipline": {
+    "cryptographic_qualification_unchanged": "UNVERIFIED",
+    "disclosure_authority": "Live 4-process N=4, Q=3, f=1 FIPS 204 ML-DSA-44 BFT cluster + simulated monotonic counter (non-hardware-backed)",
+    "isolated_core31_standard_policy_enforced": true,
+    "liveness_does_not_grant_pq_security_certificate": true,
+    "record_all_right_censored_trials": true,
+    "separate_signing_vs_complete_settlement_latency": true,
+    "separate_success_only_vs_kaplan_meier_cohort_quantiles": true
+  },
+  "tranche": "EspressoVM-15"
+}

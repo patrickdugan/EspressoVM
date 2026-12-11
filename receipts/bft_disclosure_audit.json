@@ -1,0 +1,290 @@
+{
+  "ed25519_rfc8032_self_test_passed": true,
+  "hardware_monotonic_counter_probe": {
+    "backend_selected": "SIMULATED_MONOTONIC_STORAGE_NOT_HARDWARE_BACKED",
+    "device_paths": [],
+    "hardware_tpm_hsm_available": false,
+    "platform": "Linux",
+    "provides_physical_hardware_assurance": false,
+    "reason": "no_dev_tpm_device_exposed_in_user_namespace"
+  },
+  "membership_reconfiguration_epoch1_to_epoch2": {
+    "epoch2_conflicting_spend_rejected": true,
+    "epoch2_exact_byte_import_committed": true,
+    "handover_certificate": {
+      "cluster_id": "espressovm13-bft-demo",
+      "new_epoch": 2,
+      "new_f": 2,
+      "new_membership_digest": "b81bfa1a2f7a0848dd845c8e2fa946bcc1916bdc6a207f1a72449299f42ed555",
+      "new_n": 7,
+      "new_q": 5,
+      "old_epoch": 1,
+      "schema": "espressovm-bft-handover-cert-v1",
+      "signatures": [
+        {
+          "replica_id": 0,
+          "signature_hex": "ed0201047430e1fab048d2737ee71b88f9a2d45626f0b4deab766ffd012ae3d7aa3361bcf6160870629d271645e08a8c300b30feed92fb11bb56409e9a0df002"
+        },
+        {
+          "replica_id": 2,
+          "signature_hex": "b0d9843a96491a5e0d2309b13bc9f05607cf59944341c3ec0e9e7ad641788e91c71a8807092be19158ff4fb2bcb349a6b9b74ce4d979bff0fc8b464c7641bb08"
+        },
+        {
+          "replica_id": 3,
+          "signature_hex": "0e5b3ac98a0b5817d3f475b1f723844c10efda2be7faae44f81fe32417d63d5c9bfecdd0decd1bb16e3ea1ca29755d3a2636756205471da4fbdc2d64a9b5de02"
+        }
+      ],
+      "state_root_digest": "7ce47c8ae03c6a157377a1820a52858a4f13a50a19f4a314072d0a25f714bd76"
+    },
+    "handover_certificate_independently_verified": true,
+    "handover_errors": [],
+    "new_config": {
+      "N": 7,
+      "Q": 5,
+      "epoch": 2,
+      "f": 2
+    },
+    "old_config": {
+      "N": 4,
+      "Q": 3,
+      "epoch": 1,
+      "f": 1
+    }
+  },
+  "mock_payloads_only": true,
+  "quorum_configurations_verified": {
+    "N4_Q3_f1": {
+      "N": 4,
+      "Q": 3,
+      "bft_availability_holds_Q_le_N_minus_f": true,
+      "bft_intersection_holds_2Q_gt_N_plus_f": true,
+      "certificate_independently_verified": true,
+      "distinct_os_pids": 4,
+      "duplicate_vote_rejected": true,
+      "exact_byte_recovery_after_f1_crash": true,
+      "f": 1,
+      "f1_byzantine_equivocation_blocked": true,
+      "f1_equivocation_fraud_proof": {
+        "vote_1": {
+          "cluster_id": "espressovm13-bft-demo",
+          "config_epoch": 1,
+          "entry_hash": "70980837eef85665e22270dc25105601e0d40a4c931a9883106e9a5376b74a38",
+          "monotonic_counter": 1,
+          "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+          "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+          "pubkey_hex": "5e3e35ccc73854e85acc20721fbb0143dbfe7149a4150c86aedaefeb378c7874",
+          "replica_id": 1,
+          "reservation_id": "mock-claim-001",
+          "signature_hex": "1a9aa5fd8860f83f4984e8905fd4c34c52bbb52652913a9aae3161e0008c2655a6d3388a3b78a8ad0d5e41eabf1ecbff3f38f9b57cb5708a347e852d128c8201"
+        },
+        "vote_2": {
+          "cluster_id": "espressovm13-bft-demo",
+          "config_epoch": 1,
+          "entry_hash": "9fc223ffdad9f145e7e88400b33e1dd3233e7ab41294cddaa5f35bf8c5b10e29",
+          "monotonic_counter": 113,
+          "payload_sha256": "7644b12455a294bfe84c506b9e112745c1dcb76d04920efee4e830df0b22baed",
+          "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+          "pubkey_hex": "5e3e35ccc73854e85acc20721fbb0143dbfe7149a4150c86aedaefeb378c7874",
+          "replica_id": 1,
+          "reservation_id": "mock-claim-001",
+          "signature_hex": "98a80a75c8737dc65410707dcddaac31b36aa9388d79f5a1c4bd5123b357fe8bebfc6ed4c3e53863d9dc468a4134bcc6843d7fc5aefff1a4d05f923e7ba92807"
+        }
+      },
+      "f1_equivocation_fraud_proof_verified": true,
+      "latency_10_commits_ms": {
+        "max_ms": 140.79,
+        "median_ms": 102.33,
+        "min_ms": 87.65
+      },
+      "negative_control_2_byzantine_breaks_n4_q3": true,
+      "pre_rollback_commit_ok": true,
+      "pubkeys_by_id": {
+        "0": "84ba5606d3ee70a49bc3e65c12e8e98e563ca6b5ae363e0473a03d20015998d7",
+        "1": "5e3e35ccc73854e85acc20721fbb0143dbfe7149a4150c86aedaefeb378c7874",
+        "2": "2a9e6ab3d30c46cb114b309da67a6ff062a816cc8f1f96360dc9ce9140ecb6d3",
+        "3": "74cee7ce69bc2b6ad7488d59b9abf3d6d6432bad7031da63516be8451240bdca"
+      },
+      "restarted_replica_new_pid": true,
+      "sample_verifiable_certificate": {
+        "cluster_id": "espressovm13-bft-demo",
+        "config_epoch": 1,
+        "f": 1,
+        "n": 4,
+        "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+        "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+        "q": 3,
+        "reservation_digest": "d6e828adf1ac15652ce96ea76d7f66538debf99303366b879b5c7d1acfb3b187",
+        "reservation_id": "mock-claim-001",
+        "schema": "espressovm-bft-reservation-cert-v1",
+        "votes": [
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 1,
+            "entry_hash": "70980837eef85665e22270dc25105601e0d40a4c931a9883106e9a5376b74a38",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "84ba5606d3ee70a49bc3e65c12e8e98e563ca6b5ae363e0473a03d20015998d7",
+            "replica_id": 0,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "d6e42d4d61e7507a937a4279d701c9ae1ebc3aa6a0aa90520e8a7a51d400ab405703cac66d326b3149bb53bf18f636fa32db24d7c2026dbd5ac7b158b9585001"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 1,
+            "entry_hash": "70980837eef85665e22270dc25105601e0d40a4c931a9883106e9a5376b74a38",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "5e3e35ccc73854e85acc20721fbb0143dbfe7149a4150c86aedaefeb378c7874",
+            "replica_id": 1,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "1a9aa5fd8860f83f4984e8905fd4c34c52bbb52652913a9aae3161e0008c2655a6d3388a3b78a8ad0d5e41eabf1ecbff3f38f9b57cb5708a347e852d128c8201"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 1,
+            "entry_hash": "70980837eef85665e22270dc25105601e0d40a4c931a9883106e9a5376b74a38",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "2a9e6ab3d30c46cb114b309da67a6ff062a816cc8f1f96360dc9ce9140ecb6d3",
+            "replica_id": 2,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "7fbb5334cf0093ded3ae89954805c644b8f266aff954bc538c33f91e8dabeac5b19eee94a60a0a13bc817440d7b84913da641da2759d120b8408caa77bf67d03"
+          }
+        ]
+      },
+      "simulated_nv_counter_detected_disk_rollback": true,
+      "survives_f1_sigkill_crash_availability": true,
+      "tampered_policy_rejected": true,
+      "unavailable_under_2_faults_preserving_safety": true
+    },
+    "N7_Q5_f2": {
+      "N": 7,
+      "Q": 5,
+      "bft_availability_holds_Q_le_N_minus_f": true,
+      "bft_intersection_holds_2Q_gt_N_plus_f": true,
+      "certificate_independently_verified": true,
+      "distinct_os_pids": 7,
+      "exact_byte_recovery_after_f2_crashes": true,
+      "f": 2,
+      "f2_simultaneous_byzantine_equivocation_blocked": true,
+      "latency_10_commits_ms": {
+        "max_ms": 185.01,
+        "median_ms": 180.8,
+        "min_ms": 165.77
+      },
+      "pubkeys_by_id": {
+        "0": "c92f8e6546d583f3780c3ca319ebbd1e5e6466e7987e1702c0ab76298273ac9c",
+        "1": "d2b94bb41199edb99944651453fe22aaa11c999bf33d555d940c2e69a619fa0b",
+        "2": "bba70a8a4efc5dfd1773746411202d1e8cd22197cfd6f2ac5f2219b3630faa0f",
+        "3": "396f8374961bb3a3ab224b0ad6e23288fceba776e870fdac3c22d303ae5119f3",
+        "4": "f363bd90e973d200b6fcde39ee42ba25e1bad08ebbcfd928d4905d40f917e8cf",
+        "5": "0d066a4060ac69508fdadb91b0bedb535e7de804e34ea0c8d2bed3c12346ab29",
+        "6": "0153fcfbb87d76a95506d394ff3b1ec75ae898898946741891a7998eaef4865f"
+      },
+      "sample_verifiable_certificate": {
+        "cluster_id": "espressovm13-bft-demo",
+        "config_epoch": 2,
+        "f": 2,
+        "n": 7,
+        "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+        "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+        "q": 5,
+        "reservation_digest": "b4c88d5a5081cfe113e568a74add0014a3a26f72b715564b71cbc9e2f18cf518",
+        "reservation_id": "mock-claim-001",
+        "schema": "espressovm-bft-reservation-cert-v1",
+        "votes": [
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 2,
+            "entry_hash": "2166538c5f8bc64c91454685cc459c67fd40e9339268b03e0e7753c49fa65617",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "c92f8e6546d583f3780c3ca319ebbd1e5e6466e7987e1702c0ab76298273ac9c",
+            "replica_id": 0,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "66033935e64a1e68a2aa146d590bdac1c082a9b06154fe29bc1ca5128d3dde02f9f84a8e37ebb9e098086c03b6cd85031346dfd1f79edd9493838755d593a60e"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 2,
+            "entry_hash": "2166538c5f8bc64c91454685cc459c67fd40e9339268b03e0e7753c49fa65617",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "d2b94bb41199edb99944651453fe22aaa11c999bf33d555d940c2e69a619fa0b",
+            "replica_id": 1,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "4b6bf40dce21ef0c1168cdb116d17c102dd7806433b345d3df481d7acfe2c3e65405b414d702c49e301602d45fd5a505fcc29751112bae211c26840285159906"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 2,
+            "entry_hash": "2166538c5f8bc64c91454685cc459c67fd40e9339268b03e0e7753c49fa65617",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "bba70a8a4efc5dfd1773746411202d1e8cd22197cfd6f2ac5f2219b3630faa0f",
+            "replica_id": 2,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "4aafc08a711fba01c8c9fb9d977c3f0fb173cacc08757f173a67235e772766c487c127dce265e6b1d0113867d6868996b85e97aab5f298d195b5ea276d0f6307"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 2,
+            "entry_hash": "2166538c5f8bc64c91454685cc459c67fd40e9339268b03e0e7753c49fa65617",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "396f8374961bb3a3ab224b0ad6e23288fceba776e870fdac3c22d303ae5119f3",
+            "replica_id": 3,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "22700678adbf9365b021b19306d8ddf67356afb57127e5b6cb1a242e764643ee083f5f6a65b163a1b7960a1116aaf511f958bd8e26f2eee0b3fc52ead784de0a"
+          },
+          {
+            "cluster_id": "espressovm13-bft-demo",
+            "config_epoch": 2,
+            "entry_hash": "2166538c5f8bc64c91454685cc459c67fd40e9339268b03e0e7753c49fa65617",
+            "monotonic_counter": 1,
+            "payload_sha256": "a0644e5b9a2ca3f78e3c6b28ce23d8685669d58f29029dd8e0b989636735d799",
+            "policy_digest": "dfb6ee173773ce5448de58c8ed041c8d943231f37245417b6cc15d4330c55b70",
+            "pubkey_hex": "f363bd90e973d200b6fcde39ee42ba25e1bad08ebbcfd928d4905d40f917e8cf",
+            "replica_id": 4,
+            "reservation_id": "mock-claim-001",
+            "signature_hex": "2f951e146482c92f3679af9ea7e90e59bb7303713aa276f0bf57228cffd79232cd0c8828f91f4711fa3b8181f90f6e71e1597f3c38eb7ec380d217b782bf4509"
+          }
+        ]
+      },
+      "survives_f2_simultaneous_sigkill_crashes": true,
+      "unavailable_under_3_faults_preserving_safety": true
+    }
+  },
+  "schema": "espressovm-bft-disclosure-audit-v1",
+  "three_way_evidence_separation": {
+    "abstract_bft_quorum_arithmetic": {
+      "lean_module": "lean/EspressoVM/ByzantineDisclosure.lean",
+      "note": "Quorum arithmetic guarantees single-shot safety ONLY given <= f Byzantine faults, unforgeable identities, and rollback-free honest storage.",
+      "proved_conditions": [
+        "2*Q > N + f (bft_quorum_intersection_honest)",
+        "Q <= N - f (bft_availability_under_f_faults)"
+      ],
+      "sufficient_for_complete_bft_security": false
+    },
+    "distributed_protocol_implementation_evidence": {
+      "asymmetric_ed25519_public_verifiability": true,
+      "complete_asynchronous_bft_smr_consensus_claimed": false,
+      "note": "Verifies single-shot BFT quorum certificates, fraud proofs, crash/rollback recovery, and epoch handover; does NOT implement full partial-synchrony leader view-change SMR liveness under adaptive network scheduling.",
+      "real_os_processes_loopback_tcp": true
+    },
+    "monotonic_storage_interface_assurance": {
+      "backend_kind": "SIMULATED_MONOTONIC_STORAGE_NOT_HARDWARE_BACKED",
+      "hardware_tpm_hsm_available": false,
+      "note": "Out-of-band file-backed monotonic counter simulates TPM/HSM NV index rollback detection; real deployment requires physical hardware root-of-trust (TPM 2.0 NV / FIPS HSM).",
+      "provides_physical_hardware_assurance": false
+    }
+  },
+  "tranche": "EspressoVM-13"
+}

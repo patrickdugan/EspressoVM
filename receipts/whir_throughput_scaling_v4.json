@@ -1,0 +1,502 @@
+{
+  "batch_scaling_K_1_2_4_8_16_32": [
+    {
+      "batch_size_K": 1,
+      "honest_claims": 0,
+      "invalid_disputed_claims": 1,
+      "native_prefilter_total_ms": 0.029,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 3.3546,
+        "makespan_and_tail_p100_seconds": 77.929,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_traffic_saved_pct": 0.0,
+        "makespan_and_tail_p100_seconds": 77.929,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 1,
+        "aggregate_throughput_claims_per_min": 0.714,
+        "ciphertext_traffic_gib": 3.3546,
+        "makespan_and_tail_p100_seconds": 83.977,
+        "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+        "peak_memory_mib": 373.19,
+        "speedup_vs_fifo": 0.928
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 1,
+        "aggregate_throughput_claims_per_min": 0.714,
+        "ciphertext_traffic_gib": 3.3546,
+        "makespan_and_tail_p100_seconds": 83.977,
+        "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 373.19,
+        "speedup_vs_fifo": 0.928
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+        "setup_time_saved_ms": 0.0,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 0.535
+      },
+      "proof_framing_total_ms": 0.264
+    },
+    {
+      "batch_size_K": 2,
+      "honest_claims": 1,
+      "invalid_disputed_claims": 1,
+      "native_prefilter_total_ms": 1.506,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 6.7092,
+        "makespan_and_tail_p100_seconds": 155.858,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 1.54,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_traffic_saved_pct": 50.0,
+        "makespan_and_tail_p100_seconds": 77.931,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 2,
+        "aggregate_throughput_claims_per_min": 1.299,
+        "ciphertext_traffic_gib": 6.7092,
+        "makespan_and_tail_p100_seconds": 92.346,
+        "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+        "peak_memory_mib": 766.35,
+        "speedup_vs_fifo": 1.688
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 1,
+        "aggregate_throughput_claims_per_min": 1.429,
+        "ciphertext_traffic_gib": 3.3546,
+        "makespan_and_tail_p100_seconds": 83.979,
+        "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 373.19,
+        "speedup_vs_fifo": 1.856
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+        "setup_time_saved_ms": 0.535,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 1.07
+      },
+      "proof_framing_total_ms": 0.44
+    },
+    {
+      "batch_size_K": 4,
+      "honest_claims": 3,
+      "invalid_disputed_claims": 1,
+      "native_prefilter_total_ms": 7.272,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 13.4184,
+        "makespan_and_tail_p100_seconds": 311.716,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 3.079,
+        "ciphertext_traffic_gib": 3.3546,
+        "ciphertext_traffic_saved_pct": 75.0,
+        "makespan_and_tail_p100_seconds": 77.936,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 4,
+        "aggregate_throughput_claims_per_min": 1.688,
+        "ciphertext_traffic_gib": 13.4184,
+        "makespan_and_tail_p100_seconds": 142.155,
+        "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+        "peak_memory_mib": 1424.38,
+        "speedup_vs_fifo": 2.193
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 1,
+        "aggregate_throughput_claims_per_min": 2.858,
+        "ciphertext_traffic_gib": 3.3546,
+        "makespan_and_tail_p100_seconds": 83.984,
+        "measurement_provenance": "DIRECT_LIVE_W1_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 373.19,
+        "speedup_vs_fifo": 3.712
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 3.3546,
+        "setup_time_saved_ms": 1.605,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 2.139
+      },
+      "proof_framing_total_ms": 1.44
+    },
+    {
+      "batch_size_K": 8,
+      "honest_claims": 6,
+      "invalid_disputed_claims": 2,
+      "native_prefilter_total_ms": 13.027,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 26.8368,
+        "makespan_and_tail_p100_seconds": 623.432,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 3.079,
+        "ciphertext_traffic_gib": 6.7092,
+        "ciphertext_traffic_saved_pct": 75.0,
+        "makespan_and_tail_p100_seconds": 155.871,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 8,
+        "aggregate_throughput_claims_per_min": 1.986,
+        "ciphertext_traffic_gib": 26.8368,
+        "makespan_and_tail_p100_seconds": 241.642,
+        "measurement_provenance": "DIRECT_LIVE_MEASUREMENT",
+        "peak_memory_mib": 3265.49,
+        "speedup_vs_fifo": 2.58
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 2,
+        "aggregate_throughput_claims_per_min": 5.197,
+        "ciphertext_traffic_gib": 6.7092,
+        "makespan_and_tail_p100_seconds": 92.359,
+        "measurement_provenance": "DIRECT_LIVE_W2_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 766.35,
+        "speedup_vs_fifo": 6.75
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 6.7092,
+        "setup_time_saved_ms": 3.744,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 4.279
+      },
+      "proof_framing_total_ms": 2.816
+    },
+    {
+      "batch_size_K": 16,
+      "honest_claims": 12,
+      "invalid_disputed_claims": 4,
+      "native_prefilter_total_ms": 31.175,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 53.6736,
+        "makespan_and_tail_p100_seconds": 1246.864,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 3.079,
+        "ciphertext_traffic_gib": 13.4184,
+        "ciphertext_traffic_saved_pct": 75.0,
+        "makespan_and_tail_p100_seconds": 311.747,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 8,
+        "aggregate_throughput_claims_per_min": 1.986,
+        "ciphertext_traffic_gib": 53.6736,
+        "makespan_and_tail_p100_seconds": 483.284,
+        "measurement_provenance": "WAVE_SCHEDULED_2x_LIVE_W8",
+        "peak_memory_mib": 3265.49,
+        "speedup_vs_fifo": 2.58
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 4,
+        "aggregate_throughput_claims_per_min": 6.752,
+        "ciphertext_traffic_gib": 13.4184,
+        "makespan_and_tail_p100_seconds": 142.186,
+        "measurement_provenance": "DIRECT_LIVE_W4_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 1424.38,
+        "speedup_vs_fifo": 8.769
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 13.4184,
+        "setup_time_saved_ms": 8.023,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 8.558
+      },
+      "proof_framing_total_ms": 7.356
+    },
+    {
+      "batch_size_K": 32,
+      "honest_claims": 24,
+      "invalid_disputed_claims": 8,
+      "native_prefilter_total_ms": 61.892,
+      "policy_1_fifo_all_garbled": {
+        "aggregate_throughput_claims_per_min": 0.77,
+        "ciphertext_traffic_gib": 107.3472,
+        "makespan_and_tail_p100_seconds": 2493.728,
+        "peak_memory_mib": 373.19
+      },
+      "policy_2_native_prefilter_gated_fifo": {
+        "aggregate_throughput_claims_per_min": 3.079,
+        "ciphertext_traffic_gib": 26.8368,
+        "ciphertext_traffic_saved_pct": 75.0,
+        "makespan_and_tail_p100_seconds": 623.494,
+        "peak_memory_mib": 373.19
+      },
+      "policy_3a_parallel_ungated_up_to_W8": {
+        "active_workers_W": 8,
+        "aggregate_throughput_claims_per_min": 1.986,
+        "ciphertext_traffic_gib": 107.3472,
+        "makespan_and_tail_p100_seconds": 966.568,
+        "measurement_provenance": "WAVE_SCHEDULED_4x_LIVE_W8",
+        "peak_memory_mib": 3265.49,
+        "speedup_vs_fifo": 2.58
+      },
+      "policy_3b_parallel_plus_native_prefilter_gated": {
+        "active_workers_W": 8,
+        "aggregate_throughput_claims_per_min": 7.944,
+        "ciphertext_traffic_gib": 26.8368,
+        "makespan_and_tail_p100_seconds": 241.704,
+        "measurement_provenance": "DIRECT_LIVE_W8_PLUS_NATIVE_PREFILTER",
+        "peak_memory_mib": 3265.49,
+        "speedup_vs_fifo": 10.317
+      },
+      "policy_4_shared_computation_amortization": {
+        "cryptographic_reason": "Each garbled dispute instance MUST use fresh free-XOR delta and wire labels; sharing half-gate ciphertexts across distinct claims violates garbled-circuit soundness.",
+        "garbled_ciphertext_sharing_permitted": false,
+        "irreducible_ciphertext_traffic_gib_if_gated": 26.8368,
+        "setup_time_saved_ms": 16.581,
+        "shared_O1_setup_plus_spec_ms": 0.535,
+        "unshared_OK_setup_plus_spec_ms": 17.116
+      },
+      "proof_framing_total_ms": 16.473
+    }
+  ],
+  "espresso13_reference_anchor": {
+    "espressovm13_contended_w1_honest_seconds": 52.866,
+    "espressovm14_low_load_w1_honest_seconds": 71.881,
+    "espressovm14_low_load_w1_invalid_seconds": 83.977,
+    "low_load_speedup_vs_espressovm13": 0.735
+  },
+  "live_concurrency_scaling_waves": {
+    "W1_honest": {
+      "active_streaming_threads": 2,
+      "aggregate_channel_buffers_mib": 64.0,
+      "aggregate_ciphertext_transport_mib_per_sec": 47.789,
+      "aggregate_throughput_claims_per_min": 0.835,
+      "host_load": {
+        "cpu_load1_post": 6.81,
+        "cpu_load1_pre": 8.76,
+        "cpu_load5_post": 5.54,
+        "cpu_load5_pre": 5.49
+      },
+      "makespan_seconds": 71.881,
+      "memory_kib": {
+        "process_peak_hwm_kib": 376016,
+        "process_peak_hwm_mib": 367.2,
+        "rss_after_kib": 41268,
+        "rss_before_kib": 7348
+      },
+      "parallel_workers_W": 1,
+      "per_claim_service_seconds": {
+        "all_claims": [
+          71.879
+        ],
+        "mean": 71.879,
+        "median": 71.879,
+        "min": 71.879,
+        "p95_or_max_tail": 71.879
+      },
+      "total_ciphertext_traffic_bytes": 3602010928,
+      "total_ciphertext_traffic_gib": 3.3546,
+      "wave_label": "live_W1_honest"
+    },
+    "W1_invalid": {
+      "active_streaming_threads": 2,
+      "aggregate_channel_buffers_mib": 64.0,
+      "aggregate_ciphertext_transport_mib_per_sec": 40.906,
+      "aggregate_throughput_claims_per_min": 0.714,
+      "host_load": {
+        "cpu_load1_post": 7.47,
+        "cpu_load1_pre": 6.81,
+        "cpu_load5_post": 6.48,
+        "cpu_load5_pre": 5.54
+      },
+      "makespan_seconds": 83.977,
+      "memory_kib": {
+        "process_peak_hwm_kib": 382148,
+        "process_peak_hwm_mib": 373.19,
+        "rss_after_kib": 29980,
+        "rss_before_kib": 41268
+      },
+      "parallel_workers_W": 1,
+      "per_claim_service_seconds": {
+        "all_claims": [
+          83.976
+        ],
+        "mean": 83.976,
+        "median": 83.976,
+        "min": 83.976,
+        "p95_or_max_tail": 83.976
+      },
+      "total_ciphertext_traffic_bytes": 3602010928,
+      "total_ciphertext_traffic_gib": 3.3546,
+      "wave_label": "live_W1_invalid"
+    },
+    "W2_parallel": {
+      "active_streaming_threads": 4,
+      "aggregate_channel_buffers_mib": 128.0,
+      "aggregate_ciphertext_transport_mib_per_sec": 74.397,
+      "aggregate_throughput_claims_per_min": 1.299,
+      "host_load": {
+        "cpu_load1_post": 11.39,
+        "cpu_load1_pre": 7.47,
+        "cpu_load5_post": 7.51,
+        "cpu_load5_pre": 6.48
+      },
+      "makespan_seconds": 92.346,
+      "memory_kib": {
+        "process_peak_hwm_kib": 784740,
+        "process_peak_hwm_mib": 766.35,
+        "rss_after_kib": 71912,
+        "rss_before_kib": 29980
+      },
+      "parallel_workers_W": 2,
+      "per_claim_service_seconds": {
+        "all_claims": [
+          91.878,
+          92.345
+        ],
+        "mean": 92.112,
+        "median": 92.112,
+        "min": 91.878,
+        "p95_or_max_tail": 92.345
+      },
+      "total_ciphertext_traffic_bytes": 7204021856,
+      "total_ciphertext_traffic_gib": 6.7093,
+      "wave_label": "live_W2_parallel"
+    },
+    "W4_parallel": {
+      "active_streaming_threads": 8,
+      "aggregate_channel_buffers_mib": 256.0,
+      "aggregate_ciphertext_transport_mib_per_sec": 96.659,
+      "aggregate_throughput_claims_per_min": 1.688,
+      "host_load": {
+        "cpu_load1_post": 12.92,
+        "cpu_load1_pre": 11.39,
+        "cpu_load5_post": 9.98,
+        "cpu_load5_pre": 7.51
+      },
+      "makespan_seconds": 142.155,
+      "memory_kib": {
+        "process_peak_hwm_kib": 1458568,
+        "process_peak_hwm_mib": 1424.38,
+        "rss_after_kib": 78152,
+        "rss_before_kib": 71912
+      },
+      "parallel_workers_W": 4,
+      "per_claim_service_seconds": {
+        "all_claims": [
+          137.344,
+          140.82,
+          141.059,
+          142.148
+        ],
+        "mean": 140.343,
+        "median": 140.94,
+        "min": 137.344,
+        "p95_or_max_tail": 142.148
+      },
+      "total_ciphertext_traffic_bytes": 14408043712,
+      "total_ciphertext_traffic_gib": 13.4185,
+      "wave_label": "live_W4_parallel"
+    },
+    "W8_parallel_dispute_burst": {
+      "active_streaming_threads": 16,
+      "aggregate_channel_buffers_mib": 512.0,
+      "aggregate_ciphertext_transport_mib_per_sec": 113.727,
+      "aggregate_throughput_claims_per_min": 1.986,
+      "host_load": {
+        "cpu_load1_post": 20.45,
+        "cpu_load1_pre": 12.92,
+        "cpu_load5_post": 17.14,
+        "cpu_load5_pre": 9.98
+      },
+      "makespan_seconds": 241.642,
+      "memory_kib": {
+        "process_peak_hwm_kib": 3343860,
+        "process_peak_hwm_mib": 3265.49,
+        "rss_after_kib": 166924,
+        "rss_before_kib": 78448
+      },
+      "parallel_workers_W": 8,
+      "per_claim_service_seconds": {
+        "all_claims": [
+          207.818,
+          225.51,
+          230.039,
+          231.384,
+          234.369,
+          235.247,
+          236.648,
+          241.633
+        ],
+        "mean": 230.331,
+        "median": 232.877,
+        "min": 207.818,
+        "p95_or_max_tail": 241.633
+      },
+      "total_ciphertext_traffic_bytes": 28816087424,
+      "total_ciphertext_traffic_gib": 26.8371,
+      "wave_label": "live_W8_parallel_dispute_burst"
+    },
+    "scaling_summary": {
+      "total_live_ciphertext_traffic_gib": 53.6736,
+      "total_live_garbled_claims_executed": 16,
+      "w1_mean_service_s": 77.929,
+      "w2_contention_slowdown": 1.182,
+      "w2_throughput_speedup_vs_w1": 1.688,
+      "w4_contention_slowdown": 1.801,
+      "w4_throughput_speedup_vs_w1": 2.193,
+      "w8_contention_slowdown": 2.956,
+      "w8_throughput_speedup_vs_w1": 2.58
+    }
+  },
+  "pinned_verifier": {
+    "commit": "c206024010dd04d505f89e2802d5b4b87a0e8574",
+    "crate_path": "integrations/bitvm3-nova/whir-bitvm",
+    "invocation_mode": "external_standalone_rust_harness_never_vendored",
+    "license": "GPL-3.0-only",
+    "profile": "release_opt_level_3",
+    "repository": "https://github.com/patrickdugan/zk-rusto-no-bitcoino"
+  },
+  "proof_profile": {
+    "base_proof_sha256": "4fb7b402dcec5674a3b7fa87d4804d41a49e77df33bf34b8fb88637820180382",
+    "check_statement_digest_enabled": true,
+    "ciphertext_gib_per_claim": 3.3546,
+    "garbled_ciphertexts_per_claim": 225124527,
+    "nonfree_gates_per_claim": 225124775,
+    "num_variables": 9,
+    "num_whir_rounds": 1,
+    "proof_raw_bytes": 9320,
+    "proof_raw_words": 2330,
+    "shared_setup_ms": 0.389,
+    "shared_spec_derivation_ms": 0.146,
+    "single_proof_generation_ms": 129.763,
+    "streaming_channel_mib_per_worker": 64.0,
+    "vk_id_sha256": "3c81fc2a78fcced3789860f45b3c352c8628804caa5db97d5eae550ecc8e81a7"
+  },
+  "schema": "espressovm-whir-throughput-scaling-v4",
+  "scope_boundary": {
+    "grants_onchain_custody_certificate": false,
+    "offchain_verifier_execution_only": true,
+    "onchain_settlement_enforcement_separate": true,
+    "total_harness_wall_seconds": 632.215
+  },
+  "tranche": "EspressoVM-14"
+}
