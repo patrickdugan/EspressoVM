@@ -1,0 +1,6 @@
+STAGING_ONLY settlement_authorized=false security=UNVERIFIED
+source 7dfe7b49ec86da49ca4d88652937998d251cbb2a
+https://github.com/patrickdugan/EspressoVM/actions/runs/48930397695/job/150490981352
+profile setup_us=896 native_total_us=32326 io=274 proof_bytes=11764 input_bits=112358 spec_bytes=45567 spec_sha256=a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181 input_sha256=36b9f9ee7435d8093b572cad575e8c8950b2b4fc8aaa0809215c798d034ee6d5
+execute ok=true nonfree=334211684 free=869209281 bytes=5347386944 elapsed_ms=27806
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 27.81s

@@ -1,0 +1,80 @@
+name: PQGC05 staging
+on:
+  push:
+    branches: [research/pqgc05-statement-circuit]
+    paths:
+      - 'research/pqgc05/**.rs'
+      - 'research/pqgc05/**.py'
+      - 'research/pqgc05/**.sh'
+      - 'research/pqgc05/bundle.json'
+      - 'research/pqgc05/receipts/**'
+      - 'src/espressovm/artifact_admission.py'
+      - '.github/workflows/pqgc05.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - run: |
+          python3 research/pqgc05/bundle.py
+          bash research/pqgc05/native.sh _flock "$RUNNER_TEMP/cases"
+          cmp "$RUNNER_TEMP/cases.json" research/pqgc05/receipts/oracle.json
+      - name: Verify a wallet-owned release on isolated Core 31.1
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/bitcoin.tar.gz"
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.1/bin/bitcoind
+          export BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin"
+          python3 research/pqgc05/lifecycle.py _flock/target/release/examples/pqgc05
+  fallback:
+    # A complete two-session run writes over 21 GB across two runners.
+    # Request it explicitly on changes to the W5 path.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[W5]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [valid0, valid1]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 5bde9ade668c740185b62fe8c384abe22fd68e31
+          path: _transport
+          sparse-checkout: |
+            integrations/flock-gym/pqgc03
+            integrations/flock-gym/pqgc05
+          persist-credentials: false
+      - run: |
+          python3 _transport/integrations/flock-gym/pqgc05/prepare_transport.py "$RUNNER_TEMP/w5.py"
+          bash research/pqgc05/fallback/profile.sh _whir "$RUNNER_TEMP/cases" "${{ matrix.fixture }}" "$RUNNER_TEMP/w5.py"

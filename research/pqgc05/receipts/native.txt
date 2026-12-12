@@ -1,0 +1,34 @@
+STAGING_ONLY settlement_authorized=false security=UNVERIFIED
+source 7dfe7b49ec86da49ca4d88652937998d251cbb2a
+https://github.com/patrickdugan/EspressoVM/actions/runs/48930397695/job/150490981595
+13f5a0cb9125e127a208d9cf84eefd219140238b8d3498d952c7764ef3d064a2  /home/runner/work/_temp/cases.json
+rustc 1.100.1 (20ddd0171 2026-11-25)
+setup_us 560313 useful_bits 28288
+profile 8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 29 158 192 PcsParams { m: 22, log_inv_rate: 1, log_batch_size: 6, profile: Fast, num_lanes: Some(13), merkle_hash: Blake3 }
+case valid0 1257283 191351 163207 4145 6a2c7ca1578c84285c959ceb64d4f0522c9d6e238bd45e974a161384aa9ef7a3 Ok(())
+case valid1 585189 188263 163207 4145 4a4938658c5494356961f3fd7767bc5db1fc435f9ac8cfd9ef9f800b3598ea13 Ok(())
+case valid2 586053 189298 163207 4145 3b165abfdc4411cb76e5197c372a8023e33ea08fd738521c33a63676d82f974f Ok(())
+case valid3 582569 188875 163207 4145 b34fbb55a3375fa9de65db3551575522081d045bf02f3487f49b5f22a8c735b3 Ok(())
+case anchor 575068 43290 163207 4145 88e05c4c1b2611f8b2a13ac6f293fa2cd31d1f5f439a91fb3dd673704a4b5faf Err(Wiring(Gkr(ProductMismatch)))
+case beneficiary 579385 43288 163207 4145 b30642a454219593455d4e5d0d9129b242a930f62fd0c2cb446614ec91f0efb8 Err(Wiring(Gkr(ProductMismatch)))
+case both_roots 595894 43510 163207 4145 d6e76aa5d7db0882b07921619ef18a53dc55b85f5dd3f85587c1005f82628846 Err(Wiring(Gkr(ProductMismatch)))
+case claimed_state_root_hex 574699 43022 163207 4145 8878785f8062a337b22f21da585ce233c2b637c8e85b754dab443b994a211998 Err(Wiring(Gkr(ProductMismatch)))
+case csv 584465 43145 163207 4145 bbb692068880e1e7ad3d59b8baddd6927eb73ecdc6e02c37eef1b7f7ba20cd21 Err(Wiring(Gkr(ProductMismatch)))
+case dispute_window_blocks 580016 43039 163207 4145 ae56da3dd5dcc34e998257e8de06d5c57ce98a55a4cea1c2d771f6c99bc5075b Err(Wiring(Gkr(ProductMismatch)))
+case expected_recovery_payout_sats 584521 42946 163207 4145 9f7a66992b46f0744b0c7961de394ff6d60b98b947888300ee7f269a46dec034 Err(Wiring(Gkr(ProductMismatch)))
+case expected_state_root_hex 567418 43231 163207 4145 188b06c066cb49d7727151e64f93f55b07b383bf3f310f41d39987898bc88b64 Err(Wiring(Gkr(ProductMismatch)))
+case funded_amount_sats 580476 42934 163207 4145 b01f3e5046e137140d9f188eb2a31af603482e75850f396cb0ce5c7b59cb8319 Err(Wiring(Gkr(ProductMismatch)))
+case max_fee_sats 579082 43245 163207 4145 166f53a43404ede6aee7e149ecc15429c072670004175fa1687e61e5132e2137 Err(Wiring(Gkr(ProductMismatch)))
+case network 574519 43168 163207 4145 81aa96bce667cc0b57714c5ffe56246236bafb68309a0a83001ab61c7eedc23d Err(Wiring(Gkr(ProductMismatch)))
+case outpoint 593397 41899 163207 4145 d1d850a5528695580cee6d8ed907ec8c6ed2fb9d84f5db7f53453783e0b9ce10 Err(Wiring(Gkr(ProductMismatch)))
+case output 587786 43382 163207 4145 522b2b2b65d87ba43d9620caadbba8ede7f00f5152581bd5e4af5688d163069a Err(Wiring(Gkr(ProductMismatch)))
+case payout_amount_sats 623197 43803 163207 4145 fdc29773c7d63b57c92615a05ab7f031e11f66dae61dabda564fa681455547c2 Err(Wiring(Gkr(ProductMismatch)))
+case policy_digest 584260 43681 163207 4145 dfddd0ba8c13c1b9f8bf257fd4490509e21dbb17f928f6ce0c103112dc9402d8 Err(Wiring(Gkr(ProductMismatch)))
+case route 589979 43565 163207 4145 9815167dde3f3f8c44602b77f5466fb2525fbdc8b929be8f1d06c5adb18e7f70 Err(Wiring(Gkr(ProductMismatch)))
+case statement_id 588792 43156 163207 4145 46d7b27cfeed73b7bc5e11115a4d49aaac76de2508558d63e80a9266533824df Err(Wiring(Gkr(ProductMismatch)))
+case tx_policy 582809 45036 163207 4145 d18de5d51d50c9a2fd51e7a7184c08babb68f087f62ecc6e04b053fa2f33a5b5 Err(Wiring(Gkr(ProductMismatch)))
+case vout 592859 43660 163207 4145 3e449b6c64fcd71fe6a404847044dab0d508893b7cfe5bad2e14add45db2da7e Err(Wiring(Gkr(ProductMismatch)))
+components boolean=4257 wiring=4113 pcs=154836
+controls substitution=12 public=12 proof_and_vk=5 parser=6
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.68
+Maximum resident set size (kbytes): 981308

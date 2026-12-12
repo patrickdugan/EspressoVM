@@ -68,6 +68,27 @@ class ArtifactAdmissionTests(unittest.TestCase):
             self.statement, self.manifest_path, self.spool, **arguments
         )
 
+    def test_w5_separate_pin_and_geometry(self):
+        self.manifest["profile"]["id"] = "W5"
+        self.write_manifest()
+        self.receipt.update(profile_id="W5", manifest_sha256=self.anchor,
+                            ciphertext_bytes=5347382976)
+        with self.install_tool():
+            with self.assertRaisesRegex(aa.ArtifactAdmissionError, "source digest"):
+                self.inspect(expected_profile="W5")
+            with self.assertRaisesRegex(aa.ArtifactAdmissionError, "staging network"):
+                self.inspect(expected_profile="W5", expected_network="signet")
+        pin = hashlib.sha256(self.script.read_bytes()).hexdigest()
+        with patch.object(aa, "W5_CORE_SHA256", pin):
+            self.assertEqual(self.inspect(expected_profile="W5").ciphertext_bytes, 5347382976)
+            with self.assertRaisesRegex(aa.ArtifactAdmissionError, "source digest"):
+                aa._read_pinned_script(self.script)
+        self.receipt["ciphertext_bytes"] -= 16
+        self.install_tool()
+        with patch.object(aa, "W5_CORE_SHA256", hashlib.sha256(self.script.read_bytes()).hexdigest()):
+            with self.assertRaisesRegex(aa.ArtifactAdmissionError, "profile or size"):
+                self.inspect(expected_profile="W5")
+
     def test_context_golden_vector(self):
         vector = json.loads((FIXTURES_DIR / "pqgc03_context_vector.json").read_text())
         statement = ProofStatement(**vector["statement"])
