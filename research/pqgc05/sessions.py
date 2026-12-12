@@ -139,6 +139,9 @@ def run(root, exe, script, case):
     for line in result.stdout.splitlines():
         if line.startswith(("evaluate ", "profile ", "peak_kib=")):
             print(line, flush=True)
+        match = re.search(r"panicked at ([\w./-]+:\d+:\d+)", line)
+        if match:
+            print("evaluator failure site", match[1])
     result.check_returncode()
     assert f"input_sha256={input_hash}" in result.stdout
     assert f"evaluate accept={str(reported).lower()} nonfree=334211684 " in result.stdout

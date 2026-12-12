@@ -76,7 +76,9 @@ fn session(spec: &SpartanWhirVerifierSpec, bits: Vec<bool>, action: &str, want: 
         let nf = g.gate_count.nonfree_gate_count();
         let physical = fs::metadata(ct).unwrap().len();
         println!("geometry nonfree={nf} bytes={physical}");
-        assert_eq!(physical, nf * 16);
+        // GSV counts unreachable destinations but emits no table for them.
+        assert_eq!(nf, 334_211_684);
+        assert_eq!(physical, 334_211_436 * 16);
         let mut pre = BufWriter::new(fs::File::create_new(setup).unwrap());
         for v in [
             salt,

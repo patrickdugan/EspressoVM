@@ -190,7 +190,7 @@ fn pqgc05_release() {
         let (ok, nf, free, _) =
             exec_verifier_profiled(&spec, &StatementBinding::DynamicInput, &bits);
         println!(
-            "execute ok={ok} nonfree={nf} free={free} bytes={} elapsed_ms={}",
+            "execute ok={ok} nonfree={nf} free={free} logical_bytes={} elapsed_ms={}",
             nf * 16,
             start.elapsed().as_millis()
         );

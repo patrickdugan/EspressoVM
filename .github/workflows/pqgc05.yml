@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: 3cce50c86e30d8b8125df617c528be1573ee7854
+          ref: 5bde9ade668c740185b62fe8c384abe22fd68e31
           path: _transport
           sparse-checkout: |
             integrations/flock-gym/pqgc03
