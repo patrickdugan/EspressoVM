@@ -1,0 +1,26 @@
+name: Testnet4 sidecar proofs
+on:
+  push:
+    branches: [research/pq-testnet4]
+    paths: ['src/espressovm/testnet4.py', 'research/pq-testnet4/*.sh', 'tests/test_testnet4.py', '.github/workflows/pq-testnet4.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 4eb0b8c5b2d18e455d5d3a73cca0befd868f4986
+          path: _side
+          sparse-checkout: |
+            integrations/pq-testnet4
+            integrations/bitvm3-nova/m12/fixtures
+            src
+          persist-credentials: false
+      - run: bash research/pq-testnet4/demo.sh _side "$RUNNER_TEMP"
