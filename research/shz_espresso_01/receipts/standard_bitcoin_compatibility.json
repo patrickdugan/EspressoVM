@@ -31,7 +31,7 @@
       "witness_script_bytes": 2686
     },
     {
-      "confirmation_and_maturity": "Confirmed in 1 block; fresh rollover domain (135,909 sats) zero pool overlap; solved in 3.344s",
+      "confirmation_and_maturity": "Confirmed in 1 block; fresh rollover domain (135,909 sats) zero pool overlap; solved in 0.735s",
       "consensus_valid": true,
       "counted_ops": 201,
       "custody_profile": "espresso_standalone_p2wsh_l64",

@@ -1,19 +1,19 @@
 {
   "files": [
     {
-      "bytes": 25232,
+      "bytes": 26362,
       "path": "receipts/shz_espresso_01_receipt.json",
-      "sha256": "400defdbec2181be5f0320fc5de73225c103bfe845c83bea39d011a57efcfffc"
+      "sha256": "eaeb63c85db3536f828c4f4325a32d34057b340838e2bde2317ab34cddb3e47a"
     },
     {
       "bytes": 5830,
       "path": "receipts/standard_bitcoin_compatibility.json",
-      "sha256": "672375bbaddb78aa9a358d38905879c974d4033ee3f77d9a8e325fa53a69328f"
+      "sha256": "1e4ce0d79a42d0fc2b6d2a989cfa6866bb28754fbab043f34be2817c9dbfb6ab"
     },
     {
       "bytes": 4100,
       "path": "receipts/STANDARD_BITCOIN_COMPATIBILITY.md",
-      "sha256": "7e118295e6f6aecb7e676bb3b177b2e74e026707ac2b7f270b25071f5abcc5eb"
+      "sha256": "e25b7f65bea13bdc7531a0d182d2d157a61b43d099e38dd2e667ac1902aedefd"
     },
     {
       "bytes": 383,
@@ -24,6 +24,11 @@
       "bytes": 2383,
       "path": "receipts/canonical_shz_pqgc05.bin",
       "sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3"
+    },
+    {
+      "bytes": 1375,
+      "path": "receipts/canonical_native_flock_receipt.json",
+      "sha256": "c4f91bde17e467421532bf9dc28d896d0a0959076bf0f09b4c9b00696132338e"
     }
   ],
   "release_qualified": false,
