@@ -1,0 +1,61 @@
+{
+  "schema": "espressovm-pqgc05-prep-bundle/v1",
+  "base": "bbc98a0f323f506fc5b92e372a4530a66bbab9f1",
+  "source_commit": "3abf1b859d86cc548d462569c2c87c5dcf4454f8",
+  "executed_reference_commit": "638e7f2c3f62ac48706b6165640b95b75293588e",
+  "members": [
+    {
+      "path": "src/espressovm/pqgc_statement_reference.py",
+      "git_blob_sha1": "c4fd695e840089d1c74b2bfe681ec8b8c24b124f",
+      "sha256": "9d4b62ec7ba854f283af6664596239e71402de9c412042e3d090527f326f54ea",
+      "bytes": 8393
+    },
+    {
+      "path": "tests/test_pqgc_statement_reference.py",
+      "git_blob_sha1": "78e2380429e74ea95818ae2b90d50c505ba6b338",
+      "sha256": "0bb97ed4b6cf2d6f47264bcaadb5e25713e032a4880bb6e920f59ed43b55b883",
+      "bytes": 8353
+    },
+    {
+      "path": "docs/PQGC05_GOAL.md",
+      "git_blob_sha1": "b183800ce2ba6d7e31fec033c31023f0869153d6",
+      "sha256": "c69cfd61b7eb11a30b0a1dd634e7b3789d92c3b58a8ec8b84a5164b169cf1376",
+      "bytes": 15262
+    }
+  ],
+  "ci": {
+    "run_id": 48925225836,
+    "conclusion": "success",
+    "python_3_11": {
+      "passed": 50,
+      "new_tests": 9
+    },
+    "python_3_12": {
+      "passed": 50,
+      "new_tests": 9
+    },
+    "single_bit_controls_per_suite": 1536,
+    "lean_existing_suite": "success",
+    "regtest_existing_suite": "success",
+    "new_flock_native_or_garbled_relation": "NOT_RUN"
+  },
+  "source_audit": {
+    "sidecar_commit": "81ea5a90d0ebeb9939d590fd0e8352b7ff17b22a",
+    "fresh_receipt_sha256": "33fa4cf360b73bf9d5022041898986f9fd119043181374db1784e64d023af2a0",
+    "scope_counterexample": {
+      "computed_acceptance": true,
+      "claimed_root": "d3a3c52a3044a20072bc3d55e77663d1027241ee109d456774370282c1a7f10e",
+      "expected_root": "532530721e03022b8df989449cb796ed1cfb1a4c69a84b6edfc441ce7a45484f",
+      "payout": 0,
+      "settlement_authorized": false
+    },
+    "flock_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+    "native_circuit_entrypoints": [
+      "prove_fast_ligerito_union_circuit",
+      "verify_ligerito_union_circuit"
+    ]
+  },
+  "security_qualification": "UNVERIFIED",
+  "settlement_authorized": false,
+  "scope": "host reference only; the new metadata-root relation and public encoding are proposed staging fixtures; old F6 is unchanged"
+}
