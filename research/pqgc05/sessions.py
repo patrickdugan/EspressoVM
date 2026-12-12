@@ -60,7 +60,13 @@ def run(root, exe, script, case):
             cmd, env=env, stdout=log, stderr=subprocess.STDOUT) as producer:
         while not (source / "ready").exists():
             if producer.poll() is not None:
-                raise RuntimeError("producer failed before setup")
+                for line in (root / "producer.log").read_text().splitlines():
+                    if line.startswith(("profile ", "geometry ", "peak_kib=", "Command terminated")):
+                        print(line)
+                    match = re.search(r"panicked at ([\w./-]+:\d+:\d+)", line)
+                    if match:
+                        print("failure site", match[1])
+                raise RuntimeError(f"producer status={producer.returncode} bytes={ct.stat().st_size if ct.exists() else 0}")
             time.sleep(0.05)
         assert ct.stat().st_size == W5_BYTES
         assert (source / "setup").stat().st_size == 48 + 64*112359
@@ -73,7 +79,7 @@ def run(root, exe, script, case):
         assert producer.wait(timeout=300) == 0
     output = (root / "producer.log").read_text()
     for line in output.splitlines():
-        if line.startswith(("produce ", "profile ", "selection_us=", "peak_kib=")):
+        if line.startswith(("produce ", "geometry ", "profile ", "selection_us=", "peak_kib=")):
             print(line, flush=True)
     input_hash = re.search(r"input_sha256=([a-f0-9]{64})", output)[1]
     reported = case == "valid0"

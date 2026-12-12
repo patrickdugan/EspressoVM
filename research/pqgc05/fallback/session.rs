@@ -62,19 +62,21 @@ fn session(spec: &SpartanWhirVerifierSpec, bits: Vec<bool>, action: &str, want: 
     let packet = dir.join("selected");
     let binding = StatementBinding::DynamicInput;
     if action == "produce" {
-        let seed = rand::random::<u64>();
-        let mut rng = ChaCha20Rng::seed_from_u64(seed);
-        let salt = AesCcrGateHasher::from_rng(&mut rng).salt.to_u128();
+        let seed = rand::random::<[u8; 32]>();
         let sink = Sink(BufWriter::with_capacity(
             1 << 20,
             fs::File::create_new(&ct).unwrap(),
         ));
+        let mode = GarbleMode::<AesCcrGateHasher, Sink>::new_with_seed(CAP, seed, sink);
+        let salt = mode.gate_hasher_seed().to_u128();
         let g: StreamingResult<GarbleMode<AesCcrGateHasher, Sink>, _, Vec<GarbledWire>> =
-            CircuitBuilder::streaming_garbling(GIn(n), CAP, seed, sink, |ctx, w| {
+            CircuitBuilder::run_streaming(GIn(n), mode, |ctx, w| {
                 vec![verify_spartan_whir(ctx, spec, &binding, w)]
             });
         let nf = g.gate_count.nonfree_gate_count();
-        assert_eq!(fs::metadata(ct).unwrap().len(), nf * 16);
+        let physical = fs::metadata(ct).unwrap().len();
+        println!("geometry nonfree={nf} bytes={physical}");
+        assert_eq!(physical, nf * 16);
         let mut pre = BufWriter::new(fs::File::create_new(setup).unwrap());
         for v in [
             salt,
