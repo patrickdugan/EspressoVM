@@ -53,7 +53,8 @@ fn project(levels: &[Vec<E>], start: usize) -> (Vec<E>, E) {
     (fixed,scale)
 }
 
-pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128]) {
+pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128], export: bool) {
+    let mut packets = Vec::new();
     let cfg = params.ligerito_verifier_config().unwrap();
     let open = &p.0.pcs_open;
     let split = open.inner.split();
@@ -130,6 +131,8 @@ pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128
         assert_eq!(cap.len(),1<<(d-depth));
         assert_eq!((rows.len(),flat.len()),(n,n*depth));
         let mut enforced = ZERO;
+        let strata: Vec<_> = sched.summand_depths.iter().flat_map(|&k|
+            (0..1usize<<k).map(move |j|(k,j))).collect();
         let mut lane_weights = vec![ONE];
         for &x in &lane {
             for j in 0..lane_weights.len() {
@@ -143,6 +146,22 @@ pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128
             let mut bytes: Vec<_> = row.iter().flat_map(|&x| f(x).to_le_bytes()).collect();
             let branch = &flat[i*depth..(i+1)*depth];
             assert!(path(&bytes,queries[i],branch,cap),"Merkle level {level} slot {i}");
+            if export {
+                // Only the fixed stratum bits select a cap slice outside GSV.
+                // The full remaining address is supplied as input wires.
+                let (k,j) = strata[i];
+                let selectors = d-depth-k;
+                let width = 1usize << selectors;
+                let start = j*width;
+                let low = queries[i] & ((1usize<<(d-k))-1);
+                assert_eq!(queries[i]>>depth,start+(low>>depth));
+                assert!(lanes<=64 && depth<=15 && selectors<=7);
+                packets.extend([lanes as u8, depth as u8, selectors as u8]);
+                packets.extend(u16::try_from(low).unwrap().to_le_bytes());
+                packets.extend(&bytes);
+                packets.extend_from_slice(branch.as_flattened());
+                packets.extend_from_slice(cap[start..start+width].as_flattened());
+            }
             if i==0 {
                 bytes[0] ^= 1;
                 assert!(!path(&bytes,queries[i],branch,cap));
@@ -211,7 +230,18 @@ pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128
         assert!(x==E(f(y[0]),f(y[1])),"Fast checkpoint {i}");
     }
     assert!(result==claim,"final residual");
-    assert!(claim!=(result ^ ONE));
+    // Perturb the final clear polynomial and recompute the inner product.
+    let mut altered = yr.clone();
+    altered[0].lo ^= 1;
+    let changed = altered.chunks_exact(2).zip(&checks[checks.len()-1-yr.len()/2..checks.len()-1])
+        .fold(ZERO,|s,(pair,&b)|s ^ b*E(f(pair[0]),f(pair[1])));
+    assert!(changed!=claim);
+    if export {
+        let folder=std::path::PathBuf::from(std::env::var_os("MATH_INPUTS").unwrap());
+        assert_eq!(paths,426);
+        eprintln!("Fast ephemeral_path_bytes={}",packets.len());
+        std::fs::write(folder.join("valid0.paths"),packets).unwrap();
+    }
     eprintln!("Fast paths={paths} siblings={siblings} leaf_bytes={leaf_bytes} final_words={} extension_checks={}",
         yr.len(),checks.len());
 }

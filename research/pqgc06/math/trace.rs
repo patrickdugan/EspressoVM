@@ -120,7 +120,7 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     matrix::merged(p,tape.challenges(),&checkpoints[222..240],v,
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
     let start=Instant::now();
-    fast::check(p,&params(&u),tape.challenges(),fast_checks);
+    fast::check(p,&params(&u),tape.challenges(),fast_checks,name=="valid0");
     let mut digest=Sha256::new();
     for w in fast_checks {
         digest.update(w.lo.to_le_bytes());
