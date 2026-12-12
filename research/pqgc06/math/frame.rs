@@ -24,9 +24,19 @@ fn parse(e:&[u8])->Option<Proof>{
        b.zerocheck.round1_ab.len()!=64 || b.zerocheck.round1_c.len()!=64 ||
        b.zerocheck.multilinear_rounds.len()!=16 || b.lincheck.rounds.len()!=9 ||
        b.lincheck.z_partial.len()!=64 {return None}
+    let g=&p.wiring.gkr;
+    let open=&p.pcs_open;
+    if g.layers.len()!=12 || g.grinding_nonces.len()!=91 ||
+       g.layers.iter().enumerate().any(|(i,l)|l.rounds.len()!=i) ||
+       open.ring_switches.len()!=2 || open.ring_switches.iter().any(|r|r.s_hat_v.len()!=128) ||
+       open.merged_rounds.len()!=15 || b.lincheck.matrix_evals.len()!=1 ||
+       !matches!(&open.inner,flock_core::pcs::MergedInnerOpen::Split(_)){return None}
     Some((p,cm))
 }
 fn roundtrip(name:&str,p:&Proof)->Proof {
+    let baseline=include_str!("baseline.txt").lines().find(|l|l.starts_with(&format!("case {name} "))).unwrap();
+    assert_eq!(hex(&Sha256::digest(bincode::serialize(p).unwrap())),
+        baseline.split_whitespace().nth(6).unwrap(),"PQGC05 proof {name}");
     let frame=encode(p).unwrap();
     let q=parse(&frame).unwrap();
     assert!(encode(&q).unwrap()==frame);
@@ -49,7 +59,13 @@ fn roundtrip(name:&str,p:&Proof)->Proof {
         extra[4..8].copy_from_slice(&(n as u32).to_le_bytes());
         assert!(parse(&extra).is_none());
         assert!(parse(&vec![0;LIMIT+9]).is_none());
-        println!("parser negatives=11");
+        let mut short=p.clone();
+        short.0.wiring.gkr.layers[5].rounds.pop();
+        assert!(parse(&encode(&short).unwrap()).is_none());
+        let mut short=p.clone();
+        short.0.pcs_open.ring_switches[0].s_hat_v.pop();
+        assert!(parse(&encode(&short).unwrap()).is_none());
+        println!("parser negatives=13");
     }
     q
 }

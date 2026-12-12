@@ -151,7 +151,8 @@ fn export(name:&str,c:&Circuit,s:&Instance,p:&Proof,random:&[u128],native:&[F128
     word(g.f_eval);
     word(g.g_eval);
     for &w in p.0.wiring.gather.iter().chain(&s.public){word(w);}
-    assert_eq!(data.len(),8192+519*16);
+    data.extend(flock_core::union::publics_digest(&s.public));
+    assert_eq!(data.len(),8192+521*16);
     let path=std::path::PathBuf::from(env::var_os("MATH_INPUTS").unwrap());
     fs::write(path.join(format!("{name}.math")),data).unwrap();
 }
