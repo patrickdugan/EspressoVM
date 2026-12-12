@@ -23,8 +23,18 @@ after(g, "c_run = g0 * one_plus_rho + g1 * rho + g_inf * rho * one_plus_rho;",
 after(g, "let gate = vl0 * vl1 + lambda * (vr0 * vr1);", "capture(&[gate]);")
 after(g, "let c_k = nonces.sample(ch, grinding.close_bits)?;\n        let one_plus_c = F128::ONE + c_k;\n        claim_l = one_plus_c * vl0 + c_k * vl1;\n        claim_r = one_plus_c * vr0 + c_k * vr1;\n        r_prime.push(c_k);",
       "capture(&[claim_l,claim_r]);")
+after(core / "zerocheck.rs", "let mut c_running = combined_at_z + computed_c_eval;",
+      "crate::product_gkr::capture(&[c_running]);")
+after(core / "zerocheck.rs", "c_running = g0 * one_plus_rho + g1 * rho + g_inf * rho * one_plus_rho;",
+      "crate::product_gkr::capture(&[g0,c_running]);")
 after(core / "lincheck/union.rs", "running = einf * r * r + c1 * r + e0;",
       "crate::product_gkr::capture(&[running]);")
+after(core / "pcs.rs", "let mut running = target;",
+      "crate::product_gkr::capture(&[rs_outputs[0].sumcheck_claim,rs_outputs[1].sumcheck_claim,target]);")
+after(core / "pcs.rs", "running = fold_round_claim(running, g_one, g_inf, r);",
+      "crate::product_gkr::capture(&[running]);")
+after(core / "pcs.rs", "if running != proof.q_eval * v {\n        return Err(PcsOpenError::VirtualOpen);\n    }",
+      "crate::product_gkr::capture(&[v]);")
 with g.open("a") as out:
     out.write("""
 static CHECKS: std::sync::Mutex<Vec<F128>> = std::sync::Mutex::new(Vec::new());

@@ -59,6 +59,17 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
         bytes.extend(w.hi.to_le_bytes());
     }
     assert!(boolean::public_digest(&bytes)==public);
+    let payloads=prefix.payloads();
+    assert_eq!(payloads.len(),5);
+    assert!(payloads[0]==u.registry().digest());
+    assert!(payloads[1]==(s.rows.len() as u64).to_le_bytes());
+    assert!(payloads[2]==p.1.cap.as_flattened());
+    assert!(payloads[3]==c.digest());
+    assert!(payloads[4]==boolean::public_digest(&bytes));
+    assert!(matches!(prefix.shape().ops(),[Op::Label(a),Op::ObserveBytes(32),
+        Op::ObserveBytes(8),Op::ObserveBytes(4096),Op::Label(b),
+        Op::ObserveBytes(32),Op::ObserveBytes(32)]
+        if a==b"flock-mixed-v1" && b==b"flock-circuit-stmt-v2"));
     bytes[0]^=1;
     assert!(boolean::public_digest(&bytes)!=public);
     eprintln!("PQGC06 trace prefix={} ops={} shape={} values={} payloads={} challenges={} circuit={} public={}",
@@ -77,12 +88,17 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     eprintln!("tape {name} complete={accepted} checkpoints={} sha256={}",checkpoints.len(),hex(&h.finalize()));
     if accepted {boundaries(shape.ops(),0);}
     let random=replay::check(&tape);
+    assert_eq!(checkpoints.len(),42+if accepted {199}else{0});
     if !accepted {
         assert_eq!(random.len(),2);
         assert_ne!(p.0.wiring.gkr.top_lhs,p.0.wiring.gkr.top_rhs);
         return;
     }
-    assert_eq!(checkpoints.len(),9+12*4+66*2);
+    matrix::zero(p,tape.challenges(),&checkpoints[..33],
+        verdict.as_ref().unwrap().boolean.as_ref().unwrap());
+    matrix::merged(p,tape.challenges(),&checkpoints[222..],
+        verdict.as_ref().unwrap().boolean.as_ref().unwrap());
+    let checkpoints=&checkpoints[33..222];
     let (_,work,sigma)=flock_core::verifier::verify_ligerito_union_circuit_deferred(
         &u,&c,&s.public,&[e.block.csc_lincheck_circuit()],&p.1,&p.0,&params(&u),
         &mut FsChallenger::new(DOMAIN)).unwrap();
