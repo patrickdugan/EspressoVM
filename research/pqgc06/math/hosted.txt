@@ -1,18 +1,18 @@
-STAGING_ONLY UNVERIFIED settlement_authorized=false release_qualified=false
-source 2c2aac874de49fc3556d35245994c36297439a90
-sidecar 473a63d4f69320e7b4009b876659f00438e72fb7
-https://github.com/patrickdugan/EspressoVM/actions/runs/48954361062/job/150568754797
+STAGING_ONLY UNVERIFIED
+https://github.com/patrickdugan/EspressoVM/actions/runs/48958189404/job/150581003542
+EspressoVM 1ef0ebf9166a826911b4e12827d2d6884e645c85
+sidecar 76c5cb1fca2c0d05863472b39fd0850a74887345
 PQGC05 bundle 28d73d8da31a97d102ef4838cec2ef3637397b391ea9b2d505a0485db4f014d3
 {"files": 10, "member_bytes": 43105, "probe_runs": 2, "probe_scope": "DECODER_PROTOCOL_MODEL", "release_qualified": false, "schema": "pqgc06-preparation-bundle/v1", "settlement_authorized": false, "verified": true}
 rustc 1.100.1 (20ddd0171 2026-11-25)
   "capacity_plan_satisfied": true,
-  "filesystem_free_bytes": 93098426368,
+  "filesystem_free_bytes": 93098184704,
   "required_free_bytes": 21450256330,
-native_build wall=99.01 peak_kib=1010088
-setup_us 832467 useful_bits 28288
+native_build wall=105.02 peak_kib=1012660
+setup_us 864054 useful_bits 28288
 profile 8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 29 158 192 PcsParams { m: 22, log_inv_rate: 1, log_batch_size: 6, profile: Fast, num_lanes: Some(13), merkle_hash: Blake3 }
 frame valid0 bytes=167360 sha256=e8546235da53188f0ab977c9b97f5c885d1b8a045afb257f57c97f6fdeb56de3
-parser negatives=13
+parser negatives=15
 PQGC06 trace prefix=7 ops=346 shape=76956ace9251b97e72607ac48551cb3af72f3292597a367086c1f9da7855fbb9 values=1201 payloads=209 challenges=772 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=442c36a1639861fbdf7215cd47812e3c325d4fd04ff41ec29477bd91e6e56c20
 tape valid0 complete=true checkpoints=241 sha256=18606ad6118be0b608f821c07715b20701de514ea0b38b2b1ea4362db6201fb9
 PQGC06 fork depth=0 index=9 label_hex=666c6f636b2d7061722d776972696e672d7631 ops=373
@@ -20,11 +20,20 @@ PQGC06 merge depth=0 index=128 fork=0
 PQGC06 fork depth=0 index=223 label_hex=666c6f636b2d7061722d6173736973742d7631 ops=454
 PQGC06 merge depth=0 index=343 fork=1
 PQGC06 replay squeezes=231 challenge_words=772 nonce_checks=201 exact_targets=1 wiring_words=92
+PQGC06 bound scalars=1201 payloads=209 controls=2
 PQGC06 zerocheck rounds=16 checkpoints=33 openings=2
-PQGC06 ring_switch=2 direct=19 merged=15 native_assist=true
+twisted occupied=6409 dual=256 groups=1 rounds=15 anchor=32 endpoints=3 mutations=4
+assist valid0 checkpoints=312 sha256=6a379f2fd68daefb0d59d804a010d5d8c79fba7a177d729cc713323501775d23 elapsed_us=1156859
+PQGC06 ring_switch=2 direct=19 merged=15 native_assist=false
+Fast level=0 k=6 dim=9 lanes=13 queries=244 depth=3 cap=128 ood=1
+Fast level=1 k=4 dim=6 lanes=16 queries=119 depth=2 cap=64 ood=2
+Fast level=2 k=4 dim=3 lanes=16 queries=60 depth=2 cap=32 ood=2
+Fast ephemeral_path_bytes=170435
+Fast paths=423 siblings=1090 leaf_bytes=96576 final_words=16 extension_checks=35
+split valid0 sha256=36b317cf16518705f8e4fe28f2d799dd2a63f1b3236d2e9aec380b4d8b8e1acf elapsed_us=318343
 PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21
 PQGC06 matrix columns=32768 nnz_a=28843706 nnz_b=18529807 alpha_index=128 rounds=9 pin_rows=29 controls=2
-case valid0 2151367 278770 163207 4145 6a2c7ca1578c84285c959ceb64d4f0522c9d6e238bd45e974a161384aa9ef7a3 Ok(())
+case valid0 2226533 287785 163207 4145 6a2c7ca1578c84285c959ceb64d4f0522c9d6e238bd45e974a161384aa9ef7a3 Ok(())
 frame valid1 bytes=167360 sha256=711036afeb6a9059e5015aa5a447b139d382dad384cd4856d718f7c6863918d4
 PQGC06 trace prefix=7 ops=346 shape=76956ace9251b97e72607ac48551cb3af72f3292597a367086c1f9da7855fbb9 values=1201 payloads=209 challenges=772 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=13e2b10971c348fdc261d4a4bba2787748f6db6d4ed59a81aac457c969064b6e
 tape valid1 complete=true checkpoints=241 sha256=62eaab8aeefa2655d893ea656e721355c9ccbdd4b46684e225de672ec093adb0
@@ -33,11 +42,19 @@ PQGC06 merge depth=0 index=128 fork=0
 PQGC06 fork depth=0 index=223 label_hex=666c6f636b2d7061722d6173736973742d7631 ops=454
 PQGC06 merge depth=0 index=343 fork=1
 PQGC06 replay squeezes=231 challenge_words=772 nonce_checks=201 exact_targets=1 wiring_words=92
+PQGC06 bound scalars=1201 payloads=209 controls=2
 PQGC06 zerocheck rounds=16 checkpoints=33 openings=2
-PQGC06 ring_switch=2 direct=19 merged=15 native_assist=true
+twisted occupied=6409 dual=256 groups=1 rounds=15 anchor=32 endpoints=3 mutations=4
+assist valid1 checkpoints=312 sha256=059bf8f84a9e41efa3ae8e8768de72ccd85f92a9e89a194afbca8b9b5d40600f elapsed_us=1179892
+PQGC06 ring_switch=2 direct=19 merged=15 native_assist=false
+Fast level=0 k=6 dim=9 lanes=13 queries=244 depth=3 cap=128 ood=1
+Fast level=1 k=4 dim=6 lanes=16 queries=119 depth=2 cap=64 ood=2
+Fast level=2 k=4 dim=3 lanes=16 queries=60 depth=2 cap=32 ood=2
+Fast paths=423 siblings=1090 leaf_bytes=96576 final_words=16 extension_checks=35
+split valid1 sha256=8e081d3905c24ea612f0f963c0e20e9ea58fc8eb69d4802acf65c68d79efa00b elapsed_us=319168
 PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21
 PQGC06 matrix columns=32768 nnz_a=28843706 nnz_b=18529807 alpha_index=128 rounds=9 pin_rows=29 controls=2
-case valid1 933591 271395 163207 4145 4a4938658c5494356961f3fd7767bc5db1fc435f9ac8cfd9ef9f800b3598ea13 Ok(())
+case valid1 982663 285131 163207 4145 4a4938658c5494356961f3fd7767bc5db1fc435f9ac8cfd9ef9f800b3598ea13 Ok(())
 frame valid2 bytes=167360 sha256=45ef93223d731acdbd936ebb27469f159ea11ccce09ad1a2b5a5936604ebe179
 PQGC06 trace prefix=7 ops=346 shape=76956ace9251b97e72607ac48551cb3af72f3292597a367086c1f9da7855fbb9 values=1201 payloads=209 challenges=772 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=32ad7895a6c114f58fa5fd84486fff3e202fad04b900d0dfb7fa162e683ce602
 tape valid2 complete=true checkpoints=241 sha256=fa4213c3477d55c8ef7be2d41410c868aa804d83129434525e4890dd606d9cc4
@@ -46,11 +63,19 @@ PQGC06 merge depth=0 index=128 fork=0
 PQGC06 fork depth=0 index=223 label_hex=666c6f636b2d7061722d6173736973742d7631 ops=454
 PQGC06 merge depth=0 index=343 fork=1
 PQGC06 replay squeezes=231 challenge_words=772 nonce_checks=201 exact_targets=1 wiring_words=92
+PQGC06 bound scalars=1201 payloads=209 controls=2
 PQGC06 zerocheck rounds=16 checkpoints=33 openings=2
-PQGC06 ring_switch=2 direct=19 merged=15 native_assist=true
+twisted occupied=6409 dual=256 groups=1 rounds=15 anchor=32 endpoints=3 mutations=4
+assist valid2 checkpoints=312 sha256=39fc414e45975ef0c14e47e2a81e8dbc177001ed32572798c097e9f393f0abb6 elapsed_us=1164340
+PQGC06 ring_switch=2 direct=19 merged=15 native_assist=false
+Fast level=0 k=6 dim=9 lanes=13 queries=244 depth=3 cap=128 ood=1
+Fast level=1 k=4 dim=6 lanes=16 queries=119 depth=2 cap=64 ood=2
+Fast level=2 k=4 dim=3 lanes=16 queries=60 depth=2 cap=32 ood=2
+Fast paths=423 siblings=1090 leaf_bytes=96576 final_words=16 extension_checks=35
+split valid2 sha256=915bb0a25a0712f3a0f6dde5965d2f7b2a89ccefdf83f309cb02513401f82a65 elapsed_us=321880
 PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21
 PQGC06 matrix columns=32768 nnz_a=28843706 nnz_b=18529807 alpha_index=128 rounds=9 pin_rows=29 controls=2
-case valid2 922689 270410 163207 4145 3b165abfdc4411cb76e5197c372a8023e33ea08fd738521c33a63676d82f974f Ok(())
+case valid2 973268 283850 163207 4145 3b165abfdc4411cb76e5197c372a8023e33ea08fd738521c33a63676d82f974f Ok(())
 frame valid3 bytes=167360 sha256=9b36f001d629fa89d25f8af147283df95c7fd6cfd754acdd661934cabbb0fb7c
 PQGC06 trace prefix=7 ops=346 shape=76956ace9251b97e72607ac48551cb3af72f3292597a367086c1f9da7855fbb9 values=1201 payloads=209 challenges=772 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=1333b767b5e29ae2df1c27d1e72edad60d726aedd4824ca038dd201f6ac1e300
 tape valid3 complete=true checkpoints=241 sha256=95c3095a523c36df1effa45c94614a5890a7b3e764730ec349cffd220b102b3a
@@ -59,126 +84,158 @@ PQGC06 merge depth=0 index=128 fork=0
 PQGC06 fork depth=0 index=223 label_hex=666c6f636b2d7061722d6173736973742d7631 ops=454
 PQGC06 merge depth=0 index=343 fork=1
 PQGC06 replay squeezes=231 challenge_words=772 nonce_checks=201 exact_targets=1 wiring_words=92
+PQGC06 bound scalars=1201 payloads=209 controls=2
 PQGC06 zerocheck rounds=16 checkpoints=33 openings=2
-PQGC06 ring_switch=2 direct=19 merged=15 native_assist=true
+twisted occupied=6409 dual=256 groups=1 rounds=15 anchor=32 endpoints=3 mutations=4
+assist valid3 checkpoints=312 sha256=1a96cc7cf43ffd66bf2624387bef16a26f51abfcfb6f72483dbb909b1bb751c9 elapsed_us=1163641
+PQGC06 ring_switch=2 direct=19 merged=15 native_assist=false
+Fast level=0 k=6 dim=9 lanes=13 queries=244 depth=3 cap=128 ood=1
+Fast level=1 k=4 dim=6 lanes=16 queries=119 depth=2 cap=64 ood=2
+Fast level=2 k=4 dim=3 lanes=16 queries=60 depth=2 cap=32 ood=2
+Fast paths=423 siblings=1090 leaf_bytes=96576 final_words=16 extension_checks=35
+split valid3 sha256=1a216a7464c8a44fbb179997fb81cb8c212d12270d3d68353d5ecd07d6bb560b elapsed_us=320776
 PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21
 PQGC06 matrix columns=32768 nnz_a=28843706 nnz_b=18529807 alpha_index=128 rounds=9 pin_rows=29 controls=2
-case valid3 925717 269447 163207 4145 b34fbb55a3375fa9de65db3551575522081d045bf02f3487f49b5f22a8c735b3 Ok(())
+case valid3 974791 283917 163207 4145 b34fbb55a3375fa9de65db3551575522081d045bf02f3487f49b5f22a8c735b3 Ok(())
 frame anchor bytes=167360 sha256=2b3b66146e89fa265cae6e2542deff87fce5c69fcb5f4b2bbaed44d286d4bcad
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=85f68095e3806b26beda7b6d7139847bfb05a4b6edec2bc1a067850fa5d466be
 tape anchor complete=false checkpoints=42 sha256=bbae77e32a98ec800b2a6b8950bc79544c6638ee0656221ae8ed40a5c1f647fa
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case anchor 927732 60737 163207 4145 88e05c4c1b2611f8b2a13ac6f293fa2cd31d1f5f439a91fb3dd673704a4b5faf Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case anchor 978366 62998 163207 4145 88e05c4c1b2611f8b2a13ac6f293fa2cd31d1f5f439a91fb3dd673704a4b5faf Err(Wiring(Gkr(ProductMismatch)))
 frame beneficiary bytes=167360 sha256=45f13a0db1cc26742dea0d5da1e58da184cf9f851727410dc03d214b3f88cc82
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=395898dc666f0e9a31108d0ae26cb43736fe9e77c6474955bb3cc5fc0fb1c83d
 tape beneficiary complete=false checkpoints=42 sha256=82c976aa2468839a5a10e3b37a40b7c207f84603ae1f908acbb30d2deb8cad2f
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case beneficiary 927643 60079 163207 4145 b30642a454219593455d4e5d0d9129b242a930f62fd0c2cb446614ec91f0efb8 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case beneficiary 980757 62891 163207 4145 b30642a454219593455d4e5d0d9129b242a930f62fd0c2cb446614ec91f0efb8 Err(Wiring(Gkr(ProductMismatch)))
 frame both_roots bytes=167360 sha256=f1453fc94ac1f3edf8955a625dba993c110d27885030cd287eebb48d9085ef2f
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=be9cef5f10776b9a3a64b04a9c544e43891cce7f7b4bb5e4fa684675f3f3041a
 tape both_roots complete=false checkpoints=42 sha256=40682957ab8524d63ee18ae9ae052cc64d1178169161a0aea93595ce497a80de
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case both_roots 916910 60432 163207 4145 d6e76aa5d7db0882b07921619ef18a53dc55b85f5dd3f85587c1005f82628846 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case both_roots 975945 63675 163207 4145 d6e76aa5d7db0882b07921619ef18a53dc55b85f5dd3f85587c1005f82628846 Err(Wiring(Gkr(ProductMismatch)))
 frame claimed_state_root_hex bytes=167360 sha256=40145ae930a47f64ef2051339cc226bc5f5f94615abdb8b752b0fa2b603c7ff1
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=039cb58ea21d7a61d4824be202b6f4a69789c607539ff261f77b63f84f9ee4e5
 tape claimed_state_root_hex complete=false checkpoints=42 sha256=81cbe8871c436dd27b5d4e8b66b545b99e84233240cebc6d75c3445dee566a29
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case claimed_state_root_hex 919481 60441 163207 4145 8878785f8062a337b22f21da585ce233c2b637c8e85b754dab443b994a211998 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case claimed_state_root_hex 980715 63381 163207 4145 8878785f8062a337b22f21da585ce233c2b637c8e85b754dab443b994a211998 Err(Wiring(Gkr(ProductMismatch)))
 frame csv bytes=167360 sha256=355d0edccb456209a4fc910076a93dd77c550f1ab2669634d0e2be72d69eb6db
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=4ac066c71d8729b82cc434baea282d66bfa3c80aad8c2c9699b789c9eb38c895
 tape csv complete=false checkpoints=42 sha256=e7aa205d7b325da4a5bf6f43f2522052666cb852390bc701c877d1df8ebe0c56
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case csv 918668 60248 163207 4145 bbb692068880e1e7ad3d59b8baddd6927eb73ecdc6e02c37eef1b7f7ba20cd21 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case csv 985411 63821 163207 4145 bbb692068880e1e7ad3d59b8baddd6927eb73ecdc6e02c37eef1b7f7ba20cd21 Err(Wiring(Gkr(ProductMismatch)))
 frame dispute_window_blocks bytes=167360 sha256=0cac1583073163f635b579c25e9d7aa3cbf4afb26292574ee720cb03ee2607fa
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=e21770857b874f42e63d72d419042778ff5bd62cfb625cd70295f1b2fd661895
 tape dispute_window_blocks complete=false checkpoints=42 sha256=f1bc2b823679293c3013fc512dfb31addc4769bdf6d1354f5684c69ce0939d66
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case dispute_window_blocks 917916 60145 163207 4145 ae56da3dd5dcc34e998257e8de06d5c57ce98a55a4cea1c2d771f6c99bc5075b Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case dispute_window_blocks 976750 63089 163207 4145 ae56da3dd5dcc34e998257e8de06d5c57ce98a55a4cea1c2d771f6c99bc5075b Err(Wiring(Gkr(ProductMismatch)))
 frame expected_recovery_payout_sats bytes=167360 sha256=6044178ce367757505534f4e468f0104fe11b8516be4a3f2a4ee504fadd16332
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=cec50d384bee60ef14523ea2dc1215288127c87651959a43c3b8d2699a1ad45c
 tape expected_recovery_payout_sats complete=false checkpoints=42 sha256=99c9a0ba2083bad768a8462034f761ef95ab2352be9caa6126f9cb856c9c81c0
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case expected_recovery_payout_sats 925869 60659 163207 4145 9f7a66992b46f0744b0c7961de394ff6d60b98b947888300ee7f269a46dec034 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case expected_recovery_payout_sats 974395 63221 163207 4145 9f7a66992b46f0744b0c7961de394ff6d60b98b947888300ee7f269a46dec034 Err(Wiring(Gkr(ProductMismatch)))
 frame expected_state_root_hex bytes=167360 sha256=995274fc4ea63dc280c2d149d92adf166677dbe14f3849091982c2b3fe864bb9
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=060ce6196d113fc1b2e24a0f46e2def45f881ec48c104f45b7f903348d9db651
 tape expected_state_root_hex complete=false checkpoints=42 sha256=88c7dcc9fa00fd265118263320b264074345c822687464c59b35830906bfc966
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case expected_state_root_hex 923168 60072 163207 4145 188b06c066cb49d7727151e64f93f55b07b383bf3f310f41d39987898bc88b64 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case expected_state_root_hex 971077 62779 163207 4145 188b06c066cb49d7727151e64f93f55b07b383bf3f310f41d39987898bc88b64 Err(Wiring(Gkr(ProductMismatch)))
 frame funded_amount_sats bytes=167360 sha256=64f55145c702639319590713f67e96be88352a9a13ade2467f1ab0617b31d98c
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=e25ad4b6fcb3f5b249e5236e119cc1533d7cfe86b32cf47c6456239db4f8cf61
 tape funded_amount_sats complete=false checkpoints=42 sha256=bde06212e6aff13bf4c2f3fef04076046c365fd15fd59c22a0c6062a370da5d7
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case funded_amount_sats 923475 60021 163207 4145 b01f3e5046e137140d9f188eb2a31af603482e75850f396cb0ce5c7b59cb8319 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case funded_amount_sats 1004547 64416 163207 4145 b01f3e5046e137140d9f188eb2a31af603482e75850f396cb0ce5c7b59cb8319 Err(Wiring(Gkr(ProductMismatch)))
 frame max_fee_sats bytes=167360 sha256=b67cc1185cd0a6317340c9c59f1ecaf892b97823904124fce516498032f9ceb2
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=0b2f583a9e92b91c7c8698b092c90191d0ca54ed4caa6d99e53c1175edf60c69
 tape max_fee_sats complete=false checkpoints=42 sha256=c7fb9be2977344273c2ce175cb696aef525e86fff0a11a6c24f6aa7a192c5eda
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case max_fee_sats 922037 60826 163207 4145 166f53a43404ede6aee7e149ecc15429c072670004175fa1687e61e5132e2137 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case max_fee_sats 968621 63264 163207 4145 166f53a43404ede6aee7e149ecc15429c072670004175fa1687e61e5132e2137 Err(Wiring(Gkr(ProductMismatch)))
 frame network bytes=167360 sha256=8c05fda82f878a967608e1944c733a4d58dd6a2415328e19f57e607301fc60da
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=e168beecd0f826b10aaf00b71e513e16f8122cfe5a6a46c216a9ab540dc9c1ea
 tape network complete=false checkpoints=42 sha256=39b22c48fdbf2e1d07c75551bfe9af18399dc22a26496affd4bbefde25dee699
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case network 916898 60019 163207 4145 81aa96bce667cc0b57714c5ffe56246236bafb68309a0a83001ab61c7eedc23d Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case network 972967 62579 163207 4145 81aa96bce667cc0b57714c5ffe56246236bafb68309a0a83001ab61c7eedc23d Err(Wiring(Gkr(ProductMismatch)))
 frame outpoint bytes=167360 sha256=64a5873b633f3c1669ba309fb99eacd6d8c84e11d1c2eef4dc98b361ad32db66
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=a4ace46f112cbe7730ceaaf44704bb76cfb23c294d5900467fab7f34f582336b
 tape outpoint complete=false checkpoints=42 sha256=27d1fb3a7cb5b508c49711e0c302da9ed4c7f5f91bfe8d54aaed3d988b25e10e
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case outpoint 924671 60660 163207 4145 d1d850a5528695580cee6d8ed907ec8c6ed2fb9d84f5db7f53453783e0b9ce10 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case outpoint 970364 63279 163207 4145 d1d850a5528695580cee6d8ed907ec8c6ed2fb9d84f5db7f53453783e0b9ce10 Err(Wiring(Gkr(ProductMismatch)))
 frame output bytes=167360 sha256=0be43e1089b0112f381ae6cfd323ecbb276093226a783de36667152c57e08122
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=96344acffc7e72c4e07d147bf7c0bb5a07a5538c05329c7845679e6354deaebc
 tape output complete=false checkpoints=42 sha256=dcfcd9b0c4710ef4254add7ee018ae7824f93d9a731b144fe7bd3141cd6925a3
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case output 925829 60095 163207 4145 522b2b2b65d87ba43d9620caadbba8ede7f00f5152581bd5e4af5688d163069a Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case output 974585 62695 163207 4145 522b2b2b65d87ba43d9620caadbba8ede7f00f5152581bd5e4af5688d163069a Err(Wiring(Gkr(ProductMismatch)))
 frame payout_amount_sats bytes=167360 sha256=43fc419003c888755a2fc53bcfd3c35f47b62d5b6be069432cab4f8af2460a19
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=674f6977298941ac0fc6aa37fe3a024a5b50cd2e86bf86cadff4ea2565258f49
 tape payout_amount_sats complete=false checkpoints=42 sha256=d7bdb6c16cbd45cc92f23b91b416c7de23cd45aa1209990283c7ecbbe6454bbb
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case payout_amount_sats 925754 59929 163207 4145 fdc29773c7d63b57c92615a05ab7f031e11f66dae61dabda564fa681455547c2 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case payout_amount_sats 979981 62515 163207 4145 fdc29773c7d63b57c92615a05ab7f031e11f66dae61dabda564fa681455547c2 Err(Wiring(Gkr(ProductMismatch)))
 frame policy_digest bytes=167360 sha256=57b780f454fced913a50c6ca162e7b61957507886907f653ea260ecc83940bff
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=d31bdb61af292b76d1750ec99caa26e613866861e584604000987ba1f45f13ba
 tape policy_digest complete=false checkpoints=42 sha256=981a78a2475a833caaa611aa49cd79a898a25b54699418badf75d8c05ed2c63f
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case policy_digest 924033 60964 163207 4145 dfddd0ba8c13c1b9f8bf257fd4490509e21dbb17f928f6ce0c103112dc9402d8 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case policy_digest 974447 63101 163207 4145 dfddd0ba8c13c1b9f8bf257fd4490509e21dbb17f928f6ce0c103112dc9402d8 Err(Wiring(Gkr(ProductMismatch)))
 frame route bytes=167360 sha256=09f150977e8cd915b2fdda1b35cdb5af8305041560dd938953e6a30dcd652940
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=0c9d6526ad3b05f148af4e502910fb3b1ca48d9d7d3769621ecd6e20e76f8a10
 tape route complete=false checkpoints=42 sha256=aba51021744c0f996177fcef72d699bc1e5850b101db66cd394060d9a08ce7e0
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case route 925601 60380 163207 4145 9815167dde3f3f8c44602b77f5466fb2525fbdc8b929be8f1d06c5adb18e7f70 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case route 976828 62970 163207 4145 9815167dde3f3f8c44602b77f5466fb2525fbdc8b929be8f1d06c5adb18e7f70 Err(Wiring(Gkr(ProductMismatch)))
 frame statement_id bytes=167360 sha256=f0072185f688c618ae3d37cd5fc37ca23722db8d0c62f7272bcd3f8525a16b8a
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=79aa6cfc925e8625c9e511e235708fefb74e0dc99598a7604d53eec03b0b3fe2
 tape statement_id complete=false checkpoints=42 sha256=6bdf4de9b06cf86a0133e2a70faff16b3852943ed88c41a496855c8adf2e31d7
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case statement_id 922703 60211 163207 4145 46d7b27cfeed73b7bc5e11115a4d49aaac76de2508558d63e80a9266533824df Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case statement_id 971824 62214 163207 4145 46d7b27cfeed73b7bc5e11115a4d49aaac76de2508558d63e80a9266533824df Err(Wiring(Gkr(ProductMismatch)))
 frame tx_policy bytes=167360 sha256=fb1151ddd252e8d9dbc94700826e4f5a6229a525b1d28323cb2229a8371bd0c0
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=75940af670bc3f473846a10f7d00b293355af22d40f558e307f3a644707ab71d
 tape tx_policy complete=false checkpoints=42 sha256=eee4e7e44a20b069bc50660bc404484b26c90961d496bac3a114a19b42f6f2ae
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case tx_policy 922645 59801 163207 4145 d18de5d51d50c9a2fd51e7a7184c08babb68f087f62ecc6e04b053fa2f33a5b5 Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case tx_policy 971378 62640 163207 4145 d18de5d51d50c9a2fd51e7a7184c08babb68f087f62ecc6e04b053fa2f33a5b5 Err(Wiring(Gkr(ProductMismatch)))
 frame vout bytes=167360 sha256=6da2f34be947348ce32636ed08c45b1f76b03a52a8e3f2ea9295146f7f208908
 PQGC06 trace prefix=7 ops=128 shape=7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7 values=248 payloads=36 challenges=48 circuit=8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 public=3dbe156d8cbd24b166b1944e9abc8fdeac936b9da1e59d628ed4c7733042ea93
 tape vout complete=false checkpoints=42 sha256=9ccfffb7393855dbd1403162015516e39c9ab680c84c2140b80cfd9f9b073e96
 PQGC06 replay squeezes=35 challenge_words=48 nonce_checks=31 exact_targets=1 wiring_words=2
-case vout 921834 59881 163207 4145 3e449b6c64fcd71fe6a404847044dab0d508893b7cfe5bad2e14add45db2da7e Err(Wiring(Gkr(ProductMismatch)))
+PQGC06 bound scalars=248 payloads=36 controls=2
+case vout 978701 63014 163207 4145 3e449b6c64fcd71fe6a404847044dab0d508893b7cfe5bad2e14add45db2da7e Err(Wiring(Gkr(ProductMismatch)))
 wiring layers=12 rounds=66 nonces=91 gather=19 publics_digest=442c36a1639861fbdf7215cd47812e3c325d4fd04ff41ec29477bd91e6e56c20
 components boolean=4257 wiring=4113 pcs=154836
 controls substitution=12 public=12 proof_and_vk=5 parser=6
-math_test wall=31.33 user=65.32 peak_kib=982068
+math_test wall=38.90 user=75.32 peak_kib=981380
 rustc 1.100.1 (20ddd0171 2026-11-25)
   "capacity_plan_satisfied": true,
-  "filesystem_free_bytes": 92894953472,
+  "filesystem_free_bytes": 92894560256,
   "required_free_bytes": 21450256330,
-tiny_build wall=99.97 peak_kib=671372
+tiny_build wall=77.45 peak_kib=669392
   "capacity_plan_satisfied": true,
-  "filesystem_free_bytes": 92291932160,
+  "filesystem_free_bytes": 92291444736,
   "required_free_bytes": 21450256330,
-valid0 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.902 eval_s 0.752
-changed_word_92 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.909 eval_s 0.76
-valid1 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.898 eval_s 0.76
-changed_word_100 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.892 eval_s 0.758
-valid2 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.885 eval_s 0.755
-changed_word_342 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.886 eval_s 0.755
-valid3 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.885 eval_s 0.752
-changed_word_518 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.898 eval_s 0.752
-changed_digest_519 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.886 eval_s 0.754
-changed_digest_520 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.894 eval_s 0.76
-gsv_test wall=16.57 user=15.09 peak_kib=119232
+valid0 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.944 eval_s 0.78
+changed_word_92 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.933 eval_s 0.785
+valid1 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.935 eval_s 0.786
+changed_word_100 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.932 eval_s 0.789
+valid2 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.932 eval_s 0.786
+changed_word_342 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.932 eval_s 0.786
+valid3 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 1 garble_s 0.931 eval_s 0.787
+changed_word_518 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.93 eval_s 0.784
+changed_digest_519 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.927 eval_s 0.781
+changed_digest_520 wiring logical=14504016 nonfree=2068747 physical=2068747 bytes=33099952 selected=1067008 setup=120 packet 34167080 result 0 garble_s 0.947 eval_s 0.787
+gsv_test wall=17.27 user=15.66 peak_kib=119192
+  "capacity_plan_satisfied": true,
+  "filesystem_free_bytes": 92291428352,
+  "required_free_bytes": 21450256330,
+GSV paths=423 shapes=12 rejected=48 logical=169303086 nonfree=29551264 physical=29551264 bytes=472820224 selected=21567776 setup=50760 packets=494438760 garble_s=10.060 evaluate_s=8.171
+path_test wall=20.50 user=17.82 peak_kib=24500
