@@ -3,6 +3,8 @@ use super::*;
 mod replay;
 #[path="wiring.rs"]
 mod wiring;
+#[path="matrix.rs"]
+mod matrix;
 #[allow(dead_code)]
 #[path="local_record.rs"]
 mod local;
@@ -65,4 +67,11 @@ pub(super) fn record(e:&Engine,s:&Instance,p:&Proof){
         assert!(!wiring::check(&c,s,&bad,&random));
     }
     eprintln!("PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21");
+    // Diagnostic extraction only, after successful nondeferred verification.
+    let (_,work,_)=flock_core::verifier::verify_ligerito_union_circuit_deferred(
+        &u,&c,&s.public,&[e.block.csc_lincheck_circuit()],&p.1,&p.0,&params(&u),
+        &mut FsChallenger::new(DOMAIN)).unwrap();
+    let a=work.boolean.unwrap();
+    a.check(&u,&[e.block.csc_lincheck_circuit()]).unwrap();
+    matrix::check(&e.block,&a,p,tape.challenges());
 }

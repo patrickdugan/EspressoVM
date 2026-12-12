@@ -53,3 +53,24 @@ lock and refuses even an identical repeat reservation. A simulated independent
 counter detects database-only restore. Rolling both back defeats it. This
 single writer does not exercise replicated_service quorum or claim Byzantine,
 hardware, secure erasure, global disclosure or post-quantum protection.
+
+## Delivery and crash boundaries
+
+The auditor retains the reconstructed 320-byte frame digest. Registration
+fixes the session, script and policy domain. After durable reservation the
+controller authenticates that domain, profile, frame, exact request, selected
+bits and selected labels. The receiver recomputes these bindings before
+launching the evaluator. This is a local shared-key check. The auditor,
+receiver and grant issuer still share a trust boundary. The signer's used
+flag is volatile. On process loss discard all grant keys and retire pending
+sessions. The restart test exercises the reservation service only.
+
+For H, setup knowledge of L0 persists through evaluation for anyone retaining
+the seed or label. The evaluator additionally has L0 on reject. After
+disclosure every observer has the full witness. A crash cannot revoke any
+retained copy. For S, a crash after evaluation but before signing leaves the
+same label holders without a signature. Once signed, anyone retaining the
+stack can submit at maturity. In the single operator experiment the operator
+has all signing keys and both labels at funding, so can assemble **every**
+stack before evaluation. The delays limit when each transaction can confirm.
+Honest adherence to the controller path is essential.

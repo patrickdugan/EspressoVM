@@ -36,8 +36,15 @@ fn main(){
     let Some(proof)=parse(&envelope) else {println!("parser");return};
     let engine=Engine::new();
     let u=UnionInstance::new(&engine.registry,vec![s.rows.len()]);
+    let Some(b) = proof.0.boolean.as_ref() else {println!("parser");return};
+    let z = &b.zerocheck;
+    let l = &b.lincheck;
+    // Fixed single Boolean slot, nu=7, k_log=15 and a 6-bit RS skip.
+    // The wiring tree can grow with the public record.
     if bincode::serialize(&proof.1.params).unwrap()!=bincode::serialize(&params(&u)).unwrap()
-        || proof.0.boolean.is_none() || proof.0.element.is_some() || proof.0.wiring.bus.is_some()
+        || z.round1_ab.len()!=64 || z.round1_c.len()!=64 || z.multilinear_rounds.len()!=16
+        || l.rounds.len()!=9 || l.z_partial.len()!=64
+        || proof.0.element.is_some() || proof.0.wiring.bus.is_some()
         || proof.1.cap.len() != 1usize << params(&u).level_zero_cap_depth()
         || proof.0.wiring.gather.len()!=19 {
         println!("parser");return;

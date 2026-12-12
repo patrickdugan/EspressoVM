@@ -61,6 +61,7 @@ class Session:
         audit = subprocess.check_output([binary, "and"], input=seed+b"\2",
                                         stderr=subprocess.DEVNULL, timeout=10)
         self.approved = hmac.compare_digest(audit[:320], f)
+        self.audited_frame = digest(audit[:320])
         self.pair = (audit[320:336], audit[336:352])  # setup auditor only
         if self.approved:
             for i, raw in enumerate(self.pair):
@@ -72,9 +73,16 @@ class Session:
     def select(self, bits):
         out, _ = self.process.communicate(b"\1"+bits, timeout=10)
         require(self.process.returncode == 0 and len(out) == 32, "selection")
-        packet = dict(domain=self.domain, bits=bits.hex(), selected=digest(out))
-        authenticated(self.mac, packet)
         return out
+
+    def packet(self, frame, bits, selected, request):
+        return dict(domain=self.domain, profile=self.sid, frame=digest(frame),
+                    request=digest(request), bits=bits.hex(), selected=digest(selected))
+
+    def receive(self, frame, bits, selected, request, tag):
+        w5.authenticate(self.mac, self.packet(frame, bits, selected, request), tag)
+        require(self.approved and digest(frame) == self.audited_frame, "unaudited frame")
+        return evaluate(self.binary, frame, bits, selected)
 
     def retire(self):
         self.process.communicate(b"\0", timeout=10)
@@ -83,6 +91,8 @@ class Session:
     def register(self, root, script, policy):
         require(self.approved, "refuse before funding")
         w5.authenticate(self.mac, self.profile, self.tag)
+        require(self.sid == digest(w5.canonical(self.profile)) and
+                self.audited_frame == digest(self.frame), "setup changed")
         self.root = root
         self.script, self.policy = digest(script), policy
         self.domain = digest(w5.canonical([self.sid, self.script, policy]))
@@ -96,9 +106,21 @@ class Session:
                               input=json.dumps(payload).encode(), stderr=subprocess.DEVNULL,
                               timeout=20).returncode
 
-    def decide(self, bits, request):
+    def decide(self, bits, request, *, test_delivery=False):
         require(self.claim("claim", bits+request) == 0, "spent or unavailable")
-        out = evaluate(self.binary, self.frame, bits, self.select(bits))
+        selected = self.select(bits)
+        fields = (self.frame, bits, selected, request)
+        tag = authenticated(self.mac, self.packet(*fields))
+        if test_delivery:
+            for i, buf in enumerate(fields):
+                changed = list(fields)
+                changed[i] = bytes([buf[0] ^ 1]) + buf[1:]
+                try:
+                    self.receive(*changed, tag)
+                except ValueError:
+                    continue
+                raise RuntimeError("changed delivery")
+        out = self.receive(*fields, tag)
         require(len(out) == 17 and out[0] in (0, 1), "decode")
         bit, raw = out[0], out[1:]
         require(sha256(raw).digest() == self.locks[bit], "script preimage")
@@ -134,7 +156,7 @@ def run(binary, root):
                 script = b"\xa8\x20"+s.locks[0]+b"\x87"
                 assert sha256(s.pair[0]).digest() == script[2:34]
                 s.register(root, script, r.policy.digest())
-                grant = s.decide(bits, r.encode())
+                grant = s.decide(bits, r.encode(), test_delivery=True)
                 actual = s.authorize(grant, r.encode())[0]
                 assert s.claim("claim", bits+r.encode()) == 10
             else:
@@ -162,7 +184,7 @@ def run(binary, root):
     assert s.claim("claim", b"test") == 10
     nv.write_bytes(before)
     assert s.claim("claim", b"test") == 0  # counterexample, no second delivery
-    return dict(cases=totals, setup_hash_only_complete=4, post_auth_denied=12,
+    return dict(cases=totals, setup_hash_only_complete=4, post_auth_denied=12, delivery_denied=16,
                 restart_denied=4, crash_retired=True, database_restore_denied=True,
                 joint_restore_reclaimed=True, settlement_authorized=False)
 

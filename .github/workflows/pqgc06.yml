@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: 11c8d33f85aa7c21753eaecef336fc92bf85f7cc
+          ref: 9707639539e010e7a6dc6680129cbe683b5763e0
           path: _side
           sparse-checkout: integrations/flock-gym/pqgc06
           persist-credentials: false
@@ -36,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           ulimit -c 0
+          export TMPDIR="$RUNNER_TEMP"
           d=research/pqgc06
           python3 research/pqgc05/bundle.py
           python3 "$d/verify_prep.py"
@@ -58,6 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           ulimit -c 0
+          export TMPDIR="$RUNNER_TEMP"
           d=research/pqgc06
           bash "$d/native.sh" _flock "$RUNNER_TEMP" build
           curl --fail --location --retry 3 \
@@ -84,10 +86,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: 11c8d33f85aa7c21753eaecef336fc92bf85f7cc
+          ref: 9707639539e010e7a6dc6680129cbe683b5763e0
           path: _side
           sparse-checkout: integrations/flock-gym/pqgc06
           persist-credentials: false
-      - run: bash research/pqgc06/native.sh _flock "$RUNNER_TEMP" "$MODE"
+      - run: |
+          python3 research/pqgc05/bundle.py
+          python3 research/pqgc06/verify_prep.py
+          bash research/pqgc06/native.sh _flock "$RUNNER_TEMP" "$MODE"
         env:
           MODE: ${{ contains(github.event.head_commit.message, '[capture]') && 'capture' || 'test' }}

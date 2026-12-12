@@ -35,7 +35,7 @@ def _pipe(binary, op, record, peer=b""):
         location = re.findall(rb"[A-Za-z0-9_/.-]+\.rs:[0-9]+:[0-9]+", p.stderr)
         raise RuntimeError(f"{op} worker failed closed ({p.returncode}) at {location[:1]}")
     if op == "prove":
-        if sys.argv[2:] == ["capture"]:
+        if sys.argv[2:] == ["capture"] or len(record) >= 8191 or record == fixture().encode():
             for line in p.stderr.decode().splitlines():
                 if line.startswith("PQGC06 geometry "):
                     print(line)
@@ -45,7 +45,7 @@ def _pipe(binary, op, record, peer=b""):
     if op == "trace":
         for line in p.stderr.decode().splitlines():
             if line.startswith(("PQGC06 trace ", "PQGC06 fork ", "PQGC06 merge ",
-                                "PQGC06 replay ", "PQGC06 boolean ")):
+                                "PQGC06 replay ", "PQGC06 boolean ", "PQGC06 matrix ")):
                 print(line, flush=True)
     return p.stdout.strip().decode()
 
@@ -124,6 +124,16 @@ def malformed(proof):
     yield "ab", patch(first, b"\xff"*8)
     yield "c", patch(first+8+16*n, b"\xff"*8)
     yield "count", patch(first, (16385).to_bytes(8,"little"))
+    # Correctly reframe a vector with one missing field. The outer frame
+    # and bincode remain self-consistent, but the fixed RS schema must fail.
+    assert n == 64
+    short = patch(first, (n-1).to_bytes(8, "little"))
+    short = short[:first+8]+short[first+24:]
+    yield "short_rs", short[:4]+(len(short)-8).to_bytes(4,"little")+short[8:]
+    # A binary field has all 2^128 canonical words, including all ones.
+    # Removing a byte instead does not encode a field element.
+    partial = proof[:first+8+15]
+    yield "partial_word", partial[:4]+(len(partial)-8).to_bytes(4,"little")+partial[8:]
 
 
 def run(binary):
@@ -160,6 +170,8 @@ def run(binary):
         assert check(binary, r, b) == "parser", name
         bad.append(name)
     assert check(binary, r, p[:16]+bytes([p[16]^1])+p[17:]) == "crypto"
+    first_word = 8+4145+1+8
+    assert check(binary, r, p[:first_word]+b"\xff"*16+p[first_word+16:]) == "crypto"
     raw = bytearray(r.encode())
     for i in (23,28):
         raw[16*i] ^= 1
@@ -167,7 +179,7 @@ def run(binary):
     assert _pipe(binary, "verify", raw, changed) == "accept"
     assert check(binary, r, changed) == "crypto"
     assert check(binary, r, raw+changed) == "parser"
-    print("PQGC06 transfer substitutions=12 raw_double=accept typed_double=crypto malformed=11", flush=True)
+    print(f"PQGC06 transfer substitutions=12 raw_double=accept typed_double=crypto malformed={len(bad)}", flush=True)
     assert check(binary, r, p, trace=True) == "accept"
     n = 34+(8192-len(r.encode()))//2
     big = scale(n)
@@ -184,7 +196,7 @@ def run(binary):
     assert check(binary, scale(n+1), p) == "record"
     assert check(binary, numeric(ref.MAX_MONEY,ref.MAX_MONEY+1,1), p) == "record"
     print("PQGC06 B", json.dumps(dict(fresh=35, substitutions=12, malformed=bad,
-        altered_cap="crypto", raw_double="accept", typed_double="crypto", replacement="parser",
+        altered_cap="crypto", all_ones_word="crypto", raw_double="accept", typed_double="crypto", replacement="parser",
         max_record=len(big.encode()), large_result=large_result, oversized="record", above_money="record",
         seconds=times, settlement_authorized=False)), flush=True)
     assert large_result == "accept"
