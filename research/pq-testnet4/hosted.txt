@@ -1,0 +1,27 @@
+STAGING_ONLY UNVERIFIED
+https://github.com/patrickdugan/EspressoVM/actions/runs/48967437637/job/150610338187
+EspressoVM f73aae2604cae4fc05cc512123ff2df1c3a87800
+sidecar 4eb0b8c5b2d18e455d5d3a73cca0befd868f4986
+  "capacity_plan_satisfied": true,
+  "filesystem_free_bytes": 91006074880,
+  "required_free_bytes": 21450256330,
+  "capacity_plan_satisfied": true,
+  "filesystem_free_bytes": 88650866688,
+  "required_free_bytes": 21450256330,
+rustc 1.97.0-dev (e638c6cfe 2026-07-15)
+test tests::state_mutations ... ok
+test tests::payment_mutations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rust-bitcoin headers=18 coinbases=4 root=2655e4229ee06b99ef2709ffbad0d7901f56c5a3d3a70b083f2045123985e17b payment=2064dea73e5c94407ec53be8fa6c93bf3a4958ccd6efc4c53e7a6a557c13caed:1 sats=6102 negatives=2
+image=dec5a1de564e1302928082092df23d2030d30b8420f52db126c5360712628908
+proved=0 journal=54345a4b010043f08bdab050e35b567c864b91f47f50ae725ae2de53bcfbbaf284da000000000000000043f08bdab050e35b567c864b91f47f50ae725ae2de53bcfbbaf284da000000000400000065423b98daaac93472d7e456679d8e843e3084018a415ca4ca94578f0000000005000500050000000400000000c817a8040000002655e4229ee06b99ef2709ffbad0d7901f56c5a3d3a70b083f2045123985e17b proof_sha256=c430ee92fc446f6fff248f1c5b332123900208cc47653432dd4291830cee2c62 bytes=568046 cycles=65536 user_cycles=25762 segments=1 ms=29974
+prove wall=29.99 peak_KiB=619964
+verified=0 controls=3 journal_sha256=99ef772d0662c45fb70ff40ac1276d6901d3a0afccd8d5b49e48b18ccc0e2253 proof_sha256=c430ee92fc446f6fff248f1c5b332123900208cc47653432dd4291830cee2c62
+verify wall=0.06 peak_KiB=6596
+{"canonical_chain": false, "image_id": "dec5a1de564e1302928082092df23d2030d30b8420f52db126c5360712628908", "journal_sha256": "99ef772d0662c45fb70ff40ac1276d6901d3a0afccd8d5b49e48b18ccc0e2253", "kind": "state", "network": "testnet4", "proof_sha256": "c430ee92fc446f6fff248f1c5b332123900208cc47653432dd4291830cee2c62", "release_qualified": false, "security": "UNVERIFIED", "settlement_authorized": false, "statement": {"chainwork": 21475164165, "height": 4, "tip": "000000008f5794caa45c418a0184303e848e9d6756e4d77234c9aada983b4265", "total_sats": 20000000000, "utxo_commitment": "2655e4229ee06b99ef2709ffbad0d7901f56c5a3d3a70b083f2045123985e17b", "utxos": 4}, "status": "STAGING_ONLY", "verified_stark": true}
+image=dec5a1de564e1302928082092df23d2030d30b8420f52db126c5360712628908
+proved=1 journal=54345a4b010143f08bdab050e35b567c864b91f47f50ae725ae2de53bcfbbaf284da000000008c0f00003480bb205b0406c2159e86ae554e48ba24c40f349271e7ee0a5b4d1e00000000980f00006964ef8ce0c51d44c7ae59dc7c2abb8c16419daeb2b1df1ded4ed02c000000000800080008000000970f0000b3fcf47bd16bea8769554853097f64322ca88c338b1966f43103f51300000000edca137c556a7a3ec5c4efd6cc58493abf936cfae83bc57e40945c3ea7de642001000000d617000000000000160014693ae286bae3d1301ff222e2f3074099748ba105 proof_sha256=75b2e74f0ee437e5f842f7b204fca87dce874b0ac8947c107aab4f57717e4525 bytes=568615 cycles=65536 user_cycles=32294 segments=1 ms=29226
+prove wall=29.24 peak_KiB=620360
+verified=1 controls=3 journal_sha256=247a01084a55d4e2684a1e440a39592a48c8b7979fc5579a0d0ba6ded0cf9f59 proof_sha256=75b2e74f0ee437e5f842f7b204fca87dce874b0ac8947c107aab4f57717e4525
+verify wall=0.06 peak_KiB=6676
+{"canonical_chain": false, "image_id": "dec5a1de564e1302928082092df23d2030d30b8420f52db126c5360712628908", "journal_sha256": "247a01084a55d4e2684a1e440a39592a48c8b7979fc5579a0d0ba6ded0cf9f59", "kind": "payment", "network": "testnet4", "proof_sha256": "75b2e74f0ee437e5f842f7b204fca87dce874b0ac8947c107aab4f57717e4525", "release_qualified": false, "security": "UNVERIFIED", "settlement_authorized": false, "statement": {"anchor": "000000001e4d5b0aeee77192340fc424ba484e55ae869e15c206045b20bb8034", "anchor_height": 3980, "block": "0000000013f50331f466198b338ca82c32647f095348556987ea6bd17bf4fcb3", "confirmation_work": 34360262664, "confirmations": 2, "height": 3991, "sats": 6102, "script_pubkey": "0014693ae286bae3d1301ff222e2f3074099748ba105", "tip": "000000002cd04eed1ddfb1b2ae9d41168cbb2a7cdc59aec7441dc5e08cef6469", "tip_height": 3992, "txid": "2064dea73e5c94407ec53be8fa6c93bf3a4958ccd6efc4c53e7a6a557c13caed", "vout": 1}, "status": "STAGING_ONLY", "verified_stark": true}

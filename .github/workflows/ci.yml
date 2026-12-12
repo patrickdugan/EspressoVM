@@ -120,8 +120,8 @@ jobs:
           done
 
   native-core31-regtest:
-    # This research branch is restricted to public mathematical fixtures.
-    if: (github.head_ref || github.ref_name) != 'research/pqgc06-flock-trace'
+    # These two branches use offline proof fixtures and exclude wallet jobs.
+    if: (github.head_ref || github.ref_name) != 'research/pqgc06-flock-trace' && (github.head_ref || github.ref_name) != 'research/pq-testnet4'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
