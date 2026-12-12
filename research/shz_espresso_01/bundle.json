@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "bytes": 25232,
+      "path": "receipts/shz_espresso_01_receipt.json",
+      "sha256": "400defdbec2181be5f0320fc5de73225c103bfe845c83bea39d011a57efcfffc"
+    },
+    {
+      "bytes": 5830,
+      "path": "receipts/standard_bitcoin_compatibility.json",
+      "sha256": "672375bbaddb78aa9a358d38905879c974d4033ee3f77d9a8e325fa53a69328f"
+    },
+    {
+      "bytes": 4100,
+      "path": "receipts/STANDARD_BITCOIN_COMPATIBILITY.md",
+      "sha256": "7e118295e6f6aecb7e676bb3b177b2e74e026707ac2b7f270b25071f5abcc5eb"
+    },
+    {
+      "bytes": 383,
+      "path": "receipts/signet-readonly.conf",
+      "sha256": "ed448a2101d3b98b2ced4497dd09c5323542e67373a3128373c9088479fccd39"
+    },
+    {
+      "bytes": 2383,
+      "path": "receipts/canonical_shz_pqgc05.bin",
+      "sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3"
+    }
+  ],
+  "release_qualified": false,
+  "schema": "shz-espresso-01-reproduction-bundle/v1",
+  "security_qualification": "UNVERIFIED"
+}

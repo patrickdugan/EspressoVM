@@ -1,0 +1,81 @@
+name: SHZ-ESPRESSO-01 integration & native Flock proof verification
+on:
+  push:
+    branches: ['research/shz-espresso-01']
+    paths:
+      - 'src/espressovm/vaults.py'
+      - 'src/espressovm/pqsb_interface.py'
+      - 'src/espressovm/settlement_proof.py'
+      - 'src/espressovm/cli.py'
+      - 'tests/test_vaults.py'
+      - 'research/shz_espresso_01/**'
+      - '.github/workflows/shz-espresso-01.yml'
+  pull_request:
+    paths:
+      - 'src/espressovm/vaults.py'
+      - 'src/espressovm/pqsb_interface.py'
+      - 'src/espressovm/settlement_proof.py'
+      - 'research/shz_espresso_01/**'
+      - '.github/workflows/shz-espresso-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src:.
+jobs:
+  shz-espresso-01-hosted-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run existing disk capacity preflight
+        run: |
+          python3 research/pqgc06/resource_preflight.py "$PWD"
+      - name: Run EspressoVM unit and vaults tests
+        run: |
+          python3 -m unittest discover -s tests -p 'test_vaults.py' -v
+          python3 -m unittest discover -s tests -p 'test_pqgc_statement_reference.py' -v
+          python3 -m unittest discover -s tests -p 'test_pqgc_resource_preflight.py' -v
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: EspressoSystems/PQSB
+          ref: 3580b122962cca4089b92ae11cbd0ab1791682c5
+          path: _pqsb
+          persist-credentials: false
+      - name: Build pinned pqgc05 native Flock circuit-mode prover & verifier
+        run: |
+          set -euo pipefail
+          ex="_flock/crates/flock-prover/examples/pqgc05"
+          mkdir -p "$ex"
+          cp research/pqgc05/*.rs "$ex/"
+          rustc --version
+          cargo build --manifest-path _flock/Cargo.toml --locked --release -p flock-prover --example pqgc05
+      - name: Download verified Bitcoin Core 31.1 Linux and run end-to-end SHZ-ESPRESSO-01 demo
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/bitcoin.tar.gz"
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.1/bin/bitcoind
+          export BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin"
+          python3 research/shz_espresso_01/run_demo.py \
+            --pqsb _pqsb \
+            --flock-bin _flock/target/release/examples/pqgc05 \
+            --expected-core-sha256 986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 \
+            --out-dir "$RUNNER_TEMP/shz_out"
+          echo "=== CANONICAL NATIVE FLOCK RECEIPT ==="
+          cat "$RUNNER_TEMP/shz_out/canonical_native_flock_receipt.json"
+          echo "=== LIVE REGTEST PROOF BACKENDS ==="
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({"canonical_flock": d["canonical_native_flock_verdict"], "live_flock": d["live_regtest_lifecycle"]["proof_backends"]["native_flock_live"], "controls": d["live_regtest_lifecycle"]["controls"], "vault_status": d["live_regtest_lifecycle"]["vault_snapshot"]["status"], "auth": d["live_regtest_lifecycle"]["vault_snapshot"]["authorization_status"], "signet": d["signet_readonly_verification"]["observed_genesis_hash"]}, indent=2, sort_keys=True))' "$RUNNER_TEMP/shz_out/shz_espresso_01_receipt.json"
+          python3 research/shz_espresso_01/bundle.py verify-receipt "$RUNNER_TEMP/shz_out/shz_espresso_01_receipt.json" --require-live-flock
