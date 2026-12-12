@@ -6,7 +6,8 @@ export TMPDIR="$(realpath "$2")" CARGO_TARGET_DIR="$(realpath "$2")/native"
 d=research/pqgc06
 ex="$1/crates/flock-prover/examples/pg06"
 mkdir -p "$ex"
-cp research/pqgc05/relation.rs "$d"/{decode,trace}.rs "$ex/"
+test "$(git -C _side rev-parse HEAD)" = 11c8d33f85aa7c21753eaecef336fc92bf85f7cc
+cp research/pqgc05/relation.rs "$d"/{decode,trace,replay,wiring}.rs _side/integrations/flock-gym/pqgc06/boolean.rs "$ex/"
 sed '/^fn size</,$d;s/, fs, path::Path, time::Instant//' research/pqgc05/main.rs > "$ex/main.rs"
 sed -e 's/crate::challenger/flock_transcript::challenger/g' \
     -e "/^impl<Ch: Challenger> Challenger for RecordingChallenger<Ch> {/r $d/record_target.rs" \

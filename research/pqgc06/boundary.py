@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"src"), str(ROOT/"research/pqgc05")]
 from vectors import Records, fixture, negatives, ref, ProofStatement, SettlementPolicy, TransactionCommitment
 
-MAX = 8+512*1024
+MAX = 8+336*1024
 times = dict(prove=0., verify=0., trace=0.)
 
 
@@ -28,6 +28,9 @@ def _pipe(binary, op, record, peer=b""):
                        preexec_fn=limits)
     times[op] += time.monotonic()-start
     if p.returncode:
+        for line in p.stderr.decode(errors="replace").splitlines():
+            if line.startswith(("PQGC06 trace ", "PQGC06 replay ", "PQGC06 boolean ")):
+                print(line, flush=True)
         import re
         location = re.findall(rb"[A-Za-z0-9_/.-]+\.rs:[0-9]+:[0-9]+", p.stderr)
         raise RuntimeError(f"{op} worker failed closed ({p.returncode}) at {location[:1]}")
@@ -41,10 +44,8 @@ def _pipe(binary, op, record, peer=b""):
         return p.stdout
     if op == "trace":
         for line in p.stderr.decode().splitlines():
-            if line.startswith("PQGC06 words "):
-                global public_words
-                public_words = bytes.fromhex(line.split()[2])
-            elif line.startswith(("PQGC06 trace ", "PQGC06 fork ", "PQGC06 merge ")):
+            if line.startswith(("PQGC06 trace ", "PQGC06 fork ", "PQGC06 merge ",
+                                "PQGC06 replay ", "PQGC06 boolean ")):
                 print(line, flush=True)
     return p.stdout.strip().decode()
 

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: bdbecd57d07b2972afc76e80de27b241ce14cc11
+          ref: 11c8d33f85aa7c21753eaecef336fc92bf85f7cc
           path: _side
           sparse-checkout: integrations/flock-gym/pqgc06
           persist-credentials: false
@@ -80,6 +80,13 @@ jobs:
           repository: succinctlabs/flock
           ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
           path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 11c8d33f85aa7c21753eaecef336fc92bf85f7cc
+          path: _side
+          sparse-checkout: integrations/flock-gym/pqgc06
           persist-credentials: false
       - run: bash research/pqgc06/native.sh _flock "$RUNNER_TEMP" "$MODE"
         env:

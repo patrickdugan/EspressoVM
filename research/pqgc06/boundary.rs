@@ -1,10 +1,11 @@
+mod boolean;
 mod decode;
 mod trace;
 use std::io::{Read,Write};
 
 // Private pipe: trusted record length, record, then a peer envelope up to EOF.
 // Only the verifier adapter creates the first two fields.
-const MAX_BODY: usize = 512*1024;
+const MAX_BODY: usize = 336*1024;
 fn main(){
     let mode=env::args().nth(1).unwrap();
     let mut input=std::io::stdin().lock();
@@ -54,7 +55,7 @@ fn main(){
 fn parse(e:&[u8])->Option<Proof>{
     if !e.starts_with(b"PG06") || e.len()>MAX_BODY+8 ||
         u32::from_le_bytes(e.get(4..8)?.try_into().ok()?) as usize!=e.len()-8 ||
-        u64::from_le_bytes(e.get(8..16)?.try_into().ok()?) > 256 {return None}
+        u64::from_le_bytes(e.get(8..16)?.try_into().ok()?) != 128 {return None}
     let (cm,p):(Commitment,R1csProofCircuitMerged)=decode::decode(&e[8..])?;
     Some((p,cm))
 }

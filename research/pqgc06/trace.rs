@@ -1,4 +1,8 @@
 use super::*;
+#[path="replay.rs"]
+mod replay;
+#[path="wiring.rs"]
+mod wiring;
 #[allow(dead_code)]
 #[path="local_record.rs"]
 mod local;
@@ -43,9 +47,22 @@ pub(super) fn record(e:&Engine,s:&Instance,p:&Proof){
         bytes.extend(w.lo.to_le_bytes());
         bytes.extend(w.hi.to_le_bytes());
     }
-    eprintln!("PQGC06 words {}",hex(&bytes)); // deterministic public fixture only, consumed by adapter
+    assert!(boolean::public_digest(&bytes)==public);
+    bytes[0]^=1;
+    assert!(boolean::public_digest(&bytes)!=public);
     eprintln!("PQGC06 trace prefix={} ops={} shape={} values={} payloads={} challenges={} circuit={} public={}",
         prefix.shape().len(),shape.len(),shape.digest_hex(),tape.values().len(),
         tape.payloads().len(),tape.challenges().len(),hex(&c.digest()),hex(&public));
     boundaries(shape.ops(),0);
+    let random=replay::check(&tape);
+    assert!(wiring::check(&c,s,p,&random));
+    let mut bad=p.clone();
+    bad.0.wiring.gkr.layers[4].rounds[2].0.lo^=1;
+    assert!(!wiring::check(&c,s,&bad,&random));
+    for i in 0..19 {
+        let mut bad=p.clone();
+        bad.0.wiring.gather[i].lo^=1;
+        assert!(!wiring::check(&c,s,&bad,&random));
+    }
+    eprintln!("PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21");
 }
