@@ -1,0 +1,62 @@
+{
+  "bundle": {
+    "files": 24,
+    "manifest_bytes": 2540,
+    "member_bytes": 158648,
+    "passed": true,
+    "sha256": "28d73d8da31a97d102ef4838cec2ef3637397b391ea9b2d505a0485db4f014d3"
+  },
+  "ci": {
+    "assurance_run": 48932781705,
+    "existing_regtest": "success",
+    "fallback": "skipped",
+    "full_w5_jobs": [
+      150496564540,
+      150496564289
+    ],
+    "full_w5_result": "success",
+    "full_w5_run": 48932089278,
+    "lean": "success",
+    "native": "success",
+    "python311_tests": 51,
+    "python312_tests": 51,
+    "sidecar_result": "success",
+    "sidecar_runs": [
+      48932015903,
+      48932015842
+    ],
+    "staging_run": 48932781860
+  },
+  "espresso_commit": "9c2d8431c6e16d308cd346d67d1a01e04e5b6e5e",
+  "executed_w5_commit": "288743932f1eb556168532334b47d39c371f0486",
+  "limits": [
+    "No fresh Flock compilation, native proving, garbling, or Core execution in this audit.",
+    "Native proof and regtest claims checked against final hosted job logs.",
+    "Private ciphertext, setup and labels were not fetched or rehashed.",
+    "Local Windows ZIP path and its SHA256 file were unavailable; this audit verifies the committed public manifest.",
+    "The generated transport SHA256 was observed in both W5 logs, not regenerated locally."
+  ],
+  "local_reference_tests": {
+    "failed": 0,
+    "passed": 9
+  },
+  "regenerated_oracle": {
+    "bytes": 5366,
+    "cases": 23,
+    "exact_match": true,
+    "invalid": 19,
+    "sha256": "13f5a0cb9125e127a208d9cf84eefd219140238b8d3498d952c7764ef3d064a2",
+    "valid": 4
+  },
+  "schema": "pqgc05-independent-bundle-review/v1",
+  "security_qualification": "UNVERIFIED",
+  "settlement_authorized": false,
+  "sidecar_commit": "5bde9ade668c740185b62fe8c384abe22fd68e31",
+  "w5_receipt_source_match": {
+    "each_measurement_line_found_verbatim_in_corresponding_hosted_log": true,
+    "executed_code_same_at_evidence_head": true,
+    "receipt_metadata_lines_per_file": 3,
+    "valid0_measurement_lines": 12,
+    "valid1_measurement_lines": 12
+  }
+}

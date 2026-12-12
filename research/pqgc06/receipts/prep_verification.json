@@ -1,0 +1,37 @@
+{
+  "authority_probe": {
+    "normal_passed": true,
+    "optimized_passed": true,
+    "receipt_equal": true,
+    "scope": "DECODER_PROTOCOL_MODEL"
+  },
+  "baseline_commit": "9c2d8431c6e16d308cd346d67d1a01e04e5b6e5e",
+  "fresh_bitcoin_execution": "NOT_RUN",
+  "fresh_flock_proving": "NOT_RUN",
+  "fresh_gsv_execution": "NOT_RUN",
+  "pqgc05_bundle": {
+    "manifest_sha256": "28d73d8da31a97d102ef4838cec2ef3637397b391ea9b2d505a0485db4f014d3",
+    "members": 24,
+    "passed": true
+  },
+  "python_suite": {
+    "failed": 0,
+    "new_resource_tests": 5,
+    "passed": 56,
+    "seconds": 26.017
+  },
+  "release_qualified": false,
+  "resource_check": {
+    "bytes_allocated": 0,
+    "environment": "current Linux review worker",
+    "exit_code": 2,
+    "files_deleted": 0,
+    "free_bytes": 16101666816,
+    "reason": "insufficient_free_bytes",
+    "required_bytes": 21450256330,
+    "user_windows_volume_inspected": false
+  },
+  "schema": "pqgc06-preparation-verification/v1",
+  "security_qualification": "UNVERIFIED",
+  "settlement_authorized": false
+}

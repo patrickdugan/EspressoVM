@@ -1,0 +1,24 @@
+name: PQGC06 preparation
+on:
+  push:
+    branches: [research/pqgc06-authority-prep]
+    paths:
+      - 'research/pqgc06/**'
+      - 'tests/test_pqgc_resource_preflight.py'
+      - '.github/workflows/pqgc06-prep.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-preparation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify public bundles and output-authority model
+        run: |
+          python3 research/pqgc05/bundle.py
+          python3 research/pqgc06/verify_prep.py
+          python3 -m unittest discover -s tests -p test_pqgc_resource_preflight.py -v
