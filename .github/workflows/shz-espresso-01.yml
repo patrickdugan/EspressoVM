@@ -77,5 +77,41 @@ jobs:
           echo "=== CANONICAL NATIVE FLOCK RECEIPT ==="
           cat "$RUNNER_TEMP/shz_out/canonical_native_flock_receipt.json"
           echo "=== LIVE REGTEST PROOF BACKENDS ==="
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({"canonical_flock": d["canonical_native_flock_verdict"], "live_flock": d["live_regtest_lifecycle"]["proof_backends"]["native_flock_live"], "controls": d["live_regtest_lifecycle"]["controls"], "vault_status": d["live_regtest_lifecycle"]["vault_snapshot"]["status"], "auth": d["live_regtest_lifecycle"]["vault_snapshot"]["authorization_status"], "signet": d["signet_readonly_verification"]["observed_genesis_hash"]}, indent=2, sort_keys=True))' "$RUNNER_TEMP/shz_out/shz_espresso_01_receipt.json"
+          python3 -c '
+import json, sys
+c = json.load(open(sys.argv[1]))
+d = json.load(open(sys.argv[2]))
+live = {
+    "canonical_flock": d["canonical_native_flock_verdict"],
+    "live_flock": d["live_regtest_lifecycle"]["proof_backends"]["native_flock_live"],
+    "controls": d["live_regtest_lifecycle"]["controls"],
+    "vault_status": d["live_regtest_lifecycle"]["vault_snapshot"]["status"],
+    "auth": d["live_regtest_lifecycle"]["vault_snapshot"]["authorization_status"],
+    "signet": d["signet_readonly_verification"]["observed_genesis_hash"],
+    "tx_roles": d["standard_bitcoin_compatibility_report"]["transaction_roles"],
+}
+print(json.dumps(live, indent=2, sort_keys=True))
+print("::notice title=shz_espresso_01_canonical_flock_receipt::" + json.dumps(c, separators=(",", ":"), sort_keys=True))
+print("::notice title=shz_espresso_01_live_summary::" + json.dumps({
+    "canonical_prove_secs": c.get("prove_secs"),
+    "canonical_verify_secs": c.get("verify_secs"),
+    "canonical_proof_bytes": c.get("proof_bytes"),
+    "live_flock_status": live["live_flock"]["status"],
+    "live_flock_accepted": live["live_flock"]["accepted"],
+    "live_flock_prove_secs": live["live_flock"]["evidence"].get("prove_secs"),
+    "live_flock_verify_secs": live["live_flock"]["evidence"].get("verify_secs"),
+    "live_flock_proof_bytes": live["live_flock"]["proof_bytes"],
+    "live_flock_neg_checked": live["live_flock"]["negative_controls_checked"],
+    "live_flock_neg_rejected": live["live_flock"]["negative_controls_rejected"],
+    "vault_status": live["vault_status"],
+    "auth": live["auth"],
+    "controls_all_true": all(live["controls"].values()),
+}, separators=(",", ":"), sort_keys=True))
+' "$RUNNER_TEMP/shz_out/canonical_native_flock_receipt.json" "$RUNNER_TEMP/shz_out/shz_espresso_01_receipt.json"
           python3 research/shz_espresso_01/bundle.py verify-receipt "$RUNNER_TEMP/shz_out/shz_espresso_01_receipt.json" --require-live-flock
+      - name: Upload SHZ-ESPRESSO-01 hosted Linux receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shz-espresso-01-hosted-linux-receipts
+          path: ${{ runner.temp }}/shz_out/
+          retention-days: 30
