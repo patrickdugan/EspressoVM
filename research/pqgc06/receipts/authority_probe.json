@@ -1,0 +1,61 @@
+{
+  "after_hmac_tamper_rejected": true,
+  "authentication_helpers": "imported research/pqgc05/sessions.py",
+  "bitcoin_execution": "NOT_RUN",
+  "cases": [
+    {
+      "authentication_passed": true,
+      "decoded_accept": false,
+      "fixture_want_assertion_passes": true,
+      "mapping": "honest",
+      "truth": false
+    },
+    {
+      "authentication_passed": true,
+      "decoded_accept": true,
+      "fixture_want_assertion_passes": false,
+      "mapping": "swapped",
+      "truth": false
+    },
+    {
+      "authentication_passed": true,
+      "decoded_accept": true,
+      "fixture_want_assertion_passes": true,
+      "mapping": "honest",
+      "truth": true
+    },
+    {
+      "authentication_passed": true,
+      "decoded_accept": false,
+      "fixture_want_assertion_passes": false,
+      "mapping": "swapped",
+      "truth": true
+    }
+  ],
+  "commitment_encoding": "domain || salt_u128_le || index_u64_le || choice_u8 || label_u128_le",
+  "ephemeral_material_exported": false,
+  "false_accept_through_existing_harness_demonstrated": false,
+  "full_w5_execution": "NOT_RUN",
+  "gsv_execution": "NOT_RUN",
+  "pre_hmac_swaps_authenticated": 2,
+  "pre_hmac_swaps_caught_by_current_fixture_oracle": 2,
+  "release_qualified": false,
+  "role_model": {
+    "assumption": "Counterparty supplies no signature and producer lacks its signing key.",
+    "hash_and_counterparty_signature_branch_witness_satisfied": false,
+    "hash_only_branch_witness_satisfied": true,
+    "producer_knows_raw_reject_preimage_at_setup": true,
+    "reject_evaluation_performed": false,
+    "script_check": "modeled conjunction only; no Script execution",
+    "signature_check": "availability Boolean only; no cryptographic signature verification"
+  },
+  "schema": "pqgc06-authority-probe/v1",
+  "scope": "DECODER_PROTOCOL_MODEL",
+  "security_qualification": "UNVERIFIED",
+  "settlement_authorized": false,
+  "source_commit": "9c2d8431c6e16d308cd346d67d1a01e04e5b6e5e",
+  "source_sha256": {
+    "research/pqgc05/fallback/session.rs": "bba67d92d24d616b1aec219fbbc095ba23424362ca1e0ac97fe4180c9c34f75b",
+    "research/pqgc05/sessions.py": "0ef68b7eb60e2c52a9ee6dc77d30782407fc8bb7099d4c3e97913361d09518dc"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "baseline_commit": "9c2d8431c6e16d308cd346d67d1a01e04e5b6e5e",
+  "members": {
+    ".github/workflows/pqgc06-prep.yml": {
+      "bytes": 736,
+      "sha256": "a52dfe14292b3866137a09c3964206b2d69df09fa7ecab7522b190b0979ea69e"
+    },
+    "research/pqgc06/GOAL.md": {
+      "bytes": 12902,
+      "sha256": "8ec85b487fe45d0c91ebf302c2a42b3a5d370973321c7764eb86f1bd2a467a60"
+    },
+    "research/pqgc06/REVIEW.md": {
+      "bytes": 8835,
+      "sha256": "f25f56aa901ba1d8e5a0ad007949a6475f4d690e73b88d5bc5e9d8d047b984c1"
+    },
+    "research/pqgc06/authority_probe.py": {
+      "bytes": 6262,
+      "sha256": "aa0dd7e12b744a16a8a22bda30c8ce78e4e435f9e6e64605bc7c8a3fc648ef93"
+    },
+    "research/pqgc06/receipts/authority_probe.json": {
+      "bytes": 2193,
+      "sha256": "8f60b4911604f988d1a737ee108c3e3035823b3936cb48045ebf50096d1c0f64"
+    },
+    "research/pqgc06/receipts/pqgc05_review.json": {
+      "bytes": 2023,
+      "sha256": "197a4d6bc2e550b851233ea78806a0cdeeaec4bfa64a84416389ca4a865b5469"
+    },
+    "research/pqgc06/receipts/prep_verification.json": {
+      "bytes": 1049,
+      "sha256": "60c86cfc743105018ae99cfd83a4c1d31c04ce011e44163fc6a4e1d2fdc8b953"
+    },
+    "research/pqgc06/resource_preflight.py": {
+      "bytes": 4201,
+      "sha256": "b6f64e261d32fb20f8c0074ca1bb6abdb6f2cd1d31c8617225509f734a9a2a51"
+    },
+    "research/pqgc06/verify_prep.py": {
+      "bytes": 2506,
+      "sha256": "5315c2be59785cbe6eecc5f646fcdafea3c0a014604baa07deadd44c01e0064b"
+    },
+    "tests/test_pqgc_resource_preflight.py": {
+      "bytes": 2398,
+      "sha256": "c93a21c7f62aa51378ca3db5af4a7e6ef1da70cc1710d2e73c470899b2dea7e4"
+    }
+  },
+  "release_qualified": false,
+  "schema": "pqgc06-preparation-bundle/v1",
+  "security_qualification": "UNVERIFIED",
+  "settlement_authorized": false,
+  "sidecar_commit": "5bde9ade668c740185b62fe8c384abe22fd68e31"
+}
