@@ -7,6 +7,8 @@ mod wiring;
 mod matrix;
 #[path="twisted.rs"]
 mod twisted;
+#[path="fast.rs"]
+mod fast;
 #[allow(dead_code)]
 #[path="local_record.rs"]
 mod local;
@@ -105,10 +107,11 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     let claims=verdict.as_ref().unwrap().boolean.as_ref().unwrap();
     assert!(u.zeroed_columns().is_empty());
     let start=Instant::now();
-    let v=twisted::check(p,tape.challenges(),&assist,claims,&c,&u.jagged_heights(),&random);
+    let (assist,fast_checks)=assist.split_at(312);
+    let v=twisted::check(p,tape.challenges(),assist,claims,&c,&u.jagged_heights(),&random);
     assert_eq!(v,checkpoints[240].lo as u128 | ((checkpoints[240].hi as u128)<<64));
     let mut digest=Sha256::new();
-    for w in &assist {
+    for w in assist {
         digest.update(w.lo.to_le_bytes());
         digest.update(w.hi.to_le_bytes());
     }
@@ -116,6 +119,14 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
         assist.len(),hex(&digest.finalize()),start.elapsed().as_micros());
     matrix::merged(p,tape.challenges(),&checkpoints[222..240],v,
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
+    let start=Instant::now();
+    fast::check(p,&params(&u),tape.challenges(),fast_checks);
+    let mut digest=Sha256::new();
+    for w in fast_checks {
+        digest.update(w.lo.to_le_bytes());
+        digest.update(w.hi.to_le_bytes());
+    }
+    eprintln!("split {name} sha256={} elapsed_us={}",hex(&digest.finalize()),start.elapsed().as_micros());
     let checkpoints=&checkpoints[33..222];
     let (_,work,sigma)=flock_core::verifier::verify_ligerito_union_circuit_deferred(
         &u,&c,&s.public,&[e.block.csc_lincheck_circuit()],&p.1,&p.0,&params(&u),

@@ -110,3 +110,28 @@ capture_after(j, mp, "let mut assist_out: Option<AssistDefer> = None;", "&[g_at,
 capture_after(j, anchor, "claim = fold_round_claim(claim, g_one, g_inf, r);", "&[claim]")
 capture_after(j, anchor, "let expect = parts.iter().fold(F128::ZERO, |a, &(c, _)| a + c);",
               "&parts.iter().flat_map(|&(c,w)| [c,w]).collect::<Vec<_>>()")
+
+# The split verifier executes between the assist child and its merge.
+ext = core / "pcs/ligerito/extension.rs"
+text = ext.read_text()
+start = text.index("fn recursive_verifier_with_basis_succinct<")
+stop = text.index("\n}", start)
+body = text[start:stop]
+for marker, count, names in [
+    ("let mut claim = F256::from(target);", 1, ["claim"]),
+    ("claim += F256::from(beta * y);", 3, ["claim"]),
+    ("claim = quad.eval(challenge);", 2, ["claim"]),
+    ("claim += enforced_0 * beta_0;", 1, ["enforced_0", "claim"]),
+    ("claim += enforced * beta;", 2, ["enforced", "claim"]),
+    ("let residual_claim = split_inner_product(&proof.final_proof.yr, &final_basis);",
+     1, ["residual_claim"]),
+]:
+    if body.count(marker) != count:
+        raise ValueError(marker)
+    lines = [f"crate::product_gkr::capture_assist(&{v}.coordinates());" for v in names]
+    body = body.replace(marker, marker+"\n"+"\n".join(lines))
+body = body.replace("let final_basis = split_basis(&residual);", """
+    for v in &residual {crate::product_gkr::capture_assist(&v.coordinates());}
+    let final_basis = split_basis(&residual);
+""")
+ext.write_text(text[:start]+body+text[stop:])

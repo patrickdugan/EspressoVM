@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: 27c14a1e3e247a8d0ed4ab288751a2226f30fb80
+          ref: 9905d739337d1050bbd04edaf3f020a4b245f079
           path: _side
           sparse-checkout: integrations/flock-gym/pqgc06-math
           persist-credentials: false
