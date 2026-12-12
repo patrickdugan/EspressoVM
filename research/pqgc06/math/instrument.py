@@ -73,3 +73,40 @@ impl<Ch:Challenger> RecordingChallenger<Ch>{
     }
 }
 """)
+
+# Collect separately so the original tape digests stay comparable.
+def capture_after(file, function, needle, values):
+    path = core / file
+    text = path.read_text()
+    start = text.index("fn " + function + "<")
+    stop = text.index("\n}", start)
+    region = text[start:stop]
+    if region.count(needle) != 1:
+        raise ValueError((file, function, needle))
+    mark = "crate::product_gkr::capture_assist(" + values + ");"
+    path.write_text(text[:start] + region.replace(needle, needle+"\n"+mark) + text[stop:])
+
+
+with g.open("a") as out:
+    out.write("""
+static ASSIST: std::sync::Mutex<Vec<F128>> = std::sync::Mutex::new(Vec::new());
+pub(crate) fn capture_assist(xs:&[F128]) {
+    ASSIST.lock().unwrap().extend_from_slice(xs);
+}
+pub fn drain_assist()->Vec<F128> {
+    std::mem::take(&mut *ASSIST.lock().unwrap())
+}
+""")
+
+capture_after("pcs.rs", "verify_batch_merged_core",
+              'let mut ch_a = challenger.fork(b"flock-par-assist-v1");',
+              "&coeffs.concat()")
+j = "pcs/jagged.rs"
+mp = "verify_multipoint_twisted_core"
+anchor = "verify_frobenius_assist_core"
+capture_after(j, mp, "let mut point = Vec::with_capacity(m);", "&[running]")
+capture_after(j, mp, "running = fold_round_claim(running, g_one, g_inf, r);", "&[running]")
+capture_after(j, mp, "let mut assist_out: Option<AssistDefer> = None;", "&[g_at,e_at]")
+capture_after(j, anchor, "claim = fold_round_claim(claim, g_one, g_inf, r);", "&[claim]")
+capture_after(j, anchor, "let expect = parts.iter().fold(F128::ZERO, |a, &(c, _)| a + c);",
+              "&parts.iter().flat_map(|&(c,w)| [c,w]).collect::<Vec<_>>()")

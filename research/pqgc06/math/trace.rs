@@ -5,6 +5,8 @@ mod replay;
 mod wiring;
 #[path="matrix.rs"]
 mod matrix;
+#[path="twisted.rs"]
+mod twisted;
 #[allow(dead_code)]
 #[path="local_record.rs"]
 mod local;
@@ -36,7 +38,9 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     u.bind_statement_circuit(&mut prefix,&p.1,&c.digest(),&s.public);
     let mut tape=new();
     use flock_core::product_gkr::drain_checks;
+    use flock_core::product_gkr::drain_assist;
     drain_checks();
+    drain_assist();
     RecordingChallenger::<FsChallenger>::clear_snapshot();
     let verdict=verify_ligerito_union_circuit(&u,&c,&s.public,&[e.block.csc_lincheck_circuit()],
         &p.1,&p.0,&params(&u),&mut tape);
@@ -46,6 +50,7 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
         tape.splice_aborted();
     }
     let checkpoints=drain_checks();
+    let assist=drain_assist();
     let shape=tape.shape();
     assert!(shape.ops().starts_with(prefix.shape().ops()));
     assert!(tape.payloads().starts_with(prefix.payloads()));
@@ -90,13 +95,26 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     let random=replay::check(&tape);
     assert_eq!(checkpoints.len(),42+if accepted {199}else{0});
     if !accepted {
+        assert!(assist.is_empty());
         assert_eq!(random.len(),2);
         assert_ne!(p.0.wiring.gkr.top_lhs,p.0.wiring.gkr.top_rhs);
         return;
     }
     matrix::zero(p,tape.challenges(),&checkpoints[..33],
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
-    matrix::merged(p,tape.challenges(),&checkpoints[222..],
+    let claims=verdict.as_ref().unwrap().boolean.as_ref().unwrap();
+    assert!(u.zeroed_columns().is_empty());
+    let start=Instant::now();
+    let v=twisted::check(p,tape.challenges(),&assist,claims,&c,&u.jagged_heights(),&random);
+    assert_eq!(v,checkpoints[240].lo as u128 | ((checkpoints[240].hi as u128)<<64));
+    let mut digest=Sha256::new();
+    for w in &assist {
+        digest.update(w.lo.to_le_bytes());
+        digest.update(w.hi.to_le_bytes());
+    }
+    eprintln!("assist {name} checkpoints={} sha256={} elapsed_us={}",
+        assist.len(),hex(&digest.finalize()),start.elapsed().as_micros());
+    matrix::merged(p,tape.challenges(),&checkpoints[222..240],v,
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
     let checkpoints=&checkpoints[33..222];
     let (_,work,sigma)=flock_core::verifier::verify_ligerito_union_circuit_deferred(

@@ -31,6 +31,11 @@ fn parse(e:&[u8])->Option<Proof>{
        open.ring_switches.len()!=2 || open.ring_switches.iter().any(|r|r.s_hat_v.len()!=128) ||
        open.merged_rounds.len()!=15 || b.lincheck.matrix_evals.len()!=1 ||
        !matches!(&open.inner,flock_core::pcs::MergedInnerOpen::Split(_)){return None}
+    let mp=&open.frobenius;
+    if mp.values.len()!=2 || mp.values.iter().any(|v|v.len()!=128) ||
+       mp.group_values.len()!=1 || mp.rounds.len()!=15 || mp.anchor.rounds.len()!=32 {
+        return None
+    }
     Some((p,cm))
 }
 fn roundtrip(name:&str,p:&Proof)->Proof {
@@ -65,7 +70,13 @@ fn roundtrip(name:&str,p:&Proof)->Proof {
         let mut short=p.clone();
         short.0.pcs_open.ring_switches[0].s_hat_v.pop();
         assert!(parse(&encode(&short).unwrap()).is_none());
-        println!("parser negatives=13");
+        let mut short=p.clone();
+        short.0.pcs_open.frobenius.values[1].pop();
+        assert!(parse(&encode(&short).unwrap()).is_none());
+        let mut short=p.clone();
+        short.0.pcs_open.frobenius.anchor.rounds.pop();
+        assert!(parse(&encode(&short).unwrap()).is_none());
+        println!("parser negatives=15");
     }
     q
 }

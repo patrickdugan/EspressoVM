@@ -103,8 +103,8 @@ pub(super) fn zero(p:&Proof, tape:&[F128], native:&[F128],
 }
 
 // The merged PCS consumes two ring switches and 19 direct claims.
-// Its assist output v is still a native input to this differential.
-pub(super) fn merged(p:&Proof,tape:&[F128],native:&[F128],
+// v is independently reconstructed in twisted.rs.
+pub(super) fn merged(p:&Proof,tape:&[F128],native:&[F128],v:u128,
     claims:&flock_core::proof::R1csClaim){
     let open=&p.0.pcs_open;
     let nodes=words(&PHI_8_TABLE[..64]);
@@ -138,6 +138,6 @@ pub(super) fn merged(p:&Proof,tape:&[F128],native:&[F128],
         target^=f(one)^mul(x,target^mul(1^x,f(inf)));
         assert!(target==f(native[3+i]),"merged {i}");
     }
-    assert!(target==mul(f(open.q_eval),f(native[18])));
-    eprintln!("PQGC06 ring_switch=2 direct=19 merged=15 native_assist=true");
+    assert!(target==mul(f(open.q_eval),v));
+    eprintln!("PQGC06 ring_switch=2 direct=19 merged=15 native_assist=false");
 }

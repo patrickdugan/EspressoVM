@@ -14,8 +14,8 @@ cmp "$TMPDIR/oracle.json" research/pqgc05/receipts/oracle.json
 d=research/pqgc06/math
 ex="$1/crates/flock-prover/examples/pg06"
 mkdir -p "$ex"
-test "$(git -C _side rev-parse HEAD)" = 473a63d4f69320e7b4009b876659f00438e72fb7
-cp research/pqgc05/relation.rs "$d"/{decode,trace,replay,wiring,matrix}.rs _side/integrations/flock-gym/pqgc06-math/boolean.rs "$ex/"
+test "$(git -C _side rev-parse HEAD)" = 27c14a1e3e247a8d0ed4ab288751a2226f30fb80
+cp research/pqgc05/relation.rs "$d"/{decode,trace,replay,wiring,matrix,twisted}.rs _side/integrations/flock-gym/pqgc06-math/{boolean,assist}.rs "$ex/"
 cp research/pqgc05/receipts/native.txt "$ex/baseline.txt"
 cp research/pqgc05/main.rs "$ex/"
 sed -e 's/crate::challenger/flock_transcript::challenger/g' \
