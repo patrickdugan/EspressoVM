@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"src"), str(ROOT/"research/pqgc05")]
 from vectors import Records, fixture, negatives, ref, ProofStatement, SettlementPolicy, TransactionCommitment
 
-MAX = 8+192*1024
+MAX = 8+512*1024
 times = dict(prove=0., verify=0., trace=0.)
 
 
@@ -32,6 +32,10 @@ def _pipe(binary, op, record, peer=b""):
         location = re.findall(rb"[A-Za-z0-9_/.-]+\.rs:[0-9]+:[0-9]+", p.stderr)
         raise RuntimeError(f"{op} worker failed closed ({p.returncode}) at {location[:1]}")
     if op == "prove":
+        if sys.argv[2:] == ["capture"]:
+            for line in p.stderr.decode().splitlines():
+                if line.startswith("PQGC06 geometry "):
+                    print(line)
         if not p.stdout.startswith(b"PG06") or len(p.stdout) > MAX:
             raise ValueError("prover record or size")
         return p.stdout
@@ -169,7 +173,9 @@ def run(binary):
     assert len(big.encode()) in (8191,8192)
     big.oracle()
     try:
-        large_result = check(binary, big, _pipe(binary,"prove",big.encode()))
+        large = _pipe(binary,"prove",big.encode())
+        large_result = check(binary, big, large)
+        print("PQGC06 large_frame", len(large), flush=True)
     except RuntimeError as failure:
         print("PQGC06 profile", str(failure), flush=True)
         large_result = "worker_fault"

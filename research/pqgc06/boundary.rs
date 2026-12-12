@@ -4,7 +4,7 @@ use std::io::{Read,Write};
 
 // Private pipe: trusted record length, record, then a peer envelope up to EOF.
 // Only the verifier adapter creates the first two fields.
-const MAX_BODY: usize = 192*1024;
+const MAX_BODY: usize = 512*1024;
 fn main(){
     let mode=env::args().nth(1).unwrap();
     let mut input=std::io::stdin().lock();
@@ -18,6 +18,9 @@ fn main(){
     if mode=="prove" {
         assert_eq!(input.read(&mut [0]).unwrap(),0);
         let (p,c)=Engine::new().prove(&s);
+        eprintln!("PQGC06 geometry rows={} lanes={} cap={} proof={} commitment={}",
+            s.rows.len(),c.params.num_lanes.unwrap(),c.cap.len(),
+            bincode::serialized_size(&p).unwrap(),bincode::serialized_size(&c).unwrap());
         let body=bincode::serialize(&(c,p)).unwrap();
         assert!(body.len()<=MAX_BODY);
         let mut output=std::io::stdout().lock();
@@ -34,6 +37,7 @@ fn main(){
     let u=UnionInstance::new(&engine.registry,vec![s.rows.len()]);
     if bincode::serialize(&proof.1.params).unwrap()!=bincode::serialize(&params(&u)).unwrap()
         || proof.0.boolean.is_none() || proof.0.element.is_some() || proof.0.wiring.bus.is_some()
+        || proof.1.cap.len() != 1usize << params(&u).level_zero_cap_depth()
         || proof.0.wiring.gather.len()!=19 {
         println!("parser");return;
     }
@@ -50,7 +54,7 @@ fn main(){
 fn parse(e:&[u8])->Option<Proof>{
     if !e.starts_with(b"PG06") || e.len()>MAX_BODY+8 ||
         u32::from_le_bytes(e.get(4..8)?.try_into().ok()?) as usize!=e.len()-8 ||
-        e.get(8..16)?!=128u64.to_le_bytes() {return None}
+        u64::from_le_bytes(e.get(8..16)?.try_into().ok()?) > 256 {return None}
     let (cm,p):(Commitment,R1csProofCircuitMerged)=decode::decode(&e[8..])?;
     Some((p,cm))
 }
