@@ -120,6 +120,8 @@ jobs:
           done
 
   native-core31-regtest:
+    # This research branch is restricted to public mathematical fixtures.
+    if: (github.head_ref || github.ref_name) != 'research/pqgc06-flock-trace'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

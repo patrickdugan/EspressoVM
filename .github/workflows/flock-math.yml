@@ -1,0 +1,40 @@
+name: PQGC06 math
+on:
+  push:
+    branches: [research/pqgc06-flock-trace]
+    paths: ['research/pqgc06/**.rs', 'research/pqgc06/**.py', 'research/pqgc06/**.sh', '.github/workflows/flock-math.yml']
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 76c5cb1fca2c0d05863472b39fd0850a74887345
+          path: _side
+          sparse-checkout: integrations/flock-gym/pqgc06-math
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
+          persist-credentials: false
+      - run: bash research/pqgc06/math/run.sh _flock "$RUNNER_TEMP"
