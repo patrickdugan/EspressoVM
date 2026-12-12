@@ -28,7 +28,9 @@ def _pipe(binary, op, record, peer=b""):
                        preexec_fn=limits)
     times[op] += time.monotonic()-start
     if p.returncode:
-        raise RuntimeError(f"{op} worker failed closed ({p.returncode})")
+        import re
+        location = re.findall(rb"[A-Za-z0-9_/.-]+\.rs:[0-9]+:[0-9]+", p.stderr)
+        raise RuntimeError(f"{op} worker failed closed ({p.returncode}) at {location[:1]}")
     if op == "prove":
         if not p.stdout.startswith(b"PG06") or len(p.stdout) > MAX:
             raise ValueError("prover record or size")
@@ -160,17 +162,25 @@ def run(binary):
     assert _pipe(binary, "verify", raw, changed) == "accept"
     assert check(binary, r, changed) == "crypto"
     assert check(binary, r, raw+changed) == "parser"
+    print("PQGC06 transfer substitutions=12 raw_double=accept typed_double=crypto malformed=11", flush=True)
+    assert check(binary, r, p, trace=True) == "accept"
     n = 34+(8192-len(r.encode()))//2
     big = scale(n)
     assert len(big.encode()) in (8191,8192)
-    assert check(binary, big, _pipe(binary,"prove",big.encode())) == "accept"
+    big.oracle()
+    try:
+        large_result = check(binary, big, _pipe(binary,"prove",big.encode()))
+    except RuntimeError as failure:
+        print("PQGC06 profile", str(failure), flush=True)
+        large_result = "worker_fault"
+    print("PQGC06 large", len(big.encode()), large_result, flush=True)
     assert check(binary, scale(n+1), p) == "record"
     assert check(binary, numeric(ref.MAX_MONEY,ref.MAX_MONEY+1,1), p) == "record"
     print("PQGC06 B", json.dumps(dict(fresh=35, substitutions=12, malformed=bad,
         altered_cap="crypto", raw_double="accept", typed_double="crypto", replacement="parser",
-        max_record=len(big.encode()), oversized="record", above_money="record",
+        max_record=len(big.encode()), large_result=large_result, oversized="record", above_money="record",
         seconds=times, settlement_authorized=False)), flush=True)
-    assert check(binary, r, p, trace=True) == "accept"
+    assert large_result == "accept"
 
 
 if __name__ == "__main__":

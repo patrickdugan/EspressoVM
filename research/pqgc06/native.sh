@@ -11,4 +11,6 @@ sed '/^fn main() {/,$d' research/pqgc05/main.rs > "$ex/main.rs"
 cat "$d/boundary.rs" >> "$ex/main.rs"
 python3 "$d/resource_preflight.py" "$TMPDIR"
 /usr/bin/time -f 'native_build wall=%e peak_kib=%M' cargo build --release --locked --manifest-path "$1/Cargo.toml" -p flock-prover --example pg06
-/usr/bin/time -f 'native_test wall=%e peak_kib=%M' python3 -u "$d/boundary.py" "$CARGO_TARGET_DIR/release/examples/pg06"
+if [[ ${3:-test} == test ]]; then
+  /usr/bin/time -f 'native_test wall=%e peak_kib=%M' python3 -u "$d/boundary.py" "$CARGO_TARGET_DIR/release/examples/pg06"
+fi
