@@ -1,0 +1,98 @@
+name: PQGC06 hosted
+on:
+  push:
+    branches: [research/pqgc06-authority]
+    paths: ['research/pqgc06/**.rs', 'research/pqgc06/**.py', 'research/pqgc06/**.sh', '.github/workflows/pqgc06.yml']
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src
+jobs:
+  staging:
+    if: "!contains(github.event.head_commit.message, '[capture]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 9707639539e010e7a6dc6680129cbe683b5763e0
+          path: _side
+          sparse-checkout: integrations/flock-gym/pqgc06
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
+          persist-credentials: false
+      - name: Reproduce baseline and test authority
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          export TMPDIR="$RUNNER_TEMP"
+          d=research/pqgc06
+          python3 research/pqgc05/bundle.py
+          python3 "$d/verify_prep.py"
+          bash _side/integrations/flock-gym/pqgc06/build.sh _whir "$d/resource_preflight.py" "$RUNNER_TEMP"
+          python3 "$d/resource_preflight.py" "$RUNNER_TEMP"
+          /usr/bin/time -f 'authority wall=%e peak_kib=%M' python3 "$d/authority.py" "$RUNNER_TEMP/target/release/examples/pqgc06"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: EspressoSystems/PQSB
+          ref: 3580b122962cca4089b92ae11cbd0ab1791682c5
+          path: _pqsb
+          persist-credentials: false
+      - name: Build native worker and exercise isolated funded authority
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          export TMPDIR="$RUNNER_TEMP"
+          d=research/pqgc06
+          bash "$d/native.sh" _flock "$RUNNER_TEMP" build
+          curl --fail --location --retry 3 \
+            https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/bitcoin.tar.gz"
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.1/bin/bitcoind
+          export BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin"
+          python3 "$d/resource_preflight.py" "$RUNNER_TEMP"
+          /usr/bin/time -f 'funded wall=%e peak_kib=%M' python3 "$d/funded.py" "$RUNNER_TEMP/target/release/examples/pqgc06" "$RUNNER_TEMP/native/release/examples/pg06" _pqsb
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 9707639539e010e7a6dc6680129cbe683b5763e0
+          path: _side
+          sparse-checkout: integrations/flock-gym/pqgc06
+          persist-credentials: false
+      - run: |
+          python3 research/pqgc05/bundle.py
+          python3 research/pqgc06/verify_prep.py
+          bash research/pqgc06/native.sh _flock "$RUNNER_TEMP" "$MODE"
+        env:
+          MODE: ${{ contains(github.event.head_commit.message, '[capture]') && 'capture' || 'test' }}
