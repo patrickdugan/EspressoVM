@@ -1,0 +1,740 @@
+{
+  "schema": "tl-espresso-multisig-compatibility-study/v1",
+  "question": "Can the existing UTXORef participant and guardian authorization policy be represented by an Espresso PQSB SegWit construction within stock Bitcoin's standard transaction limits?",
+  "short_answer": "NO_INLINE_MULTISIG_RETENTION_REQUIRED_OPT_IN_SEPARATED_DOMAIN_VIABLE",
+  "custody_decision": {
+    "retain_existing_utxoref_taproot_custody_as_default": true,
+    "introduce_opt_in_versioned_espresso_profile_alongside_taproot": true,
+    "selected_opt_in_profile_id": "utxoref_espresso_pqsb_v1",
+    "selected_architecture": "separate_custody_and_authorization_domains",
+    "rationale": "Published PQSB SegWit v0 locks use 201/201 counted opcodes (0 spare ops), making inline addition of even 1 guardian OP_CHECKSIGVERIFY consensus-invalid. True 2-of-2 all-PQSB inline exceeds both 3,600 B and 201 ops. Existing EspressoVM reduced dual-pool wrappers have only 0-6 ops and 22-1,104 B headroom (2-branch OR, not M-of-N AND; adding 2-of-3 multisig pushes reserve_422_n74 to 3,679 B > 3,600 B nonstandard). Single reduced n=74 PQSB + small classical 2-of-3 fits statically (1,974 B / 187 ops) but incurs a 68.2x signing-work penalty, lacks PQ recovery, fails for 15-guardian quorums (206 > 201 ops), and couples participant signing to PQSB nonce grinding. Therefore, existing UTXORef V2 Taproot custody is retained unchanged, while opt-in Espresso custody uses separated custody and authorization domains (unmodified PQSB P2WSH vault input + external policy / optional guardian control input) with explicit coordinator boundary documentation."
+  },
+  "one_time_pqsb_operational_implications": {
+    "transaction_updates_before_disclosure": "Permitted ONLY while domain state is UNRESERVED. Updating outputs/fees requires re-grinding (nLockTime, nSequence) privately BEFORE recording a sticky reservation or collecting classical co-signatures.",
+    "transaction_updates_after_disclosure_rbf": "FORBIDDEN. Signing or disclosing a replacement transaction (including BIP-125 RBF) on the same commitment pool leaks additional openings and collapses the one-time forgery bound.",
+    "idempotent_retries": "Re-broadcasting or re-confirming the EXACT byte-identical reserved transaction (matching sticky tx_fingerprint) is permitted and safe across restarts and chain reorganizations.",
+    "fee_bumping": "MUST use Child-Pays-For-Parent (CPFP) spending the residual rollover output, a recipient output, or an independent guardian fee-reserve UTXO \u2014 never RBF on the PQSB vault input.",
+    "recovery_and_rollover": "Residual vault change MUST pay to a fresh, disjoint PQSB commitment pool (zero HASH160 overlap verified by validate_distinct_domains). Emergency recovery requires either a disjoint PQSB recovery branch (dual-pool assertion CSV wrapper) or a separate recovery domain."
+  },
+  "stock_bitcoin_limits": {
+    "max_p2wsh_script_bytes": 3600,
+    "max_script_ops_consensus": 201,
+    "max_p2wsh_witness_items": 100,
+    "max_p2wsh_witness_item_bytes": 80,
+    "max_standard_tx_weight": 400000
+  },
+  "candidates": [
+    {
+      "candidate_id": "baseline_utxoref_taproot_v2_op_guardian",
+      "category": "conventional_multisig_baseline",
+      "description": "Existing UTXORef taproot_reserve_vault.js (NUMS P2TR: operator+guardian leaf, operator+CSV recovery)",
+      "script_type": "p2tr",
+      "script_bytes": 68,
+      "counted_ops": 2,
+      "witness_stack_items": 4,
+      "max_witness_item_bytes": 68,
+      "estimated_spend_vsize": 142,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "operator BIP-340 Schnorr signature",
+        "guardian BIP-340 Schnorr signature",
+        "NUMS key-path elimination",
+        "2016-block CSV recovery delay"
+      ],
+      "coordinator_dependent_approvals": [
+        "off-chain state checkpoint / reserve freshness review before guardian signs"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Operator-only recovery leaf spendable after 2,016-block CSV; supports RBF and retries freely.",
+      "signing_latency_model": "<1 ms CPU (2 BIP-340 signatures); zero nonce grinding.",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "baseline_utxoref_taproot_quorum_2of3",
+      "category": "conventional_multisig_baseline",
+      "description": "Existing UTXORef utxoref_v2_guardian_quorum_reserve.js (NUMS P2TR: operator + 2-of-3 OP_CHECKSIGADD + CSV)",
+      "script_type": "p2tr",
+      "script_bytes": 172,
+      "counted_ops": 6,
+      "witness_stack_items": 6,
+      "max_witness_item_bytes": 172,
+      "estimated_spend_vsize": 205,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "operator/challenger BIP-340 Schnorr signature",
+        "2-of-3 independent guardian BIP-340 signatures via OP_CHECKSIGADD",
+        "32-byte graphHash binding prefix",
+        "separate refund-key CSV recovery leaf"
+      ],
+      "coordinator_dependent_approvals": [
+        "independent off-chain policy verification before each guardian signs"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Dedicated refund key via CSV recovery leaf; unlimited RBF/CPFP retries (classical secp256k1 only).",
+      "signing_latency_model": "<3 ms CPU (3 BIP-340 signatures); zero nonce grinding.",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "baseline_utxoref_taproot_quorum_3of5",
+      "category": "conventional_multisig_baseline",
+      "description": "Existing UTXORef utxoref_v2_guardian_quorum_reserve.js (NUMS P2TR: operator + 3-of-5 OP_CHECKSIGADD + CSV)",
+      "script_type": "p2tr",
+      "script_bytes": 240,
+      "counted_ops": 8,
+      "witness_stack_items": 8,
+      "max_witness_item_bytes": 240,
+      "estimated_spend_vsize": 238,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "operator/challenger BIP-340 Schnorr signature",
+        "3-of-5 independent guardian BIP-340 signatures via OP_CHECKSIGADD",
+        "32-byte graphHash binding prefix",
+        "separate refund-key CSV recovery leaf"
+      ],
+      "coordinator_dependent_approvals": [
+        "independent off-chain policy verification before each guardian signs"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Dedicated refund key via CSV recovery leaf; unlimited RBF/CPFP retries (classical secp256k1 only).",
+      "signing_latency_model": "<4 ms CPU (4 BIP-340 signatures); zero nonce grinding.",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "baseline_utxoref_taproot_quorum_5of7",
+      "category": "conventional_multisig_baseline",
+      "description": "Existing UTXORef utxoref_v2_guardian_quorum_reserve.js (NUMS P2TR: operator + 5-of-7 OP_CHECKSIGADD + CSV)",
+      "script_type": "p2tr",
+      "script_bytes": 308,
+      "counted_ops": 10,
+      "witness_stack_items": 10,
+      "max_witness_item_bytes": 308,
+      "estimated_spend_vsize": 288,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "operator/challenger BIP-340 Schnorr signature",
+        "5-of-7 independent guardian BIP-340 signatures via OP_CHECKSIGADD",
+        "32-byte graphHash binding prefix",
+        "separate refund-key CSV recovery leaf"
+      ],
+      "coordinator_dependent_approvals": [
+        "independent off-chain policy verification before each guardian signs"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Dedicated refund key via CSV recovery leaf; unlimited RBF/CPFP retries (classical secp256k1 only).",
+      "signing_latency_model": "<6 ms CPU (6 BIP-340 signatures); zero nonce grinding.",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "baseline_utxoref_taproot_quorum_10of15",
+      "category": "conventional_multisig_baseline",
+      "description": "Existing UTXORef utxoref_v2_guardian_quorum_reserve.js (NUMS P2TR: operator + 10-of-15 OP_CHECKSIGADD + CSV)",
+      "script_type": "p2tr",
+      "script_bytes": 580,
+      "counted_ops": 18,
+      "witness_stack_items": 18,
+      "max_witness_item_bytes": 580,
+      "estimated_spend_vsize": 438,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "operator/challenger BIP-340 Schnorr signature",
+        "10-of-15 independent guardian BIP-340 signatures via OP_CHECKSIGADD",
+        "32-byte graphHash binding prefix",
+        "separate refund-key CSV recovery leaf"
+      ],
+      "coordinator_dependent_approvals": [
+        "independent off-chain policy verification before each guardian signs"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": true,
+      "recovery_behavior": "Dedicated refund key via CSV recovery leaf; unlimited RBF/CPFP retries (classical secp256k1 only).",
+      "signing_latency_model": "<11 ms CPU (11 BIP-340 signatures); zero nonce grinding.",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "baseline_p2wsh_2of3_csv",
+      "category": "conventional_multisig_baseline",
+      "description": "Conventional SegWit v0 P2WSH 2-of-3 OP_CHECKMULTISIG with OP_ELSE CSV recovery",
+      "script_type": "p2wsh",
+      "script_bytes": 149,
+      "counted_ops": 10,
+      "witness_stack_items": 5,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 155,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "2-of-3 classical ECDSA signatures",
+        "CSV recovery branch"
+      ],
+      "coordinator_dependent_approvals": [
+        "off-chain transaction proposal review prior to signing"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "OP_ELSE CSV recovery path; unlimited retries and RBF.",
+      "signing_latency_model": "<2 ms CPU (2 ECDSA signatures).",
+      "verdict": "PASS_CLASSICAL_BASELINE",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "inline_published_pqsb_l80_plus_1_guardian",
+      "category": "inline_participant_plus_espresso",
+      "description": "Published PQSB L80 (422, n=113) + 1 classical guardian OP_CHECKSIGVERIFY inside one P2WSH",
+      "script_type": "p2wsh",
+      "script_bytes": 2721,
+      "counted_ops": 202,
+      "witness_stack_items": 46,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1245,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": false,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": false,
+      "bitcoin_enforced_approvals": [],
+      "coordinator_dependent_approvals": [],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "UNSPENDABLE: rejected by Bitcoin consensus (202 > 201 counted opcodes).",
+      "signing_latency_model": "N/A \u2014 consensus invalid.",
+      "verdict": "REJECT_CONSENSUS_OP_LIMIT",
+      "rejection_reasons": [
+        "counted_ops=202 exceeds MAX_SCRIPT_OPS_CONSENSUS=201"
+      ]
+    },
+    {
+      "candidate_id": "inline_published_pqsb_l80_plus_2of3_multisig",
+      "category": "inline_participant_plus_espresso",
+      "description": "Published PQSB L80 (422, n=113) + classical 2-of-3 OP_CHECKMULTISIG inside one P2WSH",
+      "script_type": "p2wsh",
+      "script_bytes": 2792,
+      "counted_ops": 206,
+      "witness_stack_items": 48,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1282,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": false,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": false,
+      "bitcoin_enforced_approvals": [],
+      "coordinator_dependent_approvals": [],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "UNSPENDABLE: rejected by Bitcoin consensus (206 > 201 counted opcodes).",
+      "signing_latency_model": "N/A \u2014 consensus invalid.",
+      "verdict": "REJECT_CONSENSUS_OP_LIMIT",
+      "rejection_reasons": [
+        "counted_ops=206 exceeds MAX_SCRIPT_OPS_CONSENSUS=201"
+      ]
+    },
+    {
+      "candidate_id": "inline_2of2_pure_pqsb_reduced_n74",
+      "category": "inline_participant_plus_espresso",
+      "description": "True 2-of-2 all-PQSB (two sequential reduced n=74 pools) inside one P2WSH",
+      "script_type": "p2wsh",
+      "script_bytes": 3681,
+      "counted_ops": 365,
+      "witness_stack_items": 89,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 2012,
+      "fits_standard_p2wsh_3600b": false,
+      "fits_consensus_201_ops": false,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": false,
+      "bitcoin_enforced_approvals": [],
+      "coordinator_dependent_approvals": [],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "UNSPENDABLE: exceeds both 3,600 B P2WSH policy and 201 op consensus limit.",
+      "signing_latency_model": "N/A \u2014 consensus and policy invalid; joint grinding would also square search space.",
+      "verdict": "REJECT_SCRIPT_AND_OP_LIMITS",
+      "rejection_reasons": [
+        "script_bytes=3681 exceeds MAX_P2WSH_SCRIPT_BYTES=3600",
+        "counted_ops=365 exceeds MAX_SCRIPT_OPS_CONSENSUS=201"
+      ]
+    },
+    {
+      "candidate_id": "inline_reduced_pqsb_n74_plus_2of3_classical",
+      "category": "inline_participant_plus_espresso",
+      "description": "Single reduced PQSB (422, n=74) + classical 2-of-3 OP_CHECKMULTISIG inside one P2WSH (no PQ recovery branch)",
+      "script_type": "p2wsh",
+      "script_bytes": 1946,
+      "counted_ops": 187,
+      "witness_stack_items": 48,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1070,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "reduced n=74 Espresso PQSB opening + tag/distance checks",
+        "2-of-3 classical ECDSA signatures bound to exact BIP-143 sighash"
+      ],
+      "coordinator_dependent_approvals": [
+        "grind-before-sign ordering: PQSB provider must grind (nLockTime, nSequence) first without disclosing witness, then collect 2-of-3 ECDSA sigs, then atomically reserve+disclose PQSB witness",
+        "one-time PQSB reservation ledger (any post-disclosure retry/RBF is forbidden)"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "No room for a second PQSB recovery pool (adding a 2nd n=74 pool pushes bytes to 3,679 B > 3,600 B). Adding a classical-only CSV recovery branch breaks post-quantum at-rest custody. RBF forbidden after disclosure; CPFP only.",
+      "signing_latency_model": "2^33.55 expected trials (68.2x penalty vs published n=113) + 2 ECDSA sigs AFTER grinding finishes.",
+      "verdict": "CONDITIONAL_SMALL_QUORUM_ONLY_REDUCED_SECURITY_AND_NO_PQ_RECOVERY",
+      "rejection_reasons": [
+        "68.2x signing-work penalty from shrinking n=113->74 (UNVERIFIED)",
+        "BIP-143 coupling prevents classical pre-signing before PQSB grinding",
+        "cannot fit UTXORef 15-guardian quorum or PQ recovery branch"
+      ]
+    },
+    {
+      "candidate_id": "inline_reduced_pqsb_n74_plus_10of15_quorum_csv",
+      "category": "inline_participant_plus_espresso",
+      "description": "Single reduced PQSB (422, n=74) + operator + 10-of-15 classical guardians + CSV recovery in one P2WSH",
+      "script_type": "p2wsh",
+      "script_bytes": 2431,
+      "counted_ops": 206,
+      "witness_stack_items": 58,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1358,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": false,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": false,
+      "bitcoin_enforced_approvals": [],
+      "coordinator_dependent_approvals": [],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "UNSPENDABLE: exceeds 201 counted opcode consensus limit.",
+      "signing_latency_model": "N/A \u2014 consensus invalid.",
+      "verdict": "REJECT_CONSENSUS_OP_LIMIT",
+      "rejection_reasons": [
+        "counted_ops=206 exceeds MAX_SCRIPT_OPS_CONSENSUS=201"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_reserve_reduced_422_n74",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool reserve wrapper (reduced_422_n74: n=74, h=8, joins=422, cap=1) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 3573,
+      "counted_ops": 195,
+      "witness_stack_items": 48,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1457,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=74 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 27 B and 6 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~80.0 b / idealized Grover ~39.7 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 27 B / 6 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_reserve_reduced_224_n74",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool reserve wrapper (reduced_224_n74: n=74, h=8, joins=224, cap=2) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 3573,
+      "counted_ops": 195,
+      "witness_stack_items": 48,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1457,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=74 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 27 B and 6 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~79.0 b / idealized Grover ~39.2 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 27 B / 6 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_reserve_reduced_424_n56",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool reserve wrapper (reduced_424_n56: n=56, h=9, joins=424, cap=4) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 2831,
+      "counted_ops": 201,
+      "witness_stack_items": 53,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1322,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=56 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 769 B and 0 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~85.0 b / idealized Grover ~42.2 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 769 B / 0 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_assertion_reduced_422_n74",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool assertion wrapper (reduced_422_n74: n=74, h=8, joins=422, cap=1) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 3578,
+      "counted_ops": 199,
+      "witness_stack_items": 49,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1458,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=74 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 22 B and 2 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~80.0 b / idealized Grover ~39.7 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 22 B / 2 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_assertion_reduced_224_n74",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool assertion wrapper (reduced_224_n74: n=74, h=8, joins=224, cap=2) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 3578,
+      "counted_ops": 199,
+      "witness_stack_items": 49,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1458,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=74 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 22 B and 2 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~79.0 b / idealized Grover ~39.2 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 22 B / 2 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_wrapper_assertion_reduced_424_n48",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Existing EspressoVM dual-pool assertion wrapper (reduced_424_n48: n=48, h=9, joins=424, cap=4) \u2014 2-branch OR (disjunction), not M-of-N multisig",
+      "script_type": "p2wsh",
+      "script_bytes": 2496,
+      "counted_ops": 201,
+      "witness_stack_items": 54,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1238,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "selected branch PQSB n=48 commitment pool + tag/distance checks",
+        "hash-lock preimages (reserve A/B or assertion recovery) OR CSV delay (assertion release)"
+      ],
+      "coordinator_dependent_approvals": [
+        "participant/guardian M-of-N approvals (cannot fit inside remaining 0..6 ops / 22..1104 B headroom)",
+        "globally linearizable one-time disclosure authority (especially assertion shared lock_rec)",
+        "off-chain proof verification prior to branch preimage or PQSB disclosure"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "Disjoint branch pool provides PQ recovery (assertion CSV vs hash-lock), but remaining headroom is only 1104 B and 0 ops \u2014 cannot embed participant/guardian M-of-N multisig.",
+      "signing_latency_model": "Classical ~85.0 b / idealized Grover ~42.2 b; reduced pool carries 52.5x..2292.7x signer work penalty.",
+      "verdict": "PASS_DUAL_BRANCH_OR_ONLY_CANNOT_EMBED_MULTISIG",
+      "rejection_reasons": [
+        "headroom 1104 B / 0 ops cannot fit +106 B / +5 ops 2-of-3 multisig"
+      ]
+    },
+    {
+      "candidate_id": "espressovm_reserve_422_n74_plus_2of3_multisig",
+      "category": "reduced_dual_pool_espressovm_wrapper",
+      "description": "Reduced dual-pool reserve_422_n74 (3,573 B / 195 ops) + 2-of-3 OP_CHECKMULTISIG (+106 B / +5 ops)",
+      "script_type": "p2wsh",
+      "script_bytes": 3679,
+      "counted_ops": 200,
+      "witness_stack_items": 51,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1520,
+      "fits_standard_p2wsh_3600b": false,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": false,
+      "bitcoin_enforced_approvals": [],
+      "coordinator_dependent_approvals": [],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": false,
+      "recovery_behavior": "NONSTANDARD under stock Bitcoin Core `-acceptnonstdtxn=0` (3,679 B > 3,600 B P2WSH limit).",
+      "signing_latency_model": "N/A \u2014 fails standard relay.",
+      "verdict": "REJECT_STANDARD_P2WSH_SCRIPT_SIZE",
+      "rejection_reasons": [
+        "script_bytes=3679 exceeds MAX_P2WSH_SCRIPT_BYTES=3600"
+      ]
+    },
+    {
+      "candidate_id": "separated_domain_multi_input_pqsb_l80_plus_guardian_utxo",
+      "category": "separate_custody_and_auth_domains",
+      "description": "Separated domains via 2-input atomic Bitcoin tx: Input 0 = unmodified published PQSB L80 P2WSH (2,686 B / 201 ops); Input 1 = separate UTXORef 2-of-3..10-of-15 guardian/participant policy UTXO",
+      "script_type": "p2wsh+p2tr_or_p2wsh",
+      "script_bytes": 2686,
+      "counted_ops": 201,
+      "witness_stack_items": 45,
+      "max_witness_item_bytes": 73,
+      "estimated_spend_vsize": 1383,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "Input 0: unmodified published PQSB L80 P2WSH authorization bound to ALL inputs/outputs via BIP-143 SIGHASH_ALL",
+        "Input 1: full UTXORef participant/guardian M-of-N (up to 15-of-15 Taproot OP_CHECKSIGADD) bound to Input 0 + ALL outputs",
+        "atomic inclusion: spending Input 1 with Input 0 requires BOTH witnesses to validate in Bitcoin consensus"
+      ],
+      "coordinator_dependent_approvals": [
+        "CRITICAL COVENANT GAP: without OP_CAT/OP_TXHASH, Bitcoin does NOT stop Input 0's PQSB keyholder from unilaterally constructing a DIFFERENT 1-input tx omitting Input 1; preventing unilateral spend depends on the external Espresso co-authorization provider's policy & disclosure boundary",
+        "grind-before-guardian-sign ordering (Input 0 PQSB grinds nLockTime/nSequence privately before Input 1 guardians sign)",
+        "write-ahead sticky one-time PQSB reservation ledger + fresh rollover domain per epoch"
+      ],
+      "one_time_pqsb_constraint": true,
+      "preserves_utxoref_full_quorum_15": true,
+      "recovery_behavior": "Input 0 rolls unspent residual into a fresh disjoint PQSB commitment pool each epoch; Input 1 keeps independent CSV recovery; post-disclosure fee bumps MUST use CPFP (never RBF on Input 0).",
+      "signing_latency_model": "Unmodified published PQSB L80 (2^27.46 trials; no reduced-pool penalty) + <2 ms guardian signing.",
+      "verdict": "RECOMMENDED_OPT_IN_ESPRESSO_PROFILE_WITH_EXPLICIT_COORDINATOR_BOUNDARY",
+      "rejection_reasons": []
+    },
+    {
+      "candidate_id": "separated_domain_retained_taproot_custody_external_espresso_coauth",
+      "category": "separate_custody_and_auth_domains",
+      "description": "Retained UTXORef Taproot V2 custody (unchanged default) paired with external Espresso transaction-policy & proof/co-authorization tracking interface (no custody mutation)",
+      "script_type": "p2tr",
+      "script_bytes": 172,
+      "counted_ops": 6,
+      "witness_stack_items": 6,
+      "max_witness_item_bytes": 172,
+      "estimated_spend_vsize": 230,
+      "fits_standard_p2wsh_3600b": true,
+      "fits_consensus_201_ops": true,
+      "fits_standard_100_witness_items": true,
+      "fits_standard_relay": true,
+      "bitcoin_enforced_approvals": [
+        "full existing UTXORef V2 NUMS Taproot operator + M-of-N guardian quorum + BitVM disprove leaves + CSV recovery"
+      ],
+      "coordinator_dependent_approvals": [
+        "external Espresso co-authorization status, proof verification, and policy gating"
+      ],
+      "one_time_pqsb_constraint": false,
+      "preserves_utxoref_full_quorum_15": true,
+      "recovery_behavior": "Existing UTXORef V2 Taproot CSV + CPFP guardian fee reserve preserved 100% unchanged.",
+      "signing_latency_model": "<2 ms CPU; classical secp256k1 custody preserved as baseline.",
+      "verdict": "RETAIN_AS_DEFAULT_CUSTODY_BASELINE",
+      "rejection_reasons": []
+    }
+  ],
+  "qualification_flags": {
+    "production_qualified": false,
+    "post_quantum_certified": false,
+    "covenant_enforced_cross_input_binding": false,
+    "security_qualification": "UNVERIFIED"
+  },
+  "regtest_execution": {
+    "executed": true,
+    "core_version": 310100,
+    "core_binary_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
+    "chain": "regtest",
+    "network_active": false,
+    "connections": 0,
+    "standard_policy_enforced": true,
+    "standardness_probe_reason": "scriptpubkey",
+    "pqsb_pinned_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+    "controls_count": 8,
+    "controls": [
+      {
+        "control_id": "regtest_baseline_p2wsh_2of3_spend",
+        "expected_relay": true,
+        "observed_relay": true,
+        "expected_block": true,
+        "observed_block": true,
+        "script_bytes": 146,
+        "counted_ops": 10,
+        "witness_items_excluding_script": 4,
+        "tx_vsize": 157,
+        "signing_latency_s": 0.016,
+        "tx_sha256": "e97b2ba66299e024f5a2af0d01bc63dd37d9975c6961579af5d357a2a04375d8",
+        "block_hash": "283cf6e626f764ef3b6f5f30e3a7d5eabcd8f731c891cfef83ad45e6d8a59381"
+      },
+      {
+        "control_id": "regtest_baseline_p2wsh_csv_recovery",
+        "early_relay_rejected": true,
+        "early_reject_reason": "non-BIP68-final",
+        "mature_relay_allowed": true,
+        "mature_block_mined": true,
+        "csv_blocks": 4,
+        "tx_vsize": 138,
+        "block_hash": "27db5dd7cb2cdff82166d5211efbb400406b3c0f90eef0adc800d81feb929669"
+      },
+      {
+        "control_id": "regtest_negative_published_pqsb_plus_1_guardian_exceeds_201_ops",
+        "expected_relay": false,
+        "observed_relay": false,
+        "expected_block": false,
+        "observed_block": false,
+        "script_bytes": 2721,
+        "counted_ops": 202,
+        "pqsb_l64_real_grind_trials": 2699,
+        "pqsb_l64_real_grind_latency_s": 1.531,
+        "relay_reject_reason": "mempool-script-verify-flag-failed (Operation limit exceeded)",
+        "block_reject_reason": "generateblock: TestBlockValidity failed: block-script-verify-flag-failed (Operation limit exceeded)"
+      },
+      {
+        "control_id": "regtest_negative_dual_pool_reserve_plus_2of3_exceeds_3600b",
+        "expected_relay": false,
+        "observed_relay": false,
+        "script_bytes": 3679,
+        "counted_ops": 200,
+        "relay_reject_reason": "bad-witness-nonstandard"
+      },
+      {
+        "control_id": "regtest_hybrid_inline_reduced_n74_plus_2of3_classical",
+        "note": "Uses T=59 test profile for CPU solve; real L80 n=74 requires ~2^33.55 trials (68.2x penalty)",
+        "expected_relay": true,
+        "observed_relay": true,
+        "expected_block": true,
+        "observed_block": true,
+        "script_bytes": 1946,
+        "counted_ops": 187,
+        "witness_items_excluding_script": 47,
+        "tx_vsize": 1032,
+        "pqsb_grind_trials_t59_control": 484,
+        "pqsb_grind_latency_s": 0.219,
+        "classical_2of3_sign_latency_s": 0.0,
+        "bip143_locktime_mutation_rejected": true,
+        "block_hash": "069a1503edc21b27d885e832c456db9a96c214deceffd5a1a87e29f30616443e"
+      },
+      {
+        "control_id": "regtest_espressovm_unmodified_dual_pool_reserve_224_n74",
+        "expected_relay": true,
+        "observed_relay": true,
+        "expected_block": true,
+        "observed_block": true,
+        "script_bytes": 3573,
+        "counted_ops": 195,
+        "witness_items_excluding_script": 47,
+        "tx_vsize": 1419,
+        "pqsb_grind_trials_t59_control": 369,
+        "pqsb_grind_latency_s": 0.031,
+        "block_hash": "09648949dc2c2e6e8536e3bfa1d867efe5202cc2d2e0185dbb95f0f5a47690d1"
+      },
+      {
+        "control_id": "regtest_separated_domains_atomic_pqsb_l64_plus_2of3_guardian_input",
+        "expected_relay": true,
+        "observed_relay": true,
+        "expected_block": true,
+        "observed_block": true,
+        "input0_pqsb_script_bytes": 2686,
+        "input0_pqsb_counted_ops": 201,
+        "input0_pqsb_witness_items": 44,
+        "input1_guardian_script_bytes": 105,
+        "input1_guardian_counted_ops": 4,
+        "input1_guardian_witness_items": 3,
+        "combined_tx_vsize": 1316,
+        "pqsb_l64_real_grind_trials": 2743,
+        "pqsb_l64_real_grind_latency_s": 0.969,
+        "guardian_2of3_sign_latency_s": 0.0,
+        "block_hash": "2ab0b67f96bc3a741e1f7b65fe6c6859550e4821bc55f0baa72bbd5f9d9468a1"
+      },
+      {
+        "control_id": "regtest_covenant_gap_unilateral_pqsb_spend_without_guardian_input",
+        "proves_covenant_gap": true,
+        "observed_relay": true,
+        "observed_block": true,
+        "tx_vsize": 1180,
+        "pqsb_l64_real_grind_trials": 314,
+        "pqsb_l64_real_grind_latency_s": 0.11,
+        "interpretation": "Stock Bitcoin accepts a 1-input PQSB spend that omits the guardian control input. Therefore, preventing unilateral vault release depends on the external Espresso co-authorization provider's policy boundary (or retaining Taproot custody).",
+        "block_hash": "78dddca3b8f270262dfb243ff4bd72ca5caa43c4ce324019b1c0e860fa4c8430"
+      }
+    ]
+  }
+}

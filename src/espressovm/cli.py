@@ -17,11 +17,13 @@ from .bft_disclosure import run_bft_disclosure_service_audit
 from .bundle import build_evidence_bundle, verify_evidence_bundle
 from .disclosure import run_finite_disclosure_model, run_replicated_disclosure_audit
 from .experimental_pq_consensus import run_experimental_pq_consensus_audit
+from .multisig_study import evaluate_multisig_compatibility_matrix, run_multisig_study_regtest
 from .native_pq_comparator import run_native_pq_regtest_comparator
 from .policy import synthetic_holding_policy_matrix
 from .pq_bft_disclosure import run_pq_bft_disclosure_audit
 from .proof_system import build_bitvm3_whir_resource_study
 from .qualification import generate_espressovm09_report
+from .tradelayer_vaults import build_signet_readonly_config, run_signet_readonly_preflight, run_tl_espresso_regtest_demo
 from .regtest import (
     run_bitvm3_whir_settlement_regtest,
     run_core31_boundary_controls,
@@ -157,6 +159,21 @@ def main(argv: list[str] | None = None) -> int:
     p_th = sub.add_parser("thermal-reliability", help="Run EspressoVM-16 thermal-aware GPU scheduling & correlated-failure reliability audit")
     p_th.add_argument("--out", type=Path)
 
+    p_ms = sub.add_parser("multisig-study", help="Run TL-ESPRESSO-01 Section 3 UTXORef multisignature compatibility study")
+    p_ms.add_argument("--pqsb", type=Path, default=None, help="Optional PQSB checkout to execute live Core 31.1 regtest controls")
+    p_ms.add_argument("--out", type=Path)
+
+    p_sig = sub.add_parser("tl-signet-config", help="Emit or preflight TL-ESPRESSO-01 read-only Signet observer configuration")
+    p_sig.add_argument("--preflight", action="store_true", help="Run offline Bitcoin Core 31.1 Signet genesis dry-run")
+    p_sig.add_argument("--out", type=Path)
+
+    p_tl = sub.add_parser("tl-espresso-demo", help="Run TL-ESPRESSO-01 3-participant 2-epoch isolated regtest demonstration")
+    p_tl.add_argument("--pqsb", type=Path, required=True)
+    p_tl.add_argument("--tradelayer-rust", type=Path, required=True)
+    p_tl.add_argument("--utxoref", type=Path, required=True)
+    p_tl.add_argument("--sidecar-bin", type=Path, required=True)
+    p_tl.add_argument("--out", type=Path)
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
     p_reg.add_argument(
         "suite",
@@ -212,6 +229,26 @@ def main(argv: list[str] | None = None) -> int:
         _emit(build_batch_dlc_settlement_report(receipts_dir=RECEIPTS_DIR), args.out)
     elif args.cmd == "thermal-reliability":
         _emit(build_thermal_reliability_audit(receipts_dir=RECEIPTS_DIR), args.out)
+    elif args.cmd == "multisig-study":
+        if args.pqsb is not None:
+            _emit(run_multisig_study_regtest(args.pqsb.resolve()), args.out)
+        else:
+            _emit(evaluate_multisig_compatibility_matrix(), args.out)
+    elif args.cmd == "tl-signet-config":
+        if args.preflight:
+            _emit(run_signet_readonly_preflight(), args.out)
+        else:
+            _emit(build_signet_readonly_config().to_dict(), args.out)
+    elif args.cmd == "tl-espresso-demo":
+        _emit(
+            run_tl_espresso_regtest_demo(
+                pqsb_path=args.pqsb.resolve(),
+                tradelayer_rust_dir=args.tradelayer_rust.resolve(),
+                utxoref_dir=args.utxoref.resolve(),
+                sidecar_bin=args.sidecar_bin.resolve(),
+            ),
+            args.out,
+        )
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":

@@ -1,0 +1,63 @@
+{
+  "config": {
+    "bitcoin_conf_lines": [
+      "# Espresso Vaults (TL-ESPRESSO-01) \u2014 Bitcoin Core 31.1 Signet Read-Only Observer Config",
+      "# Public Signet broadcast is BLOCKED pending EspressoVM scope revision.",
+      "signet=1",
+      "server=1",
+      "disablewallet=1",
+      "txindex=1",
+      "acceptnonstdtxn=0",
+      "[signet]",
+      "rpcbind=127.0.0.1",
+      "rpcallowip=127.0.0.1",
+      "rpcport=56663",
+      "# For offline dry-run validation keep connect=0 and networkactive=0:",
+      "connect=0",
+      "networkactive=0",
+      "dnsseed=0",
+      "listen=0"
+    ],
+    "broadcast_allowed": false,
+    "core_version_required": "Bitcoin Core v31.1.0 (310100)",
+    "default_signet_challenge_hex": "512103ad5e0edad18cb1f0fc0d28a3d4f1f3e445640337489abb10404f2d1e086be430210359ef5021964fe22d6f8e05b2463c9540ce96883fe3b278760f048f5189f2e6c452ae",
+    "genesis_hash": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "network": "signet",
+    "read_only": true,
+    "release_qualified": false,
+    "required_scope_revision": "Public Signet transaction creation, signing, and broadcast are blocked by EspressoVM/AGENTS.md regtest-only execution scope until explicitly approved.",
+    "risc0_testnet4_usable_for_signet": false,
+    "schema": "espresso-vaults-signet-readonly-config/v1",
+    "scope_gate_status": "READ_ONLY_PENDING_ESPRESSOVM_SCOPE_REVISION",
+    "security_qualification": "UNVERIFIED",
+    "wallet_disabled": true
+  },
+  "espresso_vaults_interface": "espresso-vaults/v1",
+  "live_offline_dryrun": {
+    "acceptnonstdtxn": 0,
+    "binary_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
+    "bitcoind_version": 310100,
+    "chain": "signet",
+    "connections": 0,
+    "genesis_hash": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "genesis_matches_bip325_signet": true,
+    "networkactive": false,
+    "preflight_passed": true,
+    "subversion": "/Satoshi:31.1.0/",
+    "wallet_disabled": true
+  },
+  "qualification": {
+    "full_tradelayer_economic_validity_proved": false,
+    "post_quantum_certified": false,
+    "production_qualified": false,
+    "public_signet_broadcast_approved": false,
+    "security_qualification": "UNVERIFIED"
+  },
+  "schema": "tl-espresso-signet-readonly-preflight/v1",
+  "tradelayer_signet_gate": {
+    "coauth_rpc_status": "blocked_signet_read_only",
+    "network_namespace": "bitcoin-signet",
+    "public_broadcast_allowed": false,
+    "scope_gate_status": "READ_ONLY_PENDING_ESPRESSOVM_SCOPE_REVISION"
+  }
+}
