@@ -2,6 +2,12 @@ name: PQGC05 staging
 on:
   push:
     branches: [research/pqgc05-statement-circuit]
+    paths:
+      - 'research/pqgc05/**.rs'
+      - 'research/pqgc05/**.py'
+      - 'research/pqgc05/**.sh'
+      - 'src/espressovm/artifact_admission.py'
+      - '.github/workflows/pqgc05.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +41,9 @@ jobs:
           export BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin"
           python3 research/pqgc05/lifecycle.py _flock/target/release/examples/pqgc05
   fallback:
+    # A complete two-session run writes over 21 GB across two runners.
+    # Request it explicitly on changes to the W5 path.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[W5]')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:

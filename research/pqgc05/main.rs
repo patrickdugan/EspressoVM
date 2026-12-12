@@ -321,6 +321,31 @@ fn main() {
         }
     }
     let p = &valid[0].1;
+    let gkr = &p.0.wiring.gkr;
+    println!(
+        "wiring layers={} rounds={} nonces={} gather={} publics_digest={}",
+        gkr.layers.len(),
+        gkr.layers.iter().map(|l| l.rounds.len()).sum::<usize>(),
+        gkr.grinding_nonces.len(),
+        p.0.wiring.gather.len(),
+        hex(&flock_core::union::publics_digest(&s.public))
+    );
+    #[cfg(all(feature = "mul-count", feature = "hash-count"))]
+    {
+        use flock_core::field::gf2_128::op_count;
+        use flock_prover::{challenger::fs_count, merkle::hash_count};
+        fs_count::reset();
+        hash_count::reset();
+        let (verdict, ops) = op_count::measure(|| engine.verify(&s, p, DOMAIN));
+        verdict.unwrap();
+        println!(
+            "instrumented native_muls={} invs={} merkle={:?} transcript={:?}",
+            ops.native_muls,
+            ops.invs,
+            hash_count::snapshot(),
+            fs_count::snapshot()
+        );
+    }
     println!(
         "components boolean={} wiring={} pcs={}",
         size(&p.0.boolean),

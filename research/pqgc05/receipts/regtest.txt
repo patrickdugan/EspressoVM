@@ -1,0 +1,4 @@
+STAGING_ONLY settlement_authorized=false security=UNVERIFIED
+source ed63553a1dc1f0da0c48fcec6ff3d3352a8a3345
+https://github.com/patrickdugan/EspressoVM/actions/runs/48931003446/job/150493006530
+{"core_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08", "duplicate_rejected": true, "fee": 2500, "funded_reject_lock": false, "invalidate_reconsider": true, "mature_confirmed": true, "network": "isolated-regtest", "premature_rejected": true, "proof_accept": 1, "proof_reject": 2, "restart": true, "sats": 97500, "sequence": 6, "settlement_authorized": false, "vbytes": 110}

@@ -11,5 +11,5 @@ mkdir -p "$ex"
 cp research/pqgc05/*.rs "$ex/"
 rustc --version
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/$1/target}"
-cargo build --manifest-path "$1/Cargo.toml" --locked --release -p flock-prover --example pqgc05
+cargo build --manifest-path "$1/Cargo.toml" --locked --release -p flock-prover --example pqgc05 --features mul-count,hash-count
 /usr/bin/time -v "$CARGO_TARGET_DIR/release/examples/pqgc05" "$2"
