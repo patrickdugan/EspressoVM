@@ -1,6 +1,8 @@
 use super::*;
 #[path="replay.rs"]
 mod replay;
+#[path="binding.rs"]
+mod binding;
 #[path="wiring.rs"]
 mod wiring;
 #[path="matrix.rs"]
@@ -94,7 +96,19 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     }
     eprintln!("tape {name} complete={accepted} checkpoints={} sha256={}",checkpoints.len(),hex(&h.finalize()));
     if accepted {boundaries(shape.ops(),0);}
-    let random=replay::check(&tape);
+    bytes[0]^=1;
+    let inputs=vec![u.registry().digest().to_vec(),(s.rows.len() as u64).to_le_bytes().to_vec(),
+        p.1.cap.as_flattened().to_vec(),c.digest().to_vec(),boolean::public_digest(&bytes).to_vec()];
+    let (symbols,data)=binding::lower(&c,p,inputs.clone(),accepted);
+    let (random,flat)=replay::check(&tape,&symbols,&data,accepted);
+    // The streams must distinguish changes even with the original squeezes held fixed.
+    let mut altered=p.clone();
+    altered.0.wiring.gkr.top_lhs.lo^=1;
+    altered.0.wiring.gkr.grinding_nonces[0]^=1;
+    let (alt,other)=binding::lower(&c,&altered,inputs,accepted);
+    assert_ne!(alt[2].resolve(&flat),symbols[2].resolve(&flat));
+    assert!(other[5]!=data[5]);
+    eprintln!("PQGC06 bound scalars={} payloads={} controls=2",symbols.len(),data.len());
     assert_eq!(checkpoints.len(),42+if accepted {199}else{0});
     if !accepted {
         assert!(assist.is_empty());
@@ -102,13 +116,13 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
         assert_ne!(p.0.wiring.gkr.top_lhs,p.0.wiring.gkr.top_rhs);
         return;
     }
-    matrix::zero(p,tape.challenges(),&checkpoints[..33],
+    matrix::zero(p,&flat,&checkpoints[..33],
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
     let claims=verdict.as_ref().unwrap().boolean.as_ref().unwrap();
     assert!(u.zeroed_columns().is_empty());
     let start=Instant::now();
     let (assist,fast_checks)=assist.split_at(312);
-    let v=twisted::check(p,tape.challenges(),assist,claims,&c,&u.jagged_heights(),&random);
+    let v=twisted::check(p,&flat,assist,claims,&c,&u.jagged_heights(),&random);
     assert_eq!(v,checkpoints[240].lo as u128 | ((checkpoints[240].hi as u128)<<64));
     let mut digest=Sha256::new();
     for w in assist {
@@ -117,10 +131,10 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     }
     eprintln!("assist {name} checkpoints={} sha256={} elapsed_us={}",
         assist.len(),hex(&digest.finalize()),start.elapsed().as_micros());
-    matrix::merged(p,tape.challenges(),&checkpoints[222..240],v,
+    matrix::merged(p,&flat,&checkpoints[222..240],v,
         verdict.as_ref().unwrap().boolean.as_ref().unwrap());
     let start=Instant::now();
-    fast::check(p,&params(&u),tape.challenges(),fast_checks,name=="valid0");
+    fast::check(p,&params(&u),&flat,fast_checks,name=="valid0");
     let mut digest=Sha256::new();
     for w in fast_checks {
         digest.update(w.lo.to_le_bytes());
@@ -145,7 +159,7 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     eprintln!("PQGC06 boolean public_words=158 layers=12 rounds=66 gather=19 mutations=21");
     let a=work.boolean.unwrap();
     a.check(&u,&[e.block.csc_lincheck_circuit()]).unwrap();
-    matrix::check(&e.block,&a,p,tape.challenges(),&checkpoints[..9]);
+    matrix::check(&e.block,&a,p,&flat,&checkpoints[..9]);
 }
 
 // Ephemeral, fixed-profile input to the GSV differential.

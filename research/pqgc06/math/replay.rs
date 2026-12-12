@@ -1,5 +1,5 @@
 //! Clear Boolean differential. Values, payloads and expected challenges stay in RAM.
-use super::{F128,Op,local::RecordingChallenger,FsChallenger,DOMAIN};
+use super::{binding::Input,F128,Op,local::RecordingChallenger,FsChallenger,DOMAIN};
 use crate::boolean::xof;
 
 fn scalar(w:F128)->u128 {
@@ -18,6 +18,8 @@ fn bytes(s:&mut Vec<u8>, op:u8, b:&[u8]){
 }
 
 struct Reader<'a> {
+    flat:Vec<F128>,
+    symbols:std::slice::Iter<'a,Input>,
     values:std::slice::Iter<'a,F128>,
     data:std::slice::Iter<'a,Vec<u8>>,
     expected:std::slice::Iter<'a,F128>,
@@ -46,7 +48,9 @@ impl Reader<'_>{
                     let (k,n)=if let Op::ObserveSlice(n)=op {(2,*n)} else {(1,1)};
                     header(&mut s,3,k,n);
                     for _ in 0..n {
-                        let w=scalar(*self.values.next().unwrap());
+                        let w=self.symbols.next().unwrap().resolve(&self.flat);
+                        let at=self.values.len();
+                        assert!(w==scalar(*self.values.next().unwrap()),"scalar op {i}, {at} left");
                         if let Some(x)=bind.next(){assert!(x==w,"seed or join")}
                         s.extend(w.to_le_bytes());
                     }
@@ -77,6 +81,7 @@ impl Reader<'_>{
                     for block in out.chunks_exact(16) {
                         let w=u128::from_le_bytes(block.try_into().unwrap());
                         assert!(w==scalar(*self.expected.next().unwrap()),"squeeze mismatch at op {i}");
+                        self.flat.push(F128::new(w as u64,(w>>64) as u64));
                         challenges.push(w);
                     }
                 }
@@ -106,12 +111,24 @@ impl Reader<'_>{
     }
 }
 
-pub(super) fn check(tape:&RecordingChallenger<FsChallenger>)->Vec<u128>{
-    let mut r=Reader{values:tape.values().iter(),data:tape.payloads().iter(),
+pub(super) fn check(tape:&RecordingChallenger<FsChallenger>,symbols:&[Input],
+    data:&[Vec<u8>],full:bool)->(Vec<u128>,Vec<F128>){
+    // Pin framing, labels, fork structure, counts and leading-bit policies.
+    assert_eq!(tape.shape().digest_hex(),if full {
+        "76956ace9251b97e72607ac48551cb3af72f3292597a367086c1f9da7855fbb9"
+    } else {
+        "7f55a7c769d678ceb11ef633178b4e0e08c40ebe6c167a45b60f14b72a82aec7"
+    });
+    assert_eq!(tape.payloads().len(),data.len());
+    for (i,(a,b)) in tape.payloads().iter().zip(data).enumerate(){
+        assert!(a==b,"payload {i}");
+    }
+    let mut r=Reader{symbols:symbols.iter(),flat:vec![],values:tape.values().iter(),data:data.iter(),
         expected:tape.challenges().iter(),squeezes:0,nonces:0,targets:0,wiring:vec![]};
     r.stream(DOMAIN,tape.shape().ops(),&[]);
     assert!(r.values.next().is_none() && r.data.next().is_none() && r.expected.next().is_none());
     eprintln!("PQGC06 replay squeezes={} challenge_words={} nonce_checks={} exact_targets={} wiring_words={}",
         r.squeezes,tape.challenges().len(),r.nonces,r.targets,r.wiring.len());
-    r.wiring
+    assert!(r.symbols.next().is_none());
+    (r.wiring,r.flat)
 }
