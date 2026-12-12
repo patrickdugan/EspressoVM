@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: patrickdugan/zk-rusto-no-bitcoino
-          ref: c0053b2245db6e0c90cf936d83e19cbb76f82070
+          ref: 1edfc2f62b84277d6d207654386217a5630d13be
           path: _side
           sparse-checkout: integrations/flock-gym/pqgc06-math
           persist-credentials: false
@@ -29,5 +29,12 @@ jobs:
           repository: succinctlabs/flock
           ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
           path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
           persist-credentials: false
       - run: bash research/pqgc06/math/run.sh _flock "$RUNNER_TEMP"

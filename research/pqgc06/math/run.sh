@@ -3,6 +3,9 @@ set -euo pipefail
 ulimit -c 0
 test "$(git -C "$1" rev-parse HEAD)" = d5050a6baaccec3270c0609dd74c9f8d75dd5f24
 export TMPDIR="$(realpath "$2")" CARGO_TARGET_DIR="$(realpath "$2")/native"
+umask 077
+export MATH_INPUTS="$(mktemp -d "$TMPDIR/math.XXXXXXXX")"
+trap 'rm -f "$MATH_INPUTS"/valid{0,1,2,3}.math; rmdir "$MATH_INPUTS"' EXIT
 export PYTHONPATH=src
 python3 research/pqgc05/bundle.py
 python3 research/pqgc06/verify_prep.py
@@ -11,7 +14,7 @@ cmp "$TMPDIR/oracle.json" research/pqgc05/receipts/oracle.json
 d=research/pqgc06/math
 ex="$1/crates/flock-prover/examples/pg06"
 mkdir -p "$ex"
-test "$(git -C _side rev-parse HEAD)" = c0053b2245db6e0c90cf936d83e19cbb76f82070
+test "$(git -C _side rev-parse HEAD)" = 1edfc2f62b84277d6d207654386217a5630d13be
 cp research/pqgc05/relation.rs "$d"/{decode,trace,replay,wiring,matrix}.rs _side/integrations/flock-gym/pqgc06-math/boolean.rs "$ex/"
 cp research/pqgc05/main.rs "$ex/"
 sed -e 's/crate::challenger/flock_transcript::challenger/g' \
@@ -24,3 +27,8 @@ python3 "$d/../resource_preflight.py" "$TMPDIR"
 /usr/bin/time -f 'native_build wall=%e peak_kib=%M' cargo build --release --locked --manifest-path "$1/Cargo.toml" -p flock-prover --example pg06
 
 /usr/bin/time -f 'math_test wall=%e user=%U peak_kib=%M' "$CARGO_TARGET_DIR/release/examples/pg06" "$TMPDIR/cases"
+
+side=_side/integrations/flock-gym/pqgc06-math
+bash "$side/build.sh" _whir "$d/../resource_preflight.py" "$TMPDIR"
+python3 "$d/../resource_preflight.py" "$TMPDIR"
+/usr/bin/time -f 'gsv_test wall=%e user=%U peak_kib=%M' python3 "$side/test_wiring.py" "$TMPDIR/target/release/examples/pqgc06" "$MATH_INPUTS"

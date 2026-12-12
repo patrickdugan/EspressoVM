@@ -88,6 +88,7 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
         &mut FsChallenger::new(DOMAIN)).unwrap();
     assert!(sigma.check(&c));
     assert!(wiring::check(&c,s,p,&random,Some((&sigma,&checkpoints[9..]))));
+    export(name,&c,s,p,&random,&checkpoints[9..]);
     let mut bad=p.clone();
     bad.0.wiring.gkr.layers[4].rounds[2].0.lo^=1;
     assert!(!wiring::check(&c,s,&bad,&random,None));
@@ -100,4 +101,41 @@ pub(super) fn record(name:&str,e:&Engine,s:&Instance,p:&Proof,accepted:bool){
     let a=work.boolean.unwrap();
     a.check(&u,&[e.block.csc_lincheck_circuit()]).unwrap();
     matrix::check(&e.block,&a,p,tape.challenges(),&checkpoints[..9]);
+}
+
+// Ephemeral, fixed-profile input to the GSV differential.
+fn export(name:&str,c:&Circuit,s:&Instance,p:&Proof,random:&[u128],native:&[F128]){
+    let mask=c.live_mask();
+    let mut data=Vec::new();
+    for (i,&v) in c.sigma().iter().enumerate(){
+        let x=if mask.is_live(i){u16::try_from(v).unwrap()}else{u16::MAX};
+        data.extend(x.to_le_bytes());
+    }
+    for r in random {data.extend(r.to_le_bytes());}
+    let mut word=|w:F128|{
+        data.extend(w.lo.to_le_bytes());
+        data.extend(w.hi.to_le_bytes());
+    };
+    let g=&p.0.wiring.gkr;
+    word(g.top_lhs);
+    word(g.top_rhs);
+    let mut cursor=0;
+    for layer in &g.layers {
+        cursor+=1;
+        for &(one,inf) in &layer.rounds{
+            word(one);
+            word(inf);
+            word(native[cursor]);
+            cursor+=2;
+        }
+        for w in [layer.vl0,layer.vl1,layer.vr0,layer.vr1]{word(w);}
+        cursor+=3;
+    }
+    assert_eq!(cursor,native.len());
+    word(g.f_eval);
+    word(g.g_eval);
+    for &w in p.0.wiring.gather.iter().chain(&s.public){word(w);}
+    assert_eq!(data.len(),8192+519*16);
+    let path=std::path::PathBuf::from(env::var_os("MATH_INPUTS").unwrap());
+    fs::write(path.join(format!("{name}.math")),data).unwrap();
 }

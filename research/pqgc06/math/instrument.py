@@ -27,14 +27,12 @@ after(core / "lincheck/union.rs", "running = einf * r * r + c1 * r + e0;",
       "crate::product_gkr::capture(&[running]);")
 with g.open("a") as out:
     out.write("""
-thread_local! {
-    static CHECKS: std::cell::RefCell<Vec<F128>> = Default::default();
-}
+static CHECKS: std::sync::Mutex<Vec<F128>> = std::sync::Mutex::new(Vec::new());
 pub(crate) fn capture(xs:&[F128]) {
-    CHECKS.with_borrow_mut(|v|v.extend_from_slice(xs));
+    CHECKS.lock().unwrap().extend_from_slice(xs);
 }
 pub fn drain_checks()->Vec<F128> {
-    CHECKS.take()
+    std::mem::take(&mut *CHECKS.lock().unwrap())
 }
 """)
 
@@ -44,20 +42,18 @@ rec = ex / "local_record.rs"
 after(rec, "self.inner.observe_f128(value);", """
         if let Some(at)=self.fork {
             if self.challenges.len()==2 {
-                ABORT.with_borrow_mut(|v|*v=Some((at,self.ops.clone(),self.values.clone(),
-                    self.payloads.clone(),self.challenges.clone())));
+                *ABORT.lock().unwrap()=Some((at,self.ops.clone(),self.values.clone(),
+                    self.payloads.clone(),self.challenges.clone()));
             }
         }""")
 with rec.open("a") as out:
     out.write("""
-thread_local! {
-    static ABORT: std::cell::RefCell<Option<(ForkedAt,Vec<TranscriptOp>,Vec<F128>,
-        Vec<Vec<u8>>,Vec<F128>)>> = Default::default();
-}
+static ABORT: std::sync::Mutex<Option<(ForkedAt,Vec<TranscriptOp>,Vec<F128>,
+        Vec<Vec<u8>>,Vec<F128>)>> = std::sync::Mutex::new(None);
 impl<Ch:Challenger> RecordingChallenger<Ch>{
-    pub fn clear_snapshot(){ABORT.take();}
+    pub fn clear_snapshot(){ABORT.lock().unwrap().take();}
     pub fn splice_aborted(&mut self){
-        let (at,ops,v,p,c)=ABORT.take().unwrap();
+        let (at,ops,v,p,c)=ABORT.lock().unwrap().take().unwrap();
         let TranscriptOp::Forked{ops:slot,..}=&mut self.ops[at.slot] else {panic!()};
         assert!(slot.is_empty());
         *slot=ops;
