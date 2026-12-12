@@ -1,5 +1,8 @@
 use super::*;
-use flock_transcript::transcript_record::{RecordingChallenger,TranscriptOp as Op};
+#[allow(dead_code)]
+#[path="local_record.rs"]
+mod local;
+use local::{RecordingChallenger,TranscriptOp as Op};
 
 fn boundaries(ops:&[Op], depth:usize) {
     for (i,op) in ops.iter().enumerate() {

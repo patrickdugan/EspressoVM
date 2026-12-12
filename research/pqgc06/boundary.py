@@ -184,4 +184,16 @@ def run(binary):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1])
+    if sys.argv[2:] == ["capture"]:
+        binary, r = sys.argv[1], fixture()
+        n = 34+(8192-len(r.encode()))//2
+        for size in (n, 2100, 700):
+            big = scale(size)
+            try:
+                result = check(binary,big,_pipe(binary,"prove",big.encode()))
+            except RuntimeError as failure:
+                result = str(failure)
+            print("PQGC06 profile", size, len(big.encode()), result)
+        assert check(binary,r,_pipe(binary,"prove",r.encode()),trace=True) == "accept"
+    else:
+        run(sys.argv[1])
