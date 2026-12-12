@@ -1,0 +1,43 @@
+name: PQGC06 hosted
+on:
+  push:
+    branches: [research/pqgc06-authority]
+    paths: ['research/pqgc06/**.rs', 'research/pqgc06/**.py', 'research/pqgc06/**.sh', '.github/workflows/pqgc06.yml']
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: bdbecd57d07b2972afc76e80de27b241ce14cc11
+          path: _side
+          sparse-checkout: integrations/flock-gym/pqgc06
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
+          persist-credentials: false
+      - name: Reproduce baseline and test authority
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          d=research/pqgc06
+          python3 research/pqgc05/bundle.py
+          python3 "$d/verify_prep.py"
+          bash _side/integrations/flock-gym/pqgc06/build.sh _whir "$d/resource_preflight.py" "$RUNNER_TEMP"
+          python3 "$d/resource_preflight.py" "$RUNNER_TEMP"
+          /usr/bin/time -f 'authority wall=%e peak_kib=%M' python3 "$d/authority.py" "$RUNNER_TEMP/target/release/examples/pqgc06"
