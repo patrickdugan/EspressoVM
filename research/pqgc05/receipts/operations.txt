@@ -1,0 +1,9 @@
+STAGING_ONLY settlement_authorized=false security=UNVERIFIED
+source 0ace5f2d56a03990212299f00b32bdfa55ea4314
+https://github.com/patrickdugan/EspressoVM/actions/runs/48931442545/job/150494432359
+rustc 1.100.1 (20ddd0171 2026-11-25)
+profile 8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1 29 158 192 PcsParams { m: 22, log_inv_rate: 1, log_batch_size: 6, profile: Fast, num_lanes: Some(13), merkle_hash: Blake3 }
+wiring layers=12 rounds=66 nonces=91 gather=19 publics_digest=442c36a1639861fbdf7215cd47812e3c325d4fd04ff41ec29477bd91e6e56c20
+instrumented native_muls=366125 invs=491 merkle=(426, 1732, 1092) transcript=(432, 18784, 201)
+components boolean=4257 wiring=4113 pcs=154836
+controls substitution=12 public=12 proof_and_vk=5 parser=6

@@ -1,0 +1,15 @@
+STAGING_ONLY settlement_authorized=false security=UNVERIFIED
+source 288743932f1eb556168532334b47d39c371f0486
+https://github.com/patrickdugan/EspressoVM/actions/runs/48932089278/job/150496564540
+profile setup_us=722 native_total_us=25944 io=274 proof_bytes=11764 input_bits=112358 spec_bytes=45567 spec_sha256=a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181 input_sha256=36b9f9ee7435d8093b572cad575e8c8950b2b4fc8aaa0809215c798d034ee6d5
+execute ok=true nonfree=334211684 free=869209281 logical_bytes=5347386944 elapsed_ms=21983
+profile setup_us=688 native_total_us=25581 io=274 proof_bytes=11764 input_bits=112358 spec_bytes=45567 spec_sha256=a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181 input_sha256=36b9f9ee7435d8093b572cad575e8c8950b2b4fc8aaa0809215c798d034ee6d5
+geometry nonfree=334211684 bytes=5347382976
+selection_us=1224
+produce nonfree=334211684 garble_setup_ms=45500 total_us=48275999
+peak_kib=212536 wall=48.30
+admitted valid0 seconds 43.111
+profile setup_us=699 native_total_us=959 io=274 proof_bytes=11764 input_bits=112358 spec_bytes=45567 spec_sha256=a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181 input_sha256=36b9f9ee7435d8093b572cad575e8c8950b2b4fc8aaa0809215c798d034ee6d5
+evaluate accept=true nonfree=334211684 label_us=18153 total_ms=33623
+peak_kib=216004 wall=33.63
+session {"accepted": true, "case": "valid0", "ciphertext_bytes": 5347382976, "manifest_bytes": 35488, "negative_controls": 5, "proof_bytes": 11764, "seconds": 131.091, "selected_bytes": 1797728, "settlement_authorized": false, "setup_bytes": 7191024, "tags_bytes": 64}

@@ -6,6 +6,8 @@ on:
       - 'research/pqgc05/**.rs'
       - 'research/pqgc05/**.py'
       - 'research/pqgc05/**.sh'
+      - 'research/pqgc05/bundle.json'
+      - 'research/pqgc05/receipts/**'
       - 'src/espressovm/artifact_admission.py'
       - '.github/workflows/pqgc05.yml'
   workflow_dispatch:
@@ -29,7 +31,10 @@ jobs:
           ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
           path: _flock
           persist-credentials: false
-      - run: bash research/pqgc05/native.sh _flock "$RUNNER_TEMP/cases"
+      - run: |
+          python3 research/pqgc05/bundle.py
+          bash research/pqgc05/native.sh _flock "$RUNNER_TEMP/cases"
+          cmp "$RUNNER_TEMP/cases.json" research/pqgc05/receipts/oracle.json
       - name: Verify a wallet-owned release on isolated Core 31.1
         run: |
           set -euo pipefail
