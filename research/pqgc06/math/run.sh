@@ -14,7 +14,7 @@ cmp "$TMPDIR/oracle.json" research/pqgc05/receipts/oracle.json
 d=research/pqgc06/math
 ex="$1/crates/flock-prover/examples/pg06"
 mkdir -p "$ex"
-test "$(git -C _side rev-parse HEAD)" = 009f632b6cf555c907de62a1f0b20748f0bf69cd
+test "$(git -C _side rev-parse HEAD)" = 76c5cb1fca2c0d05863472b39fd0850a74887345
 cp research/pqgc05/relation.rs "$d"/{decode,trace,replay,wiring,matrix,twisted,fast}.rs _side/integrations/flock-gym/pqgc06-math/{boolean,assist,split}.rs "$ex/"
 cp research/pqgc05/receipts/native.txt "$ex/baseline.txt"
 cp research/pqgc05/main.rs "$ex/"

@@ -238,7 +238,8 @@ pub(super) fn check(p: &Proof, params: &PcsParams, tape: &[F128], native: &[F128
     assert!(changed!=claim);
     if export {
         let folder=std::path::PathBuf::from(std::env::var_os("MATH_INPUTS").unwrap());
-        assert_eq!(paths,426);
+        assert_eq!(paths,244+119+60);
+        assert_eq!(siblings,1090);
         eprintln!("Fast ephemeral_path_bytes={}",packets.len());
         std::fs::write(folder.join("valid0.paths"),packets).unwrap();
     }
