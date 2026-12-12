@@ -1,0 +1,41 @@
+name: PQGC05 staging
+on:
+  push:
+    branches: [research/pqgc05-statement-circuit]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - run: bash research/pqgc05/native.sh _flock "$RUNNER_TEMP/cases"
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: c206024010dd04d505f89e2802d5b4b87a0e8574
+          path: _whir
+          sparse-checkout: integrations/bitvm3-nova
+          persist-credentials: false
+      - run: bash research/pqgc05/fallback/profile.sh _whir "$RUNNER_TEMP/cases"
