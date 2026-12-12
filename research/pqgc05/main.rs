@@ -235,6 +235,21 @@ fn main() {
     let dir = env::args().nth(1).unwrap();
     let start = Instant::now();
     let engine = Engine::new();
+    // Local harness only. Both records come from the application, never a
+    // peer. Keep the prover and verifier calls independent for substitution.
+    if dir == "--pair" {
+        let read = |i| {
+            let path = env::args().nth(i).unwrap();
+            assert!(fs::metadata(&path).unwrap().len() <= 8192);
+            Instance::parse(&fs::read(path).unwrap()).unwrap()
+        };
+        let proof = engine.prove(&read(2));
+        match engine.verify(&read(3), &proof, DOMAIN) {
+            Ok(()) => println!("accepted"),
+            Err(_) => println!("rejected"),
+        }
+        return;
+    }
     println!(
         "setup_us {} useful_bits {}",
         start.elapsed().as_micros(),

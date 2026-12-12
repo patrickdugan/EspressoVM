@@ -96,12 +96,22 @@ fn session(spec: &SpartanWhirVerifierSpec, bits: Vec<bool>, action: &str, want: 
         }
         pre.flush().unwrap();
         let elapsed = start.elapsed().as_millis();
+        // Local controller authenticates and records the complete setup
+        // before allowing selection. No label pair is sent to the evaluator.
+        fs::File::create_new(dir.join("ready")).unwrap();
+        let wait = Instant::now();
+        while !dir.join("committed").exists() {
+            assert!(wait.elapsed().as_secs() < 300);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let selection = Instant::now();
         let mut out = BufWriter::new(fs::File::create_new(packet).unwrap());
         for (wire, b) in g.input_wire_values.iter().zip(bits) {
             out.write_all(&wire.select(b).to_u128().to_le_bytes())
                 .unwrap();
         }
         out.flush().unwrap();
+        println!("selection_us={}", selection.elapsed().as_micros());
         println!(
             "produce nonfree={nf} garble_setup_ms={elapsed} total_us={}",
             start.elapsed().as_micros()

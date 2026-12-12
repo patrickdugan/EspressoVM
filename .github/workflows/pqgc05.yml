@@ -24,9 +24,23 @@ jobs:
           path: _flock
           persist-credentials: false
       - run: bash research/pqgc05/native.sh _flock "$RUNNER_TEMP/cases"
+      - name: Verify a wallet-owned release on isolated Core 31.1
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/bitcoin.tar.gz"
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.1/bin/bitcoind
+          export BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin"
+          python3 research/pqgc05/lifecycle.py _flock/target/release/examples/pqgc05
   fallback:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [valid0, valid1]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -38,4 +52,15 @@ jobs:
           path: _whir
           sparse-checkout: integrations/bitvm3-nova
           persist-credentials: false
-      - run: bash research/pqgc05/fallback/profile.sh _whir "$RUNNER_TEMP/cases"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/zk-rusto-no-bitcoino
+          ref: 3cce50c86e30d8b8125df617c528be1573ee7854
+          path: _transport
+          sparse-checkout: |
+            integrations/flock-gym/pqgc03
+            integrations/flock-gym/pqgc05
+          persist-credentials: false
+      - run: |
+          python3 _transport/integrations/flock-gym/pqgc05/prepare_transport.py "$RUNNER_TEMP/w5.py"
+          bash research/pqgc05/fallback/profile.sh _whir "$RUNNER_TEMP/cases" "${{ matrix.fixture }}" "$RUNNER_TEMP/w5.py"

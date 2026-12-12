@@ -149,16 +149,33 @@ fn pqgc05_release() {
     let (pk, vk) = PoseidonSpartanProtocol::<EF>::setup_with_config(&shape, &cfg).unwrap();
     let spec = spec_from_vk(&vk, LEANVM_CONTROL_PROFILE_NUMBER, true);
     let setup = start.elapsed().as_micros();
-    let proof = pk.prove(w, public.clone()).unwrap();
-    vk.verify(&public, &proof).unwrap();
-    vk.verify(&other, &proof).unwrap_err();
-    let words = encode_control_guest_input(&proof).unwrap();
+    let proof_path = std::env::var_os("SESSION").map(|d| PathBuf::from(d).join("proof"));
+    let words = if action == "evaluate" {
+        let path = proof_path.unwrap();
+        assert!(fs::metadata(&path).unwrap().len() <= 65536);
+        let raw = fs::read(path).unwrap();
+        assert_eq!(raw.len() % 4, 0);
+        raw.chunks_exact(4).map(|b| u32::from_le_bytes(b.try_into().unwrap())).collect()
+    } else {
+        let proof = pk.prove(w, public.clone()).unwrap();
+        vk.verify(&public, &proof).unwrap();
+        vk.verify(&other, &proof).unwrap_err();
+        let words = encode_control_guest_input(&proof).unwrap();
+        if let Some(path) = proof_path {
+            let bytes: Vec<_> = words.iter().flat_map(|v| v.to_le_bytes()).collect();
+            fs::File::create_new(path).unwrap().write_all(&bytes).unwrap();
+        }
+        words
+    };
     let framed = FramedProofWords::from_lvsw_words(&spec, &words);
     let want = std::env::var("CASE").unwrap_or("valid0".into()) == "valid0";
     let claim = if want { public } else { other };
     let pis: Vec<_> = claim.iter().map(|v| v.as_canonical_u32()).collect();
     let digest = control_statement_digest(&claim).map(|v| v.as_canonical_u32());
     let bits = framed.to_input_bits(Some(&pis), Some(&digest));
+    assert_eq!(bits.len(), 112358);
+    assert_eq!(format!("{:x}",Sha256::digest(serde_json::to_vec(&spec).unwrap())),
+        "a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181");
     println!(
         "profile setup_us={setup} native_total_us={} io={} proof_bytes={} input_bits={} spec_bytes={} spec_sha256={:x} input_sha256={:x}",
         start.elapsed().as_micros(),
