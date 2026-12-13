@@ -3,7 +3,7 @@
 ## Scope and safety boundaries
 
 - Target **unmodified Bitcoin consensus** (stock Bitcoin Core 31.1, `-acceptnonstdtxn=0` for standard P2WSH controls). Soft-fork alternatives (e.g., native PQ signature opcodes or keyless covenants) are analytical comparators only.
-- **No public-chain transactions, external wallet access, third-party funds, key recovery, signature forgery, or live exploitation.** All native execution must run exclusively on disposable, network-isolated regtest nodes (`-regtest -connect=0 -networkactive=0 -dnsseed=0`) with synthetic public fixtures.
+- **No mainnet transactions, external wallet access, third-party funds, key recovery, signature forgery, or live exploitation.** Native execution must run exclusively on disposable, network-isolated **regtest** (`-regtest -connect=0 -networkactive=0 -dnsseed=0`) or **isolated BIP-325 Signet** (`-signet -signetchallenge=<test_script> -connect=0 -networkactive=0 -dnsseed=0 -acceptnonstdtxn=0`) nodes with synthetic public fixtures, plus **read-only public Bitcoin Signet** (`genesis 00000008819873e9...`) header/block observation and offline STARK proving. Broadcasting to public Signet requires dedicated owned synthetic Signet coins explicitly provisioned by the human operator (never external wallets or automated CAPTCHA bypass); see `docs/SIGNET_SCOPE_POLICY.md`.
 - **Never commit raw keys, commitment openings, signed spend transactions, or `lock.json` files.** Export only aggregate receipts, public dummy-commitment digests, and deterministic metadata.
 - Respect upstream attribution and license exclusions in `THIRD_PARTY_NOTICES.md`. Never copy unlicensed files from `EspressoSystems/PQSB` (`Paper/introspection-pqsb.{tex,pdf}`, `Paper/references.bib`, or the 7 excluded explorer files).
 

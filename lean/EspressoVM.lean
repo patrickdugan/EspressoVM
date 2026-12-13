@@ -6,6 +6,7 @@ import EspressoVM.WrapperInterface
 import EspressoVM.StateMachine
 import EspressoVM.Certificate
 import EspressoVM.ArrangementBounds
+import EspressoVM.QromExposureBounds
 import EspressoVM.ScriptRefinement
 import EspressoVM.ContestedInclusion
 import EspressoVM.ReplicatedDisclosure
