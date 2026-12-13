@@ -1,0 +1,100 @@
+name: PQGC-06-C2 field lowering and GSV differential
+on:
+  push:
+    branches: ['research/shz-espresso-02-pqgc06c']
+    paths:
+      - 'research/pqgc06/compiler/FIELD_SHA256SUMS'
+      - 'research/pqgc06/compiler/wire_field.js'
+      - 'research/pqgc06/compiler/field_gsv.rs'
+      - 'research/pqgc06/compiler/run_field_gsv.py'
+      - '.github/workflows/pqgc06-field.yml'
+  pull_request:
+    paths:
+      - 'research/pqgc06/compiler/FIELD_SHA256SUMS'
+      - 'research/pqgc06/compiler/wire_field.js'
+      - 'research/pqgc06/compiler/field_gsv.rs'
+      - 'research/pqgc06/compiler/run_field_gsv.py'
+      - '.github/workflows/pqgc06-field.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clear-field:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          sha256sum -c research/pqgc06/compiler/FIELD_SHA256SUMS
+          node research/pqgc06/compiler/wire_field.js | diff - research/pqgc06/compiler/field_receipt.json
+  native-gsv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickdugan/garbled-snark-verifier
+          ref: af374b4a5bb5a805ecaea749c61ff446986e8f10
+          path: _gsv
+          persist-credentials: false
+      - name: Build pinned dependency harness
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          python3 research/pqgc06/resource_preflight.py "$RUNNER_TEMP"
+          sha256sum -c research/pqgc06/compiler/FIELD_SHA256SUMS
+          test "$(git -C _flock rev-parse HEAD)" = d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          test "$(git -C _gsv rev-parse HEAD)" = af374b4a5bb5a805ecaea749c61ff446986e8f10
+          d="$RUNNER_TEMP/field_harness"
+          mkdir -p "$d/src"
+          cat > "$d/Cargo.toml" <<EOF
+          [package]
+          name = "pqgc06-field-harness"
+          version = "0.1.0"
+          edition = "2024"
+          publish = false
+          [dependencies]
+          garbled-snark-verifier = { path = "$PWD/_gsv", default-features = false }
+          flock-field = { path = "$PWD/_flock/crates/flock-field" }
+          sha2 = "=0.10.9"
+          hex = "=0.4.3"
+          serde = { version = "1", features = ["derive"] }
+          serde_json = "1"
+          rand = "0.8"
+          EOF
+          cp research/pqgc06/compiler/field_gsv.rs "$d/src/main.rs"
+          rustc --version
+          cargo generate-lockfile --manifest-path "$d/Cargo.toml"
+          sha256sum "$d/Cargo.lock" | cut -d' ' -f1
+          cargo build --release --locked --manifest-path "$d/Cargo.toml"
+      - name: Run independent native and physical GSV controls
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          python3 research/pqgc06/resource_preflight.py "$RUNNER_TEMP"
+          d="$RUNNER_TEMP/field_harness"
+          bin="$d/target/release/pqgc06-field-harness"
+          node research/pqgc06/compiler/wire_field.js --native-vectors > "$d/vectors.json"
+          "$bin" native "$d/vectors.json" | tee "$d/native_receipt.json"
+          /usr/bin/time -f 'field_gsv wall=%e peak_kib=%M' python3 research/pqgc06/compiler/run_field_gsv.py "$bin" | tee "$d/gsv_receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pqgc06c2-field-receipts
+          path: |
+            ${{ runner.temp }}/field_harness/native_receipt.json
+            ${{ runner.temp }}/field_harness/gsv_receipt.json
+          retention-days: 30
