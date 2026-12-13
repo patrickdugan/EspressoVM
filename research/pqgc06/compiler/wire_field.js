@@ -166,15 +166,18 @@ function run(){
 }
 // Disposable public fixture with graph and clear choices for a later GSV harness.
 // Output map and graph are input-value independent; no active labels are produced.
-function fixture(a,b,k=5){
- const gates=[];const {g,out}=multiplyCase(a,b,'eval31',k,(op,id,x,y)=>gates.push([op,id,x,y]));
+function fixture(a,b,k=6,scheme='eval31'){
+ const gates=[];const {g,out}=multiplyCase(a,b,scheme,k,(op,id,x,y)=>gates.push([op,id,x,y]));
  return {schema:'pqgc06-f128-graph/v1',inputs:g.inputs,graph:gates,outputs:out.map(w=>w<2?w:Math.floor(w/2)+1),
   choices:bytes128(a).concat(bytes128(b)).flatMap(x=>Array.from({length:8},(_,i)=>x>>i&1)),expected:hx(r128(a,b)),stats:g.stats()};
 }
 module.exports={tower,mul,square,constant,frob,invert,mul256,sq256,run,fixture,r128,ref256,hx};
 if(require.main===module){
  if(process.argv[2]==='--fixture'){
-  const f=fixture(0x123456789abcdef0123456789abcdef0n,0xfedcba9876543210fedcba9876543210n,5);
+  const scheme=process.argv[3]||'eval31',i=Number(process.argv[4]||0);
+  const cases=[[0x123456789abcdef0123456789abcdef0n,0xfedcba9876543210fedcba9876543210n],[0n,MASK],[1n<<127n,2n]];
+  ok(Number.isInteger(i)&&i>=0&&i<cases.length,'fixture index');
+  const f=fixture(...cases[i],6,scheme);
   console.log(JSON.stringify(f));
  }else console.log(JSON.stringify(run(),null,2));
 }
