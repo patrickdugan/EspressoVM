@@ -171,9 +171,33 @@ function fixture(a,b,k=6,scheme='eval31'){
  return {schema:'pqgc06-f128-graph/v1',inputs:g.inputs,graph:gates,outputs:out.map(w=>w<2?w:Math.floor(w/2)+1),
   choices:bytes128(a).concat(bytes128(b)).flatMap(x=>Array.from({length:8},(_,i)=>x>>i&1)),expected:hx(r128(a,b)),stats:g.stats()};
 }
-module.exports={tower,mul,square,constant,frob,invert,mul256,sq256,run,fixture,r128,ref256,hx};
+
+// Independently check the wire outputs against native flock-field in hosted CI.
+function nativeVectors(){
+ const rng=makeRng(),cases=[];
+ const add=(op,a,b,result)=>cases.push({op,a:a.map(hx),b:b.map(hx),result:result.map(hx)});
+ for(const [a,b] of [[0n,0n],[1n,MASK],[1n<<127n,2n],[MASK,MASK],[0n,MASK],...Array.from({length:32},()=>[rng(),rng()])]){
+   let g=new Gates();add('mul128',[a],[b],[reveal(mul(g,dynamic(g,a),dynamic(g,b),'eval31',6))]);
+ }
+ for(const a of [0n,1n,1n<<127n,rng(),rng()]){
+   const g=new Gates(),x=dynamic(g,a),v=invert(g,x,'eval31',6);
+   add('inv128',[a],[],[reveal(v.v)]);
+   add('square128',[a],[],[reveal(square(g,x))]);
+   const c=rng();add('mul128',[a],[c],[reveal(constant(g,x,c,6))]);
+ }
+ for(let i=0;i<12;i++){
+   const a=i===0?[0n,1n]:[rng(),rng()],b=i===0?[0n,1n]:[rng(),rng()];
+   const g=new Gates(),x=a.map(v=>dynamic(g,v)),y=b.map(v=>dynamic(g,v));
+   add('mul256',a,b,mul256(g,x,y,'eval31',6).map(reveal));
+   add('mul256',a,a,sq256(g,x).map(reveal));
+ }
+ return {schema:'pqgc06c2-native-vectors/v1',cases};
+}
+
+module.exports={nativeVectors,tower,mul,square,constant,frob,invert,mul256,sq256,run,fixture,r128,ref256,hx};
 if(require.main===module){
- if(process.argv[2]==='--fixture'){
+ if(process.argv[2]==='--native-vectors')console.log(JSON.stringify(nativeVectors()));
+ else if(process.argv[2]==='--fixture'){
   const scheme=process.argv[3]||'eval31',i=Number(process.argv[4]||0);
   const cases=[[0x123456789abcdef0123456789abcdef0n,0xfedcba9876543210fedcba9876543210n],[0n,MASK],[1n<<127n,2n]];
   ok(Number.isInteger(i)&&i>=0&&i<cases.length,'fixture index');
