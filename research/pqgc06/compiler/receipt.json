@@ -1,0 +1,35 @@
+{
+  "status": "PARTIAL_CLEAR_GATE_MODEL",
+  "official_kats": 14,
+  "cache_squeezes": 9,
+  "cache": {
+    "inputs": 36864,
+    "xors": 4545424,
+    "ands": 965679,
+    "compressions": 93,
+    "shape32": 2352079621
+  },
+  "rebuild": {
+    "inputs": 36864,
+    "xors": 31669162,
+    "ands": 6725079,
+    "compressions": 647,
+    "shape32": 920875587
+  },
+  "cache_outputs_equal": true,
+  "mutation_topology_equal": true,
+  "mutation_changes_outputs": true,
+  "transcript_framing_match": true,
+  "fork_merge_and_pow_controls": true,
+  "exact_target_controls": 7,
+  "exact_pow_digest_controls": 2,
+  "public_digest_differs_from_root": true,
+  "full_flock_native_tape_match": false,
+  "garbled_execution": false,
+  "physical_ciphertext_bytes": null,
+  "custody_authorized": false,
+  "settlement_authorized": false,
+  "release_qualified": false,
+  "public_broadcast_allowed": false,
+  "security_qualification": "UNVERIFIED"
+}
