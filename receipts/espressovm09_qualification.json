@@ -13,7 +13,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.9353,
@@ -125,7 +125,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.2234,
@@ -496,7 +496,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.9353,
@@ -608,7 +608,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.2234,
@@ -980,7 +980,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.7556,
@@ -1093,7 +1093,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.0417,
@@ -1187,7 +1187,7 @@
         },
         {
           "obligation": "cryptographic_assumptions",
-          "obstacle": "No machine-checked Lean arrangement-bound formalization exists for 9-position (AllBlClllllf, 424, n=56). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
+          "obstacle": "EspressoVM-10 Lean module ArrangementBounds.lean proves exact pool-removal bijection, distinctness/disjointness, forward-tag-hash invariance, and conditional union bound for (AllBlClllllf, 424, n=56) ONLY conditionally on unproved CryptoAssumptions (BIP-143 digest independence and HASH160 preimage resistance). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
           "status": "unknown"
         },
         {
@@ -1221,7 +1221,7 @@
         "cryptographic_assumptions": {
           "details": {
             "concrete_quantum_security_proved": false,
-            "espressovm10_lean_8pos_arrangement_obligations_proved": false,
+            "espressovm10_lean_8pos_arrangement_obligations_proved": true,
             "hash160_preimage_quantum_ceiling_bits": 80.0,
             "kept_rate_simulation": {
               "best1_identical_to_best0": true,
@@ -1268,7 +1268,7 @@
             "upstream_lean_arrangement_proof_exists": false
           },
           "evidence_layer": "lean_conditional_arrangement_and_idealized_qrom_envelope",
-          "obstacle": "No machine-checked Lean arrangement-bound formalization exists for 9-position (AllBlClllllf, 424, n=56). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
+          "obstacle": "EspressoVM-10 Lean module ArrangementBounds.lean proves exact pool-removal bijection, distinctness/disjointness, forward-tag-hash invariance, and conditional union bound for (AllBlClllllf, 424, n=56) ONLY conditionally on unproved CryptoAssumptions (BIP-143 digest independence and HASH160 preimage resistance). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
           "status": "unknown"
         },
         "disclosure_lifetime": {
@@ -1445,7 +1445,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "adde563b1638b7127aa69c1513d26407408428272372eb24a24b0cce47732d6a",
+        "certificate_digest": "d1b88f4a7e3ef515399f37f83f33b20f94f2f628b5620973a3bbfaf7122b5b9b",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
@@ -1468,7 +1468,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.9353,
@@ -1580,7 +1580,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.2234,
@@ -2021,7 +2021,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.9353,
@@ -2133,7 +2133,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.2234,
@@ -2593,7 +2593,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 102.7556,
@@ -2706,7 +2706,7 @@
               "random-oracle independence across distinct BIP-143 sighash digests",
               "HASH160 preimage and second-preimage resistance on 20-byte commitments",
               "strictly one disclosed spend on a fresh commitment pool",
-              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+              "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
               "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)"
             ],
             "exceptional_bits": 79.0417,
@@ -2800,7 +2800,7 @@
         },
         {
           "obligation": "cryptographic_assumptions",
-          "obstacle": "No machine-checked Lean arrangement-bound formalization exists for 9-position (AllBlClllllf, 424, n=48). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
+          "obstacle": "EspressoVM-10 Lean module ArrangementBounds.lean proves exact pool-removal bijection, distinctness/disjointness, forward-tag-hash invariance, and conditional union bound for (AllBlClllllf, 424, n=48) ONLY conditionally on unproved CryptoAssumptions (BIP-143 digest independence and HASH160 preimage resistance). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
           "status": "unknown"
         },
         {
@@ -2834,7 +2834,7 @@
         "cryptographic_assumptions": {
           "details": {
             "concrete_quantum_security_proved": false,
-            "espressovm10_lean_8pos_arrangement_obligations_proved": false,
+            "espressovm10_lean_8pos_arrangement_obligations_proved": true,
             "hash160_preimage_quantum_ceiling_bits": 80.0,
             "kept_rate_simulation": {
               "best1_identical_to_best0": true,
@@ -2881,7 +2881,7 @@
             "upstream_lean_arrangement_proof_exists": false
           },
           "evidence_layer": "lean_conditional_arrangement_and_idealized_qrom_envelope",
-          "obstacle": "No machine-checked Lean arrangement-bound formalization exists for 9-position (AllBlClllllf, 424, n=48). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
+          "obstacle": "EspressoVM-10 Lean module ArrangementBounds.lean proves exact pool-removal bijection, distinctness/disjointness, forward-tag-hash invariance, and conditional union bound for (AllBlClllllf, 424, n=48) ONLY conditionally on unproved CryptoAssumptions (BIP-143 digest independence and HASH160 preimage resistance). Classical per-query bits (85.0) and idealized QROM query counts are strictly distinct from a concrete quantum security proof, and P2WSH HASH160 caps preimage resistance at <= 80 idealized quantum bits.",
           "status": "unknown"
         },
         "disclosure_lifetime": {
@@ -3058,7 +3058,7 @@
       },
       "qualification_verdict": "UNVERIFIED",
       "scope_bound_certificate": {
-        "certificate_digest": "f2b8a6256589653d0893ec1e9ba0ede0809192d8386c31c20e5665e2c785ea70",
+        "certificate_digest": "18194f9e0cf275ea1d3662ab86c111ed1c44303fa1a430f3c6d9223fdfc360e8",
         "crypto_qualification_gate_passed": false,
         "crypto_qualification_rejections": [
           "evidence_scope_mismatch:static_structure!=cryptographic_qualification",
