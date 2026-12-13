@@ -1,0 +1,134 @@
+{
+  "status": "PARTIAL_FIELD_GATE_MODEL",
+  "aes_subfield_root": "3d5bd35c94646a247573da4a5f7710ed",
+  "basis_rank": 128,
+  "bilinear_basis_pairs": 16384,
+  "interpolation_cardinality_checks": 961,
+  "schoolbook": {
+    "inputs": 256,
+    "xors": 16637,
+    "ands": 16384,
+    "compressions": 0,
+    "shape32": 1576191720
+  },
+  "karatsuba": {
+    "inputs": 256,
+    "xors": 12608,
+    "ands": 2187,
+    "compressions": 0,
+    "shape32": 980268150
+  },
+  "eval31_sweep": [
+    {
+      "k": 1,
+      "inputs": 256,
+      "xors": 50447,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 952636620
+    },
+    {
+      "k": 2,
+      "inputs": 256,
+      "xors": 38954,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 2235598960
+    },
+    {
+      "k": 3,
+      "inputs": 256,
+      "xors": 31636,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 1154506690
+    },
+    {
+      "k": 4,
+      "inputs": 256,
+      "xors": 26910,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 1251098388
+    },
+    {
+      "k": 5,
+      "inputs": 256,
+      "xors": 24442,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 2444978140
+    },
+    {
+      "k": 6,
+      "inputs": 256,
+      "xors": 23623,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 1584753431
+    },
+    {
+      "k": 7,
+      "inputs": 256,
+      "xors": 24202,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 2550675895
+    },
+    {
+      "k": 8,
+      "inputs": 256,
+      "xors": 25547,
+      "ands": 837,
+      "compressions": 0,
+      "shape32": 3099025852
+    }
+  ],
+  "chosen_chunk": 6,
+  "eval31": {
+    "k": 6,
+    "inputs": 256,
+    "xors": 23623,
+    "ands": 837,
+    "compressions": 0,
+    "shape32": 1584753431
+  },
+  "dynamic_pairs": 37,
+  "square": {
+    "ands": 0,
+    "xors": 201
+  },
+  "constant_multiply": {
+    "ands": 0,
+    "xors": 3779
+  },
+  "inversion": {
+    "inputs": 128,
+    "xors": 255550,
+    "ands": 8497,
+    "compressions": 0,
+    "shape32": 3624393805,
+    "base_products": 10,
+    "cases": 5,
+    "zero_flag": true
+  },
+  "extension_multiply": {
+    "inputs": 512,
+    "xors": 71384,
+    "ands": 2511,
+    "compressions": 0,
+    "shape32": 2858925984,
+    "cases": 12
+  },
+  "extension_square": {
+    "ands": 0,
+    "xors": 533
+  },
+  "native_rust_parity": false,
+  "garbled_execution": false,
+  "physical_ciphertext_bytes": null,
+  "security_qualification": "UNVERIFIED",
+  "custody_authorized": false,
+  "release_qualified": false,
+  "public_broadcast_allowed": false
+}
