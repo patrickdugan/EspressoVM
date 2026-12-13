@@ -103,8 +103,37 @@ fn hash(salt:u128,i:usize,bit:bool,label:S)->[u8;32]{
         .chain_update(label.to_u128().to_le_bytes()).finalize().into()
 }
 fn eof(r:&mut impl Read){assert_eq!(r.read(&mut [0u8;1]).unwrap(),0);}
+
+#[derive(Deserialize)]
+struct VectorFile {schema:String,cases:Vec<VectorCase>}
+#[derive(Deserialize)]
+struct VectorCase {op:String,a:Vec<String>,b:Vec<String>,result:Vec<String>}
+fn native_vectors(path:&Path) {
+    let file=fs::File::open(path).unwrap();assert!(file.metadata().unwrap().len()<=MAX_FILE);
+    let mut raw=Vec::new();file.take(MAX_FILE+1).read_to_end(&mut raw).unwrap();assert!(raw.len() as u64<=MAX_FILE);
+    let v:VectorFile=serde_json::from_slice(&raw).unwrap();assert_eq!(v.schema,"pqgc06c2-native-vectors/v1");assert_eq!(v.cases.len(),76);
+    let parse=|s:&String|{let w=u128::from_str_radix(s,16).unwrap();F128::new(w as u64,(w>>64) as u64)};
+    let pack=|v:F128|format!("{:016x}{:016x}",v.hi,v.lo);
+    let mut counts=[0usize;4];
+    for c in &v.cases{
+        let a:Vec<_>=c.a.iter().map(parse).collect();let b:Vec<_>=c.b.iter().map(parse).collect();
+        let result=match c.op.as_str(){
+            "mul128"=>{assert_eq!((a.len(),b.len()),(1,1));counts[0]+=1;vec![pack(a[0]*b[0])]},
+            "inv128"=>{assert_eq!((a.len(),b.len()),(1,0));counts[1]+=1;vec![pack(a[0].inv())]},
+            "square128"=>{assert_eq!((a.len(),b.len()),(1,0));counts[2]+=1;vec![pack(a[0].square())]},
+            "mul256"=>{assert_eq!((a.len(),b.len()),(2,2));counts[3]+=1;let p=flock_field::F256::new(a[0],a[1])*flock_field::F256::new(b[0],b[1]);vec![pack(p.c0),pack(p.c1)]},
+            _=>panic!("unknown operation"),
+        };
+        assert_eq!(result,c.result);
+    }
+    assert_eq!(counts,[42,5,5,24]);
+    println!("{}",serde_json::json!({"schema":"pqgc06c2-native-parity/v1","cases":v.cases.len(),"mul128":counts[0],"inv128":counts[1],"square128":counts[2],"mul256":counts[3],"all_match":true,"component_only":true,"security_qualification":"UNVERIFIED"}));
+}
+
 fn main(){
-    let args:Vec<_>=std::env::args().collect();assert_eq!(args.len(),4);
+    let args:Vec<_>=std::env::args().collect();
+    if args.len()==3&&args[1]=="native"{native_vectors(Path::new(&args[2]));return;}
+    assert_eq!(args.len(),4);
     let fixture=Fixture::read(Path::new(&args[2]));
     let dir=Path::new(&args[3]);let digest=fixture.graph_digest();
     let start=Instant::now();let n=fixture.inputs;
