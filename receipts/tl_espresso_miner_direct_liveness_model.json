@@ -1,0 +1,207 @@
+{
+  "assumption": "Independent Poisson block discovery with 10-minute mean block interval; non-standard consensus-valid transactions bypass public mempool and are submitted directly to cooperating P2Pool v2 shares and cooperating miners.",
+  "hashrate_sensitivity_table": [
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 69,
+        "p9": 230,
+        "p99": 459,
+        "p999": 688,
+        "p9999": 917,
+        "p999999": 1375
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 11.5,
+        "p9": 38.33,
+        "p99": 76.5,
+        "p999": 114.67,
+        "p9999": 152.83,
+        "p999999": 229.17
+      },
+      "cooperating_hashrate_alpha": 0.01,
+      "expected_blocks_to_inclusion": 100.0,
+      "expected_minutes_to_inclusion": 1000.0,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 3.984e-05,
+        "csv_144": 0.2352,
+        "csv_2016": 1.587e-09,
+        "csv_288": 0.05533,
+        "csv_576": 0.003061,
+        "csv_6": 0.9415
+      }
+    },
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 35,
+        "p9": 114,
+        "p99": 228,
+        "p999": 342,
+        "p9999": 456,
+        "p999999": 684
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 5.83,
+        "p9": 19.0,
+        "p99": 38.0,
+        "p999": 57.0,
+        "p9999": 76.0,
+        "p999999": 114.0
+      },
+      "cooperating_hashrate_alpha": 0.02,
+      "expected_blocks_to_inclusion": 50.0,
+      "expected_minutes_to_inclusion": 500.0,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 1.432e-09,
+        "csv_144": 0.05452,
+        "csv_2016": 2.05e-18,
+        "csv_288": 0.002972,
+        "csv_576": 8.835e-06,
+        "csv_6": 0.8858
+      }
+    },
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 14,
+        "p9": 45,
+        "p99": 90,
+        "p999": 135,
+        "p9999": 180,
+        "p999999": 270
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 2.33,
+        "p9": 7.5,
+        "p99": 15.0,
+        "p999": 22.5,
+        "p9999": 30.0,
+        "p999999": 45.0
+      },
+      "cooperating_hashrate_alpha": 0.05,
+      "expected_blocks_to_inclusion": 20.0,
+      "expected_minutes_to_inclusion": 200.0,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 3.511e-23,
+        "csv_144": 0.0006197,
+        "csv_2016": 1.233e-45,
+        "csv_288": 3.841e-07,
+        "csv_576": 1.475e-13,
+        "csv_6": 0.7351
+      }
+    },
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 7,
+        "p9": 22,
+        "p99": 44,
+        "p999": 66,
+        "p9999": 88,
+        "p999999": 132
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 1.17,
+        "p9": 3.67,
+        "p99": 7.33,
+        "p999": 11.0,
+        "p9999": 14.67,
+        "p999999": 22.0
+      },
+      "cooperating_hashrate_alpha": 0.1,
+      "expected_blocks_to_inclusion": 10.0,
+      "expected_minutes_to_inclusion": 100.0,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 7.524e-47,
+        "csv_144": 2.576e-07,
+        "csv_2016": 5.661e-93,
+        "csv_288": 6.635e-14,
+        "csv_576": 4.402e-27,
+        "csv_6": 0.5314
+      }
+    },
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 5,
+        "p9": 15,
+        "p99": 29,
+        "p999": 43,
+        "p9999": 57,
+        "p999999": 86
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 0.83,
+        "p9": 2.5,
+        "p99": 4.83,
+        "p999": 7.17,
+        "p9999": 9.5,
+        "p999999": 14.33
+      },
+      "cooperating_hashrate_alpha": 0.15,
+      "expected_blocks_to_inclusion": 6.67,
+      "expected_minutes_to_inclusion": 66.67,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 7.15e-72,
+        "csv_144": 6.86e-11,
+        "csv_2016": 5.112e-143,
+        "csv_288": 4.706e-21,
+        "csv_576": 2.215e-41,
+        "csv_6": 0.3771
+      }
+    },
+    {
+      "confirmation_quantiles_blocks": {
+        "p5": 3,
+        "p9": 9,
+        "p99": 17,
+        "p999": 25,
+        "p9999": 33,
+        "p999999": 49
+      },
+      "confirmation_quantiles_hours": {
+        "p5": 0.5,
+        "p9": 1.5,
+        "p99": 2.83,
+        "p999": 4.17,
+        "p9999": 5.5,
+        "p999999": 8.17
+      },
+      "cooperating_hashrate_alpha": 0.25,
+      "expected_blocks_to_inclusion": 4.0,
+      "expected_minutes_to_inclusion": 40.0,
+      "missed_inclusion_prob_by_csv_window": {
+        "csv_1008": 1.153e-126,
+        "csv_144": 1.021e-18,
+        "csv_2016": 1.329e-252,
+        "csv_288": 1.041e-36,
+        "csv_576": 1.085e-72,
+        "csv_6": 0.178
+      }
+    }
+  ],
+  "operational_fee_policy": {
+    "fee_bump_mechanism": "CPFP_ONLY_ON_RESIDUAL_OR_GUARDIAN_ANCHOR_OR_OUT_OF_BAND_MINER_FEE",
+    "rbf_after_pqsb_disclosure": "FORBIDDEN_PERMANENT_ONE_TIME_PQSB_BOUNDARY",
+    "reorg_recovery": "IDEMPOTENT_REBROADCAST_EXACT_TX_TO_FAILOVER_MINERS"
+  },
+  "qualification_flags": {
+    "post_quantum_certified": false,
+    "production_qualified": false,
+    "public_signet_broadcast_approved": false,
+    "security_qualification": "UNVERIFIED"
+  },
+  "reference_coalition": {
+    "alpha_nominal": 0.1,
+    "alpha_single_miner_failover_worst_case": 0.05,
+    "entities": {
+      "coop_miner_a_share": 0.05,
+      "coop_miner_b_share": 0.03,
+      "p2pool_v2_share": 0.02
+    },
+    "failover_expected_minutes": 200.0,
+    "failover_p999999_blocks": 270,
+    "missed_inclusion_prob_at_recommended_csv_failover": 1.475e-13,
+    "missed_inclusion_prob_at_recommended_csv_nominal": 4.402e-27,
+    "nominal_expected_minutes": 100.0,
+    "nominal_p999999_blocks": 132,
+    "recommended_min_csv_dispute_window_blocks": 576
+  },
+  "schema": "tl-espresso-miner-direct-liveness-model/v1"
+}

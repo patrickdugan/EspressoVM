@@ -15,6 +15,7 @@ import EspressoVM.GlobalChainSettlement
 import EspressoVM.CumulativeFinality
 import EspressoVM.BatchedSettlement
 import EspressoVM.CorrelatedThermalBatch
+import EspressoVM.MinerDirectInclusion
 
 /-!
 Automated axiom inventory across every key theorem in the EspressoVM
@@ -195,5 +196,14 @@ namespace EspressoVM
 #print axioms persistent_counter_crash_recovery_prevents_reuse
 #print axioms volatile_crash_rollback_permits_leaf_reuse
 #print axioms stateless_auth_immune_to_storage_rollback
+
+-- MinerDirectInclusion (TL-ESPRESSO-01 Phase 2: inline M1 consensus closure, multi-miner failover & CSV risk monotonicity)
+#print axioms inline_guardian_closes_unilateral_pqsb_spend
+#print axioms inline_guardian_requires_both_pqsb_and_quorum
+#print axioms cooperating_miner_failover_positive_hashrate
+#print axioms three_miner_failover_preserves_inclusion
+#print axioms missed_inclusion_risk_monotone_in_csv_window
+#print axioms consensus_nonstandard_bounds_contain_standard_bounds
+#print axioms construction_m1_3679b_200ops_fits_consensus_not_standard
 
 end EspressoVM
