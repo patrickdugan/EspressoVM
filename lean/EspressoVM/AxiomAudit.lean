@@ -6,6 +6,7 @@ import EspressoVM.WrapperInterface
 import EspressoVM.StateMachine
 import EspressoVM.Certificate
 import EspressoVM.ArrangementBounds
+import EspressoVM.QromExposureBounds
 import EspressoVM.ScriptRefinement
 import EspressoVM.ContestedInclusion
 import EspressoVM.ReplicatedDisclosure
@@ -74,20 +75,36 @@ namespace EspressoVM
 #print axioms reject_crypto_with_open_obligations
 #print axioms verifyCert_sound
 
--- ArrangementBounds (EspressoVM-10: 8-position reduced candidates 422 n=74 & 224 n=74)
+-- ArrangementBounds (EspressoVM-10 + SHZ-ESPRESSO-02: ALL SIX reduced candidates — 8-pos 422/224 n=74 & 9-pos 424 n=56/n=48)
 #print axioms tagPoolRun422_of_depth
 #print axioms tagPoolRunDepth422_of_run
 #print axioms tagPoolRun422_properties
 #print axioms tagPoolRun224_of_depth
 #print axioms tagPoolRunDepth224_of_run
 #print axioms tagPoolRun224_properties
+#print axioms tagPoolRun424_of_depth
+#print axioms tagPoolRunDepth424_of_run
+#print axioms tagPoolRun424_properties
 #print axioms forward_tag_hash_no_extra_422
 #print axioms forward_tag_hash_no_extra_224
+#print axioms forward_tag_hash_no_extra_424
 #print axioms distinct_orders_le_arrangements
 #print axioms conditional_arrangement_union_bound
 #print axioms witness_422_n74_accepted
 #print axioms witness_224_n74_accepted
 #print axioms witness_n74_one_byte_bound
+#print axioms witness_424_n56_accepted
+#print axioms witness_424_n48_accepted
+#print axioms witness_424_one_byte_bounds
+
+-- QromExposureBounds (SHZ-ESPRESSO-02: classical multi-query & idealized QROM exposure-window bounds + 128-bit gap)
+#print axioms classical_multi_query_union_bound
+#print axioms qrom_window_extension_monotone
+#print axioms qrom_arrangement_cap_monotone
+#print axioms qrom_halves_classical_exponent
+#print axioms reduced_wrappers_cannot_meet_128bit_qrom
+#print axioms all_six_reduced_wrappers_qrom_gap
+#print axioms bitvm_dispute_window_amplifies_qrom_exposure
 
 -- ScriptRefinement (EspressoVM-10: CScriptNum 4-byte consensus & small-step altstack)
 #print axioms cscriptnum_rejects_five_bytes

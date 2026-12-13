@@ -139,7 +139,7 @@ def compute_classical_bound(t_lengths: tuple[int, ...], arrangement_cap: int) ->
             "random-oracle independence across distinct BIP-143 sighash digests",
             "HASH160 preimage and second-preimage resistance on 20-byte commitments",
             "strictly one disclosed spend on a fresh commitment pool",
-            "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean for 8-pos 422/224 n=74; unproved in Lean for 9-pos 424)",
+            "arrangements left to forger bounded by arrangement_cap (proved conditionally in Lean 4.19.0 for all 6 reduced layouts: 8-pos 422/224 n=74 and 9-pos 424 n=56/n=48; QROM security-gap theorem in QromExposureBounds.lean)",
             "exact Script-to-selection refinement under Bitcoin Core consensus (unproved in full)",
         ),
     )

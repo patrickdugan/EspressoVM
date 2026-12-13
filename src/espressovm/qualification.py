@@ -189,7 +189,10 @@ def build_wrapper_assurance_case(
                 v3_cohort_stats = {"cohort": cname, **cstat}
 
     native_total_confirmed = native_ref_confirmed + native_liveness_confirmed
-    has_lean_arrangement = (h == 8 and n == 74 and joins in ("422", "224"))
+    has_lean_arrangement = (
+        (h == 8 and n == 74 and joins in ("422", "224"))
+        or (h == 9 and n in (56, 48) and joins == "424")
+    )
 
     # 4. Explicit 7-dimension assurance obligations (EspressoVM-09/10)
     shares_pool = bool(entry["shares_pool_across_subcases"])

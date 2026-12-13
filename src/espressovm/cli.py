@@ -20,7 +20,9 @@ from .experimental_pq_consensus import run_experimental_pq_consensus_audit
 from .native_pq_comparator import run_native_pq_regtest_comparator
 from .policy import synthetic_holding_policy_matrix
 from .pq_bft_disclosure import run_pq_bft_disclosure_audit
+from .pqsb_interface import catalog_as_dicts, inspect_pqsb_authorization_semantics
 from .proof_system import build_bitvm3_whir_resource_study
+from .vaults import build_signet_readonly_config
 from .qualification import generate_espressovm09_report
 from .regtest import (
     run_bitvm3_whir_settlement_regtest,
@@ -170,6 +172,10 @@ def main(argv: list[str] | None = None) -> int:
     p_bun.add_argument("--out", type=Path, default=RECEIPTS_DIR / "evidence_bundle.json")
     p_bun.add_argument("--producer-commit", type=str, default=None)
 
+    p_vc = sub.add_parser("vaults-catalog", help="Emit Espresso Vaults v1 custody profiles, PQSB interface audit, and Signet read-only config")
+    p_vc.add_argument("--pqsb", type=Path, default=None)
+    p_vc.add_argument("--out", type=Path)
+
     args = parser.parse_args(argv)
     if args.cmd == "account":
         _emit(full_accounting_report(), args.out)
@@ -240,6 +246,16 @@ def main(argv: list[str] | None = None) -> int:
         if not ok:
             raise RuntimeError(f"bundle self-verification failed: {errs}")
         _emit(bundle, args.out)
+    elif args.cmd == "vaults-catalog":
+        _emit(
+            {
+                "schema": "espresso-vaults-catalog/v1",
+                "custody_profiles": catalog_as_dicts(),
+                "pqsb_interface": inspect_pqsb_authorization_semantics(args.pqsb.resolve() if args.pqsb else None),
+                "signet_readonly_config": build_signet_readonly_config().to_dict(),
+            },
+            args.out,
+        )
     return 0
 
 
