@@ -1,0 +1,27 @@
+name: PQGC-06-C1 clear transcript gate model
+on:
+  push:
+    branches: ['research/shz-espresso-02-pqgc06c']
+    paths:
+      - 'research/pqgc06/compiler/**'
+      - '.github/workflows/pqgc06-compiler.yml'
+  pull_request:
+    paths:
+      - 'research/pqgc06/compiler/**'
+      - '.github/workflows/pqgc06-compiler.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clear-wire-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          sha256sum -c research/pqgc06/compiler/SHA256SUMS
+          node --version
+          node research/pqgc06/compiler/wire_fs.js | diff - research/pqgc06/compiler/receipt.json

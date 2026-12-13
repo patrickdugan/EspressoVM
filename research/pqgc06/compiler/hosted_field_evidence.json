@@ -1,0 +1,22 @@
+{
+  "schema": "pqgc06c2-hosted-evidence/v1",
+  "source_commit": "7f77975875778f2e42b1b6b418148d5ab050354a",
+  "run_id": 49177702484,
+  "job_id": 151282947537,
+  "run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49177702484/job/151282947537",
+  "source_pins": {
+    "flock": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+    "gsv": "af374b4a5bb5a805ecaea749c61ff446986e8f10"
+  },
+  "resolved_cargo_lock_sha256": "bcd2b348e186a90881623571222bb839c870f2ac066467f767719c639def047a",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "artifact_zip_sha256": "df5f35f0dfb8e66369ea2bbaa8cf21d05a6972255c7cbdfa16c64cf6dbacd65a",
+  "suite_wall_s": 0.66,
+  "suite_peak_kib": 65108,
+  "receipt_source": "verbatim tee output from successful hosted native-gsv job",
+  "component_only": true,
+  "security_qualification": "UNVERIFIED",
+  "release_qualified": false,
+  "custody_authorized": false,
+  "public_broadcast_allowed": false
+}

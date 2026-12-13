@@ -1,0 +1,92 @@
+{
+  "complete_flock_verifier": false,
+  "component_only": true,
+  "custody_authorized": false,
+  "fixtures": [
+    {
+      "ciphertext_bytes": 34992,
+      "elapsed_us": 21085,
+      "evaluator_elapsed_us": 1873,
+      "fixture": 0,
+      "graph_sha256": "b66ae81c5bf79656a457dd1691b499e42888b457d1c2f716f36ecdef128eb700",
+      "logical_ands": 2187,
+      "native_match": true,
+      "physical_blocks": 2187,
+      "scheme": "karatsuba",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    },
+    {
+      "ciphertext_bytes": 34992,
+      "elapsed_us": 4030,
+      "evaluator_elapsed_us": 1914,
+      "fixture": 1,
+      "graph_sha256": "b66ae81c5bf79656a457dd1691b499e42888b457d1c2f716f36ecdef128eb700",
+      "logical_ands": 2187,
+      "native_match": true,
+      "physical_blocks": 2187,
+      "scheme": "karatsuba",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    },
+    {
+      "ciphertext_bytes": 34992,
+      "elapsed_us": 3922,
+      "evaluator_elapsed_us": 1901,
+      "fixture": 2,
+      "graph_sha256": "b66ae81c5bf79656a457dd1691b499e42888b457d1c2f716f36ecdef128eb700",
+      "logical_ands": 2187,
+      "native_match": true,
+      "physical_blocks": 2187,
+      "scheme": "karatsuba",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    },
+    {
+      "ciphertext_bytes": 13392,
+      "elapsed_us": 3400,
+      "evaluator_elapsed_us": 1722,
+      "fixture": 0,
+      "graph_sha256": "c15bd6912c42478d6f6824a0d9f21b6560c6ac09fa24c6991a9e1073480d9a50",
+      "logical_ands": 837,
+      "native_match": true,
+      "physical_blocks": 837,
+      "scheme": "eval31",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    },
+    {
+      "ciphertext_bytes": 13392,
+      "elapsed_us": 13672,
+      "evaluator_elapsed_us": 1729,
+      "fixture": 1,
+      "graph_sha256": "c15bd6912c42478d6f6824a0d9f21b6560c6ac09fa24c6991a9e1073480d9a50",
+      "logical_ands": 837,
+      "native_match": true,
+      "physical_blocks": 837,
+      "scheme": "eval31",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    },
+    {
+      "ciphertext_bytes": 13392,
+      "elapsed_us": 3573,
+      "evaluator_elapsed_us": 1697,
+      "fixture": 2,
+      "graph_sha256": "c15bd6912c42478d6f6824a0d9f21b6560c6ac09fa24c6991a9e1073480d9a50",
+      "logical_ands": 837,
+      "native_match": true,
+      "physical_blocks": 837,
+      "scheme": "eval31",
+      "selected_bytes": 4096,
+      "setup_bytes": 24624
+    }
+  ],
+  "native_match_cases": 6,
+  "public_broadcast_allowed": false,
+  "release_qualified": false,
+  "schema": "pqgc06c2-field-gsv/v1",
+  "security_qualification": "UNVERIFIED",
+  "separate_os_processes": true,
+  "tampered_selected_label_rejected": 2
+}

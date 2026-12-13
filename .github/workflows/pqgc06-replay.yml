@@ -1,0 +1,78 @@
+name: PQGC-06-C3 native accepted transcript replay
+on:
+  push:
+    branches: ['research/shz-espresso-02-pqgc06c']
+    paths:
+      - 'research/pqgc06/compiler/REPLAY_SHA256SUMS'
+      - 'research/pqgc06/compiler/wire_replay.js'
+      - 'research/pqgc06/compiler/capture.rs'
+      - 'research/pqgc06/compiler/prepare_capture.py'
+      - 'research/pqgc06/compiler/run_native_replay.py'
+      - '.github/workflows/pqgc06-replay.yml'
+  pull_request:
+    paths:
+      - 'research/pqgc06/compiler/REPLAY_SHA256SUMS'
+      - 'research/pqgc06/compiler/wire_replay.js'
+      - 'research/pqgc06/compiler/capture.rs'
+      - 'research/pqgc06/compiler/prepare_capture.py'
+      - 'research/pqgc06/compiler/run_native_replay.py'
+      - '.github/workflows/pqgc06-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RUST_MIN_STACK: 33554432
+  RAYON_NUM_THREADS: 4
+  PYTHONPATH: src:.
+jobs:
+  clear-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          sha256sum -c research/pqgc06/compiler/REPLAY_SHA256SUMS
+          node research/pqgc06/compiler/wire_replay.js --selftest | diff - research/pqgc06/compiler/replay_selftest.json
+  native-replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [historical, shz]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: succinctlabs/flock
+          ref: d5050a6baaccec3270c0609dd74c9f8d75dd5f24
+          path: _flock
+          persist-credentials: false
+      - name: Build native capture example on locked Flock workspace
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          python3 research/pqgc06/resource_preflight.py "$RUNNER_TEMP"
+          sha256sum -c research/pqgc06/compiler/REPLAY_SHA256SUMS
+          python3 research/pqgc06/compiler/prepare_capture.py _flock
+          rustc --version
+          /usr/bin/time -f 'capture_build wall=%e peak_kib=%M' cargo build --release --locked --manifest-path _flock/Cargo.toml -p flock-prover --example pqgc06c3
+      - name: Compare accepted native challenges and wire replay
+        run: |
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          python3 research/pqgc06/resource_preflight.py "$RUNNER_TEMP"
+          export TMPDIR="$RUNNER_TEMP"
+          /usr/bin/time -f 'native_replay wall=%e peak_kib=%M' python3 research/pqgc06/compiler/run_native_replay.py _flock/target/release/examples/pqgc06c3 ${{ matrix.profile }} | tee "$RUNNER_TEMP/c3_aggregate.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c3-replay-${{ matrix.profile }}
+          path: ${{ runner.temp }}/c3_aggregate.json
+          retention-days: 30
