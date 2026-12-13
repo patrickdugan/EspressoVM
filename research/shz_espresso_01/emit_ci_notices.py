@@ -9,9 +9,9 @@ from pathlib import Path
 
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    if len(args) != 2:
+    if len(args) < 2:
         print(
-            "usage: emit_ci_notices.py <canonical_native_flock_receipt.json> <shz_espresso_01_receipt.json>",
+            "usage: emit_ci_notices.py <canonical_native_flock_receipt.json> <shz_espresso_01_receipt.json> [extra_title=path ...]",
             file=sys.stderr,
         )
         return 2
@@ -45,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
         "::notice title=shz_espresso_01_live_summary::"
         + json.dumps(summary, separators=(",", ":"), sort_keys=True)
     )
+    for spec in args[2:]:
+        title, path_str = spec.split("=", 1)
+        data = json.loads(Path(path_str).read_text(encoding="utf-8"))
+        print(f"::notice title={title}::" + json.dumps(data, separators=(",", ":"), sort_keys=True))
     return 0
 
 
