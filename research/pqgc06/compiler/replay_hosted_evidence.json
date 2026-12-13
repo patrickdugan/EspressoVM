@@ -1,0 +1,150 @@
+{
+  "schema": "pqgc06c3-hosted-evidence/v1",
+  "source_commit": "8e85ea272eb151a49432d6bd1c331fc2f2f4cf44",
+  "flock_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+  "historical": {
+    "run": 49178553137,
+    "job": 151285686440,
+    "capture_build_wall_s": 72.91,
+    "capture_build_peak_kib": 1004356,
+    "replay_wall_s": 58.28,
+    "replay_peak_kib": 1163060,
+    "artifact_zip_sha256": "1dc8f7549a38d3cc88c9a5b126b4a5e06c43a07a1bbc3d375a1f555fd5787f36"
+  },
+  "shz": {
+    "run": 49178557393,
+    "job": 151285699660,
+    "capture_build_wall_s": 67.55,
+    "capture_build_peak_kib": 1015356,
+    "replay_wall_s": 11.02,
+    "replay_peak_kib": 1163004,
+    "artifact_zip_sha256": "393557e6cc2b21b80e99f65911c9bc5475d56a70168919103345563c20f120a7"
+  },
+  "shz_push_reproduction": {
+    "run": 49178553137,
+    "job": 151285686721,
+    "aggregate_byte_identical": true,
+    "capture_build_wall_s": 78.26,
+    "capture_build_peak_kib": 1015288,
+    "replay_wall_s": 13.73,
+    "replay_peak_kib": 1162892,
+    "artifact_zip_sha256": "e6029a043ef842ef16d7a4913bba2aadb8bf65c059e5f77dfec53a1c4b96710d"
+  },
+  "historical_pr_reproduction": {
+    "run": 49178557393,
+    "job": 151285699983,
+    "aggregate_byte_identical": true,
+    "observed_resource_lines": [
+      "capture_build wall=81.59 peak_kib=1012912",
+      "native_replay wall=62.29 peak_kib=1163064",
+      "SHA256 digest of uploaded artifact zip is c4723e15b4281a48cd26cad128f349c0fb698446c4299ca2bacfebf251790fb5"
+    ]
+  },
+  "source_workflow_snapshot": [
+    {
+      "event": "push",
+      "id": 49178553035,
+      "name": "PQGC-06-C1 clear transcript gate model",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "id": 49178553153,
+      "name": "EspressoVM Assurance CI",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "push",
+      "id": 49178553137,
+      "name": "PQGC-06-C3 native accepted transcript replay",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49178557406,
+      "name": "PQGC-06-C1 clear transcript gate model",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49178557388,
+      "name": "PQGC-06-C2 field lowering and GSV differential",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49178557410,
+      "name": "EspressoVM Assurance CI",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "event": "pull_request",
+      "id": 49178557393,
+      "name": "PQGC-06-C3 native accepted transcript replay",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "c3_job_snapshot": [
+    {
+      "run": 49178553137,
+      "id": 151285686440,
+      "name": "native-replay (historical)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 49178553137,
+      "id": 151285686721,
+      "name": "native-replay (shz)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 49178553137,
+      "id": 151285686741,
+      "name": "clear-selftest",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 49178557393,
+      "id": 151285699660,
+      "name": "native-replay (shz)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 49178557393,
+      "id": 151285699910,
+      "name": "clear-selftest",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 49178557393,
+      "id": 151285699983,
+      "name": "native-replay (historical)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "unique_cases": 5,
+  "matched_challenge_words": 3860,
+  "matched_observed_words": 6005,
+  "matched_nonce_checks": 1005,
+  "native_substitution_rejects": 12,
+  "nonce_mutation_rejects": 5,
+  "scope": "accepted transcript differential only",
+  "physical_ciphertext_bytes": null,
+  "security_qualification": "UNVERIFIED",
+  "custody_authorized": false,
+  "release_qualified": false,
+  "public_broadcast_allowed": false
+}
