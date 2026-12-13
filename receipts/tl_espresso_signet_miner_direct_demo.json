@@ -1,0 +1,410 @@
+{
+  "bitcoind_binary_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
+  "bitcoind_subversion": "/Satoshi:31.1.0/",
+  "bitcoind_version": 310100,
+  "blockers_status_after_phase_2": {
+    "closed_by_phase_2": [
+      "Inline PQSB + guardian quorum custody inside ONE stock Bitcoin consensus-valid P2WSH UTXO (M1 3,679 B / 200 ops; M1-Opt n=90 4,223 B / 201 ops; M2 n=78 with inline BitVM3 disprove 3,784 B / 201 ops) eliminates unilateral PQSB spend without guardian approval.",
+      "Real compiled native Flock pqgc05 post-quantum proofs (163,207 B, pinned circuit digest 8201823c..., honest accepted, tampered & cross-epoch rejected at product GKR) replace the synthetic WHIR fixture.",
+      "Real TradeLayer-Rust tradelayer_core::ledger::Ledger replay bisimulation + live 80-byte Signet block header SHA-256d Merkle deposit inclusion proofs verify all 3 deposits and both withdrawal epochs.",
+      "Live 4-node custom BIP-325 Signet network with strict -acceptnonstdtxn=0 default observer + P2Pool v2 + 2 cooperating miners proves non-standard block acceptance, unilateral spend consensus rejection, PQ CSV recovery, inline BitVM3 disprove, restart recovery, and Signet reorg cross-miner failover."
+    ],
+    "remaining_open_boundaries": [
+      "Stock Bitcoin has no arbitrary cross-tx output-introspection covenant (OP_CTV / OP_TXHASH); outputs are bound via BIP-143 SIGHASH_ALL of both PQSB and inline guardians.",
+      "Complete garbled Flock verifier remains BLOCKED_COMPILER_UNAVAILABLE; W5 DirectSparse fallback remains staging-only with verifier-side hash preprocessing.",
+      "Concrete QROM multi-spend reduction for reduced PQSB parameters remains an open cryptographic research obligation (UNVERIFIED).",
+      "Full multi-block succinct chain ZK proof of all TradeLayer L1 history remains open (distinguished from verified local Ledger replay + Merkle headers).",
+      "Default public Signet broadcast remains blocked (`SIGNET_BROADCAST_BLOCKED`) pending explicit EspressoVM repository scope revision."
+    ]
+  },
+  "chain": "signet",
+  "genesis_hash": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+  "live_signet_consensus_controls": [
+    {
+      "block_hash": "0000034ba452db43d8ed4f60a11ed1724e30f9f326b006cf873508bae5de693a",
+      "control_id": "signet_s1_m1_opt_n90_inline_2of3_guardian_4223b_201ops",
+      "counted_ops": 201,
+      "mined_by": "p2pool_v2_miner",
+      "pqsb_t59_grind_s": 0.016,
+      "pqsb_t59_grind_trials": 42,
+      "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+      "public_default_mempool_rejected": true,
+      "public_default_node_accepted_signet_block": true,
+      "script_bytes": 4223,
+      "tx_sha256": "83a4585e0627bb08ad8bb32f90c146b65c11f787aa1a92ddb5f4ce378f18a551",
+      "witness_items_excluding_script": 48
+    },
+    {
+      "consensus_reject_reason": "block-script-verify-flag-failed (Script failed an OP_CHECKMULTISIGVERIFY operation)",
+      "control_id": "signet_s2_negative_unilateral_pqsb_without_2of3_rejected_at_consensus",
+      "counted_ops": 201,
+      "covenant_gap_closed_for_guardian_quorum": true,
+      "script_bytes": 4223,
+      "signet_block_consensus_rejected": true
+    },
+    {
+      "block_hash": "00000199942b26834c37c69edd706e84fb50392ff59c22134e560504958a0c82",
+      "control_id": "signet_s3_m1_opt_disjoint_n90_pq_csv_recovery",
+      "csv_blocks": 4,
+      "early_consensus_rejected": true,
+      "early_reject_reason": "bad-txns-nonfinal",
+      "mature_mined_by": "coop_miner_a",
+      "pqsb_t59_grind_s": 0.031,
+      "pqsb_t59_grind_trials": 36,
+      "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+      "public_default_mempool_rejected": true,
+      "public_default_node_accepted_signet_block": true
+    },
+    {
+      "block_hash": "0000018c24bb433c1b62a381d290967f8665908e57bb7a80a9c94cb8f4e1141c",
+      "control_id": "signet_s4_m2_3branch_n78_bitvm3_sha256_disprove_slash_3784b_201ops",
+      "counted_ops": 201,
+      "mined_by": "coop_miner_b",
+      "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+      "public_default_mempool_rejected": true,
+      "public_default_node_accepted_signet_block": true,
+      "script_bytes": 3784
+    },
+    {
+      "consensus_large_script_and_256b_item": {
+        "block_hash": "000003752d985256bef07708ff7a516f9b1ab86ad10274064df1d590c30bcfbe",
+        "counted_ops": 21,
+        "mined_by": "p2pool_v2_miner",
+        "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+        "public_default_mempool_rejected": true,
+        "script_bytes": 9612,
+        "witness_item_bytes": 256
+      },
+      "control_id": "signet_s5_phase1_control3_3679b_and_consensus_256b_item_9614b_script",
+      "m1_3679b": {
+        "block_hash": "0000014bb99d95d1a1003d91f0762238b3d53897c7c19ab5c9aaf152be21611d",
+        "counted_ops": 200,
+        "mined_by": "p2pool_v2_miner",
+        "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+        "public_default_mempool_rejected": true,
+        "script_bytes": 3679
+      }
+    }
+  ],
+  "miner_direct_frontier_summary": {
+    "candidates": [
+      {
+        "construction_id": "m1_dual_pool_reserve_224_n74_inline_2of3",
+        "counted_ops": 200,
+        "description": "Existing EspressoVM reserve_224_n74 (3,573 B / 195 ops) + inline 2-of-3 guardian OP_CHECKMULTISIG",
+        "disjoint_pq_csv_recovery": true,
+        "fits_consensus_miner_direct": true,
+        "fits_standard_relay": false,
+        "inline_bitvm3_disprove_slash": false,
+        "inline_guardian_enforced_by_consensus": true,
+        "max_witness_item_bytes": 73,
+        "pqsb_pool_n": 74,
+        "script_bytes": 3679,
+        "signer_work_penalty_vs_n113": 33.95,
+        "verdict": "PASS_CONSENSUS_MINER_DIRECT_CLOSES_COVENANT_GAP",
+        "witness_stack_items": 51
+      },
+      {
+        "construction_id": "m1_opt_dual_pool_n90_inline_2of3_pq_csv",
+        "counted_ops": 201,
+        "description": "Inline 2-of-3 guardian + n=90 PQSB (OP_IF) | Disjoint n=90 PQ CSV recovery (OP_ELSE) in ONE P2WSH",
+        "disjoint_pq_csv_recovery": true,
+        "fits_consensus_miner_direct": true,
+        "fits_standard_relay": false,
+        "inline_bitvm3_disprove_slash": false,
+        "inline_guardian_enforced_by_consensus": true,
+        "max_witness_item_bytes": 73,
+        "pqsb_pool_n": 90,
+        "script_bytes": 4223,
+        "signer_work_penalty_vs_n113": 6.6,
+        "verdict": "RECOMMENDED_MINER_DIRECT_INLINE_CUSTODY_PROFILE",
+        "witness_stack_items": 48
+      },
+      {
+        "construction_id": "m1_3of5_dual_pool_n86_inline_3of5_pq_csv",
+        "counted_ops": 201,
+        "description": "Inline 3-of-5 guardian + n=86 PQSB (OP_IF) | Disjoint n=86 PQ CSV recovery (OP_ELSE) in ONE P2WSH",
+        "disjoint_pq_csv_recovery": true,
+        "fits_consensus_miner_direct": true,
+        "fits_standard_relay": false,
+        "inline_bitvm3_disprove_slash": false,
+        "inline_guardian_enforced_by_consensus": true,
+        "max_witness_item_bytes": 73,
+        "pqsb_pool_n": 86,
+        "script_bytes": 4120,
+        "signer_work_penalty_vs_n113": 9.64,
+        "verdict": "PASS_CONSENSUS_MINER_DIRECT_LARGER_GUARDIAN_QUORUM",
+        "witness_stack_items": 49
+      },
+      {
+        "construction_id": "m2_3branch_n78_bitvm3_disprove_inline_2of3_pq_csv",
+        "counted_ops": 201,
+        "description": "3-branch P2WSH: BitVM3 SHA256 disprove slash | Inline 2-of-3 + n=78 PQSB | Disjoint n=78 PQ CSV",
+        "disjoint_pq_csv_recovery": true,
+        "fits_consensus_miner_direct": true,
+        "fits_standard_relay": false,
+        "inline_bitvm3_disprove_slash": true,
+        "inline_guardian_enforced_by_consensus": true,
+        "max_witness_item_bytes": 73,
+        "pqsb_pool_n": 78,
+        "script_bytes": 3784,
+        "signer_work_penalty_vs_n113": 21.82,
+        "verdict": "PASS_CONSENSUS_MINER_DIRECT_WITH_INLINE_BITVM3_DISPROVE",
+        "witness_stack_items": 49
+      },
+      {
+        "construction_id": "ceiling_inline_10of15_quorum_plus_pqsb",
+        "counted_ops": 206,
+        "description": "Inline 10-of-15 classical guardian quorum + reduced PQSB n=74 (206 > 201 consensus ops)",
+        "disjoint_pq_csv_recovery": false,
+        "fits_consensus_miner_direct": false,
+        "fits_standard_relay": false,
+        "inline_bitvm3_disprove_slash": false,
+        "inline_guardian_enforced_by_consensus": false,
+        "max_witness_item_bytes": 73,
+        "pqsb_pool_n": 74,
+        "script_bytes": 2459,
+        "signer_work_penalty_vs_n113": 33.95,
+        "verdict": "REJECT_BITCOIN_CONSENSUS_201_OP_CAP_NO_SOFT_FORK",
+        "witness_stack_items": 58
+      }
+    ],
+    "key_finding": "Relaxing only the 3,600 B default P2WSH relay policy via P2Pool v2 + cooperating miners unlocks inline Dual-Pool PQSB (n=90) + 2-of-3 guardian OP_CHECKMULTISIGVERIFY + disjoint PQ CSV recovery inside ONE P2WSH UTXO (4,223 B / 201 ops), cutting the reduced-pool signing-work ratio from 33.95x (n=74) / 68.2x (422 n=74) down to 6.60x while closing the unilateral PQSB spend gap at Bitcoin consensus. Arbitrary output-introspection covenants (OP_CTV/OP_TXHASH) and >201-op inline 10-of-15 quorums still cannot exist without a soft fork.",
+    "qualification_flags": {
+      "post_quantum_certified": false,
+      "production_qualified": false,
+      "public_signet_broadcast_approved": false,
+      "security_qualification": "UNVERIFIED"
+    },
+    "schema": "tl-espresso-miner-direct-frontier/v1",
+    "stock_consensus_miner_direct_limits": {
+      "max_block_weight": 4000000,
+      "max_script_ops": 201,
+      "max_witness_item_bytes": 520,
+      "max_witness_script_bytes": 10000,
+      "max_witness_stack_items": 1000,
+      "soft_fork_required": false
+    },
+    "stock_policy_limits": {
+      "max_script_ops": 201,
+      "max_tx_weight": 400000,
+      "max_witness_item_bytes": 80,
+      "max_witness_script_bytes": 3600,
+      "max_witness_stack_items": 100
+    }
+  },
+  "network": "bitcoin-signet-custom",
+  "public_signet_gate_preserved": {
+    "coauth_error_code": "SIGNET_BROADCAST_BLOCKED",
+    "network_namespace": "bitcoin-signet",
+    "public_signet_broadcast_approved": false
+  },
+  "qualification": {
+    "full_tradelayer_economic_validity_proved": false,
+    "post_quantum_certified": false,
+    "production_qualified": false,
+    "public_signet_broadcast_approved": false,
+    "security_qualification": "UNVERIFIED"
+  },
+  "schema": "tl-espresso-signet-miner-direct-demo/v1",
+  "signet_challenge_sha256": "6d0a2df1d333450fc0fbd82cb67c713e0f72ea7c3b9d5d37f67ec49a99ae6b84",
+  "signet_challenge_type": "1-of-3 OP_CHECKMULTISIG (p2pool_v2_miner, coop_miner_a, coop_miner_b)",
+  "topology": {
+    "final_height": 123,
+    "loopback_only_p2p": true,
+    "nodes": [
+      "public_default_node (-acceptnonstdtxn=0)",
+      "p2pool_v2_miner (-acceptnonstdtxn=1)",
+      "coop_miner_a (-acceptnonstdtxn=1)",
+      "coop_miner_b (-acceptnonstdtxn=1)"
+    ],
+    "public_default_node_connections": 3
+  },
+  "tradelayer_signet_lifecycle": {
+    "deposit_merkle_header_audits": [
+      {
+        "audit_digest": "2c5af58d4f5da0dbf96c56fb411306a14e8c3b560053332a38b69a00710c57c1",
+        "block_hash": "0000011ae013c4c56810b3a73a246ac9ae9772e52261592ac8c8e92bb84f2b79",
+        "branch_len": 1,
+        "deposit_id": "dep_sig_alice",
+        "header_verified": true,
+        "merkle_inclusion_verified": true,
+        "merkle_root_hex": "1d460c3a36a5eeba77d7e67e9004d7848af0ec4da947aa4dcf6990d74fff3564",
+        "prev_block_hash": "000003752d985256bef07708ff7a516f9b1ab86ad10274064df1d590c30bcfbe",
+        "qualification": {
+          "covenant_cross_input_binding_enforced": false,
+          "full_tradelayer_economic_validity_proved": false,
+          "post_quantum_certified": false,
+          "production_qualified": false,
+          "public_signet_broadcast_approved": false,
+          "security_qualification": "UNVERIFIED"
+        },
+        "tx_index": 1,
+        "txid": "27f53c576beb4eabc3defe7acd384529bf19b0caa21ef3577a2b5751ebb2b495"
+      },
+      {
+        "audit_digest": "819b877b7cd28f35e4bd13c31f65c0c8f27e95eed93a7020e4a624189e6fa772",
+        "block_hash": "000003544737c81ccf82a5b79cbb0472c00d9620d18c094982e306df4faf5644",
+        "branch_len": 1,
+        "deposit_id": "dep_sig_bob",
+        "header_verified": true,
+        "merkle_inclusion_verified": true,
+        "merkle_root_hex": "df695d54bbb36ad4731479683ac6ff195bd03bea5e12f51b3f60df66242aa437",
+        "prev_block_hash": "0000011ae013c4c56810b3a73a246ac9ae9772e52261592ac8c8e92bb84f2b79",
+        "qualification": {
+          "covenant_cross_input_binding_enforced": false,
+          "full_tradelayer_economic_validity_proved": false,
+          "post_quantum_certified": false,
+          "production_qualified": false,
+          "public_signet_broadcast_approved": false,
+          "security_qualification": "UNVERIFIED"
+        },
+        "tx_index": 1,
+        "txid": "ec18550045adee8bb541c0f5b378cd39fdef52f021afff66ff83339cd23a81b0"
+      },
+      {
+        "audit_digest": "15c6e7dbb6e23e639edf134f0484705e0bebbbeca373d1e085c1646204d60da9",
+        "block_hash": "000001f62ae3c14592b23f2848a22bd39d61ffbdeb94f5ad7120492a4323b8a2",
+        "branch_len": 1,
+        "deposit_id": "dep_sig_carol",
+        "header_verified": true,
+        "merkle_inclusion_verified": true,
+        "merkle_root_hex": "846453d7f4ab3fba136e942381b1ea8b1db6447b5dbc0ac021a8e059426b3a62",
+        "prev_block_hash": "000003544737c81ccf82a5b79cbb0472c00d9620d18c094982e306df4faf5644",
+        "qualification": {
+          "covenant_cross_input_binding_enforced": false,
+          "full_tradelayer_economic_validity_proved": false,
+          "post_quantum_certified": false,
+          "production_qualified": false,
+          "public_signet_broadcast_approved": false,
+          "security_qualification": "UNVERIFIED"
+        },
+        "tx_index": 1,
+        "txid": "2b86c8943aec6d28d9db95c72f58165714a07f12321e006f8341cb756ab5b71a"
+      }
+    ],
+    "deposits_total_sats": 1200000,
+    "epoch_1": {
+      "block_hash": "0000006e5e37af16a851fe10bc218a9e05484bd890021ce28b032b9e8e1684b4",
+      "block_height": 120,
+      "fee_sats": 2500,
+      "mined_by": "p2pool_v2_miner",
+      "native_flock_tampered_verdict": "rejected",
+      "native_flock_verdict": "accepted",
+      "outputs_hash": "c62e46af185553d657a8aa590d9db82310c5760c7ab392b4240c564c47b248b0",
+      "payouts_sats": 300000,
+      "pqsb_t59_grind_s": 0.031,
+      "pqsb_t59_grind_trials": 93,
+      "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+      "public_default_mempool_rejected": true,
+      "public_default_node_accepted_block": true,
+      "reconciled_remaining_reserve_sats": 897500,
+      "residual_sats": 897500,
+      "sidecar_all_witnesses_consensus_p2wsh": true,
+      "sidecar_all_witnesses_standard_p2wsh": false,
+      "sidecar_outputs_hash_matches": true,
+      "tx_sha256": "652d90ca1adc47d57ffc87992ae7a832b52ee581afef4edbb80bcdbc2a408bd0",
+      "txid": "98a00ae53e5be2acd3c6995c2a9ac69e4d36e2a0af3350d9d2980d14be98df68",
+      "utxoref_statement_verified": true
+    },
+    "epoch_2_with_reorg_and_miner_failover": {
+      "cross_epoch_flock_substitution_verdict": "rejected",
+      "fee_sats": 2500,
+      "final_block_hash": "000003532695db0976ba9a0b2be950955f078bbf24426f033f2fd000561f7f61",
+      "final_block_height": 123,
+      "forced_signet_reorg_affected_epochs": [
+        2
+      ],
+      "initial_block_hash": "00000138bf2083cf77ec3d9eb60caea75816e67e1246250a477a6c649decfe05",
+      "initial_failover_trace": [
+        "p2pool_v2_miner:offline_skipped"
+      ],
+      "initial_mined_by": "coop_miner_a",
+      "live_signet_public_node_utxo_sats": 445000,
+      "native_flock_tampered_verdict": "rejected",
+      "native_flock_verdict": "accepted",
+      "outputs_hash": "118ff90a4741c395b3c9ffe7b56bd9337dbb6f78fb1898d4368778a999224672",
+      "payouts_sats": 450000,
+      "pqsb_t59_grind_s": 0.031,
+      "pqsb_t59_grind_trials": 118,
+      "public_default_mempool_reject_reason": "bad-witness-nonstandard",
+      "public_default_mempool_rejected": true,
+      "public_default_node_accepted_block": true,
+      "reorg_failover_mined_by": "p2pool_v2_miner",
+      "reorg_failover_trace": [],
+      "residual_sats": 445000,
+      "sidecar_all_witnesses_consensus_p2wsh": true,
+      "sidecar_all_witnesses_standard_p2wsh": false,
+      "sidecar_outputs_hash_matches": true,
+      "sticky_pqsb_blocked_conflicting_rbf": true,
+      "tx_sha256": "8188bf63ff8f4715b6918bf40d7786348afee1e6e8f744ecf358609e3c655c83",
+      "txid": "e653d3bd2504096684a8998fba22c9c1c87c424cd65aa254fb32ae6730cd2aea"
+    },
+    "final_reconciliation": {
+      "active_utxo_count": 1,
+      "available_collateral_sats": 445000,
+      "confirmed_fees_sats": 5000,
+      "confirmed_withdrawals_sats": 750000,
+      "credited_deposits_sats": 1200000,
+      "current_height": 123,
+      "exact_conservation": true,
+      "network": "bitcoin-signet-custom",
+      "observed_at_height": 123,
+      "pending_settlements_sats": 0,
+      "policy_version": "utxoref-espresso-inline-m1-v1",
+      "qualification": {
+        "covenant_cross_input_binding_enforced": false,
+        "full_tradelayer_economic_validity_proved": false,
+        "post_quantum_certified": false,
+        "production_qualified": false,
+        "public_signet_broadcast_approved": false,
+        "security_qualification": "UNVERIFIED"
+      },
+      "reconciliation_hash": "fae30de82d6971991e74399155e85018417e81d5d82f048592290a493ae0f9ea",
+      "remaining_reserve_sats": 445000,
+      "reserved_obligations_sats": 0,
+      "solvent": true,
+      "stale": false,
+      "vault_id": "tl_signet_m1_vault_01"
+    },
+    "final_tradelayer_ledger_replay_audit": {
+      "account_bisimulation_ok": true,
+      "all_credited_deposits_merkle_verified": true,
+      "credited_deposit_count": 3,
+      "ledger_conservation_ok": true,
+      "ledger_ops_applied": 22,
+      "ledger_replay_economic_validity_verified": true,
+      "merkle_verified_deposit_count": 3,
+      "network": "bitcoin-signet-custom",
+      "qualification": {
+        "covenant_cross_input_binding_enforced": false,
+        "full_tradelayer_economic_validity_proved": false,
+        "post_quantum_certified": false,
+        "production_qualified": false,
+        "public_signet_broadcast_approved": false,
+        "security_qualification": "UNVERIFIED"
+      },
+      "remaining_reserve_sats": 445000,
+      "replayed_events": 13,
+      "total_supply_sats": 445000,
+      "tradelayer_ledger_snapshot_sha256": "d3c3e43dd681763f745fb03a6240fc69dcb4e8fb6c247728fdd9e980588cdb88",
+      "vault_id": "tl_signet_m1_vault_01"
+    },
+    "inline_pqsb_guardian_enforced_by_consensus": true,
+    "participants": [
+      "alice",
+      "bob",
+      "carol"
+    ],
+    "policy_digest": "9b62a860d8348a3064dc224614098d34efa8abf85bd61180e0ae82f881beb45a",
+    "policy_profile": "utxoref-espresso-inline-m1-v1",
+    "restart_recovery": {
+      "exact_conservation": true,
+      "network": "bitcoin-signet-custom",
+      "reorg_count": 0,
+      "restart_count": 1,
+      "vault_id": "tl_signet_m1_vault_01"
+    },
+    "vault_id": "tl_signet_m1_vault_01"
+  }
+}

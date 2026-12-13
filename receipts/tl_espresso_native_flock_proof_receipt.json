@@ -1,0 +1,61 @@
+{
+  "commitment_bytes_bincode": 4145,
+  "cross_epoch_substitution_verdict": "rejected",
+  "epochs": [
+    {
+      "backend_id": "espressovm-pqgc05-flock-native",
+      "commitment_bytes_bincode": 4145,
+      "epoch_label": "epoch1",
+      "flock_pinned_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+      "honest_bound_note": "Native hash-based PQ Flock proof verifies bounded terminal release record committing to funded outpoint, payouts+residual conservation, outputs_hash beneficiary binding, committed inline-M1 witnessScript SHA-256, and Signet tx SHA-256. Complete garbled Flock verifier remains BLOCKED_COMPILER_UNAVAILABLE.",
+      "honest_prove_and_verify_s": 5.297,
+      "honest_verdict": "accepted",
+      "pinned_circuit_digest": "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+      "proof_bytes_bincode": 163207,
+      "public_prefix_sha256": "c119eb0a449cae3fbc4b05ce56a2ca934672138c8ed06f52f96668909df35cf3",
+      "statement_id": "tl-signet-epoch1",
+      "tampered_payout_verdict": "rejected",
+      "tampered_prove_and_verify_s": 6.265,
+      "terminal_metadata_root": "05ee9a007ef83dfa6e693f6a81045b4a9d07dc9ba8f084b544159e22f76c220f",
+      "verdict_digest": "8a55a40b3830111897b3048a48ab46281d0ffa3dcd197410eae829107e936c64",
+      "verifier_input_bytes": 2343,
+      "verifier_input_sha256": "6326dc1ab11bd437bc15c32ea7812471aa5932c9bac9670cdf7d1ea77f81929e"
+    },
+    {
+      "backend_id": "espressovm-pqgc05-flock-native",
+      "commitment_bytes_bincode": 4145,
+      "epoch_label": "epoch2",
+      "flock_pinned_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+      "honest_bound_note": "Native hash-based PQ Flock proof verifies bounded terminal release record committing to funded outpoint, payouts+residual conservation, outputs_hash beneficiary binding, committed inline-M1 witnessScript SHA-256, and Signet tx SHA-256. Complete garbled Flock verifier remains BLOCKED_COMPILER_UNAVAILABLE.",
+      "honest_prove_and_verify_s": 10.406,
+      "honest_verdict": "accepted",
+      "pinned_circuit_digest": "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+      "proof_bytes_bincode": 163207,
+      "public_prefix_sha256": "b7324db007d5599f6fe1047b30ca4409856e6ee50a53dc5531551dfe428f86bf",
+      "statement_id": "tl-signet-epoch2",
+      "tampered_payout_verdict": "rejected",
+      "tampered_prove_and_verify_s": 7.407,
+      "terminal_metadata_root": "90ca4f575dd8542fb6b9395bdc0726d6ac399bbdd4a9362148fc1ea9b89c3423",
+      "verdict_digest": "8bbcd7d5c39f866a700218ddde34418cfcd104fda9100446f4ab18552b41232c",
+      "verifier_input_bytes": 2338,
+      "verifier_input_sha256": "42f6819109533999b8df48b7757ebf690b027629796b11217f08a7400ab2a53a"
+    }
+  ],
+  "flock_pinned_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+  "pinned_circuit_digest": "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+  "proof_bytes_bincode": 163207,
+  "qualification": {
+    "full_tradelayer_economic_validity_proved": false,
+    "post_quantum_certified": false,
+    "production_qualified": false,
+    "public_signet_broadcast_approved": false,
+    "security_qualification": "UNVERIFIED"
+  },
+  "remaining_proof_boundaries": {
+    "complete_garbled_flock_verifier": "BLOCKED_COMPILER_UNAVAILABLE",
+    "full_multi_block_chain_zk_economic_validity": "OPEN_LOCAL_LEDGER_REPLAY_AND_MERKLE_HEADERS_VERIFIED",
+    "pqsb_concrete_qrom_multi_spend_reduction": "OPEN_RESEARCH_OBLIGATION",
+    "w5_dynamic_directsparse_fallback": "STAGING_ONLY_80BIT_PARAMETER_SETTING_VERIFIER_HASH_PREPROCESSING"
+  },
+  "schema": "tl-espresso-native-flock-proof-receipt/v1"
+}

@@ -17,6 +17,11 @@ from .bft_disclosure import run_bft_disclosure_service_audit
 from .bundle import build_evidence_bundle, verify_evidence_bundle
 from .disclosure import run_finite_disclosure_model, run_replicated_disclosure_audit
 from .experimental_pq_consensus import run_experimental_pq_consensus_audit
+from .miner_direct_signet import (
+    compute_miner_direct_liveness_model,
+    evaluate_miner_direct_frontier,
+    run_tl_espresso_signet_miner_direct_demo,
+)
 from .multisig_study import evaluate_multisig_compatibility_matrix, run_multisig_study_regtest
 from .native_pq_comparator import run_native_pq_regtest_comparator
 from .policy import synthetic_holding_policy_matrix
@@ -174,6 +179,20 @@ def main(argv: list[str] | None = None) -> int:
     p_tl.add_argument("--sidecar-bin", type=Path, required=True)
     p_tl.add_argument("--out", type=Path)
 
+    p_md = sub.add_parser("tl-espresso-miner-direct-model", help="Compute P2Pool v2 / cooperating-miner consensus frontier and liveness model")
+    p_md.add_argument("--out", type=Path)
+
+    p_sig = sub.add_parser("tl-espresso-signet-demo", help="Run live 4-node custom BIP-325 Signet + P2Pool v2 + native Flock + TradeLayer-Rust E2E demo")
+    p_sig.add_argument("--pqsb", type=Path, required=True)
+    p_sig.add_argument("--tradelayer-rust", type=Path, required=True)
+    p_sig.add_argument("--utxoref", type=Path, required=True)
+    p_sig.add_argument("--sidecar-bin", type=Path, required=True)
+    p_sig.add_argument("--pqgc05-bin", type=Path, required=True)
+    p_sig.add_argument("--grinder-bin", type=Path, default=None)
+    p_sig.add_argument("--out-demo", type=Path, default=RECEIPTS_DIR / "tl_espresso_signet_miner_direct_demo.json")
+    p_sig.add_argument("--out-liveness", type=Path, default=RECEIPTS_DIR / "tl_espresso_miner_direct_liveness_model.json")
+    p_sig.add_argument("--out-flock", type=Path, default=RECEIPTS_DIR / "tl_espresso_native_flock_proof_receipt.json")
+
     p_reg = sub.add_parser("regtest", help="Run isolated Bitcoin Core 31.1 regtest verification")
     p_reg.add_argument(
         "suite",
@@ -249,6 +268,27 @@ def main(argv: list[str] | None = None) -> int:
             ),
             args.out,
         )
+    elif args.cmd == "tl-espresso-miner-direct-model":
+        _emit(
+            {
+                "frontier": evaluate_miner_direct_frontier(),
+                "liveness_model": compute_miner_direct_liveness_model(),
+            },
+            args.out,
+        )
+    elif args.cmd == "tl-espresso-signet-demo":
+        res = run_tl_espresso_signet_miner_direct_demo(
+            espressovm_root=RECEIPTS_DIR.parent,
+            tradelayer_repo=args.tradelayer_rust.resolve(),
+            utxoref_repo=args.utxoref.resolve(),
+            sidecar_bin=args.sidecar_bin.resolve(),
+            pqsb_path=args.pqsb.resolve(),
+            pqgc05_bin=args.pqgc05_bin.resolve(),
+            grinder_bin=args.grinder_bin.resolve() if args.grinder_bin else None,
+        )
+        _emit(res["demo_receipt"], args.out_demo)
+        _emit(res["liveness_model"], args.out_liveness)
+        _emit(res["flock_receipt"], args.out_flock)
     elif args.cmd == "verify-lean":
         _emit(verify_lean_framework(), args.out)
     elif args.cmd == "regtest":
