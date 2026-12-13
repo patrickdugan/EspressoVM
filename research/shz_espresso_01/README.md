@@ -1,7 +1,10 @@
-# SHZ-ESPRESSO-01 — Espresso Vaults (`espresso-vaults/v1`) & SatsHedgeZero Integration
+# SHZ-ESPRESSO-01 — Espresso Vaults (`espresso-vaults/v1`), BIP-325 Signet Causal BitVM Dispute & SatsHedgeZero Integration
 
 > **Qualification Status:** `security_qualification = "UNVERIFIED"`, `release_qualified = false`.
-> **Signet Scope Gate:** Bitcoin Signet configuration is **strictly read-only** (`broadcast_allowed: false`, `disablewallet=1`) pending formal approval revising EspressoVM's regtest-only execution scope in [`AGENTS.md`](../../AGENTS.md).
+> **Signet Scope Policy ([`docs/SIGNET_SCOPE_POLICY.md`](../../docs/SIGNET_SCOPE_POLICY.md)):**
+> - **Isolated BIP-325 Custom Signet (`-signet -signetchallenge=51 -connect=0 -networkactive=0 -acceptnonstdtxn=0`):** Authorized for owned synthetic execution & live causal BitVM dispute testing (`tb1q...`, `0xecc7daa2`, real `0x1e0377ae` PoW).
+> - **Public Default Signet Observation:** Authorized strictly read-only (`broadcast_allowed: false`, `disablewallet=1`) for header & BIP-325 coinbase STARK proving (`pq-signet01`).
+> - **Public Default Signet / Mainnet Broadcast:** Strictly forbidden (`public_broadcast_allowed: false`).
 
 ## 1. Selected Pinned Revisions
 
@@ -9,72 +12,64 @@
 |---|---|---|---|
 | **EspressoVM base** | `patrickdugan/EspressoVM` | `8b91b9890db2cd48de1bb894768df751f238449f` | MIT (`research/pqgc05` `9c2d8431c6e16d308cd346d67d1a01e04e5b6e5e`) |
 | **SatsHedgeZero base** | `patrickdugan/SatsHedgeZero` | `9e96ed39a5e96ffdb0e067a49f6c3435b56753d0` | MIT |
-| **Rust sidecar (read-only ref)** | `patrickdugan/zk-rusto-no-bitcoino` | `b899bbfabced1707812c2cf5cf73888aeee963e8` | `d21455cb3333` PQ-Testnet4 + `pq-stark02` header continuity |
+| **Rust sidecar (`pq-signet01`)** | `patrickdugan/zk-rusto-no-bitcoino` | `0ef5d7928f4c0218a428a522a88c531a1676bd36` | Dedicated `SGZK\x01` BIP-325 Signet RISC Zero 3.1.0 STARK profile (`PR #94`) |
 | **Upstream Espresso PQSB** | `EspressoSystems/PQSB` | `3580b122962cca4089b92ae11cbd0ab1791682c5` | MIT core `qsb2/` ONLY (`Paper/` and 7 explorer files strictly excluded) |
 | **Flock prover/verifier** | `succinctlabs/flock` | `d5050a6baaccec3270c0609dd74c9f8d75dd5f24` | Compiled on hosted Linux (`ubuntu-latest`) |
+| **Garbled SNARK Verifier (GSV)** | `patrickdugan/garbled-snark-verifier` | `af374b4a5bb5a805ecaea749c61ff446986e8f10` | Real `GarbleMode` + separate-process `EvaluateMode` (`PQGC-06` Milestone A) |
 | **Bitcoin Core** | Stock Bitcoin Core `v31.1.0` | Linux SHA-256 `986e63b3...` / Win64 `f79eeb94...` | Stock consensus, `-acceptnonstdtxn=0` |
 
-## 2. Reusable Espresso Vaults Interface (`espresso-vaults/v1`)
+## 2. Discharged Obligations & Architectural Components
 
-Implemented in [`src/espressovm/vaults.py`](../../src/espressovm/vaults.py), [`src/espressovm/pqsb_interface.py`](../../src/espressovm/pqsb_interface.py), and [`src/espressovm/settlement_proof.py`](../../src/espressovm/settlement_proof.py), with cross-repo Rust parity in `SatsHedgeZero/crates/shz-espresso-vault`:
+### A. Reusable Espresso Vaults Interface (`espresso-vaults/v1`)
+Implemented in [`src/espressovm/vaults.py`](../../src/espressovm/vaults.py), [`src/espressovm/pqsb_interface.py`](../../src/espressovm/pqsb_interface.py), and [`src/espressovm/settlement_proof.py`](../../src/espressovm/settlement_proof.py), with byte-for-byte cross-repo Rust parity in `SatsHedgeZero/crates/shz-espresso-vault`:
+- Exact SHZ integer inverse BTC/USD payoff (`$100` `2x Long / 1x Short` @ `$100k -> $110k` $\Rightarrow$ `59,091` Long / `90,909` Short, `0` protocol fee).
+- Exact satoshi conservation across funding, PQSB L64 2-output epoch split + fresh rollover P2WSH (`135,909` sats), and terminal settlement (`59,091 + 135,909 + 2,500 + 2,500 = 200,000` sats).
+- SQLite restart durability & Core 31.1 `invalidateblock`/`reconsiderblock` reorg recovery preserving sticky one-time reservations.
 
-1. Vault registration & immutable policy identification (`network`, `custody_profile`, `funding_outpoint`, `policy_version`, `policy_digest`).
-2. Confirmed deposit observation (`gettxout` verification).
-3. Available & reserved collateral accounting with exact satoshi conservation (`0` protocol fee).
-4. Settlement epoch identification & SHZ exact integer inverse payoff (`$100` BTC/USD `2x Long / 1x Short` @ `$100k -> $110k` $\Rightarrow$ `59,091` Long / `90,909` Short).
-5. Withdrawal request preparation with sticky pre-disclosure one-time PQSB reservation & fresh rollover P2WSH enforcement.
-6. Pluggable typed proof verification (`shz-espresso-settlement-statement/v1`) consuming real external verifier results — **never hardcoded**.
-7. Strict separation between off-chain proof acceptance (`offchain_verification_only: true`) and custody authorization (`custody_authorized: false`, `BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED`).
-8. Confirmed settlement byte-hash reconciliation & exact rollover UTXO audit (`59,091 + 135,909 + 2,500 + 2,500 = 200,000` sats).
-9. SQLite restart durability & Core 31.1 `invalidateblock`/`reconsiderblock` reorg recovery preserving sticky one-time reservations.
+### B. Live Stock Core 31.1 BIP-325 Signet Causal BitVM Dispute (`run_signet_dispute.py`)
+Replaces the wallet-only comparator with a funded causal BitVM Assertion P2WSH executed live on isolated BIP-325 Signet (`-signet -signetchallenge=51 -acceptnonstdtxn=0`, official genesis `00000008819873e9...`, `tb1q...`, BIP-325 `0xecc7daa2`, `118` real `0x1e0377ae` PoW blocks via `signet_grind.rs`):
+```text
+OP_IF
+    OP_SHA256 <H_reject> OP_EQUALVERIFY <pk_challenger> OP_CHECKSIG
+OP_ELSE
+    <6> OP_CHECKSEQUENCEVERIFY OP_DROP <pk_asserter> OP_CHECKSIG
+OP_ENDIF
+```
+- **Causal GSV Label Handover (`gsv_authority_gym.rs` @ `GSV@af374b4a`):** Real `GarbleMode` + separate-process `EvaluateMode` over the 63-AND `shz_eq64` settlement equality circuit supplies `H_reject = SHA256(label_reject)` and the evaluator's output wire label directly into `run_signet_dispute.py`.
+- **Branch A (Honest `59,091 == 59,091`):** Evaluator emits ONLY `label_accept` $\to$ wrong-preimage slash rejected (`OP_EQUALVERIFY`) $\to$ premature CSV(6) rejected (`non-BIP68-final`) $\to$ non-standard bare script probe rejected (`scriptpubkey`) $\to$ Honest CSV(6) Release mined at depth 6 (`129 vB`, `516 WU`, `111 B` witnessScript, `9/201` ops) $\to$ Signet restart durable + `invalidateblock`/`reconsiderblock` reorg verified.
+- **Branch B (Dishonest `59,092 != 59,091`):** Garbler-alone setup slash (knows `label_reject`, lacks `sk_challenger`) **REJECTED** by Core 31.1 (`Signature must be zero for failed CHECK(MULTI)SIG operation`) $\to$ Challenger combines evaluator-derived `label_reject` + `sk_challenger` to mine the Causal Disprove Slash tx at depth 1 (`134 vB`, `534 WU`, `< 6` blocks) $\to$ Asserter's delayed CSV(6) release **REJECTED** (`missing-inputs`).
+- Status: `BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING` (`custody_authorized = false`, `UNVERIFIED`).
 
-## 3. PQSB One-Time Semantics vs. SHZ Taproot/DLC
+### C. PQGC-06 Milestones A & B (`gsv_authority_gym.rs`, `flock_boundary.rs`)
+- **Milestone A (Real-GSV Output Authority Gym, `receipts/gsv_authority_gym_receipt.json`):** Exercises all 7 cases against `GSV@af374b4a`: `4/4` honest `and2` truth table, `2/2` pre-HMAC swapped output attacks (HMAC passes, semantic oracle rejects), `or2_wrong_fn` vs `and2` identical-profile (`1` AND / `16 B`) substitution counterexample preserved, `63`-AND `shz_eq64` honest & dishonest sessions, complete branch-witness role knowledge table (`hash_only` failing construction vs `hash_and_challenger_checksig` staging), and durable controller replay / crash / software-only rollback counterexample vs simulated monotonic counter.
+- **Milestone B (Separate-Process Authoritative Flock Boundary, `flock_boundary.rs`):** Enforces strict bounded `FM06` wire framing (reusing `research/pqgc06/math/decode.rs`, max `336 KiB`, zero wire size hints), `15` malformed parser negative controls (`parser_rejected` exit `2` separated from `crypto_rejected` exit `3`), the inferred **dual-copy outpoint substitution attack** (`public[23]` & `public[28]` mutated simultaneously: raw relation accepts peer record, authoritative verifier derives expected record and REJECTS), 3 semantic negatives, and 5 numeric boundary controls.
 
-- **PQSB (`qsb2/p2wsh_tags.py` `TagLock`)** uses SegWit v0 P2WSH `OP_CODESEPARATOR` + BIP-143 ECDSA DER-length predicates + `nLockTime`/`nSequence` grinding over a strictly single-use commitment pool (`201/201` ops standalone `L64`/`L80`, `195-199/201` ops reduced `422-n74` wrappers).
-- **Cannot drop into Taproot/MuSig2/BIP-340 adaptors** (fixed 64B Schnorr signatures lack DER-length gates, pre-signed DLC CETs fix `nLockTime`/`nSequence`, and `0`–`2` spare ops preclude embedded multisig or BitVM state checks).
-- **Partial withdrawals** MUST route remaining collateral to a **fresh rollover P2WSH domain** (`135,909` sats) and use **CPFP** (never RBF) so the single-use pool never signs two distinct BIP-143 digests.
-- **Conventional SHZ Taproot/DLC (`shz_taproot_dlc_p2tr_v0`)** is preserved intact as a separate compatibility profile (`5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d`).
+### D. Formal Lean 4.19.0 Qualification (`6/6` Wrappers + QROM Exposure Theorem)
+- Extended `lean/EspressoVM/ArrangementBounds.lean` with full 9-position `424` proofs (`reserve_reduced_424_n56`, `assertion_reduced_424_n48`) completing **6/6** reduced P2WSH wrappers in Lean 4.19.0 (`0 sorryAx`, `0 custom axioms`, hosted CI green on `ce75feb252a172b8`).
+- Added `lean/EspressoVM/QromExposureBounds.lean` proving why `<= 86`-bit classical layouts (`L79`/`L80`/`L85`) are bounded by `<= 43`-bit idealized QROM security (`2^k <= (2 * 2^43 + 1)^2`), formally justifying why all 6 reduced configurations MUST retain `UNVERIFIED` against 128-bit NIST-L1 PQ security.
 
-## 4. Proof Backend Matrix
+### E. Dedicated Signet RISC Zero 3.1.0 STARK Profile (`pq-signet01`, `SGZK\x01`)
+- Built in `patrickdugan/zk-rusto-no-bitcoino` (`PR #94`, `integrations/pq-signet01/`) over live public default Bitcoin Signet headers (`0..4` + `#334997..#335009` + block `#335008` stripped coinbase Merkle inclusion + BIP-325 `0xecc7daa2` commitment verification), with explicit Testnet4 genesis rejection control and fail-closed verification in `verify_pinned_signet_stark_receipt`.
 
-| Backend | Status | Statement Binding | Custody Authorization |
-|---|---|---|---|
-| **Native Flock Circuit-Mode (`pqgc05`, `flock@d5050a6b`)** | **LIVE VERIFIED (hosted Linux)** — see `receipts/canonical_native_flock_receipt.json` | Circuit `8201823c...`, `public_192b` `23226458...`, `3/3` tampered inputs rejected | `false` (off-chain only) |
-| **W5 Spartan-WHIR Garbled** | Compatible 20-bit profile (`61,591 < 2^20`, spec `a7ded230...`) | 80-bit research parameter setting; 5.35 GB hosted session | `false` |
-| **Complete Garbled Flock** | `BLOCKED_COMPILER_UNAVAILABLE` | `pqgc05` Fast 13-lane/19-gather compiler unavailable | `false` |
-| **RISC Zero Public Bitcoin State** | `BLOCKED_NETWORK_PROFILE_MISSING` on Signet | Historical Testnet4 windows (`0..4`, `3980..3992`) explicitly rejected for Signet | `false` |
-
-## 5. Standard Bitcoin Core 31.1 Compatibility Summary
-
-Full report: [`receipts/STANDARD_BITCOIN_COMPATIBILITY.md`](receipts/STANDARD_BITCOIN_COMPATIBILITY.md).
-
-All indispensable transactions passed stock Bitcoin Core `31.1.0` with `-acceptnonstdtxn=0` (and a non-standard script probe was rejected with `scriptpubkey`):
-- `1_espresso_vault_funding_p2wsh`: `657 WU` (`165 vB`), standard relay `PASS`
-- `2_espresso_epoch_split_and_rollover_p2wsh` (`L64` live solved in `3.344 s`, `model.run = true`): `4,891 WU` (`1,223 vB`), `2,686 B` witnessScript, `201/201` ops, `45` items, max item `72 B`, fee `2,500` sats, standard relay `PASS`, mined on Core 31.1
-- `3_terminal_withdrawal_wallet_bip68_comparator` (`CSV(6)`): `437 WU` (`110 vB`), fee `2,500` sats, premature rejected (`non-BIP68-final`), mature confirmed at `+6`, duplicate rejected, restart + reorg verified (**wallet comparator ONLY — not proof-conditioned custody**)
-- `4a/4b_espresso_reduced_wrapper_{reserve,assertion}_422_n74`: `3,573 B` (`195 ops`, `1,428 vB`) & `3,578 B` (`199 ops`, `1,429 vB`), wrong disprove preimage rejected on Core 31.1 (`UNVERIFIED`)
-- `5_shz_conventional_taproot_dlc_p2tr_v0`: `616 WU` (`154 vB`), confirmed on Core 31.1 regtest
-
-## 6. Reproducible Execution
+## 3. Reproducible Commands
 
 ```bash
-# 1. Disk capacity preflight + unit & vaults tests
+# 1. Disk capacity preflight + EspressoVM vaults & PQGC unit tests
 PYTHONPATH=src:. python3 research/pqgc06/resource_preflight.py .
 PYTHONPATH=src:. python3 -m unittest discover -s tests -p 'test_vaults.py' -v
 
-# 2. Isolated Bitcoin Core 31.1 regtest + Signet read-only dry-run (with pinned PQSB@3580b122)
-PYTHONPATH=src:. python3 research/shz_espresso_01/run_demo.py \
+# 2. Live Stock Bitcoin Core 31.1 BIP-325 Signet causal BitVM dispute harness
+PYTHONPATH=src:. python3 research/shz_espresso_01/run_signet_dispute.py \
   --pqsb /path/to/PQSB \
-  --flock-receipt research/shz_espresso_01/receipts/canonical_native_flock_receipt.json
+  --out-dir /tmp/signet_dispute_out
 
-# 3. Verify public reproduction bundle SHA-256 integrity
+# 3. Verify public reproduction bundle SHA-256 integrity & fail-closed receipt invariants
 PYTHONPATH=src:. python3 research/shz_espresso_01/bundle.py verify
 ```
 
-Hosted Linux native Flock CI workflow: [`.github/workflows/shz-espresso-01.yml`](../../.github/workflows/shz-espresso-01.yml) — verified live in run [`48998639944`](https://github.com/patrickdugan/EspressoVM/actions/runs/48998639944) (job `150709764705`: canonical & live regtest native Flock `VERIFIED_LIVE`, `163,207 B` proof, `3/3` tampered controls rejected, Core 31.1 `L64` solve `0.61 s`, `controls_all_true = true`, `authorization_status = BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED`, `custody_authorized = false`).
+## 4. Remaining Fundamental / Governance Boundaries (Honest Scope)
 
-## 7. Remaining Open Proof & Custody Obligations
-
-1. **BitVM on-chain enforcement:** Off-chain native Flock verification does not yet gate Bitcoin Script custody authorization; closing this requires either a complete garbled Flock compiler or an audited post-quantum garbled verifier bound to funded BitVM challenge/disprove scripts.
-2. **Reduced wrapper cryptographic qualification:** All six reduced P2WSH candidates (including `422-n74`) remain `UNVERIFIED` pending arrangement-bound classical & QROM security proofs.
-3. **Signet scope approval & continuous Signet state proofs:** Public Signet broadcasts require explicit revision of `EspressoVM/AGENTS.md` plus a Signet-specific header-continuity proof profile (distinct from Testnet4 RISC Zero windows).
+1. **Malicious-garbler soundness:** The staging Signet causal dispute relies on honest single-garbling setup + Challenger co-signature liveness; full malicious-garbler cut-and-choose / distributed-setup soundness remains open.
+2. **Complete garbled Flock compiler (`PQGC-06-C`):** End-to-end garbled lowering of the `pqgc05` Fast 13-lane / 19-gather Flock verifier remains open (`BLOCKED_COMPILER_UNAVAILABLE`).
+3. **128-bit NIST-L1 QROM security:** Mathematically impossible for the 6 reduced stock-consensus wrappers (`QromExposureBounds.lean`, `<= 43`-bit idealized QROM ceiling), so all 6 retain `security_qualification = "UNVERIFIED"` and `release_qualified = false`.
+4. **Public Signet / Mainnet broadcast:** Disabled by policy (`public_broadcast_allowed = false`); public Signet remains read-only observation only.

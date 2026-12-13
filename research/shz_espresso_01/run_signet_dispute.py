@@ -880,7 +880,7 @@ def run_signet_dispute(
                     "counted_ops": count_ops(assert_a_script),
                     "ops_limit": MAX_SCRIPT_OPS_CONSENSUS,
                     "witness_items": 3,
-                    "max_witness_item_bytes": max(len(sig_assert_rel), len(assert_a_script)),
+                    "max_witness_item_bytes": len(sig_assert_rel),
                     "fee_sats": withdrawal_fee_sats,
                     "confirmation_and_maturity": "Premature depth-1 spend rejected (non-BIP68-final); mined at depth 6 on Signet; restart + reorg recovery verified",
                 },

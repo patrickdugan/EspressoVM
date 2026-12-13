@@ -715,11 +715,17 @@ def evaluate_risc0_public_state_evidence(
     public_192b_sha256: str,
     verifier_input_sha256: str,
     payout_amount_sats: int,
+    signet_stark_receipt: dict | None = None,
 ) -> ProofBackendVerdict:
     """Enforce exact network-specific verification profile for RISC Zero public Bitcoin state evidence.
 
-    Historical Testnet4 windows (0..4 and 3980..3992) are disjoint and CANNOT supply
-    continuous Signet state without a dedicated Signet verification profile & guest image.
+    - Historical Testnet4 windows (0..4 and 3980..3992) are disjoint and CANNOT supply
+      continuous Signet state without a dedicated Signet verification profile & guest image.
+    - When `target_network == "signet"`, `proof_network == "signet"`, and a pinned
+      `pq-signet01-stark-receipt/v1` receipt is provided, fail-closed verifies BOTH
+      Poseidon2 composite STARK claims (`signet_genesis` 0..4 and `signet_tip` #334997..#335009
+      + BIP-325 `ecc7daa2` coinbase inclusion), while keeping `offchain_verification_only=True`,
+      `custody_authorized=False`, `security_qualification="UNVERIFIED"`, and `release_qualified=False`.
     """
     if target_network == "signet" and proof_network != "signet":
         return ProofBackendVerdict(
@@ -750,6 +756,16 @@ def evaluate_risc0_public_state_evidence(
             ),
             evidence_ref="zk-rusto-no-bitcoino@b899bbfa/integrations/pq-stark02/README.md",
         )
+    if target_network == "signet" and proof_network == "signet" and signet_stark_receipt is not None:
+        return verify_pinned_signet_stark_receipt(
+            signet_stark_receipt,
+            statement_id=statement_id,
+            policy_digest=policy_digest,
+            terminal_metadata_root=terminal_metadata_root,
+            public_192b_sha256=public_192b_sha256,
+            verifier_input_sha256=verifier_input_sha256,
+            payout_amount_sats=payout_amount_sats,
+        )
     return ProofBackendVerdict(
         schema="shz-espresso-proof-verdict/v1",
         backend_id="risc0_public_bitcoin_state",
@@ -776,3 +792,234 @@ def evaluate_risc0_public_state_evidence(
         ),
         evidence_ref="research/pq-testnet4/README.md",
     )
+
+
+def verify_pinned_signet_stark_receipt(
+    receipt: dict,
+    *,
+    statement_id: str,
+    policy_digest: str,
+    terminal_metadata_root: str,
+    public_192b_sha256: str,
+    verifier_input_sha256: str,
+    payout_amount_sats: int,
+) -> ProofBackendVerdict:
+    """Fail-closed audit of a hosted `pq-signet01-stark-receipt/v1` Poseidon2 composite STARK receipt."""
+    errors: list[str] = []
+    if receipt.get("schema") != "pq-signet01-stark-receipt/v1":
+        errors.append("invalid_schema")
+    if receipt.get("network") != "signet":
+        errors.append("network_not_signet")
+    if receipt.get("genesis_hash") != SIGNET_GENESIS_HASH:
+        errors.append("signet_genesis_mismatch")
+    if receipt.get("bip325_magic_verified") != "ecc7daa2":
+        errors.append("bip325_magic_mismatch")
+    if receipt.get("testnet4_genesis_rejected_control") is not True:
+        errors.append("testnet4_rejection_control_missing")
+    if receipt.get("risc0_version") != "3.1.0":
+        errors.append("risc0_version_mismatch")
+    if receipt.get("canonical_chain_selection") is not False:
+        errors.append("canonical_chain_overclaim")
+    if receipt.get("full_utxo_consensus") is not False:
+        errors.append("full_utxo_overclaim")
+    if receipt.get("offchain_verification_only") is not True:
+        errors.append("offchain_flag_missing")
+    if receipt.get("custody_authorized") is not False:
+        errors.append("custody_authorization_overclaim")
+    if receipt.get("security_qualification") != "UNVERIFIED":
+        errors.append("security_qualification_overclaim")
+    if receipt.get("release_qualified") is not False:
+        errors.append("release_qualified_overclaim")
+
+    claims = receipt.get("claims")
+    image_id: str | None = None
+    total_proof_bytes = 0
+    total_controls = 0
+    if not isinstance(claims, dict) or not {"signet_genesis", "signet_tip"}.issubset(claims.keys()):
+        errors.append("missing_required_signet_claims")
+    else:
+        expected_specs = [("signet_genesis", 0, 150), ("signet_tip", 1, 218)]
+        for cname, expected_mode, expected_len in expected_specs:
+            c = claims[cname]
+            if not isinstance(c, dict):
+                errors.append(f"{cname}_not_dict")
+                continue
+            if c.get("mode") != expected_mode:
+                errors.append(f"{cname}_mode_mismatch")
+            if c.get("hashfn") != "poseidon2":
+                errors.append(f"{cname}_hashfn_not_poseidon2")
+            if c.get("dev_mode") is not False:
+                errors.append(f"{cname}_dev_mode_forbidden")
+            if c.get("groth16_wrapper") is not False:
+                errors.append(f"{cname}_groth16_forbidden")
+            if c.get("verify_controls_passed") != 3:
+                errors.append(f"{cname}_controls_incomplete")
+            else:
+                total_controls += 3
+            cid = c.get("image_id")
+            if not isinstance(cid, str) or len(cid) != 64:
+                errors.append(f"{cname}_invalid_image_id")
+            elif image_id is None:
+                image_id = cid
+            elif image_id != cid:
+                errors.append(f"{cname}_image_id_mismatch")
+            jhex = c.get("journal_hex", "")
+            try:
+                jbytes = bytes.fromhex(jhex)
+            except ValueError:
+                jbytes = b""
+            if len(jbytes) != expected_len or not jbytes.startswith(b"SGZK\x01" + bytes([expected_mode])):
+                errors.append(f"{cname}_journal_format_mismatch")
+            elif hashlib.sha256(jbytes).hexdigest() != c.get("journal_sha256"):
+                errors.append(f"{cname}_journal_sha256_mismatch")
+            pbytes = c.get("proof_bytes")
+            if not isinstance(pbytes, int) or pbytes <= 0:
+                errors.append(f"{cname}_invalid_proof_bytes")
+            else:
+                total_proof_bytes += pbytes
+            if not isinstance(c.get("segments"), int) or c["segments"] < 1:
+                errors.append(f"{cname}_invalid_segments")
+
+    ok = len(errors) == 0
+    return ProofBackendVerdict(
+        schema="shz-espresso-proof-verdict/v1",
+        backend_id="risc0_public_bitcoin_state",
+        statement_id=statement_id,
+        network="signet",
+        verification_status="VERIFIED_SIGNET_STARK_HEADER_EVIDENCE" if ok else "REJECTED",
+        proof_accepted=ok,
+        public_192b_sha256=public_192b_sha256,
+        verifier_input_sha256=verifier_input_sha256,
+        policy_digest=policy_digest,
+        terminal_metadata_root=terminal_metadata_root,
+        payout_amount_sats=payout_amount_sats,
+        circuit_or_spec_digest=image_id,
+        proof_bytes=total_proof_bytes if ok else None,
+        negative_controls_checked=total_controls + 1,
+        negative_controls_rejected=(total_controls + 1) if ok else 0,
+        offchain_verification_only=True,
+        custody_authorized=False,
+        security_qualification="UNVERIFIED",
+        release_qualified=False,
+        reason=(
+            "signet_pq_signet01_poseidon2_stark_verified_header_and_bip325_coinbase_only"
+            if ok
+            else "rejected:" + ",".join(errors)
+        ),
+        evidence_ref=receipt.get("evidence_ref", "zk-rusto-no-bitcoino/integrations/pq-signet01"),
+    )
+
+
+def verify_pinned_signet_causal_dispute_receipt(receipt: dict) -> tuple[bool, list[str]]:
+    """Fail-closed validation of `shz-espresso-signet-causal-dispute/v1` receipt."""
+    errors: list[str] = []
+    if receipt.get("schema") != "shz-espresso-signet-causal-dispute/v1":
+        errors.append("invalid_schema")
+    if receipt.get("network") != "signet":
+        errors.append("network_not_signet")
+    if receipt.get("observed_genesis_hash") != SIGNET_GENESIS_HASH:
+        errors.append("genesis_mismatch")
+    if receipt.get("bip325_coinbase_magic") != "ecc7daa2":
+        errors.append("bip325_magic_mismatch")
+    if receipt.get("acceptnonstdtxn") != 0:
+        errors.append("acceptnonstdtxn_not_zero")
+    if not receipt.get("nonstandard_relay_probe", {}).get("nonstd_probe_rejected"):
+        errors.append("nonstd_probe_not_rejected")
+    ba = receipt.get("branch_a_honest_timeout_release", {})
+    for k in (
+        "exact_satoshi_conservation",
+        "wrong_preimage_slash_rejected",
+        "premature_csv_rejected",
+        "honest_release_mined_at_depth_6",
+        "rollover_utxo_unspent",
+        "signet_restart_durable",
+        "signet_reorg_invalidate_reconsider_verified",
+    ):
+        if ba.get(k) is not True:
+            errors.append(f"branch_a_{k}_false")
+    bb = receipt.get("branch_b_dishonest_causal_disprove_slash", {})
+    for k in (
+        "exact_satoshi_conservation",
+        "garbler_alone_setup_slash_rejected",
+        "causal_disprove_slash_mined_at_depth_1",
+        "slashed_asserter_csv_spend_rejected",
+        "rollover_utxo_unspent",
+    ):
+        if bb.get(k) is not True:
+            errors.append(f"branch_b_{k}_false")
+    if receipt.get("custody_authorized") is not False:
+        errors.append("custody_authorized_overclaim")
+    if receipt.get("security_qualification") != "UNVERIFIED":
+        errors.append("security_qualification_overclaim")
+    if receipt.get("release_qualified") is not False:
+        errors.append("release_qualified_overclaim")
+    return len(errors) == 0, errors
+
+
+def verify_pinned_gsv_authority_gym_receipt(receipt: dict) -> tuple[bool, list[str]]:
+    """Fail-closed validation of `pqgc06-real-gsv-authority-gym/v1` receipt."""
+    errors: list[str] = []
+    if receipt.get("schema") != "pqgc06-real-gsv-authority-gym/v1":
+        errors.append("invalid_schema")
+    if receipt.get("gsv_commit") != "af374b4a5bb5a805ecaea749c61ff446986e8f10":
+        errors.append("gsv_commit_mismatch")
+    tt = receipt.get("honest_and2_truth_table", [])
+    if len(tt) != 4 or not all(c.get("matched") is True for c in tt):
+        errors.append("and2_truth_table_incomplete")
+    sw = receipt.get("pre_hmac_swapped_output_attacks", [])
+    if len(sw) != 2 or not all(
+        c.get("hmac_delivery_authenticated") is True and c.get("independent_semantic_oracle_passed") is False
+        for c in sw
+    ):
+        errors.append("swapped_output_controls_invalid")
+    wf = receipt.get("wrong_function_substitution_counterexample", {})
+    if not (wf.get("profile_nonfree_gates_identical") and wf.get("profile_only_check_fooled")):
+        errors.append("wrong_function_counterexample_missing")
+    shz = receipt.get("shz_eq64_real_gsv_sessions", {})
+    if not (
+        shz.get("nonfree_gates") == 63
+        and shz.get("honest_59091_eq_59091", {}).get("decoded_accept") is True
+        and shz.get("honest_59091_eq_59091", {}).get("active_label_matches_h_reject") is False
+        and shz.get("dishonest_59092_ne_59091", {}).get("decoded_reject") is True
+        and shz.get("dishonest_59092_ne_59091", {}).get("active_label_matches_h_reject") is True
+    ):
+        errors.append("shz_eq64_sessions_invalid")
+    dc = receipt.get("durable_controller_lifecycle", {})
+    if not (
+        dc.get("restarted_controller_conflicting_replay_rejected") is True
+        and dc.get("crash_after_claim_idempotent_recovery") is True
+        and dc.get("software_only_disk_rollback_counterexample_observed") is True
+        and dc.get("simulated_monotonic_counter_detects_rollback") is True
+    ):
+        errors.append("durable_controller_lifecycle_invalid")
+    if receipt.get("security_qualification") != "UNVERIFIED" or receipt.get("release_qualified") is not False:
+        errors.append("qualification_overclaim")
+    return len(errors) == 0, errors
+
+
+def verify_pinned_flock_boundary_receipt(receipt: dict) -> tuple[bool, list[str]]:
+    """Fail-closed validation of `pqgc06-authoritative-flock-boundary/v1` receipt."""
+    errors: list[str] = []
+    if receipt.get("schema") != "pqgc06-authoritative-flock-boundary/v1":
+        errors.append("invalid_schema")
+    if receipt.get("separate_os_processes") is not True:
+        errors.append("not_separate_os_processes")
+    if receipt.get("canonical_shz_circuit_digest") != PQGC05_GOLDEN_CIRCUIT_DIGEST:
+        errors.append("circuit_digest_mismatch")
+    if receipt.get("canonical_authoritative_accepted") is not True:
+        errors.append("canonical_not_accepted")
+    dc = receipt.get("dual_copy_outpoint_substitution_attack", {})
+    if not (
+        dc.get("raw_relation_accepts_peer_record") is True
+        and dc.get("authoritative_verifier_rejects_substitution") is True
+        and dc.get("authoritative_verifier_status") == "crypto_rejected"
+    ):
+        errors.append("dual_copy_attack_control_invalid")
+    pc = receipt.get("malformed_fm06_parser_controls", {})
+    if not (pc.get("controls_tested", 0) >= 15 and pc.get("all_classified_parser_rejected") is True):
+        errors.append("parser_controls_incomplete")
+    if receipt.get("custody_authorized") is not False:
+        errors.append("custody_authorized_overclaim")
+    if receipt.get("security_qualification") != "UNVERIFIED" or receipt.get("release_qualified") is not False:
+        errors.append("qualification_overclaim")
+    return len(errors) == 0, errors

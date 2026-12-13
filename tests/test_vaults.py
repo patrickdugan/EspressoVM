@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -15,6 +16,7 @@ from espressovm.pqsb_interface import (
 )
 from espressovm.settlement_proof import (
     PQGC05_GOLDEN_CIRCUIT_DIGEST,
+    SIGNET_GENESIS_HASH,
     W5_MAX_AMOUNT_SATS,
     build_shz_settlement_bundle,
     evaluate_complete_garbled_flock_status,
@@ -22,7 +24,11 @@ from espressovm.settlement_proof import (
     evaluate_w5_spartan_whir_compatibility,
     shz_inverse_payout_sats,
     shz_margin_for_leverage_bps,
+    verify_pinned_flock_boundary_receipt,
+    verify_pinned_gsv_authority_gym_receipt,
     verify_pinned_native_flock_receipt,
+    verify_pinned_signet_causal_dispute_receipt,
+    verify_pinned_signet_stark_receipt,
 )
 from espressovm.vaults import (
     AuthorizationStatus,
@@ -31,6 +37,7 @@ from espressovm.vaults import (
     VAULT_SCHEMA,
     VaultError,
     VaultStatus,
+    build_signet_isolated_staging_config,
     build_signet_readonly_config,
 )
 
@@ -380,6 +387,169 @@ class EspressoVaultsV1Tests(unittest.TestCase):
                     )
             finally:
                 restarted.close()
+
+    def test_signet_stark_and_causal_dispute_validators_fail_closed(self) -> None:
+        stmt, _, _, _, _ = _sample_statement()
+        j0 = b"SGZK\x01\x00" + b"\x11" * 144
+        j1 = b"SGZK\x01\x01" + b"\x22" * 212
+        img = "ab" * 32
+        good_stark = {
+            "schema": "pq-signet01-stark-receipt/v1",
+            "network": "signet",
+            "genesis_hash": SIGNET_GENESIS_HASH,
+            "bip325_magic_verified": "ecc7daa2",
+            "testnet4_genesis_rejected_control": True,
+            "risc0_version": "3.1.0",
+            "claims": {
+                "signet_genesis": {
+                    "mode": 0,
+                    "image_id": img,
+                    "journal_hex": j0.hex(),
+                    "journal_sha256": hashlib.sha256(j0).hexdigest(),
+                    "proof_bytes": 210000,
+                    "segments": 1,
+                    "verify_controls_passed": 3,
+                    "hashfn": "poseidon2",
+                    "dev_mode": False,
+                    "groth16_wrapper": False,
+                },
+                "signet_tip": {
+                    "mode": 1,
+                    "image_id": img,
+                    "journal_hex": j1.hex(),
+                    "journal_sha256": hashlib.sha256(j1).hexdigest(),
+                    "proof_bytes": 230000,
+                    "segments": 1,
+                    "verify_controls_passed": 3,
+                    "hashfn": "poseidon2",
+                    "dev_mode": False,
+                    "groth16_wrapper": False,
+                },
+            },
+            "canonical_chain_selection": False,
+            "full_utxo_consensus": False,
+            "offchain_verification_only": True,
+            "custody_authorized": False,
+            "security_qualification": "UNVERIFIED",
+            "release_qualified": False,
+        }
+        v_ok = evaluate_risc0_public_state_evidence(
+            target_network="signet",
+            proof_network="signet",
+            proof_window="0..4 + 334997..335009",
+            statement_id=stmt.statement_id,
+            policy_digest=stmt.policy_digest,
+            terminal_metadata_root=stmt.terminal_metadata_root,
+            public_192b_sha256=stmt.public_192b_sha256,
+            verifier_input_sha256=stmt.verifier_input_sha256,
+            payout_amount_sats=stmt.withdrawal_sats,
+            signet_stark_receipt=good_stark,
+        )
+        self.assertTrue(v_ok.proof_accepted)
+        self.assertEqual(v_ok.verification_status, "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE")
+        self.assertFalse(v_ok.custody_authorized)
+        self.assertEqual(v_ok.security_qualification, "UNVERIFIED")
+
+        # Tamper controls: dev_mode=True and wrong BIP-325 magic MUST fail closed
+        bad_dev = json.loads(json.dumps(good_stark))
+        bad_dev["claims"]["signet_tip"]["dev_mode"] = True
+        v_bad = verify_pinned_signet_stark_receipt(
+            bad_dev,
+            statement_id=stmt.statement_id,
+            policy_digest=stmt.policy_digest,
+            terminal_metadata_root=stmt.terminal_metadata_root,
+            public_192b_sha256=stmt.public_192b_sha256,
+            verifier_input_sha256=stmt.verifier_input_sha256,
+            payout_amount_sats=stmt.withdrawal_sats,
+        )
+        self.assertFalse(v_bad.proof_accepted)
+        self.assertIn("signet_tip_dev_mode_forbidden", v_bad.reason)
+
+        # Isolated Signet staging config preserves public broadcast block
+        iso = build_signet_isolated_staging_config()
+        self.assertTrue(iso["isolated_execution_authorized"])
+        self.assertFalse(iso["public_broadcast_allowed"])
+        self.assertEqual(iso["bip325_coinbase_magic"], "ecc7daa2")
+
+        # Causal Signet dispute, real-GSV gym, and Flock boundary validators
+        ok_dispute = {
+            "schema": "shz-espresso-signet-causal-dispute/v1",
+            "network": "signet",
+            "observed_genesis_hash": SIGNET_GENESIS_HASH,
+            "bip325_coinbase_magic": "ecc7daa2",
+            "acceptnonstdtxn": 0,
+            "nonstandard_relay_probe": {"nonstd_probe_rejected": True},
+            "branch_a_honest_timeout_release": {
+                "exact_satoshi_conservation": True,
+                "wrong_preimage_slash_rejected": True,
+                "premature_csv_rejected": True,
+                "honest_release_mined_at_depth_6": True,
+                "rollover_utxo_unspent": True,
+                "signet_restart_durable": True,
+                "signet_reorg_invalidate_reconsider_verified": True,
+            },
+            "branch_b_dishonest_causal_disprove_slash": {
+                "exact_satoshi_conservation": True,
+                "garbler_alone_setup_slash_rejected": True,
+                "causal_disprove_slash_mined_at_depth_1": True,
+                "slashed_asserter_csv_spend_rejected": True,
+                "rollover_utxo_unspent": True,
+            },
+            "custody_authorized": False,
+            "security_qualification": "UNVERIFIED",
+            "release_qualified": False,
+        }
+        self.assertEqual(verify_pinned_signet_causal_dispute_receipt(ok_dispute), (True, []))
+        bad_dispute = json.loads(json.dumps(ok_dispute))
+        bad_dispute["branch_b_dishonest_causal_disprove_slash"]["garbler_alone_setup_slash_rejected"] = False
+        ok_flag, errs = verify_pinned_signet_causal_dispute_receipt(bad_dispute)
+        self.assertFalse(ok_flag)
+        self.assertIn("branch_b_garbler_alone_setup_slash_rejected_false", errs)
+
+        ok_gsv = {
+            "schema": "pqgc06-real-gsv-authority-gym/v1",
+            "gsv_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
+            "honest_and2_truth_table": [{"matched": True} for _ in range(4)],
+            "pre_hmac_swapped_output_attacks": [
+                {"hmac_delivery_authenticated": True, "independent_semantic_oracle_passed": False}
+                for _ in range(2)
+            ],
+            "wrong_function_substitution_counterexample": {
+                "profile_nonfree_gates_identical": True,
+                "profile_only_check_fooled": True,
+            },
+            "shz_eq64_real_gsv_sessions": {
+                "nonfree_gates": 63,
+                "honest_59091_eq_59091": {"decoded_accept": True, "active_label_matches_h_reject": False},
+                "dishonest_59092_ne_59091": {"decoded_reject": True, "active_label_matches_h_reject": True},
+            },
+            "durable_controller_lifecycle": {
+                "restarted_controller_conflicting_replay_rejected": True,
+                "crash_after_claim_idempotent_recovery": True,
+                "software_only_disk_rollback_counterexample_observed": True,
+                "simulated_monotonic_counter_detects_rollback": True,
+            },
+            "security_qualification": "UNVERIFIED",
+            "release_qualified": False,
+        }
+        self.assertEqual(verify_pinned_gsv_authority_gym_receipt(ok_gsv), (True, []))
+
+        ok_fb = {
+            "schema": "pqgc06-authoritative-flock-boundary/v1",
+            "separate_os_processes": True,
+            "canonical_shz_circuit_digest": PQGC05_GOLDEN_CIRCUIT_DIGEST,
+            "canonical_authoritative_accepted": True,
+            "dual_copy_outpoint_substitution_attack": {
+                "raw_relation_accepts_peer_record": True,
+                "authoritative_verifier_rejects_substitution": True,
+                "authoritative_verifier_status": "crypto_rejected",
+            },
+            "malformed_fm06_parser_controls": {"controls_tested": 15, "all_classified_parser_rejected": True},
+            "custody_authorized": False,
+            "security_qualification": "UNVERIFIED",
+            "release_qualified": False,
+        }
+        self.assertEqual(verify_pinned_flock_boundary_receipt(ok_fb), (True, []))
 
 
 if __name__ == "__main__":

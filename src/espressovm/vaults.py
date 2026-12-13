@@ -66,6 +66,7 @@ class AuthorizationStatus(str, Enum):
     BLOCKED_SIGNET_READ_ONLY_SCOPE = "BLOCKED_SIGNET_READ_ONLY_SCOPE"
     PQSB_ONE_TIME_RESERVED_OFFCHAIN_PROOF_UNENFORCED = "PQSB_ONE_TIME_RESERVED_OFFCHAIN_PROOF_UNENFORCED"
     WALLET_COMPARATOR_ONLY_NOT_PROOF_ENFORCED = "WALLET_COMPARATOR_ONLY_NOT_PROOF_ENFORCED"
+    BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING = "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING"
     QUARANTINED_CONFLICT = "QUARANTINED_CONFLICT"
 
 
@@ -137,6 +138,32 @@ def build_signet_readonly_config(rpc_port: int = 38332) -> SignetReadOnlyConfig:
         security_qualification="UNVERIFIED",
         release_qualified=False,
     )
+
+
+def build_signet_isolated_staging_config(rpc_port: int = 38333) -> dict:
+    """Scoped BIP-325 isolated Signet staging config per `docs/SIGNET_SCOPE_POLICY.md`.
+
+    Authorizes isolated custom Signet (`-signet -signetchallenge=51 -connect=0 -networkactive=0
+    -acceptnonstdtxn=0`) with owned synthetic funds and read-only observation of public default
+    Signet headers (`pq-signet01`). Public broadcast remains disabled (`public_broadcast_allowed=False`).
+    """
+    return {
+        "schema": "espresso-vaults-signet-isolated-staging-config/v1",
+        "network": "signet",
+        "signet_mode": "isolated_bip325_custom_signet",
+        "genesis_hash": SIGNET_GENESIS_HASH,
+        "core_version_required": "Bitcoin Core v31.1.0 (310100)",
+        "signetchallenge_hex": "51",
+        "bip325_coinbase_magic": "ecc7daa2",
+        "acceptnonstdtxn": 0,
+        "isolated_execution_authorized": True,
+        "public_observation_authorized": True,
+        "public_broadcast_allowed": False,
+        "policy_document": "docs/SIGNET_SCOPE_POLICY.md",
+        "rpc_port": rpc_port,
+        "security_qualification": "UNVERIFIED",
+        "release_qualified": False,
+    }
 
 
 @dataclass

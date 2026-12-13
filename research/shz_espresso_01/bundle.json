@@ -29,6 +29,21 @@
       "bytes": 1375,
       "path": "receipts/canonical_native_flock_receipt.json",
       "sha256": "c4f91bde17e467421532bf9dc28d896d0a0959076bf0f09b4c9b00696132338e"
+    },
+    {
+      "bytes": 1800,
+      "path": "receipts/hosted_linux_live_summary.json",
+      "sha256": "b9934535e8a5f9d9cefe48677098ed3c1b8d72fdb7097de0e81bc3f56a05cfc1"
+    },
+    {
+      "bytes": 5195,
+      "path": "receipts/gsv_authority_gym_receipt.json",
+      "sha256": "26f7415c3ffd1220cd9d1df49ca578bb4de0539df0c6952cbd3a9c96914695a9"
+    },
+    {
+      "bytes": 6314,
+      "path": "receipts/signet_causal_dispute_receipt.json",
+      "sha256": "c099f41bd7e7712357c5589bfbb1dd8e24a593861b2d8ea7ebd6433649444270"
     }
   ],
   "release_qualified": false,

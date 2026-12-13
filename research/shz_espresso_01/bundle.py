@@ -19,6 +19,15 @@ PUBLIC_FILES = (
     "receipts/canonical_shz_pqgc05.bin",
 )
 
+OPTIONAL_RECEIPTS = (
+    "receipts/canonical_native_flock_receipt.json",
+    "receipts/hosted_linux_live_summary.json",
+    "receipts/gsv_authority_gym_receipt.json",
+    "receipts/signet_causal_dispute_receipt.json",
+    "receipts/flock_boundary_receipt.json",
+    "receipts/pq_signet01_stark_receipt.json",
+)
+
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -105,12 +114,12 @@ def build_bundle() -> dict:
         digest = sha256_file(p)
         entries.append({"path": rel, "bytes": p.stat().st_size, "sha256": digest})
         sha_lines.append(f"{digest}  {rel}")
-    opt_flock = HERE / "receipts/canonical_native_flock_receipt.json"
-    if opt_flock.is_file():
-        digest = sha256_file(opt_flock)
-        rel = "receipts/canonical_native_flock_receipt.json"
-        entries.append({"path": rel, "bytes": opt_flock.stat().st_size, "sha256": digest})
-        sha_lines.append(f"{digest}  {rel}")
+    for rel in OPTIONAL_RECEIPTS:
+        opt_p = HERE / rel
+        if opt_p.is_file():
+            digest = sha256_file(opt_p)
+            entries.append({"path": rel, "bytes": opt_p.stat().st_size, "sha256": digest})
+            sha_lines.append(f"{digest}  {rel}")
 
     bundle = {
         "schema": "shz-espresso-01-reproduction-bundle/v1",
@@ -124,6 +133,16 @@ def build_bundle() -> dict:
 
 
 def verify_bundle() -> dict:
+    repo_root = HERE.parents[1]
+    if str(repo_root / "src") not in sys.path:
+        sys.path.insert(0, str(repo_root / "src"))
+    from espressovm.settlement_proof import (
+        verify_pinned_flock_boundary_receipt,
+        verify_pinned_gsv_authority_gym_receipt,
+        verify_pinned_signet_causal_dispute_receipt,
+        verify_pinned_signet_stark_receipt,
+    )
+
     b = json.loads((HERE / "bundle.json").read_text(encoding="utf-8"))
     for e in b["files"]:
         p = HERE / e["path"]
@@ -131,7 +150,42 @@ def verify_bundle() -> dict:
         if actual != e["sha256"]:
             raise RuntimeError(f"hash mismatch for {e['path']}: got {actual}, expected {e['sha256']}")
     verify_receipt_invariants(HERE / "receipts/shz_espresso_01_receipt.json", require_live_flock=False)
-    return {"status": "SHZ_ESPRESSO_01_BUNDLE_PASS", "files_verified": len(b["files"])}
+    verified_optional = []
+    if (HERE / "receipts/signet_causal_dispute_receipt.json").is_file():
+        ok, errs = verify_pinned_signet_causal_dispute_receipt(
+            json.loads((HERE / "receipts/signet_causal_dispute_receipt.json").read_text(encoding="utf-8"))
+        )
+        assert ok, f"signet_causal_dispute_receipt failed: {errs}"
+        verified_optional.append("signet_causal_dispute_receipt")
+    if (HERE / "receipts/gsv_authority_gym_receipt.json").is_file():
+        ok, errs = verify_pinned_gsv_authority_gym_receipt(
+            json.loads((HERE / "receipts/gsv_authority_gym_receipt.json").read_text(encoding="utf-8"))
+        )
+        assert ok, f"gsv_authority_gym_receipt failed: {errs}"
+        verified_optional.append("gsv_authority_gym_receipt")
+    if (HERE / "receipts/flock_boundary_receipt.json").is_file():
+        ok, errs = verify_pinned_flock_boundary_receipt(
+            json.loads((HERE / "receipts/flock_boundary_receipt.json").read_text(encoding="utf-8"))
+        )
+        assert ok, f"flock_boundary_receipt failed: {errs}"
+        verified_optional.append("flock_boundary_receipt")
+    if (HERE / "receipts/pq_signet01_stark_receipt.json").is_file():
+        verdict = verify_pinned_signet_stark_receipt(
+            json.loads((HERE / "receipts/pq_signet01_stark_receipt.json").read_text(encoding="utf-8")),
+            statement_id="shz-espresso-01-canonical-epoch-0001",
+            policy_digest="1a72e4d2af9b90cb1b0029b2743c2757fe0fa2c60fa93267a31524e7cda0681c",
+            terminal_metadata_root="90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+            public_192b_sha256="2322645898ce279f216d4c03257d0c8df0a338b7da5f1e329093741dce73fbe7",
+            verifier_input_sha256="8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+            payout_amount_sats=59_091,
+        )
+        assert verdict.proof_accepted and not verdict.custody_authorized, verdict.reason
+        verified_optional.append("pq_signet01_stark_receipt")
+    return {
+        "status": "SHZ_ESPRESSO_01_BUNDLE_PASS",
+        "files_verified": len(b["files"]),
+        "optional_receipts_audited": verified_optional,
+    }
 
 
 def main() -> int:
