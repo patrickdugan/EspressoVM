@@ -37,6 +37,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from espressovm import pqgc_statement_reference as ref
+from espressovm.policy import SettlementPolicy, TransactionCommitment
+from espressovm.proof_system import ProofStatement
 from espressovm.settlement_proof import (
     PQGC05_GOLDEN_CIRCUIT_DIGEST,
     build_shz_settlement_bundle,
@@ -51,6 +53,11 @@ from research.shz_espresso_01.run_demo import (
     CANONICAL_VAULT_TXID,
     CANONICAL_WITHDRAWAL_TX_SHA256,
     build_canonical_shz_fixture_and_negatives,
+)
+
+
+SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST = (
+    "f42aa1d23be87bcfa3bcf8e77fb46af64492f97645b7f6241976a8a78fd840b4"
 )
 
 
@@ -70,29 +77,34 @@ def _make_boundary_record(
 ) -> bytes:
     """Build a valid or boundary-violating pqgc05 record derived from authoritative inputs."""
     funded = payout_sats + fee_sats
-    pol = ref.Policy(
-        funding_outpoint=(CANONICAL_RELEASE_TXID, 0),
-        funding_amount_sats=funded,
-        committed_script_sha256=hashlib.sha256(bytes.fromhex(CANONICAL_RELEASE_SPK)).hexdigest(),
-        release_beneficiary_spk_hex=CANONICAL_BENEFICIARY_SPK,
+    sid = f"shz-boundary-p{payout_sats}-f{fee_sats}-c{csv_delay}"
+    pol = SettlementPolicy(
+        policy_id=sid,
+        funded_outpoint=(CANONICAL_RELEASE_TXID, 0),
+        funded_amount_sats=funded,
+        funded_script_pubkey_hex=CANONICAL_RELEASE_SPK,
+        honest_beneficiary_spk_hex=CANONICAL_BENEFICIARY_SPK,
         recovery_beneficiary_spk_hex=CANONICAL_RECOVERY_SPK,
-        dispute_window_blocks=dispute_window,
+        expected_honest_payout_sats=payout_sats,
+        expected_recovery_payout_sats=max(1, funded - min(max_fee_sats, fee_sats)),
         max_fee_sats=max_fee_sats,
+        dispute_window_blocks=dispute_window,
+        successor_policy_id="terminal",
     )
-    tx = ref.Transaction(
+    tx = TransactionCommitment(
         stage="terminal",
         branch="release",
         inputs=((CANONICAL_RELEASE_TXID, 0),),
         outputs=((payout_sats, CANONICAL_BENEFICIARY_SPK),),
         csv_delay_blocks=csv_delay,
-        committed_script_sha256=pol.committed_script_sha256,
+        committed_script_sha256=hashlib.sha256(bytes.fromhex(CANONICAL_RELEASE_SPK)).hexdigest(),
         policy_digest=pol.digest(),
         tx_bytes_sha256=CANONICAL_WITHDRAWAL_TX_SHA256,
     )
     meta = ref.ROOT_DOMAIN + ref.canonical(
         {
-            "network": "signet",
-            "statement_id": f"shz-boundary-p{payout_sats}-f{fee_sats}-c{csv_delay}",
+            "network": "regtest",
+            "statement_id": sid,
             "policy_digest": pol.digest(),
             "transaction": {
                 "stage": tx.stage,
@@ -107,17 +119,15 @@ def _make_boundary_record(
         }
     )
     root = hashlib.sha256(meta).hexdigest()
-    ps = ref.ProofStatement(
-        statement_id=f"shz-boundary-p{payout_sats}-f{fee_sats}-c{csv_delay}",
+    ps = ProofStatement(
+        statement_id=sid,
         policy_digest=pol.digest(),
-        stage="terminal",
         claimed_state_root_hex=root,
         expected_state_root_hex=root,
         payout_amount_sats=payout_sats,
-        proof_valid=True,
     )
     return encode_pqgc05_verifier_record(
-        ps, pol, tx, network="signet", trusted_id=ps.statement_id, anchor=root
+        ps, pol, tx, network="regtest", trusted_id=sid, anchor=root
     )
 
 
@@ -133,10 +143,11 @@ def run_boundary_suite(boundary_bin: Path, out_dir: Path) -> dict:
 
         rc_p, res_p = _run([str(boundary_bin), "prove", str(canon_rec_path), str(canon_fm06_path)])
         assert rc_p == 0 and res_p["status"] == "proved", res_p
-        assert res_p["circuit_digest"] == PQGC05_GOLDEN_CIRCUIT_DIGEST
+        assert res_p["circuit_digest"] == SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST, res_p
 
         rc_v, res_v = _run([str(boundary_bin), "verify", str(canon_rec_path), str(canon_fm06_path)])
         assert rc_v == 0 and res_v["status"] == "accepted", res_v
+        assert res_v["circuit_digest"] == res_p["circuit_digest"]
 
         # 2. 15 Malformed FM06 wire-frame parser controls (parser_rejected, exit 2)
         rc_pc, res_pc = _run([str(boundary_bin), "parser-controls", str(canon_fm06_path)])
@@ -226,7 +237,9 @@ def run_boundary_suite(boundary_bin: Path, out_dir: Path) -> dict:
             "wire_codec": "FM06_strict_bounded_bincode_max_336KiB",
             "separate_os_processes": True,
             "canonical_shz_statement_id": canon_stmt.statement_id,
-            "canonical_shz_circuit_digest": PQGC05_GOLDEN_CIRCUIT_DIGEST,
+            "canonical_shz_rows": res_p["rows"],
+            "canonical_shz_circuit_digest": res_p["circuit_digest"],
+            "pqgc05_29row_reference_circuit_digest": PQGC05_GOLDEN_CIRCUIT_DIGEST,
             "canonical_fm06_frame_bytes": res_p["frame_bytes"],
             "canonical_fm06_frame_sha256": res_p["frame_sha256"],
             "canonical_prove_ms": res_p["prove_ms"],

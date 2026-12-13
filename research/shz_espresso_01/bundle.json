@@ -11,9 +11,9 @@
       "sha256": "1e4ce0d79a42d0fc2b6d2a989cfa6866bb28754fbab043f34be2817c9dbfb6ab"
     },
     {
-      "bytes": 4100,
+      "bytes": 5784,
       "path": "receipts/STANDARD_BITCOIN_COMPATIBILITY.md",
-      "sha256": "e25b7f65bea13bdc7531a0d182d2d157a61b43d099e38dd2e667ac1902aedefd"
+      "sha256": "023b1c4273373b64892c4cc90f507dcf20535f97a5a6dc47e3b15c509e0f95b2"
     },
     {
       "bytes": 383,
@@ -44,6 +44,11 @@
       "bytes": 6314,
       "path": "receipts/signet_causal_dispute_receipt.json",
       "sha256": "c099f41bd7e7712357c5589bfbb1dd8e24a593861b2d8ea7ebd6433649444270"
+    },
+    {
+      "bytes": 2634,
+      "path": "receipts/flock_boundary_receipt.json",
+      "sha256": "6858524c7aff0b1d10208f48a4fc65158dd26dc8f259255b44e51eb2df507da4"
     }
   ],
   "release_qualified": false,

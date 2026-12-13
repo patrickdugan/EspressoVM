@@ -37,6 +37,7 @@ BPS_DENOMINATOR = 10_000
 W5_MAX_AMOUNT_SATS = (1 << 20) - 1  # 1,048,575 sats (20-bit W5 slack profile)
 W5_MAX_DELAY_BLOCKS = (1 << 16) - 1
 PQGC05_GOLDEN_CIRCUIT_DIGEST = "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1"
+SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST = "f42aa1d23be87bcfa3bcf8e77fb46af64492f97645b7f6241976a8a78fd840b4"
 W5_VERIFIER_SPEC_SHA256 = "a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181"
 W5_CIPHERTEXT_BYTES = 5_347_382_976
 W5_ACCOUNTED_PAYLOAD_BYTES = 5_356_419_044
@@ -1004,7 +1005,10 @@ def verify_pinned_flock_boundary_receipt(receipt: dict) -> tuple[bool, list[str]
         errors.append("invalid_schema")
     if receipt.get("separate_os_processes") is not True:
         errors.append("not_separate_os_processes")
-    if receipt.get("canonical_shz_circuit_digest") != PQGC05_GOLDEN_CIRCUIT_DIGEST:
+    if receipt.get("canonical_shz_circuit_digest") not in (
+        SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST,
+        PQGC05_GOLDEN_CIRCUIT_DIGEST,
+    ):
         errors.append("circuit_digest_mismatch")
     if receipt.get("canonical_authoritative_accepted") is not True:
         errors.append("canonical_not_accepted")

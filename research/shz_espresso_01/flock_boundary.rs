@@ -377,9 +377,10 @@ fn main() {
                     );
                 }
                 Err(e) => {
+                    let err_s = format!("{e:?}").replace('\\', "/").replace('"', "'");
                     println!(
-                        r#"{{"action":"verify","status":"crypto_rejected","error":"{:?}","frame_bytes":{},"frame_sha256":"{}","verify_ms":{}}}"#,
-                        e,
+                        r#"{{"action":"verify","status":"crypto_rejected","error":"{}","frame_bytes":{},"frame_sha256":"{}","verify_ms":{}}}"#,
+                        err_s,
                         raw_frame.len(),
                         f_sha,
                         verify_ms
