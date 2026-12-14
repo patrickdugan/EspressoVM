@@ -1,0 +1,238 @@
+{
+  "scope": {
+    "max_height": 6,
+    "intervals": 15,
+    "real_keys": false,
+    "real_utxos": false,
+    "note": "Exhaustive only in declared abstraction; exact criterion proved in REPORT.md."
+  },
+  "single": {
+    "worlds": 35,
+    "presentations": 980,
+    "attacker_accepted": 140,
+    "honest_accepted": 700
+  },
+  "two": {
+    "view_pairs": 27440,
+    "distinct_key_acceptance": 5096,
+    "common_cutoff_pairs": 3920,
+    "common_cutoff_distinct_key_acceptance": 840,
+    "disagreement_on_competitor": 6384
+  },
+  "pairs": {
+    "ordered_interval_pairs": 225,
+    "feasible_common_cutoff": 155,
+    "infeasible_common_cutoff": 70,
+    "common_cutoff_view_cases": 25200,
+    "common_cutoff_safe_live": 5579,
+    "distinct_cutoff_view_cases": 176400,
+    "distinct_cutoff_safe_live": 20097,
+    "oracle_per_output_checks": 450
+  },
+  "witness": {
+    "roots": [
+      {
+        "h": 1,
+        "c": 2,
+        "earliest_competing_anchor": 3
+      },
+      {
+        "h": 4,
+        "c": 5,
+        "earliest_competing_anchor": 6
+      }
+    ],
+    "common_cutoff_interval": [
+      4,
+      2
+    ],
+    "at_cutoff_4": {
+      "honest_root_A": "standing",
+      "honest_root_B": "standing",
+      "competing_A_without_honest_evidence": "standing",
+      "competing_A_with_honest_evidence": "superseded"
+    },
+    "at_cutoff_2": {
+      "honest_root_A": "standing",
+      "honest_root_B": "after-cutoff"
+    }
+  },
+  "provenance_observation": {
+    "anchor": 4,
+    "cutoff": 5,
+    "signature_valid": true,
+    "settled": true
+  },
+  "multisender": {
+    "outputValues": [
+      100,
+      100
+    ],
+    "sender1": [
+      100,
+      0
+    ],
+    "sender2": [
+      100,
+      0
+    ],
+    "independentUnion": [
+      100,
+      0
+    ],
+    "joint": [
+      100,
+      100
+    ]
+  },
+  "sizes": [
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 0,
+      "signature_count": 1,
+      "raw_signature_bytes": 17088,
+      "base64url_signature_chars": 22784
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 1,
+      "signature_count": 2,
+      "raw_signature_bytes": 34176,
+      "base64url_signature_chars": 45568
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 8,
+      "signature_count": 9,
+      "raw_signature_bytes": 153792,
+      "base64url_signature_chars": 205056
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 32,
+      "signature_count": 33,
+      "raw_signature_bytes": 563904,
+      "base64url_signature_chars": 751872
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 64,
+      "signature_count": 65,
+      "raw_signature_bytes": 1110720,
+      "base64url_signature_chars": 1480960
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 128,
+      "signature_count": 129,
+      "raw_signature_bytes": 2204352,
+      "base64url_signature_chars": 2939136
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "links": 1024,
+      "signature_count": 1025,
+      "raw_signature_bytes": 17515200,
+      "base64url_signature_chars": 23353600
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 0,
+      "signature_count": 1,
+      "raw_signature_bytes": 7856,
+      "base64url_signature_chars": 10475
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 1,
+      "signature_count": 2,
+      "raw_signature_bytes": 15712,
+      "base64url_signature_chars": 20950
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 8,
+      "signature_count": 9,
+      "raw_signature_bytes": 70704,
+      "base64url_signature_chars": 94275
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 32,
+      "signature_count": 33,
+      "raw_signature_bytes": 259248,
+      "base64url_signature_chars": 345675
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 64,
+      "signature_count": 65,
+      "raw_signature_bytes": 510640,
+      "base64url_signature_chars": 680875
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 128,
+      "signature_count": 129,
+      "raw_signature_bytes": 1013424,
+      "base64url_signature_chars": 1351275
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "links": 1024,
+      "signature_count": 1025,
+      "raw_signature_bytes": 8052400,
+      "base64url_signature_chars": 10736875
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 0,
+      "signature_count": 1,
+      "raw_signature_bytes": 3309,
+      "base64url_signature_chars": 4412
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 1,
+      "signature_count": 2,
+      "raw_signature_bytes": 6618,
+      "base64url_signature_chars": 8824
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 8,
+      "signature_count": 9,
+      "raw_signature_bytes": 29781,
+      "base64url_signature_chars": 39708
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 32,
+      "signature_count": 33,
+      "raw_signature_bytes": 109197,
+      "base64url_signature_chars": 145596
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 64,
+      "signature_count": 65,
+      "raw_signature_bytes": 215085,
+      "base64url_signature_chars": 286780
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 128,
+      "signature_count": 129,
+      "raw_signature_bytes": 426861,
+      "base64url_signature_chars": 569148
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "links": 1024,
+      "signature_count": 1025,
+      "raw_signature_bytes": 3391725,
+      "base64url_signature_chars": 4522300
+    }
+  ],
+  "assertions_passed": 184638
+}

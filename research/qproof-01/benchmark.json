@@ -1,0 +1,58 @@
+{
+  "algorithms": {
+    "ML-DSA-65": {
+      "mutated_message_rejected": true,
+      "sign": {
+        "max_ms": 28.134,
+        "median_ms": 8.043,
+        "min_ms": 5.923
+      },
+      "signature_bytes": 3309,
+      "single_keygen_ms": 6.481,
+      "verify": {
+        "max_ms": 17.404,
+        "median_ms": 6.17,
+        "min_ms": 5.131
+      }
+    },
+    "SLH-DSA-SHA2-128f": {
+      "mutated_message_rejected": true,
+      "sign": {
+        "max_ms": 59.471,
+        "median_ms": 24.723,
+        "min_ms": 22.097
+      },
+      "signature_bytes": 17088,
+      "single_keygen_ms": 6.723,
+      "verify": {
+        "max_ms": 9.579,
+        "median_ms": 6.636,
+        "min_ms": 5.944
+      }
+    },
+    "SLH-DSA-SHA2-128s": {
+      "mutated_message_rejected": true,
+      "sign": {
+        "max_ms": 740.096,
+        "median_ms": 383.342,
+        "min_ms": 339.811
+      },
+      "signature_bytes": 7856,
+      "single_keygen_ms": 53.341,
+      "verify": {
+        "max_ms": 9.471,
+        "median_ms": 6.953,
+        "min_ms": 6.017
+      }
+    }
+  },
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "process_overhead": {
+    "max_ms": 5.972,
+    "median_ms": 3.952,
+    "min_ms": 3.601
+  },
+  "trials": 20
+}
