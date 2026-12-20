@@ -1,0 +1,11 @@
+{
+  "asset": "BTC",
+  "broadcasts": 0,
+  "case_count": 39,
+  "cryptographic_assurance": "UNVERIFIED",
+  "kind": "synthetic-host-intent-v1",
+  "matching_fee_sats": 150,
+  "matching_payment_admitted": 1,
+  "mismatches_refused": 38,
+  "network": "regtest"
+}
