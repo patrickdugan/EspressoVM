@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
-from handle import Directory, Request
+from handle import Directory, Output, Proposal, Request, WalletIntent
 
 
 def digest(i):
@@ -15,6 +15,13 @@ def digest(i):
 
 def script(i):
     return "0020" + digest(i)
+
+
+def candidate(r, t, script_override=None, sats_override=None):
+    i = WalletIntent(r, script(0), ((digest("coin"), 5100),), None, 100, 600)
+    output = Output(script_override or script(0), sats_override or r.sats)
+    tx = Proposal(t, (digest("coin"),), (output,), "regtest", "BTC")
+    return i, tx
 
 
 class TestDirectory(unittest.TestCase):
@@ -45,9 +52,9 @@ class TestDirectory(unittest.TestCase):
         other = Directory(self.path)
         self.addCleanup(other.db.close)
         self.assertEqual(t, other.reserve(self.r, 50))
-        other.admit(self.r, t, t.script, self.r.sats, 51)
+        other.admit(*candidate(self.r, t), 51)
         with self.assertRaises(ValueError):
-            self.d.admit(self.r, t, t.script, self.r.sats, 51)
+            self.d.admit(*candidate(self.r, t), 51)
         with self.assertRaises(ValueError):
             self.d.reserve(self.r, 52)
 
@@ -67,8 +74,8 @@ class TestDirectory(unittest.TestCase):
         for proposal, output, amount in [(t,script(31),5000), (t,t.script,4999),
                                          (replace(t, expires=999), t.script,5000)]:
             with self.assertRaises(ValueError):
-                self.d.admit(self.r, proposal, output, amount, 10)
-        self.d.admit(self.r, t, t.script, 5000, 11)
+                self.d.admit(*candidate(self.r, proposal, output, amount), 10)
+        self.d.admit(*candidate(self.r, t), 11)
 
     def test_rotation_revokes_pending(self):
         t = self.d.reserve(self.r, 1)
@@ -76,7 +83,7 @@ class TestDirectory(unittest.TestCase):
             self.d.install(self.r.handle,digest("new"),2,[script(33)])
         self.d.install(self.r.handle,self.r.pin,2,[script(33)])
         with self.assertRaises(ValueError):
-            self.d.admit(self.r,t,t.script,self.r.sats,2)
+            self.d.admit(*candidate(self.r, t), 2)
         with self.assertRaises(ValueError):
             self.d.install(self.r.handle,self.r.pin,1,[script(34)])
         new = replace(self.r, epoch=2, invoice="b"*32)
