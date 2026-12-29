@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import shlex
 import shutil
 import socket
 import struct
@@ -834,9 +835,9 @@ def _solve_lock_wsl_native(
             if not is_gpu:
                 cmd_parts += ["--threads", "16"]
             bash_cmd = (
-                f"cp '{win_posix}' '{wsl_job}' && "
-                f"/usr/bin/time -f 'RSS_KIB=%M' {' '.join(cmd_parts)}; "
-                f"rc=$?; rm -f '{wsl_job}'; exit $rc"
+                f"cp {shlex.quote(win_posix)} {shlex.quote(wsl_job)} && "
+                f"/usr/bin/time -f 'RSS_KIB=%M' {shlex.join(cmd_parts)}; "
+                f"rc=$?; rm -f {shlex.quote(wsl_job)}; exit $rc"
             )
             proc = subprocess.Popen(
                 ["wsl", "bash", "-c", bash_cmd],
@@ -1735,15 +1736,15 @@ def _solve_lock_wsl_grouped(
                 wsl_j = f"/tmp/{tag}_{k}.qsbjob"
                 wsl_jobs.append(wsl_j)
                 win_posix = "/mnt/" + wj.drive[0].lower() + wj.as_posix()[2:]
-                copy_cmds.append(f"cp '{win_posix}' '{wsl_j}'")
+                copy_cmds.append(f"cp {shlex.quote(win_posix)} {shlex.quote(wsl_j)}")
 
             cmd_parts = [solver_wsl_path] + wsl_jobs + ["--max-hits", "64", "--batch", str(batch)]
             if not is_gpu:
                 cmd_parts += ["--threads", "16"]
             bash_cmd = (
                 " && ".join(copy_cmds)
-                + f" && /usr/bin/time -f 'RSS_KIB=%M' {' '.join(cmd_parts)}; "
-                + f"rc=$?; rm -f /tmp/{tag}_*.qsbjob; exit $rc"
+                + f" && /usr/bin/time -f 'RSS_KIB=%M' {shlex.join(cmd_parts)}; "
+                + f"rc=$?; rm -f /tmp/{shlex.quote(tag)}_*.qsbjob; exit $rc"
             )
             proc = subprocess.Popen(
                 ["wsl", "-e", "bash", "-c", bash_cmd],

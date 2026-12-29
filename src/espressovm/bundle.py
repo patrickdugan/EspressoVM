@@ -8,6 +8,7 @@ bundle NEVER constitute an independent security certificate.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import subprocess
@@ -164,6 +165,8 @@ def build_evidence_bundle(*, producer_commit: str | None = None) -> dict:
 def verify_evidence_bundle(bundle: dict) -> tuple[bool, list[str]]:
     """Verify internal digest integrity and required layer separation of a bundle."""
     errors: list[str] = []
+    if not isinstance(bundle, dict):
+        return False, ["bundle_not_a_dict"]
     if bundle.get("schema") != "espressovm-evidence-bundle-v1":
         errors.append("unexpected_bundle_schema")
     recorded = bundle.get("bundle_content_sha256")
@@ -174,10 +177,13 @@ def verify_evidence_bundle(bundle: dict) -> tuple[bool, list[str]]:
         recomputed = hashlib.sha256(
             json.dumps(copy, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
-        if recomputed != recorded:
+        if not hmac.compare_digest(recomputed, recorded):
             errors.append("bundle_content_sha256_mismatch")
 
     layers = bundle.get("evidence_layers", {})
+    if not isinstance(layers, dict):
+        errors.append("evidence_layers_not_a_dict")
+        layers = {}
     required_layers = (
         "static_accounting",
         "finite_models",

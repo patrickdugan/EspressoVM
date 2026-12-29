@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -155,7 +156,28 @@ def ed25519_sign_hex(seed32: bytes, msg: bytes) -> str:
     return (r_pt + s.to_bytes(32, "little")).hex()
 
 
+_MAX_TCP_LINE_BYTES = 16 * 1024 * 1024
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_strict_hex(val: object, exact_bytes: int | None = None) -> bool:
+    if not isinstance(val, str):
+        return False
+    if exact_bytes is not None:
+        if len(val) != exact_bytes * 2:
+            return False
+    elif len(val) % 2 != 0:
+        return False
+    return all(ch in _HEX_CHARS for ch in val)
+
+
+def _is_exact_int(val: object) -> bool:
+    return type(val) is int
+
+
 def ed25519_verify_hex(pub_hex: str, msg: bytes, sig_hex: str) -> bool:
+    if not _is_strict_hex(pub_hex, 32) or not _is_strict_hex(sig_hex, 64):
+        return False
     try:
         pub = bytes.fromhex(pub_hex)
         sig = bytes.fromhex(sig_hex)
@@ -173,7 +195,7 @@ def ed25519_verify_hex(pub_hex: str, msg: bytes, sig_hex: str) -> bool:
     k = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % _L
     lhs = _ed_point_compress(_ed_point_mul(s, _BASE))
     rhs = _ed_point_compress(_ed_point_add(r_pt, _ed_point_mul(k, a_pt)))
-    return lhs == rhs
+    return hmac.compare_digest(lhs, rhs)
 
 
 # RFC 8032 Section 7.1 TEST 1 self-check helper
@@ -236,6 +258,8 @@ def replica_vote_signing_bytes(
     monotonic_counter: int,
     entry_hash: str,
 ) -> bytes:
+    if "|" in cluster_id or "|" in entry_hash:
+        raise ValueError("delimiter_not_allowed_in_vote_signing_fields")
     res_dig = canonical_reservation_digest(
         cluster_id=cluster_id,
         config_epoch=config_epoch,
@@ -260,6 +284,8 @@ def handover_signing_bytes(
     new_membership_digest: str,
     state_root_digest: str,
 ) -> bytes:
+    if any("|" in s for s in (cluster_id, new_membership_digest, state_root_digest)):
+        raise ValueError("delimiter_not_allowed_in_handover_signing_fields")
     return (
         f"espressovm-bft-handover-v1|{cluster_id}|{old_epoch}->{new_epoch}|"
         f"{new_n}/{new_q}/{new_f}|{new_membership_digest}|{state_root_digest}"
@@ -285,19 +311,38 @@ def verify_bft_reservation_certificate(
 ) -> tuple[bool, list[str]]:
     """Independently verify a BFT reservation certificate using ONLY public keys."""
     errors: list[str] = []
-    if not (2 * expected_q > expected_n + expected_f and expected_q <= expected_n - expected_f):
+    if not isinstance(cert, dict):
+        return False, ["certificate_not_a_dict"]
+    if (
+        not (_is_exact_int(expected_n) and _is_exact_int(expected_q) and _is_exact_int(expected_f))
+        or expected_n < 1
+        or expected_q < 1
+        or expected_f < 0
+        or not (2 * expected_q > expected_n + expected_f and expected_q <= expected_n - expected_f)
+    ):
         errors.append("quorum_parameters_violate_bft_bounds")
     votes = cert.get("votes", [])
     if not isinstance(votes, list) or len(votes) < expected_q:
         errors.append("insufficient_votes_for_quorum")
         return False, errors
 
+    cluster_id = cert.get("cluster_id")
+    config_epoch = cert.get("config_epoch")
+    res_id = cert.get("reservation_id")
+    pol_dig = cert.get("policy_digest")
+    pay_sha = cert.get("payload_sha256")
+    if (
+        not isinstance(cluster_id, str)
+        or not _is_exact_int(config_epoch)
+        or config_epoch < 0
+        or not isinstance(res_id, str)
+        or not isinstance(pol_dig, str)
+        or not isinstance(pay_sha, str)
+        or "|" in cluster_id
+    ):
+        return False, errors + ["malformed_certificate_header"]
+
     seen_ids: set[int] = set()
-    cluster_id = str(cert.get("cluster_id", ""))
-    config_epoch = int(cert.get("config_epoch", -1))
-    res_id = str(cert.get("reservation_id", ""))
-    pol_dig = str(cert.get("policy_digest", ""))
-    pay_sha = str(cert.get("payload_sha256", ""))
     expected_dig = canonical_reservation_digest(
         cluster_id=cluster_id,
         config_epoch=config_epoch,
@@ -305,19 +350,29 @@ def verify_bft_reservation_certificate(
         policy_digest=pol_dig,
         payload_sha256=pay_sha,
     )
-    if cert.get("reservation_digest") != expected_dig:
+    recorded_dig = cert.get("reservation_digest")
+    if not isinstance(recorded_dig, str) or not hmac.compare_digest(recorded_dig, expected_dig):
         errors.append("reservation_digest_mismatch")
 
     valid_count = 0
     for v in votes:
-        rid = int(v.get("replica_id", -1))
-        if rid < 0 or rid >= expected_n:
+        if not isinstance(v, dict):
+            errors.append("malformed_vote_entry")
+            continue
+        rid = v.get("replica_id")
+        mc = v.get("monotonic_counter")
+        eh = v.get("entry_hash")
+        sig_hex = v.get("signature_hex")
+        if not _is_exact_int(rid) or rid < 0 or rid >= expected_n:
             errors.append(f"replica_id_out_of_range:{rid}")
             continue
         if rid in seen_ids:
             errors.append(f"duplicate_replica_vote:{rid}")
             continue
         seen_ids.add(rid)
+        if not _is_exact_int(mc) or mc < 0 or not isinstance(eh, str) or "|" in eh or not isinstance(sig_hex, str):
+            errors.append(f"malformed_vote_fields:{rid}")
+            continue
         pk = pubkeys_by_id.get(str(rid))
         if not pk:
             errors.append(f"unknown_replica_pubkey:{rid}")
@@ -329,10 +384,10 @@ def verify_bft_reservation_certificate(
             reservation_id=res_id,
             policy_digest=pol_dig,
             payload_sha256=pay_sha,
-            monotonic_counter=int(v.get("monotonic_counter", -1)),
-            entry_hash=str(v.get("entry_hash", "")),
+            monotonic_counter=mc,
+            entry_hash=eh,
         )
-        if not ed25519_verify_hex(pk, msg, str(v.get("signature_hex", ""))):
+        if not ed25519_verify_hex(pk, msg, sig_hex):
             errors.append(f"invalid_ed25519_signature:{rid}")
             continue
         valid_count += 1
@@ -348,30 +403,54 @@ def verify_equivocation_fraud_proof(
     pubkeys_by_id: dict[str, str],
 ) -> bool:
     """Independently verify a cryptographic fraud proof showing one replica signed two conflicting payloads."""
-    v1 = proof.get("vote_1", {})
-    v2 = proof.get("vote_2", {})
-    if v1.get("replica_id") != v2.get("replica_id"):
+    if not isinstance(proof, dict):
         return False
-    if v1.get("reservation_id") != v2.get("reservation_id"):
+    v1 = proof.get("vote_1")
+    v2 = proof.get("vote_2")
+    if not isinstance(v1, dict) or not isinstance(v2, dict):
         return False
-    if v1.get("payload_sha256") == v2.get("payload_sha256") and v1.get("policy_digest") == v2.get("policy_digest"):
+    rid1 = v1.get("replica_id")
+    rid2 = v2.get("replica_id")
+    if not (_is_exact_int(rid1) and _is_exact_int(rid2)) or rid1 != rid2 or rid1 < 0:
         return False
-    rid = int(v1["replica_id"])
-    pk = pubkeys_by_id.get(str(rid))
+    cid1 = v1.get("cluster_id")
+    cid2 = v2.get("cluster_id")
+    if not (isinstance(cid1, str) and isinstance(cid2, str)) or cid1 != cid2 or "|" in cid1:
+        return False
+    ep1 = v1.get("config_epoch")
+    ep2 = v2.get("config_epoch")
+    if not (_is_exact_int(ep1) and _is_exact_int(ep2)) or ep1 != ep2 or ep1 < 0:
+        return False
+    res1 = v1.get("reservation_id")
+    res2 = v2.get("reservation_id")
+    if not (isinstance(res1, str) and isinstance(res2, str)) or res1 != res2:
+        return False
+    pay1, pay2 = v1.get("payload_sha256"), v2.get("payload_sha256")
+    pol1, pol2 = v1.get("policy_digest"), v2.get("policy_digest")
+    if not all(isinstance(x, str) for x in (pay1, pay2, pol1, pol2)):
+        return False
+    if pay1 == pay2 and pol1 == pol2:
+        return False
+    pk = pubkeys_by_id.get(str(rid1))
     if not pk:
         return False
     for v in (v1, v2):
+        mc = v.get("monotonic_counter")
+        eh = v.get("entry_hash")
+        sig_hex = v.get("signature_hex")
+        if not _is_exact_int(mc) or mc < 0 or not isinstance(eh, str) or "|" in eh or not isinstance(sig_hex, str):
+            return False
         msg = replica_vote_signing_bytes(
-            cluster_id=str(v["cluster_id"]),
-            config_epoch=int(v["config_epoch"]),
-            replica_id=rid,
-            reservation_id=str(v["reservation_id"]),
+            cluster_id=cid1,
+            config_epoch=ep1,
+            replica_id=rid1,
+            reservation_id=res1,
             policy_digest=str(v["policy_digest"]),
             payload_sha256=str(v["payload_sha256"]),
-            monotonic_counter=int(v["monotonic_counter"]),
-            entry_hash=str(v["entry_hash"]),
+            monotonic_counter=mc,
+            entry_hash=eh,
         )
-        if not ed25519_verify_hex(pk, msg, str(v["signature_hex"])):
+        if not ed25519_verify_hex(pk, msg, sig_hex):
             return False
     return True
 
@@ -385,29 +464,66 @@ def verify_handover_certificate(
 ) -> tuple[bool, list[str]]:
     """Independently verify an Epoch-transition handover certificate signed by >= Q_old replicas."""
     errors: list[str] = []
-    sigs = cert.get("signatures", [])
-    if len(sigs) < old_q:
+    if not isinstance(cert, dict):
+        return False, ["handover_cert_not_a_dict"]
+    if not (_is_exact_int(old_n) and _is_exact_int(old_q)) or old_n < 1 or old_q < 1 or old_q > old_n:
+        return False, ["invalid_old_quorum_parameters"]
+    sigs = cert.get("signatures")
+    if not isinstance(sigs, list) or len(sigs) < old_q:
         return False, ["insufficient_handover_signatures"]
+
+    cluster_id = cert.get("cluster_id")
+    old_epoch = cert.get("old_epoch")
+    new_epoch = cert.get("new_epoch")
+    new_n = cert.get("new_n")
+    new_q = cert.get("new_q")
+    new_f = cert.get("new_f")
+    new_mem = cert.get("new_membership_digest")
+    state_root = cert.get("state_root_digest")
+    if (
+        not isinstance(cluster_id, str)
+        or not isinstance(new_mem, str)
+        or not isinstance(state_root, str)
+        or any("|" in s for s in (cluster_id, new_mem, state_root))
+        or not all(_is_exact_int(x) for x in (old_epoch, new_epoch, new_n, new_q, new_f))
+    ):
+        return False, ["malformed_handover_header"]
+    if old_epoch < 0 or new_epoch <= old_epoch:
+        errors.append("non_monotonic_handover_epoch")
+    if (
+        new_n < 1
+        or new_q < 1
+        or new_f < 0
+        or not (2 * new_q > new_n + new_f and new_q <= new_n - new_f)
+    ):
+        errors.append("new_epoch_quorum_parameters_violate_bft_bounds")
+    if errors:
+        return False, errors
+
     msg = handover_signing_bytes(
-        cluster_id=str(cert["cluster_id"]),
-        old_epoch=int(cert["old_epoch"]),
-        new_epoch=int(cert["new_epoch"]),
-        new_n=int(cert["new_n"]),
-        new_q=int(cert["new_q"]),
-        new_f=int(cert["new_f"]),
-        new_membership_digest=str(cert["new_membership_digest"]),
-        state_root_digest=str(cert["state_root_digest"]),
+        cluster_id=cluster_id,
+        old_epoch=old_epoch,
+        new_epoch=new_epoch,
+        new_n=new_n,
+        new_q=new_q,
+        new_f=new_f,
+        new_membership_digest=new_mem,
+        state_root_digest=state_root,
     )
     seen: set[int] = set()
     ok_cnt = 0
     for item in sigs:
-        rid = int(item["replica_id"])
-        if rid in seen or rid < 0 or rid >= old_n:
+        if not isinstance(item, dict):
+            errors.append("malformed_handover_sig_entry")
+            continue
+        rid = item.get("replica_id")
+        sig_hex = item.get("signature_hex")
+        if not _is_exact_int(rid) or rid in seen or rid < 0 or rid >= old_n:
             errors.append(f"invalid_or_duplicate_handover_signer:{rid}")
             continue
         seen.add(rid)
         pk = old_pubkeys_by_id.get(str(rid))
-        if not pk or not ed25519_verify_hex(pk, msg, str(item["signature_hex"])):
+        if not pk or not isinstance(sig_hex, str) or not ed25519_verify_hex(pk, msg, sig_hex):
             errors.append(f"invalid_handover_sig:{rid}")
             continue
         ok_cnt += 1
@@ -554,9 +670,9 @@ class BftReplicaStorage:
         if self.nv_counter is not None:
             db_c, db_head = self._meta()
             nv_c, nv_head = self.nv_counter.read()
-            if db_c < nv_c or (db_c == nv_c and db_head != nv_head):
+            if db_c != nv_c or db_head != nv_head:
                 self.rollback_detected_on_boot = True
-                self.rollback_detail = f"disk_counter={db_c} < nv_counter={nv_c} or head_mismatch"
+                self.rollback_detail = f"disk_counter={db_c} != nv_counter={nv_c} or head_mismatch"
 
     def close(self) -> None:
         with self._lock:
@@ -700,7 +816,7 @@ class BftReplicaStorage:
             # Also check live monotonic counter before writing
             if self.nv_counter is not None and not self.byzantine_equivocate:
                 nv_c, nv_head = self.nv_counter.read()
-                if db_c < nv_c or db_head != nv_head:
+                if db_c != nv_c or db_head != nv_head:
                     self.rollback_detected_on_boot = True
                     return {
                         "ok": False,
@@ -860,11 +976,20 @@ def _serve_bft_replica_forever(
             with conn:
                 conn.settimeout(5.0)
                 buf = b""
+                oversized = False
                 while b"\n" not in buf:
                     chunk = conn.recv(65536)
                     if not chunk:
                         break
                     buf += chunk
+                    if len(buf) > _MAX_TCP_LINE_BYTES:
+                        oversized = True
+                        break
+                if oversized:
+                    conn.sendall(
+                        (json.dumps({"ok": False, "error": "request_too_large"}, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+                    )
+                    continue
                 if not buf:
                     continue
                 try:
@@ -917,6 +1042,8 @@ def _rpc(port: int, payload: dict, timeout: float = 5.0) -> dict:
             if not chunk:
                 break
             buf += chunk
+            if len(buf) > _MAX_TCP_LINE_BYTES:
+                raise ValueError("rpc_response_too_large")
         return json.loads(buf.decode("utf-8").strip())
 
 
@@ -982,8 +1109,6 @@ class MultiProcessBftCluster:
             str(r),
             "--data-dir",
             str(rdir),
-            "--seed-hex",
-            self.seeds_hex[r],
             "--port-file",
             str(port_file),
         ]
@@ -991,7 +1116,9 @@ class MultiProcessBftCluster:
             cmd += ["--nv-counter", str(self.nv_path(r))]
         if byzantine_equivocate:
             cmd.append("--byzantine-equivocate")
-        proc = subprocess.Popen(cmd, env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        child_env = self.env.copy()
+        child_env["ESPRESSOVM_BFT_REPLICA_SEED_HEX"] = self.seeds_hex[r]
+        proc = subprocess.Popen(cmd, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.procs[r] = proc
         for _ in range(120):
             if port_file.exists():
@@ -1070,8 +1197,45 @@ class MultiProcessBftCluster:
             except Exception:
                 unreachable.append(r)
                 continue
-            if res.get("ok") and "vote" in res:
-                votes.append(res["vote"])
+            if res.get("ok") and isinstance(res.get("vote"), dict):
+                v = res["vote"]
+                pk = self.pubkeys_by_id.get(str(r))
+                mc = v.get("monotonic_counter")
+                eh = v.get("entry_hash")
+                sig_hex = v.get("signature_hex")
+                if (
+                    pk
+                    and v.get("replica_id") == r
+                    and _is_exact_int(v.get("replica_id"))
+                    and v.get("cluster_id") == self.cluster_id
+                    and v.get("config_epoch") == self.config_epoch
+                    and _is_exact_int(v.get("config_epoch"))
+                    and v.get("reservation_id") == reservation_id
+                    and v.get("policy_digest") == policy_digest
+                    and v.get("payload_sha256") == pay_sha
+                    and _is_exact_int(mc)
+                    and mc >= 0
+                    and isinstance(eh, str)
+                    and "|" not in eh
+                    and isinstance(sig_hex, str)
+                    and ed25519_verify_hex(
+                        pk,
+                        replica_vote_signing_bytes(
+                            cluster_id=self.cluster_id,
+                            config_epoch=self.config_epoch,
+                            replica_id=r,
+                            reservation_id=reservation_id,
+                            policy_digest=policy_digest,
+                            payload_sha256=pay_sha,
+                            monotonic_counter=mc,
+                            entry_hash=eh,
+                        ),
+                        sig_hex,
+                    )
+                ):
+                    votes.append(v)
+                else:
+                    rejections.append({"ok": False, "replica_id": r, "reason": "invalid_or_mismatched_vote"})
             else:
                 rejections.append(res)
 
@@ -1129,7 +1293,10 @@ class MultiProcessBftCluster:
         targets = reachable_replicas if reachable_replicas is not None else list(range(self.n))
         by_payload: dict[str, list[dict]] = {}
         raw_by_sha: dict[str, str] = {}
+        seen_replicas: set[int] = set()
         for r in targets:
+            if not _is_exact_int(r) or r < 0 or r >= self.n or r in seen_replicas:
+                continue
             port = self.ports.get(r)
             if port is None:
                 continue
@@ -1137,10 +1304,63 @@ class MultiProcessBftCluster:
                 res = _rpc(port, {"op": "fetch_exact", "reservation_id": reservation_id}, timeout=5.0)
             except Exception:
                 continue
-            if res.get("ok") and res.get("found"):
-                sha = res["payload_sha256"]
-                by_payload.setdefault(sha, []).append(res["vote"])
-                raw_by_sha[sha] = res["raw_payload_hex"]
+            if not (isinstance(res, dict) and res.get("ok") and res.get("found")):
+                continue
+            sha = res.get("payload_sha256")
+            raw_hex = res.get("raw_payload_hex")
+            vote = res.get("vote")
+            if (
+                not _is_strict_hex(sha, 32)
+                or not _is_strict_hex(raw_hex)
+                or not isinstance(vote, dict)
+            ):
+                continue
+            raw_bytes = bytes.fromhex(raw_hex)
+            computed_sha = hashlib.sha256(raw_bytes).hexdigest()
+            if not hmac.compare_digest(computed_sha, sha.lower()):
+                continue
+            v_rid = vote.get("replica_id")
+            v_cid = vote.get("cluster_id")
+            v_ep = vote.get("config_epoch")
+            v_res = vote.get("reservation_id")
+            v_pol = vote.get("policy_digest")
+            v_sha = vote.get("payload_sha256")
+            v_mc = vote.get("monotonic_counter")
+            v_eh = vote.get("entry_hash")
+            v_sig = vote.get("signature_hex")
+            pk = self.pubkeys_by_id.get(str(r))
+            if (
+                not pk
+                or not _is_exact_int(v_rid)
+                or v_rid != r
+                or v_cid != self.cluster_id
+                or not _is_exact_int(v_ep)
+                or v_ep != self.config_epoch
+                or v_res != reservation_id
+                or not isinstance(v_pol, str)
+                or v_sha != sha
+                or not _is_exact_int(v_mc)
+                or v_mc < 0
+                or not isinstance(v_eh, str)
+                or "|" in v_eh
+                or not isinstance(v_sig, str)
+            ):
+                continue
+            msg = replica_vote_signing_bytes(
+                cluster_id=self.cluster_id,
+                config_epoch=self.config_epoch,
+                replica_id=r,
+                reservation_id=reservation_id,
+                policy_digest=v_pol,
+                payload_sha256=sha,
+                monotonic_counter=v_mc,
+                entry_hash=v_eh,
+            )
+            if not ed25519_verify_hex(pk, msg, v_sig):
+                continue
+            seen_replicas.add(r)
+            by_payload.setdefault(sha, []).append(vote)
+            raw_by_sha.setdefault(sha, raw_bytes.hex())
         # Exact-byte BFT recovery requires >= f + 1 honest-matching votes (or full Q votes)
         min_honest_match = self.f + 1
         matching = [(sha, vs) for sha, vs in by_payload.items() if len(vs) >= min_honest_match]
@@ -1528,12 +1748,15 @@ def _cli() -> int:
     args = parser.parse_args()
 
     if args.serve_replica:
+        seed_hex = args.seed_hex or os.environ.get("ESPRESSOVM_BFT_REPLICA_SEED_HEX")
+        if not seed_hex:
+            raise SystemExit("missing replica seed hex (--seed-hex or ESPRESSOVM_BFT_REPLICA_SEED_HEX)")
         _serve_bft_replica_forever(
             cluster_id=args.cluster_id,
             config_epoch=args.epoch,
             replica_id=args.replica_id,
             data_dir=args.data_dir,
-            seed_hex=args.seed_hex,
+            seed_hex=seed_hex,
             nv_counter_path=args.nv_counter,
             port_file=args.port_file,
             byzantine_equivocate=args.byzantine_equivocate,

@@ -27,6 +27,7 @@ Safety boundary: owned synthetic keys/fixtures and isolated disposable regtest O
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import struct
@@ -93,6 +94,10 @@ def _wotsc_leaf_pk(sk_seed: bytes, pk_seed: bytes, leaf_idx: int) -> bytes:
 
 def shrincs_stateful_keygen(sk_seed: bytes, pk_seed: bytes) -> dict[str, Any]:
     """Build 16-leaf WOTS+C XMSS tree for the compact SHRINCS stateful branch."""
+    if not isinstance(sk_seed, bytes) or len(sk_seed) != _WOTSC_N:
+        raise ValueError(f"sk_seed must be {_WOTSC_N} bytes")
+    if not isinstance(pk_seed, bytes) or len(pk_seed) != _WOTSC_N:
+        raise ValueError(f"pk_seed must be {_WOTSC_N} bytes")
     t0 = time.perf_counter()
     leaves = [_wotsc_leaf_pk(sk_seed, pk_seed, i) for i in range(1 << _XMSS_HEIGHT)]
     levels = [leaves]
@@ -125,8 +130,14 @@ def shrincs_stateful_sign(
     sk_seed: bytes, tree: dict[str, Any], leaf_idx: int, msg: bytes
 ) -> tuple[bytes, float, int]:
     """Produce an exact 324-byte SHRINCS stateful WOTS+C/XMSS signature."""
+    if type(leaf_idx) is not int or not (0 <= leaf_idx < (1 << _XMSS_HEIGHT)):
+        raise ValueError(f"leaf_idx must be in 0..{(1 << _XMSS_HEIGHT) - 1} (got {leaf_idx!r})")
+    if not isinstance(sk_seed, bytes) or len(sk_seed) != _WOTSC_N:
+        raise ValueError(f"sk_seed must be {_WOTSC_N} bytes")
     t0 = time.perf_counter()
     pk_seed = tree["pk_seed"]
+    if not isinstance(pk_seed, bytes) or len(pk_seed) != _WOTSC_N:
+        raise ValueError(f"pk_seed must be {_WOTSC_N} bytes")
     nonce, digits = _wotsc_grind_digest(pk_seed, msg)
     chains = []
     for c in range(_WOTSC_CHAINS):
@@ -146,7 +157,14 @@ def shrincs_stateful_sign(
 def shrincs_stateful_verify(pk_seed: bytes, stateful_root: bytes, msg: bytes, sig: bytes) -> tuple[bool, float]:
     """Verify an exact 324-byte SHRINCS stateful WOTS+C/XMSS signature."""
     t0 = time.perf_counter()
-    if len(sig) != SHRINCS_STATEFUL_SIG_BYTES:
+    if (
+        not isinstance(pk_seed, bytes)
+        or len(pk_seed) != _WOTSC_N
+        or not isinstance(stateful_root, bytes)
+        or len(stateful_root) != _WOTSC_N
+        or not isinstance(sig, bytes)
+        or len(sig) != SHRINCS_STATEFUL_SIG_BYTES
+    ):
         return False, round((time.perf_counter() - t0) * 1000.0, 3)
     leaf_idx = sig[0]
     if leaf_idx >= (1 << _XMSS_HEIGHT):
@@ -171,7 +189,7 @@ def shrincs_stateful_verify(pk_seed: bytes, stateful_root: bytes, msg: bytes, si
         else:
             node = _h16(b"SHRINCS-XMSS-NODE|", pk_seed, bytes([lvl + 1, idx >> 1]), sib, node)
         idx >>= 1
-    ok = node == stateful_root
+    ok = hmac.compare_digest(node, stateful_root)
     return ok, round((time.perf_counter() - t0) * 1000.0, 3)
 
 
@@ -377,7 +395,7 @@ class SimulatedSoftForkConsensusEvaluator:
         cur = p2mr_leaf_hash(leaf_script)
         for sib in path:
             cur = p2mr_branch_hash(cur, sib)
-        return cur == self.merkle_root
+        return hmac.compare_digest(cur, self.merkle_root)
 
     def evaluate_stateful_payout(
         self,
@@ -394,7 +412,7 @@ class SimulatedSoftForkConsensusEvaluator:
         actual_ctv = bip119_ctv_template_hash(
             version=version, locktime=locktime, sequences=sequences, outputs=outputs
         )
-        ctv_ok = actual_ctv == self.ctv_payout_template
+        ctv_ok = hmac.compare_digest(actual_ctv, self.ctv_payout_template)
         sig_ok, sig_ver_ms = shrincs_stateful_verify(
             self.shrincs_pk_seed, self.shrincs_stateful_root, sighash, sig_324
         )
@@ -426,7 +444,7 @@ class SimulatedSoftForkConsensusEvaluator:
         actual_ctv = bip119_ctv_template_hash(
             version=version, locktime=locktime, sequences=sequences, outputs=outputs
         )
-        ctv_ok = actual_ctv == self.ctv_payout_template
+        ctv_ok = hmac.compare_digest(actual_ctv, self.ctv_payout_template)
         tv0 = time.perf_counter()
         sig_ok = slh_dsa_verify(self.slh_pk, sighash, slh_sig_7856, SLH_DSA_SHA2_128S)
         sig_ver_ms = round((time.perf_counter() - tv0) * 1000.0, 3)
@@ -453,11 +471,11 @@ class SimulatedSoftForkConsensusEvaluator:
     ) -> dict[str, Any]:
         t0 = time.perf_counter()
         merkle_ok = self._check_merkle_path(self.leaf_c_script, [self.h_ab])
-        preimage_ok = hashlib.sha256(disprove_preimage).digest() == self.disprove_label_sha256
+        preimage_ok = hmac.compare_digest(hashlib.sha256(disprove_preimage).digest(), self.disprove_label_sha256)
         actual_ctv = bip119_ctv_template_hash(
             version=version, locktime=locktime, sequences=sequences, outputs=outputs
         )
-        ctv_ok = actual_ctv == self.ctv_disprove_template
+        ctv_ok = hmac.compare_digest(actual_ctv, self.ctv_disprove_template)
         control_block = bytes([0xC0]) + self.h_ab
         return {
             "consensus_status": self.consensus_status,

@@ -32,6 +32,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import socket
 import sqlite3
@@ -43,6 +44,19 @@ import time
 
 
 GENESIS_CHAIN_HASH = "0" * 64
+_MAX_TCP_LINE_BYTES = 16 * 1024 * 1024
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_strict_hex(val: object, exact_bytes: int | None = None) -> bool:
+    if not isinstance(val, str):
+        return False
+    if exact_bytes is not None:
+        if len(val) != exact_bytes * 2:
+            return False
+    elif len(val) % 2 != 0:
+        return False
+    return all(ch in _HEX_CHARS for ch in val)
 
 
 def canonical_evidence_digest(reservation_id: str, policy_digest: str, payload_sha256: str) -> str:
@@ -425,6 +439,9 @@ def _serve_replica_process(replica_id: int, data_dir: Path, port_file: Path, key
                 if not chunk:
                     break
                 buf += chunk
+                if len(buf) > _MAX_TCP_LINE_BYTES:
+                    conn.sendall((json.dumps({"ok": False, "reason": "request_too_large"}) + "\n").encode("utf-8"))
+                    return
             if not buf:
                 return
             req = json.loads(buf.decode("utf-8").strip())
@@ -484,11 +501,8 @@ class MultiProcessDisclosureCluster:
         self.n_replicas = n_replicas
         self.quorum_size = quorum_size
         self.strict_quorum_intersection = (2 * quorum_size) > n_replicas
-        # Ephemeral per-run synthetic HMAC keys (never committed or reused outside this instance)
-        self._keys: dict[int, bytes] = {
-            i: hashlib.sha256(f"espressovm12-ephemeral-replica-key-{i}-{os.getpid()}-{time.time_ns()}".encode()).digest()
-            for i in range(n_replicas)
-        }
+        # Ephemeral per-run CSPRNG HMAC keys (never committed or reused outside this instance)
+        self._keys: dict[int, bytes] = {i: secrets.token_bytes(32) for i in range(n_replicas)}
         self._procs: dict[int, subprocess.Popen] = {}
         self._ports: dict[int, int] = {}
         self._pids: dict[int, int] = {}
@@ -509,6 +523,7 @@ class MultiProcessDisclosureCluster:
         env = dict(os.environ)
         src_dir = str(Path(__file__).resolve().parents[1])
         env["PYTHONPATH"] = src_dir + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        env["ESPRESSOVM_REPLICA_KEY_HEX"] = self._keys[rid].hex()
         proc = subprocess.Popen(
             [
                 sys.executable,
@@ -521,8 +536,6 @@ class MultiProcessDisclosureCluster:
                 str(rdir),
                 "--port-file",
                 str(port_file),
-                "--key-hex",
-                self._keys[rid].hex(),
             ],
             env=env,
             stdout=subprocess.DEVNULL,
@@ -582,6 +595,8 @@ class MultiProcessDisclosureCluster:
                 if not chunk:
                     break
                 buf += chunk
+                if len(buf) > _MAX_TCP_LINE_BYTES:
+                    raise ValueError("rpc_response_too_large")
         return json.loads(buf.decode("utf-8").strip())
 
     def inspect_replica(self, rid: int) -> dict:
@@ -685,8 +700,16 @@ class MultiProcessDisclosureCluster:
                     "detail": resp,
                     "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
                 }
-            ev = resp["evidence"]
-            if not verify_replica_evidence(self._keys[rid], ev):
+            ev = resp.get("evidence")
+            if (
+                not isinstance(ev, dict)
+                or type(ev.get("replica_id")) is not int
+                or ev.get("replica_id") != rid
+                or ev.get("reservation_id") != reservation_id
+                or ev.get("policy_digest") != policy_digest
+                or ev.get("payload_sha256") != payload_sha
+                or not verify_replica_evidence(self._keys[rid], ev)
+            ):
                 return {
                     "committed": False,
                     "service_available": True,
@@ -741,8 +764,26 @@ class MultiProcessDisclosureCluster:
         for rid in target:
             resp = self._rpc(rid, {"op": "recover", "reservation_id": reservation_id})
             if resp.get("found"):
-                ev = resp["evidence"]
-                if not verify_replica_evidence(self._keys[rid], ev):
+                ev = resp.get("evidence")
+                raw_hex = resp.get("raw_payload_hex")
+                if (
+                    not isinstance(ev, dict)
+                    or type(ev.get("replica_id")) is not int
+                    or ev.get("replica_id") != rid
+                    or ev.get("reservation_id") != reservation_id
+                    or not _is_strict_hex(raw_hex)
+                    or not isinstance(ev.get("payload_sha256"), str)
+                    or not _is_strict_hex(ev["payload_sha256"], 32)
+                    or not verify_replica_evidence(self._keys[rid], ev)
+                ):
+                    return {
+                        "recovered": False,
+                        "service_available": True,
+                        "reason": "corrupt_or_unauthenticated_replica_evidence",
+                        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                    }
+                raw_bytes = bytes.fromhex(raw_hex)
+                if not hmac.compare_digest(hashlib.sha256(raw_bytes).hexdigest(), ev["payload_sha256"].lower()):
                     return {
                         "recovered": False,
                         "service_available": True,
@@ -750,7 +791,7 @@ class MultiProcessDisclosureCluster:
                         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
                     }
                 key = (ev["policy_digest"], ev["payload_sha256"])
-                observed.setdefault(key, (resp["raw_payload_hex"], []))[1].append(ev)
+                observed.setdefault(key, (raw_bytes.hex(), []))[1].append(ev)
 
         if len(observed) > 1:
             return {
@@ -1065,10 +1106,13 @@ def _cli() -> int:
     parser.add_argument("--replica-id", type=int, required=True)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--port-file", type=Path, required=True)
-    parser.add_argument("--key-hex", type=str, required=True)
+    parser.add_argument("--key-hex", type=str, default=None)
     args = parser.parse_args()
     if args.serve:
-        return _serve_replica_process(args.replica_id, args.data_dir, args.port_file, args.key_hex)
+        key_hex = args.key_hex or os.environ.get("ESPRESSOVM_REPLICA_KEY_HEX")
+        if not key_hex:
+            raise SystemExit("missing replica key hex (--key-hex or ESPRESSOVM_REPLICA_KEY_HEX)")
+        return _serve_replica_process(args.replica_id, args.data_dir, args.port_file, key_hex)
     return 1
 
 

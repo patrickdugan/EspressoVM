@@ -96,12 +96,32 @@ fn sha256d_from_midstate(mid: &[u32; 8], tail3: &[u32; 3], nonce_le: u32) -> [u8
     out
 }
 
-fn compact_to_target_le(bits: u32) -> [u8; 32] {
+fn compact_to_target_le(bits: u32) -> Result<[u8; 32], &'static str> {
     let mut t = [0u8; 32];
     let size = (bits >> 24) as usize;
-    let off = size - 3;
-    t[off..off + 3].copy_from_slice(&bits.to_le_bytes()[..3]);
-    t
+    let mantissa = bits & 0x007f_ffff;
+    if mantissa == 0 {
+        return Err("zero compact target");
+    }
+    if (bits & 0x0080_0000) != 0 {
+        return Err("negative compact target");
+    }
+    if size == 0 || size > 32 {
+        return Err("compact target exponent out of range");
+    }
+    if size <= 3 {
+        let shifted = mantissa >> (8 * (3 - size));
+        let bytes = shifted.to_le_bytes();
+        t[..3].copy_from_slice(&bytes[..3]);
+    } else {
+        let off = size - 3;
+        let bytes = mantissa.to_le_bytes();
+        t[off..off + 3].copy_from_slice(&bytes[..3]);
+    }
+    if t == [0u8; 32] {
+        return Err("zero compact target");
+    }
+    Ok(t)
 }
 
 #[inline(always)]
@@ -117,12 +137,16 @@ fn hash_le_target(h: &[u8; 32], target: &[u8; 32]) -> bool {
     true
 }
 
-fn decode_hex(s: &str) -> Vec<u8> {
-    assert_eq!(s.len() % 2, 0);
-    (0..s.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
-        .collect()
+fn decode_hex(s: &str) -> Result<Vec<u8>, &'static str> {
+    if !s.is_ascii() || s.len() % 2 != 0 {
+        return Err("invalid hex string length or non-ascii characters");
+    }
+    let mut out = Vec::with_capacity(s.len() / 2);
+    for i in (0..s.len()).step_by(2) {
+        let b = u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| "invalid hex digit")?;
+        out.push(b);
+    }
+    Ok(out)
 }
 
 fn main() {
@@ -131,12 +155,33 @@ fn main() {
         eprintln!("usage: signet_grind <76B-prefix-hex> <bits-hex>");
         std::process::exit(2);
     }
-    let raw = decode_hex(&args[1]);
-    assert_eq!(raw.len(), 76);
+    let raw = match decode_hex(&args[1]) {
+        Ok(v) if v.len() == 76 => v,
+        Ok(_) => {
+            eprintln!("error: prefix must be exactly 76 bytes");
+            std::process::exit(2);
+        }
+        Err(e) => {
+            eprintln!("error: {e}");
+            std::process::exit(2);
+        }
+    };
     let mut prefix = [0u8; 76];
     prefix.copy_from_slice(&raw);
-    let bits = u32::from_str_radix(&args[2], 16).unwrap();
-    let target = compact_to_target_le(bits);
+    let bits = match u32::from_str_radix(&args[2], 16) {
+        Ok(b) => b,
+        Err(_) => {
+            eprintln!("error: invalid bits hex");
+            std::process::exit(2);
+        }
+    };
+    let target = match compact_to_target_le(bits) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("error: invalid compact bits: {e}");
+            std::process::exit(2);
+        }
+    };
     let mid = midstate_64(&prefix);
     let tail3 = [
         u32::from_be_bytes([prefix[64], prefix[65], prefix[66], prefix[67]]),

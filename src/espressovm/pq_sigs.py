@@ -1015,7 +1015,16 @@ def scheme_sign_hex(scheme: str, sk_hex: str, msg: bytes) -> str:
     raise ValueError(f"unsupported signature scheme: {scheme}")
 
 
+_STRICT_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_strict_hex(val: object) -> bool:
+    return isinstance(val, str) and len(val) % 2 == 0 and all(ch in _STRICT_HEX_CHARS for ch in val)
+
+
 def scheme_verify_hex(scheme: str, pk_hex: str, msg: bytes, sig_hex: str) -> bool:
+    if not _is_strict_hex(pk_hex) or not _is_strict_hex(sig_hex):
+        return False
     try:
         if scheme == "Ed25519":
             from .bft_disclosure import ed25519_verify_hex
@@ -1028,6 +1037,6 @@ def scheme_verify_hex(scheme: str, pk_hex: str, msg: bytes, sig_hex: str) -> boo
             return slh_dsa_verify(pk, msg, sig, SLH_DSA_SHA2_128F)
         if scheme == "SLH-DSA-SHA2-128s":
             return slh_dsa_verify(pk, msg, sig, SLH_DSA_SHA2_128S)
-    except ValueError:
+    except (ValueError, TypeError):
         return False
     return False

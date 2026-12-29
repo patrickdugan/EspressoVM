@@ -25,6 +25,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from enum import Enum
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import sqlite3
@@ -43,6 +44,27 @@ from .settlement_proof import (
 VAULT_SCHEMA = "espresso-vaults/v1"
 POLICY_VERSION = "espresso-vaults/v1"
 SUPPORTED_NETWORKS = ("regtest", "signet")
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_exact_int(val: object) -> bool:
+    return type(val) is int
+
+
+def _is_strict_hex(val: object, exact_bytes: int | None = None) -> bool:
+    if not isinstance(val, str) or not val:
+        return False
+    if exact_bytes is not None:
+        if len(val) != exact_bytes * 2:
+            return False
+    elif len(val) % 2 != 0:
+        return False
+    return all(ch in _HEX_CHARS for ch in val)
+
+
+def _validate_rpc_port(rpc_port: int) -> None:
+    if not _is_exact_int(rpc_port) or not (1 <= rpc_port <= 65535):
+        raise VaultError(f"invalid rpc_port {rpc_port!r}; expected integer in 1..65535")
 
 
 class VaultError(ValueError):
@@ -98,6 +120,7 @@ class SignetReadOnlyConfig:
 
 def build_signet_readonly_config(rpc_port: int = 38332) -> SignetReadOnlyConfig:
     """Build deterministic stock Bitcoin Core 31.1 read-only Signet config."""
+    _validate_rpc_port(rpc_port)
     return SignetReadOnlyConfig(
         schema="espresso-vaults-signet-readonly-config/v1",
         network="signet",
@@ -147,6 +170,7 @@ def build_signet_isolated_staging_config(rpc_port: int = 38333) -> dict:
     -acceptnonstdtxn=0`) with owned synthetic funds and read-only observation of public default
     Signet headers (`pq-signet01`). Public broadcast remains disabled (`public_broadcast_allowed=False`).
     """
+    _validate_rpc_port(rpc_port)
     return {
         "schema": "espresso-vaults-signet-isolated-staging-config/v1",
         "network": "signet",
@@ -219,6 +243,16 @@ class VaultSnapshot:
 
     def check_satoshi_conservation(self) -> None:
         """Verify exact satoshi accounting across all vault states."""
+        for field_name, val in (
+            ("available_collateral_sats", self.available_collateral_sats),
+            ("reserved_collateral_sats", self.reserved_collateral_sats),
+            ("settled_withdrawal_sats", self.settled_withdrawal_sats),
+            ("remaining_rollover_collateral_sats", self.remaining_rollover_collateral_sats),
+            ("epoch_split_fee_sats", self.epoch_split_fee_sats),
+            ("withdrawal_fee_sats", self.withdrawal_fee_sats),
+        ):
+            if not _is_exact_int(val) or val < 0:
+                raise VaultError(f"negative or non-integer satoshi field {field_name}={val!r}")
         if self.status in (VaultStatus.REGISTERED.value,):
             return
         if self.status in (
@@ -339,12 +373,19 @@ class EspressoVaultAdapter:
             raise VaultError(f"unsupported network {network!r}; expected {SUPPORTED_NETWORKS}")
         if custody_profile not in self._catalog:
             raise VaultError(f"unknown custody_profile {custody_profile!r}")
-        if funded_amount_sats <= 0 or funding_vout < 0:
+        if (
+            not _is_exact_int(funded_amount_sats)
+            or funded_amount_sats <= 0
+            or not _is_exact_int(funding_vout)
+            or funding_vout < 0
+        ):
             raise VaultError("invalid funding amount or vout")
-        if len(funding_txid) != 64:
+        if not _is_strict_hex(funding_txid, 32):
             raise VaultError("funding_txid must be 64-char hex")
-        if len(policy_digest) != 64:
+        if not _is_strict_hex(policy_digest, 32):
             raise VaultError("policy_digest must be 64-char hex")
+        if not _is_strict_hex(funding_script_pubkey_hex):
+            raise VaultError("funding_script_pubkey_hex must be non-empty hex")
         if policy_version != POLICY_VERSION:
             raise VaultError(f"unsupported policy_version {policy_version!r}")
 
@@ -508,6 +549,19 @@ class EspressoVaultAdapter:
             raise VaultError(f"cannot settle epoch in state {snap.status}")
         if snap.epoch_id != epoch_id:
             raise VaultError(f"epoch_id mismatch: active={snap.epoch_id}, supplied={epoch_id}")
+        if not _is_exact_int(oracle_price_usd) or oracle_price_usd <= 0:
+            raise VaultError("oracle_price_usd must be a positive integer")
+        if (
+            not _is_exact_int(epoch_split_fee_sats)
+            or epoch_split_fee_sats < 0
+            or not _is_exact_int(withdrawal_fee_sats)
+            or withdrawal_fee_sats < 0
+        ):
+            raise VaultError("network fees must be non-negative integers")
+        if not _is_strict_hex(beneficiary_spk_hex):
+            raise VaultError("beneficiary_spk_hex must be non-empty hex")
+        if policy_digest_override is not None and not _is_strict_hex(policy_digest_override, 32):
+            raise VaultError("policy_digest_override must be 64-char hex")
 
         pos = dict(snap.position)
         long_sats, short_sats, fee_sats = shz_inverse_payout_sats(
@@ -568,25 +622,29 @@ class EspressoVaultAdapter:
         verdict: ProofBackendVerdict,
     ) -> VaultSnapshot:
         snap = self.get_vault(vault_id)
-        if snap.position is None or snap.payout_commitment_sha256 is None:
-            raise VaultError("cannot apply proof verdict before epoch settlement")
+        if snap.status != VaultStatus.EPOCH_SETTLED.value or snap.position is None or snap.payout_commitment_sha256 is None:
+            raise VaultError("cannot apply proof verdict before epoch settlement or after withdrawal preparation")
 
         # Independently check exact binding between vault state, typed statement, and proof verdict
         if statement.vault_id != vault_id or statement.epoch_id != snap.epoch_id:
             raise VaultError("statement vault_id or epoch_id mismatch")
-        if statement.payout_commitment_sha256 != snap.payout_commitment_sha256:
+        if statement.network != snap.network or verdict.network != snap.network:
+            raise VaultError("statement or verdict network mismatch")
+        if not hmac.compare_digest(statement.policy_digest, snap.policy_digest):
+            raise VaultError("statement policy_digest mismatch")
+        if not hmac.compare_digest(statement.payout_commitment_sha256, snap.payout_commitment_sha256):
             raise VaultError("statement payout_commitment_sha256 mismatch")
         if statement.long_payout_sats != snap.position["long_payout_sats"]:
             raise VaultError("statement payout does not match independently computed SHZ payoff")
         if verdict.statement_id != statement.statement_id:
             raise VaultError("verdict statement_id mismatch")
-        if verdict.public_192b_sha256 != statement.public_192b_sha256:
+        if not hmac.compare_digest(verdict.public_192b_sha256, statement.public_192b_sha256):
             raise VaultError("verdict public_192b_sha256 mismatch")
-        if verdict.verifier_input_sha256 != statement.verifier_input_sha256:
+        if not hmac.compare_digest(verdict.verifier_input_sha256, statement.verifier_input_sha256):
             raise VaultError("verdict verifier_input_sha256 mismatch")
-        if verdict.policy_digest != statement.policy_digest:
+        if not hmac.compare_digest(verdict.policy_digest, statement.policy_digest):
             raise VaultError("verdict policy_digest mismatch")
-        if verdict.terminal_metadata_root != statement.terminal_metadata_root:
+        if not hmac.compare_digest(verdict.terminal_metadata_root, statement.terminal_metadata_root):
             raise VaultError("verdict terminal_metadata_root mismatch")
         if verdict.payout_amount_sats != statement.withdrawal_sats:
             raise VaultError("verdict payout_amount_sats mismatch")
@@ -637,21 +695,68 @@ class EspressoVaultAdapter:
                 "Signet withdrawal signing/broadcast is blocked until EspressoVM regtest-only scope is revised"
             )
 
+        if snap.status != VaultStatus.EPOCH_SETTLED.value:
+            raise VaultError(f"cannot prepare withdrawal in state {snap.status}")
         if not snap.proof_accepted:
             raise VaultError(
                 f"withdrawal refused: proof not verified (status={snap.proof_verification_status})"
             )
-        if snap.position is None or withdrawal_sats != snap.position["long_payout_sats"]:
+        if mode not in ("bitvm_proof_conditioned", "pqsb_one_time_spend", "wallet_comparator"):
+            raise VaultError(f"unknown withdrawal authorization mode: {mode}")
+        if (
+            not _is_exact_int(withdrawal_sats)
+            or withdrawal_sats <= 0
+            or not _is_exact_int(epoch_split_fee_sats)
+            or epoch_split_fee_sats < 0
+            or not _is_exact_int(withdrawal_fee_sats)
+            or withdrawal_fee_sats < 0
+            or not _is_exact_int(csv_delay_blocks)
+            or not _is_exact_int(dispute_window_blocks)
+            or dispute_window_blocks <= 0
+        ):
+            raise VaultError("invalid withdrawal amounts, fees, or CSV parameters")
+        if not _is_strict_hex(beneficiary_spk_hex):
+            raise VaultError("beneficiary_spk_hex must be non-empty hex")
+        if not _is_strict_hex(tx_fingerprint, 32):
+            raise VaultError("tx_fingerprint must be 64-char hex")
+        if snap.position is None or snap.payout_commitment_sha256 is None or snap.epoch_id is None:
+            raise VaultError("vault missing settled epoch position or payout commitment")
+        if withdrawal_sats != snap.position["long_payout_sats"]:
             raise VaultError("withdrawal_sats does not match settled SHZ Long payout")
         if csv_delay_blocks < dispute_window_blocks:
             raise VaultError("csv_delay_blocks violates dispute_window_blocks")
         remaining = snap.funded_amount_sats - withdrawal_sats - epoch_split_fee_sats - withdrawal_fee_sats
         if remaining < 0:
             raise VaultError("withdrawal + network fees exceed funded vault amount")
-        if remaining > 0 and rollover_script_pubkey_hex == snap.funding_script_pubkey_hex:
+        expected_payout_commitment = compute_payout_commitment_sha256(
+            vault_id=vault_id,
+            network=snap.network,
+            epoch_id=snap.epoch_id,
+            policy_digest=snap.policy_digest,
+            usd_notional=snap.position["usd_notional"],
+            entry_price_usd=snap.position["entry_price_usd"],
+            settlement_price_usd=snap.position["oracle_price_usd"],
+            long_payout_sats=snap.position["long_payout_sats"],
+            short_payout_sats=snap.position["short_payout_sats"],
+            withdrawal_sats=withdrawal_sats,
+            remaining_collateral_sats=remaining,
+            epoch_split_fee_sats=epoch_split_fee_sats,
+            withdrawal_fee_sats=withdrawal_fee_sats,
+            beneficiary_spk_hex=beneficiary_spk_hex,
+        )
+        if not hmac.compare_digest(expected_payout_commitment, snap.payout_commitment_sha256):
             raise VaultError(
-                "PQSB one-time safety violation: remaining change collateral MUST pay to a fresh vault domain"
+                "withdrawal parameters (beneficiary, fees, or amount) do not match verified payout_commitment_sha256"
             )
+        if remaining > 0:
+            if not _is_strict_hex(rollover_script_pubkey_hex):
+                raise VaultError(
+                    "PQSB one-time safety violation: remaining change collateral requires a fresh non-empty rollover scriptPubKey"
+                )
+            if rollover_script_pubkey_hex.lower() == snap.funding_script_pubkey_hex.lower():
+                raise VaultError(
+                    "PQSB one-time safety violation: remaining change collateral MUST pay to a fresh vault domain"
+                )
 
         # Sticky pre-disclosure reservation in durable SQLite ledger
         disc = self.disclosure.reserve(vault_id, tx_fingerprint)
@@ -709,7 +814,22 @@ class EspressoVaultAdapter:
         snap = self.get_vault(vault_id)
         if snap.status not in (VaultStatus.WITHDRAWAL_PREPARED.value, VaultStatus.REORG_RECOVERING.value):
             raise VaultError(f"cannot reconcile confirmation in state {snap.status}")
-        disc = self.disclosure.confirm_exact_bytes(vault_id, raw_tx_bytes, tx_fingerprint)
+        try:
+            disc = self.disclosure.confirm_exact_bytes(vault_id, raw_tx_bytes, tx_fingerprint)
+        except PermissionError:
+            disc_after = self.disclosure.get_record(vault_id)
+            if disc_after.state == DomainState.QUARANTINED:
+                snap.status = VaultStatus.QUARANTINED.value
+                snap.disclosure_state = disc_after.state.value
+                snap.authorization_status = AuthorizationStatus.QUARANTINED_CONFLICT.value
+                snap.custody_authorized = False
+                snap.recovery_status = "QUARANTINED_CONFLICTING_CONFIRMATION"
+                self._save(
+                    snap,
+                    "reconcile_quarantined_conflict",
+                    {"confirmed_txid": confirmed_txid, "block_hash": block_hash},
+                )
+            raise
         snap.disclosure_state = disc.state.value
         snap.confirmed_txid = confirmed_txid
         snap.confirmed_tx_bytes_sha256 = disc.confirmed_bytes_sha256
@@ -753,6 +873,14 @@ class EspressoVaultAdapter:
     def handle_reorg(self, vault_id: str, *, invalidated_block_hash: str) -> VaultSnapshot:
         """Clear confirmation height on chain reorg while strictly preserving sticky PQSB reservation."""
         snap = self.get_vault(vault_id)
+        if snap.status == VaultStatus.QUARANTINED.value:
+            raise PermissionError(f"cannot process reorg on quarantined vault {vault_id}")
+        if snap.status not in (
+            VaultStatus.WITHDRAWAL_PREPARED.value,
+            VaultStatus.SETTLEMENT_CONFIRMED.value,
+            VaultStatus.REORG_RECOVERING.value,
+        ):
+            raise VaultError(f"cannot process reorg in state {snap.status}")
         disc = self.disclosure.handle_reorg(vault_id)
         if disc.reserved_fingerprint != snap.sticky_reservation_fingerprint:
             raise VaultError("reorg lost sticky PQSB reservation")
