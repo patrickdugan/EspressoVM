@@ -28,10 +28,12 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import socket
 import sqlite3
@@ -108,6 +110,27 @@ SCHEME_SPECS: dict[str, dict[str, Any]] = {
 # Physical TPM 2.0 / HSM Monotonic Counter Interface + Honest Fallback Probe
 # ---------------------------------------------------------------------------
 
+_TPM_NV_INDEX_RE = re.compile(r"^0x[0-9a-fA-F]{1,8}$")
+_ALLOWED_TPM_DEVICES = frozenset({"/dev/tpmrm0", "/dev/tpm0"})
+_MAX_TPM_INCREMENT_STEP = 1024
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_exact_int(val: object) -> bool:
+    return type(val) is int
+
+
+def _is_strict_hex(val: object, exact_bytes: int | None = None) -> bool:
+    if not isinstance(val, str):
+        return False
+    if exact_bytes is not None:
+        if len(val) != exact_bytes * 2:
+            return False
+    elif len(val) % 2 != 0:
+        return False
+    return all(ch in _HEX_CHARS for ch in val)
+
+
 class PhysicalTpmMonotonicCounterBackend:
     """Optional Linux TPM 2.0 NV monotonic-counter backend (requires `/dev/tpmrm0` + `tpm2-tools`).
 
@@ -119,6 +142,10 @@ class PhysicalTpmMonotonicCounterBackend:
     provides_physical_hardware_assurance = True
 
     def __init__(self, nv_index: str, device_path: str = "/dev/tpmrm0") -> None:
+        if not isinstance(nv_index, str) or not _TPM_NV_INDEX_RE.fullmatch(nv_index):
+            raise ValueError(f"invalid TPM NV index handle: {nv_index!r}")
+        if not isinstance(device_path, str) or device_path not in _ALLOWED_TPM_DEVICES:
+            raise ValueError(f"unsupported TPM device path: {device_path!r}")
         self.nv_index = nv_index
         self.device_path = device_path
 
@@ -130,22 +157,32 @@ class PhysicalTpmMonotonicCounterBackend:
             env=env,
             timeout=10,
         )
-        return int.from_bytes(out[:8], "big")
+        if len(out) != 8:
+            raise RuntimeError(f"TPM NV read returned {len(out)} bytes, expected 8")
+        return int.from_bytes(out, "big")
 
     def increment_to(self, new_value: int) -> int:
+        if not _is_exact_int(new_value):
+            raise ValueError("TPM NV counter target must be an integer")
         cur = self.read()
         if new_value <= cur:
             raise RuntimeError(f"TPM NV counter violation: requested {new_value} <= {cur}")
+        steps = new_value - cur
+        if steps > _MAX_TPM_INCREMENT_STEP:
+            raise ValueError(f"TPM NV increment step {steps} exceeds safety cap {_MAX_TPM_INCREMENT_STEP}")
         env = dict(os.environ)
         env["TPM2TOOLS_TCTI"] = f"device:{self.device_path}"
-        for _ in range(new_value - cur):
+        for _ in range(steps):
             subprocess.run(
                 ["tpm2_nvincrement", self.nv_index],
                 env=env,
                 check=True,
                 timeout=10,
             )
-        return self.read()
+        after = self.read()
+        if after < new_value:
+            raise RuntimeError(f"TPM NV counter failed to reach {new_value} (observed {after})")
+        return after
 
 
 def probe_physical_monotonic_storage() -> dict[str, Any]:
@@ -251,28 +288,66 @@ def verify_pq_bft_certificate(
 ) -> tuple[bool, list[str]]:
     """Independently verify a PQ BFT reservation certificate using ONLY public keys."""
     errors: list[str] = []
+    if not isinstance(cert, dict):
+        return False, ["certificate_not_a_dict"]
     if cert.get("signature_scheme") != expected_scheme:
         errors.append("signature_scheme_mismatch")
-    if not (2 * expected_q > expected_n + expected_f and expected_q <= expected_n - expected_f):
+    if (
+        not (_is_exact_int(expected_n) and _is_exact_int(expected_q) and _is_exact_int(expected_f))
+        or expected_n < 1
+        or expected_q < 1
+        or expected_f < 0
+        or not (2 * expected_q > expected_n + expected_f and expected_q <= expected_n - expected_f)
+    ):
         errors.append("quorum_parameters_violate_bft_bounds")
     votes = cert.get("votes", [])
     if not isinstance(votes, list) or len(votes) < expected_q:
         errors.append("insufficient_votes_for_quorum")
         return False, errors
 
-    seen_ids: set[int] = set()
-    cluster_id = str(cert.get("cluster_id", ""))
-    config_epoch = int(cert.get("config_epoch", -1))
-    res_id = str(cert.get("reservation_id", ""))
-    pol_dig = str(cert.get("policy_digest", ""))
-    pay_sha = str(cert.get("payload_sha256", ""))
+    cluster_id = cert.get("cluster_id")
+    config_epoch = cert.get("config_epoch")
+    res_id = cert.get("reservation_id")
+    pol_dig = cert.get("policy_digest")
+    pay_sha = cert.get("payload_sha256")
+    if (
+        not isinstance(cluster_id, str)
+        or "|" in cluster_id
+        or not _is_exact_int(config_epoch)
+        or config_epoch < 0
+        or not isinstance(res_id, str)
+        or not isinstance(pol_dig, str)
+        or not isinstance(pay_sha, str)
+    ):
+        return False, errors + ["malformed_certificate_header"]
+
+    if "reservation_digest" in cert:
+        expected_dig = canonical_reservation_digest(
+            cluster_id=cluster_id,
+            config_epoch=config_epoch,
+            reservation_id=res_id,
+            policy_digest=pol_dig,
+            payload_sha256=pay_sha,
+        )
+        rec_dig = cert.get("reservation_digest")
+        if not isinstance(rec_dig, str) or not hmac.compare_digest(rec_dig, expected_dig):
+            errors.append("reservation_digest_mismatch")
+
     expected_spec = SCHEME_SPECS.get(expected_scheme)
     if expected_spec is None:
         errors.append("unsupported_scheme")
         return False, errors
 
+    seen_ids: set[int] = set()
+    valid_count = 0
     for v in votes:
-        rid = int(v.get("replica_id", -1))
+        if not isinstance(v, dict):
+            errors.append("malformed_vote_entry")
+            continue
+        rid = v.get("replica_id")
+        if not _is_exact_int(rid) or rid < 0 or rid >= expected_n:
+            errors.append(f"replica_id_out_of_range:{rid}")
+            continue
         if rid in seen_ids:
             errors.append(f"duplicate_replica_vote:{rid}")
             continue
@@ -281,19 +356,27 @@ def verify_pq_bft_certificate(
         if not pub_hex:
             errors.append(f"unknown_replica:{rid}")
             continue
-        if len(bytes.fromhex(pub_hex)) != expected_spec["pk_bytes"]:
+        if not _is_strict_hex(pub_hex, expected_spec["pk_bytes"]):
             errors.append(f"bad_pubkey_length:{rid}")
             continue
-        sig_hex = str(v.get("signature_hex", ""))
-        if len(sig_hex) != expected_spec["sig_bytes"] * 2:
+        sig_hex = v.get("signature_hex")
+        if not _is_strict_hex(sig_hex, expected_spec["sig_bytes"]):
             errors.append(f"bad_signature_length:{rid}")
             continue
+        v_epoch = v.get("config_epoch")
+        v_mc = v.get("monotonic_counter")
+        v_eh = v.get("entry_hash")
         if (
             v.get("cluster_id") != cluster_id
-            or int(v.get("config_epoch", -1)) != config_epoch
+            or not _is_exact_int(v_epoch)
+            or v_epoch != config_epoch
             or v.get("reservation_id") != res_id
             or v.get("policy_digest") != pol_dig
             or v.get("payload_sha256") != pay_sha
+            or not _is_exact_int(v_mc)
+            or v_mc < 0
+            or not isinstance(v_eh, str)
+            or "|" in v_eh
         ):
             errors.append(f"vote_binding_mismatch:{rid}")
             continue
@@ -304,13 +387,15 @@ def verify_pq_bft_certificate(
             reservation_id=res_id,
             policy_digest=pol_dig,
             payload_sha256=pay_sha,
-            monotonic_counter=int(v["monotonic_counter"]),
-            entry_hash=str(v["entry_hash"]),
+            monotonic_counter=v_mc,
+            entry_hash=v_eh,
         )
         if not scheme_verify_hex(expected_scheme, pub_hex, msg, sig_hex):
             errors.append(f"invalid_pq_signature:{rid}")
+            continue
+        valid_count += 1
 
-    if len(seen_ids) < expected_q:
+    if valid_count < expected_q:
         errors.append("distinct_valid_replicas_below_quorum")
     return len(errors) == 0, errors
 
@@ -322,36 +407,57 @@ def verify_pq_equivocation_fraud_proof(
     expected_scheme: str,
 ) -> bool:
     """Verify a PQ equivocation fraud proof (same replica signed two conflicting payloads)."""
-    v1 = proof.get("vote_1", {})
-    v2 = proof.get("vote_2", {})
-    if v1.get("replica_id") != v2.get("replica_id"):
+    if not isinstance(proof, dict) or expected_scheme not in SCHEME_SPECS:
         return False
-    if v1.get("cluster_id") != v2.get("cluster_id"):
+    v1 = proof.get("vote_1")
+    v2 = proof.get("vote_2")
+    if not isinstance(v1, dict) or not isinstance(v2, dict):
         return False
-    if int(v1.get("config_epoch", -1)) != int(v2.get("config_epoch", -2)):
+    rid1, rid2 = v1.get("replica_id"), v2.get("replica_id")
+    if not (_is_exact_int(rid1) and _is_exact_int(rid2)) or rid1 != rid2 or rid1 < 0:
         return False
-    if v1.get("reservation_id") != v2.get("reservation_id"):
+    cid1, cid2 = v1.get("cluster_id"), v2.get("cluster_id")
+    if not (isinstance(cid1, str) and isinstance(cid2, str)) or cid1 != cid2 or "|" in cid1:
         return False
-    if (
-        v1.get("payload_sha256") == v2.get("payload_sha256")
-        and v1.get("policy_digest") == v2.get("policy_digest")
-    ):
+    ep1, ep2 = v1.get("config_epoch"), v2.get("config_epoch")
+    if not (_is_exact_int(ep1) and _is_exact_int(ep2)) or ep1 != ep2 or ep1 < 0:
         return False
-    pub_hex = pubkeys_by_id.get(str(v1["replica_id"]))
-    if not pub_hex:
+    res1, res2 = v1.get("reservation_id"), v2.get("reservation_id")
+    if not (isinstance(res1, str) and isinstance(res2, str)) or res1 != res2:
+        return False
+    pay1, pay2 = v1.get("payload_sha256"), v2.get("payload_sha256")
+    pol1, pol2 = v1.get("policy_digest"), v2.get("policy_digest")
+    if not all(isinstance(x, str) for x in (pay1, pay2, pol1, pol2)):
+        return False
+    if pay1 == pay2 and pol1 == pol2:
+        return False
+    spec = SCHEME_SPECS[expected_scheme]
+    pub_hex = pubkeys_by_id.get(str(rid1))
+    if not _is_strict_hex(pub_hex, spec["pk_bytes"]):
         return False
     for v in (v1, v2):
+        mc = v.get("monotonic_counter")
+        eh = v.get("entry_hash")
+        sig_hex = v.get("signature_hex")
+        if (
+            not _is_exact_int(mc)
+            or mc < 0
+            or not isinstance(eh, str)
+            or "|" in eh
+            or not _is_strict_hex(sig_hex, spec["sig_bytes"])
+        ):
+            return False
         msg = replica_vote_signing_bytes(
-            cluster_id=str(v["cluster_id"]),
-            config_epoch=int(v["config_epoch"]),
-            replica_id=int(v["replica_id"]),
-            reservation_id=str(v["reservation_id"]),
+            cluster_id=cid1,
+            config_epoch=ep1,
+            replica_id=rid1,
+            reservation_id=res1,
             policy_digest=str(v["policy_digest"]),
             payload_sha256=str(v["payload_sha256"]),
-            monotonic_counter=int(v["monotonic_counter"]),
-            entry_hash=str(v["entry_hash"]),
+            monotonic_counter=mc,
+            entry_hash=eh,
         )
-        if not scheme_verify_hex(expected_scheme, pub_hex, msg, str(v["signature_hex"])):
+        if not scheme_verify_hex(expected_scheme, pub_hex, msg, sig_hex):
             return False
     return True
 
@@ -366,33 +472,80 @@ def verify_pq_handover_certificate(
 ) -> tuple[bool, list[str]]:
     """Independently verify a PQ Epoch-1 -> Epoch-2 membership handover certificate."""
     errors: list[str] = []
+    if not isinstance(cert, dict):
+        return False, ["handover_cert_not_a_dict"]
     if cert.get("signature_scheme") != expected_scheme:
         errors.append("handover_scheme_mismatch")
-    sigs = cert.get("signatures", [])
-    if len(sigs) < old_q:
+    expected_spec = SCHEME_SPECS.get(expected_scheme)
+    if expected_spec is None:
+        return False, errors + ["unsupported_scheme"]
+    if not (_is_exact_int(old_n) and _is_exact_int(old_q)) or old_n < 1 or old_q < 1 or old_q > old_n:
+        return False, errors + ["invalid_old_quorum_parameters"]
+    sigs = cert.get("signatures")
+    if not isinstance(sigs, list) or len(sigs) < old_q:
         errors.append("insufficient_handover_signatures")
         return False, errors
+
+    cluster_id = cert.get("cluster_id")
+    old_epoch = cert.get("old_epoch")
+    new_epoch = cert.get("new_epoch")
+    new_n = cert.get("new_n")
+    new_q = cert.get("new_q")
+    new_f = cert.get("new_f")
+    new_mem = cert.get("new_membership_digest")
+    state_root = cert.get("state_root_digest")
+    if (
+        not isinstance(cluster_id, str)
+        or not isinstance(new_mem, str)
+        or not isinstance(state_root, str)
+        or any("|" in s for s in (cluster_id, new_mem, state_root))
+        or not all(_is_exact_int(x) for x in (old_epoch, new_epoch, new_n, new_q, new_f))
+    ):
+        return False, errors + ["malformed_handover_header"]
+    if old_epoch < 0 or new_epoch <= old_epoch:
+        errors.append("non_monotonic_handover_epoch")
+    if (
+        new_n < 1
+        or new_q < 1
+        or new_f < 0
+        or not (2 * new_q > new_n + new_f and new_q <= new_n - new_f)
+    ):
+        errors.append("new_epoch_quorum_parameters_violate_bft_bounds")
+    if errors:
+        return False, errors
+
     msg = handover_signing_bytes(
-        cluster_id=str(cert["cluster_id"]),
-        old_epoch=int(cert["old_epoch"]),
-        new_epoch=int(cert["new_epoch"]),
-        new_n=int(cert["new_n"]),
-        new_q=int(cert["new_q"]),
-        new_f=int(cert["new_f"]),
-        new_membership_digest=str(cert["new_membership_digest"]),
-        state_root_digest=str(cert["state_root_digest"]),
+        cluster_id=cluster_id,
+        old_epoch=old_epoch,
+        new_epoch=new_epoch,
+        new_n=new_n,
+        new_q=new_q,
+        new_f=new_f,
+        new_membership_digest=new_mem,
+        state_root_digest=state_root,
     )
     seen: set[int] = set()
+    valid_count = 0
     for item in sigs:
-        rid = int(item["replica_id"])
-        if rid in seen or rid < 0 or rid >= old_n:
+        if not isinstance(item, dict):
+            errors.append("malformed_handover_sig_entry")
+            continue
+        rid = item.get("replica_id")
+        sig_hex = item.get("signature_hex")
+        if not _is_exact_int(rid) or rid in seen or rid < 0 or rid >= old_n:
             errors.append(f"invalid_or_dup_handover_replica:{rid}")
             continue
         seen.add(rid)
         pub_hex = old_pubkeys_by_id.get(str(rid))
-        if not pub_hex or not scheme_verify_hex(expected_scheme, pub_hex, msg, str(item["signature_hex"])):
+        if (
+            not _is_strict_hex(pub_hex, expected_spec["pk_bytes"])
+            or not _is_strict_hex(sig_hex, expected_spec["sig_bytes"])
+            or not scheme_verify_hex(expected_scheme, pub_hex, msg, sig_hex)
+        ):
             errors.append(f"invalid_handover_pq_sig:{rid}")
-    if len(seen) < old_q:
+            continue
+        valid_count += 1
+    if valid_count < old_q:
         errors.append("distinct_handover_signers_below_old_q")
     return len(errors) == 0, errors
 
@@ -471,7 +624,7 @@ class PqBftReplicaStore:
         if self.nv_counter is not None:
             nv_val, nv_head = self.nv_counter.read()
             self.boot_nv_value = nv_val
-            if db_cnt < nv_val or (db_cnt == nv_val and db_head != nv_head):
+            if db_cnt != nv_val or db_head != nv_head:
                 self.rollback_detected_on_boot = True
 
     def _sign_vote(
@@ -578,7 +731,7 @@ class PqBftReplicaStore:
             ).hexdigest()
             if self.nv_counter is not None:
                 nv_val, nv_head = self.nv_counter.read()
-                if (cur_cnt < nv_val or (cur_cnt == nv_val and prev_h != nv_head)) and not self.byzantine_equivocate:
+                if (cur_cnt != nv_val or prev_h != nv_head) and not self.byzantine_equivocate:
                     self.rollback_detected_on_boot = True
                     return {
                         "ok": False,
@@ -698,40 +851,45 @@ def _serve_pq_replica_forever(
     port = srv.getsockname()[1]
     port_file.write_text(json.dumps({"port": port, "pid": os.getpid(), "pubkey_hex": store.pub_hex}), encoding="utf-8")
 
-    while True:
-        conn, _ = srv.accept()
-        with conn:
-            try:
-                req = _recv_framed_json(conn)
-                op = req.get("op")
-                if op == "ping":
-                    resp: dict[str, Any] = {"ok": True, "pid": os.getpid(), "replica_id": replica_id}
-                elif op == "inspect":
-                    resp = store.handle_inspect()
-                elif op == "set_byzantine":
-                    store.byzantine_equivocate = bool(req.get("enabled", False))
-                    resp = {"ok": True, "byzantine_equivocate": store.byzantine_equivocate}
-                elif op == "reserve":
-                    resp = store.handle_reserve(
-                        reservation_id=str(req["reservation_id"]),
-                        policy_digest=str(req["policy_digest"]),
-                        raw_payload_hex=str(req["raw_payload_hex"]),
-                    )
-                elif op == "read":
-                    resp = store.handle_read(str(req["reservation_id"]))
-                elif op == "sign_handover":
-                    resp = store.handle_sign_handover(req)
-                elif op == "shutdown":
-                    _send_framed_json(conn, {"ok": True})
-                    return
-                else:
-                    resp = {"ok": False, "reason": f"unknown_op:{op}"}
-                _send_framed_json(conn, resp)
-            except Exception as exc:
+    try:
+        while True:
+            conn, _ = srv.accept()
+            with conn:
+                conn.settimeout(30.0)
                 try:
-                    _send_framed_json(conn, {"ok": False, "reason": str(exc)})
-                except Exception:
-                    pass
+                    req = _recv_framed_json(conn)
+                    op = req.get("op")
+                    if op == "ping":
+                        resp: dict[str, Any] = {"ok": True, "pid": os.getpid(), "replica_id": replica_id}
+                    elif op == "inspect":
+                        resp = store.handle_inspect()
+                    elif op == "set_byzantine":
+                        store.byzantine_equivocate = bool(req.get("enabled", False))
+                        resp = {"ok": True, "byzantine_equivocate": store.byzantine_equivocate}
+                    elif op == "reserve":
+                        resp = store.handle_reserve(
+                            reservation_id=str(req["reservation_id"]),
+                            policy_digest=str(req["policy_digest"]),
+                            raw_payload_hex=str(req["raw_payload_hex"]),
+                        )
+                    elif op == "read":
+                        resp = store.handle_read(str(req["reservation_id"]))
+                    elif op == "sign_handover":
+                        resp = store.handle_sign_handover(req)
+                    elif op == "shutdown":
+                        _send_framed_json(conn, {"ok": True})
+                        return
+                    else:
+                        resp = {"ok": False, "reason": f"unknown_op:{op}"}
+                    _send_framed_json(conn, resp)
+                except Exception as exc:
+                    try:
+                        _send_framed_json(conn, {"ok": False, "reason": str(exc)})
+                    except Exception:
+                        pass
+    finally:
+        srv.close()
+        store.conn.close()
 
 
 class PqMultiProcessBftCluster:
@@ -787,6 +945,7 @@ class PqMultiProcessBftCluster:
         env = dict(os.environ)
         pkg_root = str(Path(__file__).resolve().parents[1])
         env["PYTHONPATH"] = pkg_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        env["ESPRESSOVM_PQ_REPLICA_SEED_HEX"] = self.seeds[r].hex()
         cmd = [
             sys.executable,
             "-m",
@@ -802,8 +961,6 @@ class PqMultiProcessBftCluster:
             self.scheme,
             "--data-dir",
             str(self.replica_dir(r)),
-            "--seed-hex",
-            self.seeds[r].hex(),
             "--port-file",
             str(pfile),
         ]
@@ -872,6 +1029,8 @@ class PqMultiProcessBftCluster:
         t0 = time.perf_counter()
         votes: list[dict[str, Any]] = []
         rejections: list[dict[str, Any]] = []
+        expected_pay_sha = hashlib.sha256(raw_payload).hexdigest()
+        expected_spec = SCHEME_SPECS[self.scheme]
         with ThreadPoolExecutor(max_workers=max(1, len(targets))) as pool:
             futs = {r: pool.submit(_pq_rpc, self.ports[r], req) for r in targets}
             for r, fut in futs.items():
@@ -880,8 +1039,48 @@ class PqMultiProcessBftCluster:
                 except Exception as exc:
                     rejections.append({"replica_id": r, "reason": str(exc)})
                     continue
-                if resp.get("ok") and "vote" in resp:
-                    votes.append(resp["vote"])
+                if resp.get("ok") and isinstance(resp.get("vote"), dict):
+                    v = resp["vote"]
+                    pub_hex = self.pubkeys_by_id.get(str(r), "")
+                    v_rid = v.get("replica_id")
+                    v_ep = v.get("config_epoch")
+                    v_mc = v.get("monotonic_counter")
+                    v_eh = v.get("entry_hash")
+                    v_sig = v.get("signature_hex")
+                    if (
+                        _is_exact_int(v_rid)
+                        and v_rid == r
+                        and v.get("cluster_id") == self.cluster_id
+                        and _is_exact_int(v_ep)
+                        and v_ep == self.config_epoch
+                        and v.get("reservation_id") == reservation_id
+                        and v.get("policy_digest") == policy_digest
+                        and v.get("payload_sha256") == expected_pay_sha
+                        and _is_exact_int(v_mc)
+                        and v_mc >= 0
+                        and isinstance(v_eh, str)
+                        and "|" not in v_eh
+                        and _is_strict_hex(pub_hex, expected_spec["pk_bytes"])
+                        and _is_strict_hex(v_sig, expected_spec["sig_bytes"])
+                        and scheme_verify_hex(
+                            self.scheme,
+                            pub_hex,
+                            replica_vote_signing_bytes(
+                                cluster_id=self.cluster_id,
+                                config_epoch=self.config_epoch,
+                                replica_id=r,
+                                reservation_id=reservation_id,
+                                policy_digest=policy_digest,
+                                payload_sha256=expected_pay_sha,
+                                monotonic_counter=v_mc,
+                                entry_hash=v_eh,
+                            ),
+                            v_sig,
+                        )
+                    ):
+                        votes.append(v)
+                    else:
+                        rejections.append({"replica_id": r, "reason": "invalid_or_mismatched_vote"})
                 else:
                     rejections.append({"replica_id": r, "reason": resp.get("reason", "unknown")})
         quorum_wall_ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -940,27 +1139,68 @@ class PqMultiProcessBftCluster:
         )
         by_sha: dict[str, list[dict[str, Any]]] = {}
         raw_by_sha: dict[str, str] = {}
+        seen_replicas: set[int] = set()
+        expected_spec = SCHEME_SPECS[self.scheme]
         for r in targets:
-            resp = _pq_rpc(self.ports[r], {"op": "read", "reservation_id": reservation_id})
-            if not resp.get("ok"):
+            if not _is_exact_int(r) or r < 0 or r >= self.n or r in seen_replicas:
                 continue
-            v = resp["vote"]
-            msg = replica_vote_signing_bytes(
-                cluster_id=str(v["cluster_id"]),
-                config_epoch=int(v["config_epoch"]),
-                replica_id=int(v["replica_id"]),
-                reservation_id=str(v["reservation_id"]),
-                policy_digest=str(v["policy_digest"]),
-                payload_sha256=str(v["payload_sha256"]),
-                monotonic_counter=int(v["monotonic_counter"]),
-                entry_hash=str(v["entry_hash"]),
-            )
+            try:
+                resp = _pq_rpc(self.ports[r], {"op": "read", "reservation_id": reservation_id})
+            except Exception:
+                continue
+            if not (isinstance(resp, dict) and resp.get("ok")):
+                continue
+            v = resp.get("vote")
+            sha = resp.get("payload_sha256")
+            raw_hex = resp.get("raw_payload_hex")
+            if not isinstance(v, dict) or not _is_strict_hex(sha, 32) or not _is_strict_hex(raw_hex):
+                continue
+            raw_bytes = bytes.fromhex(raw_hex)
+            computed_sha = hashlib.sha256(raw_bytes).hexdigest()
+            if not hmac.compare_digest(computed_sha, sha.lower()):
+                continue
+            v_rid = v.get("replica_id")
+            v_cid = v.get("cluster_id")
+            v_ep = v.get("config_epoch")
+            v_res = v.get("reservation_id")
+            v_pol = v.get("policy_digest")
+            v_sha = v.get("payload_sha256")
+            v_mc = v.get("monotonic_counter")
+            v_eh = v.get("entry_hash")
+            v_sig = v.get("signature_hex")
             pub_hex = self.pubkeys_by_id.get(str(r), "")
-            if not scheme_verify_hex(self.scheme, pub_hex, msg, str(v["signature_hex"])):
+            if (
+                not _is_exact_int(v_rid)
+                or v_rid != r
+                or v_cid != self.cluster_id
+                or not _is_exact_int(v_ep)
+                or v_ep != self.config_epoch
+                or v_res != reservation_id
+                or not isinstance(v_pol, str)
+                or v_sha != sha
+                or not _is_exact_int(v_mc)
+                or v_mc < 0
+                or not isinstance(v_eh, str)
+                or "|" in v_eh
+                or not _is_strict_hex(pub_hex, expected_spec["pk_bytes"])
+                or not _is_strict_hex(v_sig, expected_spec["sig_bytes"])
+            ):
                 continue
-            sha = str(resp["payload_sha256"])
+            msg = replica_vote_signing_bytes(
+                cluster_id=self.cluster_id,
+                config_epoch=self.config_epoch,
+                replica_id=r,
+                reservation_id=reservation_id,
+                policy_digest=v_pol,
+                payload_sha256=sha,
+                monotonic_counter=v_mc,
+                entry_hash=v_eh,
+            )
+            if not scheme_verify_hex(self.scheme, pub_hex, msg, v_sig):
+                continue
+            seen_replicas.add(r)
             by_sha.setdefault(sha, []).append(v)
-            raw_by_sha[sha] = str(resp["raw_payload_hex"])
+            raw_by_sha.setdefault(sha, raw_bytes.hex())
         min_honest = self.f + 1
         valid = [(sha, vs) for sha, vs in by_sha.items() if len(vs) >= min_honest]
         if len(valid) != 1:
@@ -1487,13 +1727,16 @@ def _cli() -> int:
     args = parser.parse_args()
 
     if args.serve_pq_replica:
+        seed_hex = args.seed_hex or os.environ.get("ESPRESSOVM_PQ_REPLICA_SEED_HEX")
+        if not seed_hex:
+            raise SystemExit("missing PQ replica seed hex (--seed-hex or ESPRESSOVM_PQ_REPLICA_SEED_HEX)")
         _serve_pq_replica_forever(
             cluster_id=args.cluster_id,
             config_epoch=args.epoch,
             replica_id=args.replica_id,
             scheme=args.scheme,
             data_dir=args.data_dir,
-            seed_hex=args.seed_hex,
+            seed_hex=seed_hex,
             nv_counter_path=args.nv_counter,
             port_file=args.port_file,
             byzantine_equivocate=args.byzantine_equivocate,

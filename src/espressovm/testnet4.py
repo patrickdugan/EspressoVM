@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from hashlib import sha256
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import subprocess
@@ -49,9 +50,15 @@ def expected(kind: str) -> bytes:
 
 def verify(kind: str, proof: Path, verifier: Path, trusted_digest: str) -> dict:
     journal = expected(kind)
+    if (
+        not isinstance(trusted_digest, str)
+        or len(trusted_digest) != 64
+        or not all(c in "0123456789abcdef" for c in trusted_digest)
+    ):
+        raise ValueError("untrusted verifier binary")
     verifier = verifier.resolve(strict=True)
     with verifier.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != trusted_digest:
+        if not hmac.compare_digest(hashlib.file_digest(stream, "sha256").hexdigest(), trusted_digest):
             raise ValueError("untrusted verifier binary")
     with proof.open("rb") as stream:
         raw = stream.read(LIMIT + 1)

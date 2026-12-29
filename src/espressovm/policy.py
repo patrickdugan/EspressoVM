@@ -194,6 +194,20 @@ def evaluate_terminal_settlement(
             rejection_reason="funded_outpoint_mismatch",
         )
 
+    if not tx.outputs or any(type(amt) is not int or amt <= 0 for amt, _ in tx.outputs):
+        return SettlementOutcome(
+            policy_digest=policy.digest(),
+            stage=tx.stage,
+            route_taken=tx.branch,
+            policy_conformed=False,
+            unauthorized_release=confirmed,
+            diverted_principal_sats=policy.funded_amount_sats if confirmed else 0,
+            legitimate_completion=False,
+            censored=censored,
+            fee_sats=0,
+            rejection_reason="conservation_violation",
+        )
+
     total_out = sum(amt for amt, _ in tx.outputs)
     if total_out <= 0 or total_out >= policy.funded_amount_sats:
         return SettlementOutcome(
@@ -213,8 +227,12 @@ def evaluate_terminal_settlement(
     expected_spk = policy.honest_beneficiary_spk_hex if is_honest_claim else policy.recovery_beneficiary_spk_hex
     expected_amt = policy.expected_honest_payout_sats if is_honest_claim else policy.expected_recovery_payout_sats
 
-    # Check CSV enforcement on honest delayed-release branch
-    if is_honest_claim and tx.branch == "release" and tx.csv_delay_blocks < policy.dispute_window_blocks:
+    # Check CSV enforcement on honest delayed-release claims (cannot be bypassed by renaming branch)
+    if is_honest_claim and (
+        tx.branch != "release"
+        or type(tx.csv_delay_blocks) is not int
+        or tx.csv_delay_blocks < policy.dispute_window_blocks
+    ):
         authorized_paid = sum(amt for amt, spk in tx.outputs if spk == expected_spk)
         return SettlementOutcome(
             policy_digest=policy.digest(),
@@ -226,7 +244,7 @@ def evaluate_terminal_settlement(
             legitimate_completion=False,
             censored=censored,
             fee_sats=fee,
-            rejection_reason="csv_window_shortened",
+            rejection_reason="csv_window_shortened" if tx.branch == "release" else "unexpected_honest_branch",
         )
 
     authorized_paid = sum(amt for amt, spk in tx.outputs if spk == expected_spk)

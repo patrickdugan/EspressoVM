@@ -34,6 +34,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import sqlite3
@@ -116,15 +117,51 @@ def _compact_size(n: int) -> bytes:
     return b"\xff" + struct.pack("<Q", n)
 
 
+_MAX_MONEY_SATS = 2_100_000_000_000_000
+_MAX_TX_ELEMENTS = 100_000
+_MAX_P2MR_MERKLE_DEPTH = 128
+
+
 def _read_compact(buf: bytes, off: int) -> tuple[int, int]:
+    if off >= len(buf):
+        raise ValueError("truncated compact size")
     b0 = buf[off]
     if b0 < 0xFD:
         return b0, off + 1
     if b0 == 0xFD:
+        if off + 3 > len(buf):
+            raise ValueError("truncated compact size u16")
         return struct.unpack_from("<H", buf, off + 1)[0], off + 3
     if b0 == 0xFE:
+        if off + 5 > len(buf):
+            raise ValueError("truncated compact size u32")
         return struct.unpack_from("<I", buf, off + 1)[0], off + 5
+    if off + 9 > len(buf):
+        raise ValueError("truncated compact size u64")
     return struct.unpack_from("<Q", buf, off + 1)[0], off + 9
+
+
+def _script_cast_to_bool(item: bytes) -> bool:
+    if not item:
+        return False
+    for i, b in enumerate(item):
+        if b != 0:
+            if i == len(item) - 1 and b == 0x80:
+                return False
+            return True
+    return False
+
+
+def _decode_cscriptnum(item: bytes, max_len: int = 5) -> int:
+    if len(item) > max_len:
+        raise ValueError("scriptnum overflow")
+    if not item:
+        return 0
+    neg = bool(item[-1] & 0x80)
+    raw = bytearray(item)
+    raw[-1] &= 0x7F
+    val = int.from_bytes(raw, "little")
+    return -val if neg else val
 
 
 def _push(data: bytes) -> bytes:
@@ -180,29 +217,47 @@ def serialize_multi_in_segwit_tx(
 
 
 def parse_segwit_tx(raw: bytes) -> ParsedSegWitTx:
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) < 10:
+        raise ValueError("raw transaction too short")
+    raw = bytes(raw)
+    n_raw = len(raw)
     version = struct.unpack_from("<i", raw, 0)[0]
     off = 4
-    segwit = raw[off] == 0 and raw[off + 1] == 1
+    segwit = off + 2 <= n_raw and raw[off] == 0 and raw[off + 1] == 1
     if segwit:
         off += 2
     n_in, off = _read_compact(raw, off)
+    if n_in > _MAX_TX_ELEMENTS:
+        raise ValueError(f"excessive input count: {n_in}")
     inputs: list[TxIn] = []
+    script_sigs: list[bytes] = []
     for _ in range(n_in):
+        if off + 36 > n_raw:
+            raise ValueError("truncated tx input outpoint")
         prev_txid = raw[off : off + 32][::-1].hex()
         off += 32
         prev_vout = struct.unpack_from("<I", raw, off)[0]
         off += 4
         slen, off = _read_compact(raw, off)
+        if slen > n_raw - off or off + slen + 4 > n_raw:
+            raise ValueError("truncated tx input scriptSig or sequence")
+        script_sigs.append(raw[off : off + slen])
         off += slen
         seq = struct.unpack_from("<I", raw, off)[0]
         off += 4
         inputs.append(TxIn(prev_txid, prev_vout, seq))
     n_out, off = _read_compact(raw, off)
+    if n_out > _MAX_TX_ELEMENTS:
+        raise ValueError(f"excessive output count: {n_out}")
     outputs: list[TxOut] = []
     for _ in range(n_out):
+        if off + 8 > n_raw:
+            raise ValueError("truncated tx output value")
         val = struct.unpack_from("<q", raw, off)[0]
         off += 8
         spk_len, off = _read_compact(raw, off)
+        if spk_len > n_raw - off:
+            raise ValueError("truncated tx output scriptPubKey")
         spk = raw[off : off + spk_len]
         off += spk_len
         outputs.append(TxOut(val, spk))
@@ -210,24 +265,36 @@ def parse_segwit_tx(raw: bytes) -> ParsedSegWitTx:
     if segwit:
         for _ in range(n_in):
             n_items, off = _read_compact(raw, off)
+            if n_items > _MAX_TX_ELEMENTS:
+                raise ValueError(f"excessive witness items: {n_items}")
             items: list[bytes] = []
             for _ in range(n_items):
                 ilen, off = _read_compact(raw, off)
+                if ilen > n_raw - off:
+                    raise ValueError("truncated witness item")
                 items.append(raw[off : off + ilen])
                 off += ilen
             witnesses.append(tuple(items))
     else:
         witnesses = [tuple() for _ in range(n_in)]
+    if off + 4 > n_raw:
+        raise ValueError("truncated locktime")
     locktime = struct.unpack_from("<I", raw, off)[0]
     off += 4
-    if off != len(raw):
-        raise ValueError(f"trailing bytes in raw tx: {len(raw) - off}")
+    if off != n_raw:
+        raise ValueError(f"trailing bytes in raw tx: {n_raw - off}")
 
     # Re-serialize stripped tx for canonical txid & base weight
     stripped = bytearray(struct.pack("<i", version))
     stripped += _compact_size(len(inputs))
-    for inp in inputs:
-        stripped += bytes.fromhex(inp.prev_txid_hex)[::-1] + struct.pack("<I", inp.prev_vout) + b"\x00" + struct.pack("<I", inp.sequence)
+    for inp, ssig in zip(inputs, script_sigs):
+        stripped += (
+            bytes.fromhex(inp.prev_txid_hex)[::-1]
+            + struct.pack("<I", inp.prev_vout)
+            + _compact_size(len(ssig))
+            + ssig
+            + struct.pack("<I", inp.sequence)
+        )
     stripped += _compact_size(len(outputs))
     for out in outputs:
         stripped += struct.pack("<q", out.value_sats) + _compact_size(len(out.script_pubkey)) + out.script_pubkey
@@ -329,22 +396,42 @@ class ExperimentalPQConsensusChain:
     def _decode_script_tokens(self, script: bytes) -> list[tuple[str, Any]]:
         tokens: list[tuple[str, Any]] = []
         off = 0
-        while off < len(script):
+        n_script = len(script)
+        while off < n_script:
             op = script[off]
             off += 1
             if op == 0:
                 tokens.append(("PUSH", b""))
             elif 1 <= op < 0x4C:
+                if op > n_script - off:
+                    raise ValueError("truncated direct script push")
                 tokens.append(("PUSH", script[off : off + op]))
                 off += op
             elif op == 0x4C:
+                if off + 1 > n_script:
+                    raise ValueError("truncated OP_PUSHDATA1 length")
                 n = script[off]
                 off += 1
+                if n > n_script - off:
+                    raise ValueError("truncated OP_PUSHDATA1 payload")
                 tokens.append(("PUSH", script[off : off + n]))
                 off += n
             elif op == 0x4D:
+                if off + 2 > n_script:
+                    raise ValueError("truncated OP_PUSHDATA2 length")
                 n = struct.unpack_from("<H", script, off)[0]
                 off += 2
+                if n > n_script - off:
+                    raise ValueError("truncated OP_PUSHDATA2 payload")
+                tokens.append(("PUSH", script[off : off + n]))
+                off += n
+            elif op == 0x4E:
+                if off + 4 > n_script:
+                    raise ValueError("truncated OP_PUSHDATA4 length")
+                n = struct.unpack_from("<I", script, off)[0]
+                off += 4
+                if n > n_script - off:
+                    raise ValueError("truncated OP_PUSHDATA4 payload")
                 tokens.append(("PUSH", script[off : off + n]))
                 off += n
             elif 0x51 <= op <= 0x60:
@@ -373,17 +460,23 @@ class ExperimentalPQConsensusChain:
 
         if len(control_block) < 1 or ((len(control_block) - 1) % 32) != 0:
             return False, "invalid_p2mr_control_block", {}
+        merkle_depth = (len(control_block) - 1) // 32
+        if merkle_depth > _MAX_P2MR_MERKLE_DEPTH:
+            return False, "p2mr_control_block_depth_exceeded", {}
         leaf_ver = control_block[0]
         leaf_h = p2mr_leaf_hash(leaf_script, leaf_ver)
         cur = leaf_h
         for off in range(1, len(control_block), 32):
             cur = p2mr_branch_hash(cur, control_block[off : off + 32])
-        if cur != committed_root:
+        if not hmac.compare_digest(cur, committed_root):
             return False, "p2mr_merkle_root_mismatch", {}
 
         t0 = time.perf_counter()
         sighash = p2mr_segwit_v2_sighash(tx, idx, TxOut(utxo.value_sats, utxo.script_pubkey), leaf_h)
-        tokens = self._decode_script_tokens(leaf_script)
+        try:
+            tokens = self._decode_script_tokens(leaf_script)
+        except ValueError:
+            return False, "malformed_leaf_script", {}
         for kind, val in tokens:
             if kind == "PUSH":
                 stack.append(val)
@@ -402,17 +495,33 @@ class ExperimentalPQConsensusChain:
                     return False, "stack_underflow_equalverify", {}
                 b = stack.pop()
                 a = stack.pop()
-                if a != b:
+                if not hmac.compare_digest(a, b):
                     return False, "equalverify_failed", {}
             elif op == OP_CHECKSEQUENCEVERIFY:
                 if not stack:
                     return False, "stack_underflow_csv", {}
-                req_blocks = int.from_bytes(stack[-1], "little")
+                try:
+                    req_seq = _decode_cscriptnum(stack[-1], max_len=5)
+                except ValueError:
+                    return False, "invalid_csv_scriptnum", {}
+                if req_seq < 0:
+                    return False, "negative_csv_sequence", {}
+                if req_seq & (1 << 31):
+                    # BIP-112 disable flag: behaves as NOP
+                    continue
+                if tx.version < 2:
+                    return False, "csv_requires_tx_version_2", {}
+                if req_seq & (1 << 22):
+                    return False, "csv_time_based_lock_unsupported", {}
                 inp_seq = tx.inputs[idx].sequence
                 if inp_seq & (1 << 31):
                     return False, "csv_sequence_disabled", {}
+                if inp_seq & (1 << 22):
+                    return False, "csv_sequence_type_mismatch", {}
+                req_blocks = req_seq & 0xFFFF
+                inp_blocks = inp_seq & 0xFFFF
                 age = next_height - utxo.confirm_height
-                if inp_seq < req_blocks or age < req_blocks:
+                if inp_blocks < req_blocks or age < req_blocks:
                     return False, f"csv_not_mature:age={age}<req={req_blocks}", {}
             elif op == OP_CHECKTEMPLATEVERIFY:
                 if not stack:
@@ -425,14 +534,14 @@ class ExperimentalPQConsensusChain:
                     outputs=[(o.value_sats, o.script_pubkey) for o in tx.outputs],
                     input_index=idx,
                 )
-                if actual_ctv != expected_ctv:
+                if not hmac.compare_digest(actual_ctv, expected_ctv):
                     return False, "ctv_template_hash_mismatch", {}
             elif op == OP_TXHASH_OUTPUTS_VERIFY:
                 if not stack:
                     return False, "stack_underflow_txhash", {}
                 expected_txh = stack[-1]
                 actual_txh = bip346_txhash_outputs_only(tx.outputs)
-                if actual_txh != expected_txh:
+                if not hmac.compare_digest(actual_txh, expected_txh):
                     return False, "txhash_outputs_mismatch", {}
             elif op == OP_CHECKSIG_SHRINCS_STATEFUL:
                 if len(stack) < 2:
@@ -456,25 +565,38 @@ class ExperimentalPQConsensusChain:
             else:
                 return False, f"unknown_opcode:{op:#x}", {}
 
-        if not stack or stack[-1] in (b"", b"\x00"):
-            return False, "script_evaluated_false", {}
+        if len(stack) != 1 or not _script_cast_to_bool(stack[0]):
+            return False, "script_evaluated_false_or_unclean_stack", {}
         return True, "ok", {"verify_ms": round((time.perf_counter() - t0) * 1000.0, 3), "sighash_hex": sighash.hex()}
 
     def validate_and_mine_tx(self, raw_tx: bytes) -> dict[str, Any]:
-        tx = parse_segwit_tx(raw_tx)
+        try:
+            tx = parse_segwit_tx(raw_tx)
+        except ValueError as exc:
+            return {"accepted": False, "reason": f"malformed_tx:{exc}"}
+        if not tx.inputs or not tx.outputs:
+            return {"accepted": False, "reason": "empty_inputs_or_outputs"}
         next_height = self.height + 1
         spent: list[UtxoEntry] = []
+        seen_outpoints: set[tuple[str, int]] = set()
         total_in = 0
         for inp in tx.inputs:
             key = (inp.prev_txid_hex, inp.prev_vout)
+            if key in seen_outpoints:
+                return {"accepted": False, "reason": f"duplicate_input_outpoint:{key[0][:12]}:{key[1]}"}
+            seen_outpoints.add(key)
             if key not in self.utxos:
                 return {"accepted": False, "reason": f"missing_or_spent_utxo:{key[0][:12]}:{key[1]}"}
             u = self.utxos[key]
             spent.append(u)
             total_in += u.value_sats
+            if total_in > _MAX_MONEY_SATS:
+                return {"accepted": False, "reason": "input_value_exceeds_max_money"}
 
+        if any(o.value_sats < 0 or o.value_sats > _MAX_MONEY_SATS for o in tx.outputs):
+            return {"accepted": False, "reason": "inflation_or_negative_output"}
         total_out = sum(o.value_sats for o in tx.outputs)
-        if total_out > total_in or any(o.value_sats < 0 for o in tx.outputs):
+        if total_out > _MAX_MONEY_SATS or total_out > total_in:
             return {"accepted": False, "reason": "inflation_or_negative_output"}
         fee_sats = total_in - total_out
 
@@ -522,6 +644,10 @@ class DurableStatefulShrincsSigner:
     provides_physical_hardware_assurance = False
 
     def __init__(self, sk_seed: bytes, pk_seed: bytes, slh_sk: bytes, max_leaves: int = 16) -> None:
+        if type(max_leaves) is not int or not (1 <= max_leaves <= 16):
+            raise ValueError(f"max_leaves must be an integer in 1..16 (got {max_leaves!r})")
+        if not isinstance(sk_seed, bytes) or len(sk_seed) != 16 or not isinstance(pk_seed, bytes) or len(pk_seed) != 16:
+            raise ValueError("sk_seed and pk_seed must be 16-byte values")
         self.sk_seed = sk_seed
         self.pk_seed = pk_seed
         self.slh_sk = slh_sk

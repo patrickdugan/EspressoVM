@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import hashlib
+import hmac
 import json
 from pathlib import Path
 import subprocess
@@ -467,6 +468,30 @@ class ProofBackendVerdict:
         return asdict(self)
 
 
+_HEX_LOWER = frozenset("0123456789abcdef")
+_HEX_ANY = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_exact_int(val: object) -> bool:
+    return type(val) is int
+
+
+def _is_strict_hex(val: object, exact_bytes: int | None = None, *, lowercase: bool = False) -> bool:
+    if not isinstance(val, str):
+        return False
+    if exact_bytes is not None:
+        if len(val) != exact_bytes * 2:
+            return False
+    elif len(val) % 2 != 0:
+        return False
+    charset = _HEX_LOWER if lowercase else _HEX_ANY
+    return all(ch in charset for ch in val)
+
+
+def _digest_eq(a: object, b: str) -> bool:
+    return isinstance(a, str) and hmac.compare_digest(a, b)
+
+
 def verify_with_native_flock_binary(
     statement: ShzEspressoSettlementStatement,
     verifier_input: bytes,
@@ -476,7 +501,7 @@ def verify_with_native_flock_binary(
 ) -> ProofBackendVerdict:
     """Execute actual compiled `pqgc05` native Flock circuit-mode prover & verifier (`--pair`)."""
     flock_bin = flock_bin.resolve(strict=True)
-    if hashlib.sha256(verifier_input).hexdigest() != statement.verifier_input_sha256:
+    if not hmac.compare_digest(hashlib.sha256(verifier_input).hexdigest(), statement.verifier_input_sha256):
         raise ValueError("verifier_input digest does not match typed settlement statement")
 
     with tempfile.TemporaryDirectory(prefix="shz-esp-flock-") as tmp:
@@ -493,9 +518,9 @@ def verify_with_native_flock_binary(
         honest_accepted = (res.returncode == 0 and res.stdout.strip() == "accepted")
         neg_checked = 0
         neg_rejected = 0
-        for name, bad_bytes in (tampered_inputs or []):
+        for idx, (_name, bad_bytes) in enumerate(tampered_inputs or []):
             neg_checked += 1
-            bad_p = d / f"bad_{name}.bin"
+            bad_p = d / f"bad_{idx}.bin"
             bad_p.write_bytes(bad_bytes)
             r_self = subprocess.run(
                 [str(flock_bin), "--pair", str(bad_p), str(bad_p)],
@@ -546,32 +571,50 @@ def verify_pinned_native_flock_receipt(
 ) -> ProofBackendVerdict:
     """Fail-closed audit of an independently produced native Flock verifier receipt (no hardcoded pass!)."""
     errors: list[str] = []
+    if not isinstance(receipt, dict):
+        errors.append("receipt_not_dict")
+        receipt = {}
     if receipt.get("backend_id") != "native_flock_circuit_mode":
         errors.append("backend_id_mismatch")
     if receipt.get("statement_id") != statement.statement_id:
         errors.append("statement_id_mismatch")
     if receipt.get("network") != statement.network:
         errors.append("network_mismatch")
-    if receipt.get("public_192b_sha256") != statement.public_192b_sha256:
+    if not _digest_eq(receipt.get("public_192b_sha256"), statement.public_192b_sha256):
         errors.append("public_192b_sha256_mismatch")
-    if receipt.get("verifier_input_sha256") != statement.verifier_input_sha256:
+    if not _digest_eq(receipt.get("verifier_input_sha256"), statement.verifier_input_sha256):
         errors.append("verifier_input_sha256_mismatch")
-    if receipt.get("policy_digest") != statement.policy_digest:
+    if not _digest_eq(receipt.get("policy_digest"), statement.policy_digest):
         errors.append("policy_digest_mismatch")
-    if receipt.get("terminal_metadata_root") != statement.terminal_metadata_root:
+    if not _digest_eq(receipt.get("terminal_metadata_root"), statement.terminal_metadata_root):
         errors.append("terminal_metadata_root_mismatch")
-    if receipt.get("payout_amount_sats") != statement.withdrawal_sats:
+    payout_amt = receipt.get("payout_amount_sats")
+    if not _is_exact_int(payout_amt) or payout_amt != statement.withdrawal_sats:
         errors.append("payout_amount_mismatch")
     if receipt.get("honest_verdict") != "accepted":
         errors.append("honest_verdict_not_accepted")
-    neg_checked = int(receipt.get("negative_controls_checked", 0))
-    neg_rejected = int(receipt.get("negative_controls_rejected", 0))
-    if neg_checked < 2 or neg_rejected != neg_checked:
-        errors.append("insufficient_or_failed_negative_controls")
+    if "circuit_or_spec_digest" in receipt:
+        cdig = receipt.get("circuit_or_spec_digest")
+        if cdig not in (PQGC05_GOLDEN_CIRCUIT_DIGEST, SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST):
+            errors.append("circuit_or_spec_digest_mismatch")
+    raw_checked = receipt.get("negative_controls_checked")
+    raw_rejected = receipt.get("negative_controls_rejected")
+    if not _is_exact_int(raw_checked) or not _is_exact_int(raw_rejected):
+        neg_checked = 0
+        neg_rejected = 0
+        errors.append("invalid_negative_controls_counts")
+    else:
+        neg_checked = raw_checked
+        neg_rejected = raw_rejected
+        if neg_checked < 2 or neg_rejected != neg_checked:
+            errors.append("insufficient_or_failed_negative_controls")
     if receipt.get("custody_authorized") is not False:
         errors.append("receipt_overclaimed_custody_authorized")
     if receipt.get("release_qualified") is not False:
         errors.append("receipt_overclaimed_release_qualified")
+    raw_proof_bytes = receipt.get("proof_bytes")
+    if raw_proof_bytes is not None and (not _is_exact_int(raw_proof_bytes) or raw_proof_bytes <= 0):
+        errors.append("invalid_proof_bytes")
     ok = len(errors) == 0
     return ProofBackendVerdict(
         schema="shz-espresso-proof-verdict/v1",
@@ -586,7 +629,7 @@ def verify_pinned_native_flock_receipt(
         terminal_metadata_root=statement.terminal_metadata_root,
         payout_amount_sats=statement.withdrawal_sats,
         circuit_or_spec_digest=receipt.get("circuit_or_spec_digest", PQGC05_GOLDEN_CIRCUIT_DIGEST),
-        proof_bytes=receipt.get("proof_bytes"),
+        proof_bytes=raw_proof_bytes if _is_exact_int(raw_proof_bytes) else None,
         negative_controls_checked=neg_checked,
         negative_controls_rejected=neg_rejected,
         offchain_verification_only=True,
@@ -807,11 +850,14 @@ def verify_pinned_signet_stark_receipt(
 ) -> ProofBackendVerdict:
     """Fail-closed audit of a hosted `pq-signet01-stark-receipt/v1` Poseidon2 composite STARK receipt."""
     errors: list[str] = []
+    if not isinstance(receipt, dict):
+        errors.append("receipt_not_dict")
+        receipt = {}
     if receipt.get("schema") != "pq-signet01-stark-receipt/v1":
         errors.append("invalid_schema")
     if receipt.get("network") != "signet":
         errors.append("network_not_signet")
-    if receipt.get("genesis_hash") != SIGNET_GENESIS_HASH:
+    if not _digest_eq(receipt.get("genesis_hash"), SIGNET_GENESIS_HASH):
         errors.append("signet_genesis_mismatch")
     if receipt.get("bip325_magic_verified") != "ecc7daa2":
         errors.append("bip325_magic_mismatch")
@@ -845,7 +891,8 @@ def verify_pinned_signet_stark_receipt(
             if not isinstance(c, dict):
                 errors.append(f"{cname}_not_dict")
                 continue
-            if c.get("mode") != expected_mode:
+            cmode = c.get("mode")
+            if not _is_exact_int(cmode) or cmode != expected_mode:
                 errors.append(f"{cname}_mode_mismatch")
             if c.get("hashfn") != "poseidon2":
                 errors.append(f"{cname}_hashfn_not_poseidon2")
@@ -853,32 +900,34 @@ def verify_pinned_signet_stark_receipt(
                 errors.append(f"{cname}_dev_mode_forbidden")
             if c.get("groth16_wrapper") is not False:
                 errors.append(f"{cname}_groth16_forbidden")
-            if c.get("verify_controls_passed") != 3:
+            vctrl = c.get("verify_controls_passed")
+            if not _is_exact_int(vctrl) or vctrl != 3:
                 errors.append(f"{cname}_controls_incomplete")
             else:
                 total_controls += 3
             cid = c.get("image_id")
-            if not isinstance(cid, str) or len(cid) != 64:
+            if not _is_strict_hex(cid, 32, lowercase=True):
                 errors.append(f"{cname}_invalid_image_id")
             elif image_id is None:
                 image_id = cid
-            elif image_id != cid:
+            elif not hmac.compare_digest(image_id, cid):
                 errors.append(f"{cname}_image_id_mismatch")
-            jhex = c.get("journal_hex", "")
-            try:
+            jhex = c.get("journal_hex")
+            if _is_strict_hex(jhex, expected_len):
                 jbytes = bytes.fromhex(jhex)
-            except ValueError:
+            else:
                 jbytes = b""
             if len(jbytes) != expected_len or not jbytes.startswith(b"SGZK\x01" + bytes([expected_mode])):
                 errors.append(f"{cname}_journal_format_mismatch")
-            elif hashlib.sha256(jbytes).hexdigest() != c.get("journal_sha256"):
+            elif not _digest_eq(c.get("journal_sha256"), hashlib.sha256(jbytes).hexdigest()):
                 errors.append(f"{cname}_journal_sha256_mismatch")
             pbytes = c.get("proof_bytes")
-            if not isinstance(pbytes, int) or pbytes <= 0:
+            if not _is_exact_int(pbytes) or pbytes <= 0:
                 errors.append(f"{cname}_invalid_proof_bytes")
             else:
                 total_proof_bytes += pbytes
-            if not isinstance(c.get("segments"), int) or c["segments"] < 1:
+            segs = c.get("segments")
+            if not _is_exact_int(segs) or segs < 1:
                 errors.append(f"{cname}_invalid_segments")
 
     ok = len(errors) == 0
@@ -914,40 +963,50 @@ def verify_pinned_signet_stark_receipt(
 def verify_pinned_signet_causal_dispute_receipt(receipt: dict) -> tuple[bool, list[str]]:
     """Fail-closed validation of `shz-espresso-signet-causal-dispute/v1` receipt."""
     errors: list[str] = []
+    if not isinstance(receipt, dict):
+        return False, ["receipt_not_dict"]
     if receipt.get("schema") != "shz-espresso-signet-causal-dispute/v1":
         errors.append("invalid_schema")
     if receipt.get("network") != "signet":
         errors.append("network_not_signet")
-    if receipt.get("observed_genesis_hash") != SIGNET_GENESIS_HASH:
+    if not _digest_eq(receipt.get("observed_genesis_hash"), SIGNET_GENESIS_HASH):
         errors.append("genesis_mismatch")
     if receipt.get("bip325_coinbase_magic") != "ecc7daa2":
         errors.append("bip325_magic_mismatch")
-    if receipt.get("acceptnonstdtxn") != 0:
+    acc_nonstd = receipt.get("acceptnonstdtxn")
+    if not _is_exact_int(acc_nonstd) or acc_nonstd != 0:
         errors.append("acceptnonstdtxn_not_zero")
-    if not receipt.get("nonstandard_relay_probe", {}).get("nonstd_probe_rejected"):
+    probe = receipt.get("nonstandard_relay_probe")
+    if not isinstance(probe, dict) or probe.get("nonstd_probe_rejected") is not True:
         errors.append("nonstd_probe_not_rejected")
-    ba = receipt.get("branch_a_honest_timeout_release", {})
-    for k in (
-        "exact_satoshi_conservation",
-        "wrong_preimage_slash_rejected",
-        "premature_csv_rejected",
-        "honest_release_mined_at_depth_6",
-        "rollover_utxo_unspent",
-        "signet_restart_durable",
-        "signet_reorg_invalidate_reconsider_verified",
-    ):
-        if ba.get(k) is not True:
-            errors.append(f"branch_a_{k}_false")
-    bb = receipt.get("branch_b_dishonest_causal_disprove_slash", {})
-    for k in (
-        "exact_satoshi_conservation",
-        "garbler_alone_setup_slash_rejected",
-        "causal_disprove_slash_mined_at_depth_1",
-        "slashed_asserter_csv_spend_rejected",
-        "rollover_utxo_unspent",
-    ):
-        if bb.get(k) is not True:
-            errors.append(f"branch_b_{k}_false")
+    ba = receipt.get("branch_a_honest_timeout_release")
+    if not isinstance(ba, dict):
+        errors.append("branch_a_not_dict")
+    else:
+        for k in (
+            "exact_satoshi_conservation",
+            "wrong_preimage_slash_rejected",
+            "premature_csv_rejected",
+            "honest_release_mined_at_depth_6",
+            "rollover_utxo_unspent",
+            "signet_restart_durable",
+            "signet_reorg_invalidate_reconsider_verified",
+        ):
+            if ba.get(k) is not True:
+                errors.append(f"branch_a_{k}_false")
+    bb = receipt.get("branch_b_dishonest_causal_disprove_slash")
+    if not isinstance(bb, dict):
+        errors.append("branch_b_not_dict")
+    else:
+        for k in (
+            "exact_satoshi_conservation",
+            "garbler_alone_setup_slash_rejected",
+            "causal_disprove_slash_mined_at_depth_1",
+            "slashed_asserter_csv_spend_rejected",
+            "rollover_utxo_unspent",
+        ):
+            if bb.get(k) is not True:
+                errors.append(f"branch_b_{k}_false")
     if receipt.get("custody_authorized") is not False:
         errors.append("custody_authorized_overclaim")
     if receipt.get("security_qualification") != "UNVERIFIED":
@@ -960,39 +1019,59 @@ def verify_pinned_signet_causal_dispute_receipt(receipt: dict) -> tuple[bool, li
 def verify_pinned_gsv_authority_gym_receipt(receipt: dict) -> tuple[bool, list[str]]:
     """Fail-closed validation of `pqgc06-real-gsv-authority-gym/v1` receipt."""
     errors: list[str] = []
+    if not isinstance(receipt, dict):
+        return False, ["receipt_not_dict"]
     if receipt.get("schema") != "pqgc06-real-gsv-authority-gym/v1":
         errors.append("invalid_schema")
     if receipt.get("gsv_commit") != "af374b4a5bb5a805ecaea749c61ff446986e8f10":
         errors.append("gsv_commit_mismatch")
-    tt = receipt.get("honest_and2_truth_table", [])
-    if len(tt) != 4 or not all(c.get("matched") is True for c in tt):
+    tt = receipt.get("honest_and2_truth_table")
+    if not isinstance(tt, list) or len(tt) != 4 or not all(isinstance(c, dict) and c.get("matched") is True for c in tt):
         errors.append("and2_truth_table_incomplete")
-    sw = receipt.get("pre_hmac_swapped_output_attacks", [])
-    if len(sw) != 2 or not all(
-        c.get("hmac_delivery_authenticated") is True and c.get("independent_semantic_oracle_passed") is False
-        for c in sw
+    sw = receipt.get("pre_hmac_swapped_output_attacks")
+    if (
+        not isinstance(sw, list)
+        or len(sw) != 2
+        or not all(
+            isinstance(c, dict)
+            and c.get("hmac_delivery_authenticated") is True
+            and c.get("independent_semantic_oracle_passed") is False
+            for c in sw
+        )
     ):
         errors.append("swapped_output_controls_invalid")
-    wf = receipt.get("wrong_function_substitution_counterexample", {})
-    if not (wf.get("profile_nonfree_gates_identical") and wf.get("profile_only_check_fooled")):
-        errors.append("wrong_function_counterexample_missing")
-    shz = receipt.get("shz_eq64_real_gsv_sessions", {})
-    if not (
-        shz.get("nonfree_gates") == 63
-        and shz.get("honest_59091_eq_59091", {}).get("decoded_accept") is True
-        and shz.get("honest_59091_eq_59091", {}).get("active_label_matches_h_reject") is False
-        and shz.get("dishonest_59092_ne_59091", {}).get("decoded_reject") is True
-        and shz.get("dishonest_59092_ne_59091", {}).get("active_label_matches_h_reject") is True
+    wf = receipt.get("wrong_function_substitution_counterexample")
+    if not isinstance(wf, dict) or not (
+        wf.get("profile_nonfree_gates_identical") is True and wf.get("profile_only_check_fooled") is True
     ):
+        errors.append("wrong_function_counterexample_missing")
+    shz = receipt.get("shz_eq64_real_gsv_sessions")
+    if not isinstance(shz, dict):
         errors.append("shz_eq64_sessions_invalid")
-    dc = receipt.get("durable_controller_lifecycle", {})
-    if not (
+    else:
+        hon = shz.get("honest_59091_eq_59091")
+        dis = shz.get("dishonest_59092_ne_59091")
+        if not (
+            _is_exact_int(shz.get("nonfree_gates"))
+            and shz.get("nonfree_gates") == 63
+            and isinstance(hon, dict)
+            and hon.get("decoded_accept") is True
+            and hon.get("active_label_matches_h_reject") is False
+            and isinstance(dis, dict)
+            and dis.get("decoded_reject") is True
+            and dis.get("active_label_matches_h_reject") is True
+        ):
+            errors.append("shz_eq64_sessions_invalid")
+    dc = receipt.get("durable_controller_lifecycle")
+    if not isinstance(dc, dict) or not (
         dc.get("restarted_controller_conflicting_replay_rejected") is True
         and dc.get("crash_after_claim_idempotent_recovery") is True
         and dc.get("software_only_disk_rollback_counterexample_observed") is True
         and dc.get("simulated_monotonic_counter_detects_rollback") is True
     ):
         errors.append("durable_controller_lifecycle_invalid")
+    if "custody_authorized" in receipt and receipt.get("custody_authorized") is not False:
+        errors.append("custody_authorized_overclaim")
     if receipt.get("security_qualification") != "UNVERIFIED" or receipt.get("release_qualified") is not False:
         errors.append("qualification_overclaim")
     return len(errors) == 0, errors
@@ -1001,6 +1080,8 @@ def verify_pinned_gsv_authority_gym_receipt(receipt: dict) -> tuple[bool, list[s
 def verify_pinned_flock_boundary_receipt(receipt: dict) -> tuple[bool, list[str]]:
     """Fail-closed validation of `pqgc06-authoritative-flock-boundary/v1` receipt."""
     errors: list[str] = []
+    if not isinstance(receipt, dict):
+        return False, ["receipt_not_dict"]
     if receipt.get("schema") != "pqgc06-authoritative-flock-boundary/v1":
         errors.append("invalid_schema")
     if receipt.get("separate_os_processes") is not True:
@@ -1012,15 +1093,19 @@ def verify_pinned_flock_boundary_receipt(receipt: dict) -> tuple[bool, list[str]
         errors.append("circuit_digest_mismatch")
     if receipt.get("canonical_authoritative_accepted") is not True:
         errors.append("canonical_not_accepted")
-    dc = receipt.get("dual_copy_outpoint_substitution_attack", {})
-    if not (
+    dc = receipt.get("dual_copy_outpoint_substitution_attack")
+    if not isinstance(dc, dict) or not (
         dc.get("raw_relation_accepts_peer_record") is True
         and dc.get("authoritative_verifier_rejects_substitution") is True
         and dc.get("authoritative_verifier_status") == "crypto_rejected"
     ):
         errors.append("dual_copy_attack_control_invalid")
-    pc = receipt.get("malformed_fm06_parser_controls", {})
-    if not (pc.get("controls_tested", 0) >= 15 and pc.get("all_classified_parser_rejected") is True):
+    pc = receipt.get("malformed_fm06_parser_controls")
+    if not isinstance(pc, dict) or not (
+        _is_exact_int(pc.get("controls_tested"))
+        and pc["controls_tested"] >= 15
+        and pc.get("all_classified_parser_rejected") is True
+    ):
         errors.append("parser_controls_incomplete")
     if receipt.get("custody_authorized") is not False:
         errors.append("custody_authorized_overclaim")
